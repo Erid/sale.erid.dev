@@ -1,0 +1,96 @@
+{
+  "common": {
+    "appName": "Garage Sale",
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "notFound": "Page not found",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "filter": "Filter",
+    "clear": "Clear filters",
+    "share": "Share",
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "currency": {
+      "USD": "USD",
+      "CRC": "CRC"
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "admin": "Admin",
+    "cart": "Cart",
+    "switchLanguage": "Español"
+  },
+  "home": {
+    "title": "Garage Sale",
+    "subtitle": "Browse available items and send us a WhatsApp message to purchase.",
+    "underConstruction": "Coming soon — check back shortly!",
+    "noItems": "No items found.",
+    "showSoldItems": "Show sold items",
+    "hideSoldItems": "Hide sold items"
+  },
+  "item": {
+    "condition": {
+      "new": "New",
+      "like_new": "Like New",
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "needs_repair": "Needs Repair"
+    },
+    "availability": {
+      "available": "Available",
+      "requested": "Requested",
+      "sold": "Sold"
+    },
+    "payment": {
+      "unpaid": "Unpaid",
+      "paid": "Paid"
+    },
+    "fulfillment": {
+      "pending_pickup": "Pending Pickup",
+      "delivered": "Delivered"
+    },
+    "addToCart": "Add to Cart",
+    "removeFromCart": "Remove",
+    "requestViaWhatsApp": "Request via WhatsApp",
+    "comparisonLink": "See similar item",
+    "quantity": "Quantity",
+    "location": "Location",
+    "category": "Category",
+    "tags": "Tags",
+    "relatedItems": "Related Items"
+  },
+  "cart": {
+    "title": "Your Cart",
+    "empty": "Your cart is empty.",
+    "total": "Total",
+    "checkout": "Send WhatsApp Request",
+    "itemUnavailableWarning": "Some items in your cart are no longer available.",
+    "whatsappMessage": "Hi! I'm interested in these garage sale items:"
+  },
+  "admin": {
+    "dashboard": "Dashboard",
+    "items": "Items",
+    "lists": "Lists",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "stats": {
+      "totalItems": "Total Items",
+      "available": "Available",
+      "requested": "Requested",
+      "paid": "Paid",
+      "delivered": "Delivered",
+      "sold": "Sold",
+      "inventoryValue": "Inventory Value",
+      "paidRevenue": "Paid Revenue",
+      "pendingRevenue": "Pending Revenue"
+    }
+  }
+}

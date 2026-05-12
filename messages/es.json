@@ -1,0 +1,96 @@
+{
+  "common": {
+    "appName": "Venta de Garaje",
+    "loading": "Cargando...",
+    "error": "Algo salió mal",
+    "notFound": "Página no encontrada",
+    "back": "Volver",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "clear": "Limpiar filtros",
+    "share": "Compartir",
+    "copy": "Copiar enlace",
+    "copied": "¡Copiado!",
+    "currency": {
+      "USD": "USD",
+      "CRC": "CRC"
+    }
+  },
+  "nav": {
+    "home": "Inicio",
+    "admin": "Admin",
+    "cart": "Carrito",
+    "switchLanguage": "English"
+  },
+  "home": {
+    "title": "Venta de Garaje",
+    "subtitle": "Explora los artículos disponibles y envíanos un mensaje de WhatsApp para comprar.",
+    "underConstruction": "Próximamente — ¡vuelve pronto!",
+    "noItems": "No se encontraron artículos.",
+    "showSoldItems": "Mostrar vendidos",
+    "hideSoldItems": "Ocultar vendidos"
+  },
+  "item": {
+    "condition": {
+      "new": "Nuevo",
+      "like_new": "Como Nuevo",
+      "excellent": "Excelente",
+      "good": "Bueno",
+      "fair": "Regular",
+      "needs_repair": "Necesita Reparación"
+    },
+    "availability": {
+      "available": "Disponible",
+      "requested": "Reservado",
+      "sold": "Vendido"
+    },
+    "payment": {
+      "unpaid": "Sin pagar",
+      "paid": "Pagado"
+    },
+    "fulfillment": {
+      "pending_pickup": "Pendiente de entrega",
+      "delivered": "Entregado"
+    },
+    "addToCart": "Agregar al carrito",
+    "removeFromCart": "Eliminar",
+    "requestViaWhatsApp": "Pedir por WhatsApp",
+    "comparisonLink": "Ver artículo similar",
+    "quantity": "Cantidad",
+    "location": "Ubicación",
+    "category": "Categoría",
+    "tags": "Etiquetas",
+    "relatedItems": "Artículos relacionados"
+  },
+  "cart": {
+    "title": "Tu Carrito",
+    "empty": "Tu carrito está vacío.",
+    "total": "Total",
+    "checkout": "Enviar solicitud por WhatsApp",
+    "itemUnavailableWarning": "Algunos artículos en tu carrito ya no están disponibles.",
+    "whatsappMessage": "¡Hola! Me interesan estos artículos de la venta de garaje:"
+  },
+  "admin": {
+    "dashboard": "Panel",
+    "items": "Artículos",
+    "lists": "Listas",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "stats": {
+      "totalItems": "Total de artículos",
+      "available": "Disponibles",
+      "requested": "Reservados",
+      "paid": "Pagados",
+      "delivered": "Entregados",
+      "sold": "Vendidos",
+      "inventoryValue": "Valor del inventario",
+      "paidRevenue": "Ingresos pagados",
+      "pendingRevenue": "Ingresos pendientes"
+    }
+  }
+}
