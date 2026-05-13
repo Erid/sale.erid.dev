@@ -29,8 +29,8 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
     setActiveIndex((i) => (i === images.length - 1 ? 0 : i + 1));
   }, [images.length]);
 
-  const swipeHandlers = useSwipe({ onSwipeLeft: next, onSwipeRight: prev });
-  const lightboxSwipeHandlers = useSwipe({ onSwipeLeft: next, onSwipeRight: prev });
+  const swipeRef = useSwipe<HTMLDivElement>({ onSwipeLeft: next, onSwipeRight: prev });
+  const lightboxSwipeRef = useSwipe<HTMLDivElement>({ onSwipeLeft: next, onSwipeRight: prev });
 
   // Keyboard navigation
   useEffect(() => {
@@ -57,9 +57,9 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
       {/* Main image */}
       <div className="space-y-2">
         <div
-          className="relative overflow-hidden rounded-xl bg-muted cursor-zoom-in"
+          ref={swipeRef}
+          className="relative overflow-hidden rounded-xl bg-muted cursor-zoom-in touch-pan-y"
           onClick={() => setLightboxOpen(true)}
-          {...swipeHandlers}
         >
           <Image
             src={getImagePublicUrl(activeImage.storage_path)}
@@ -133,9 +133,9 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
       {/* Lightbox */}
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
+          ref={lightboxSwipeRef}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 touch-pan-y"
           onClick={() => setLightboxOpen(false)}
-          {...lightboxSwipeHandlers}
         >
           <button
             onClick={() => setLightboxOpen(false)}

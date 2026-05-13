@@ -62,7 +62,6 @@ export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
         <MasonryPhotoAlbum<PhotoWithItem>
           photos={photos}
           columns={(containerWidth) => {
-            if (containerWidth < 480) return 1;
             if (containerWidth < 768) return 2;
             if (containerWidth < 1200) return 3;
             return 4;
