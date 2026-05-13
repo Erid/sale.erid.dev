@@ -82,19 +82,37 @@ Phase 3 complete (May 2026). WhatsApp phone is fully privacy-protected; cart is 
 
 ---
 
-## Phase 4 — Admin
+## Phase 4 — Admin ✅
 
-- [ ] Admin login page (`/en/admin/login`)
-- [ ] Auth guard middleware for `/admin/*` routes
-- [ ] Dashboard with stat cards (total, available, requested, paid, delivered, sold, revenue)
-- [ ] Item list page with search + filters (`/en/admin/items`)
-- [ ] Create/edit item form (`ItemForm` component)
-- [ ] Image upload with drag-and-drop reorder (`ImageUploader` component)
-- [ ] Status management: availability, payment, fulfillment
-- [ ] List management (`/en/admin/lists` — `ListEditor` component)
-- [ ] Assign items to lists, set sort_order
-- [ ] Copy public share link from admin
-- [ ] Toggle list public/private and show_sold_items
+Phase 4 complete (May 2026). Full admin section with auth, item/list CRUD, image management, and WhatsApp phone privacy preserved.
+
+- [x] `npx shadcn@latest add form label switch checkbox alert-dialog separator tooltip popover`
+- [x] `components/ui/form.tsx` — manually authored (shadcn base-nova theme uses @base-ui/react, form component not in registry)
+- [x] `app/[locale]/admin/login/page.tsx` — email+password login with `<LoginForm>` client component
+- [x] `components/admin/login-form.tsx` — RHF + zodResolver(loginSchema), `supabase.auth.signInWithPassword`
+- [x] `app/[locale]/admin/layout.tsx` — server-side auth guard via `getClaims()`, redirect to `/admin/login`
+- [x] `components/admin/admin-shell.tsx` — responsive sidebar with nav items, sign-out
+- [x] `components/public-header-guard.tsx` — hides public header on `/admin/*` routes
+- [x] `lib/admin/schemas.ts` — `itemSchema`, `listSchema`, `loginSchema`, `slugify` helper
+- [x] `lib/admin/queries.ts` — `getDashboardStats`, `getAdminItems`, `getAdminItem`, `getAdminLists`, `getAdminList`, `getListItemIds`, slug uniqueness helpers
+- [x] `app/[locale]/admin/page.tsx` — dashboard with stat cards (inventory + revenue) and quick actions
+- [x] `app/[locale]/admin/items/page.tsx` — paginated items table with search, category, availability filters
+- [x] `app/[locale]/admin/items/new/page.tsx` — create item form
+- [x] `app/[locale]/admin/items/[id]/page.tsx` — edit item form
+- [x] `components/admin/items-table.tsx` — table with thumbnails, badges, action menu (edit/delete)
+- [x] `components/admin/item-form.tsx` — full CRUD form: basics, pricing, status, details, tags, lists, images sections
+- [x] `components/admin/image-uploader.tsx` — direct-to-Storage upload, client-side dimension probing, drag reorder, primary, alt text, delete
+- [x] Item delete: `AlertDialog` confirm → remove Storage objects → delete DB row (cascades)
+- [x] `app/[locale]/admin/lists/page.tsx` — collections table with public-link copy
+- [x] `app/[locale]/admin/lists/new/page.tsx` — create list form
+- [x] `app/[locale]/admin/lists/[id]/page.tsx` — edit list form (fetches `whatsapp_phone` via API route)
+- [x] `components/admin/lists-table.tsx` — table with public/private badges, copy link, delete
+- [x] `components/admin/list-editor.tsx` — list CRUD form: details, visibility switches, WhatsApp phone, item picker
+- [x] `app/api/admin/lists/[id]/phone/route.ts` — GET/PUT `whatsapp_phone` via `createAdminClient()`, auth-checked, `no-store`/`noindex` headers
+- [x] Translation keys extended: full `admin.*` namespace (en + es) including `signIn.*`, `nav.*`, `itemsPage.*`, `itemForm.*`, `imageUploader.*`, `listsPage.*`, `listEditor.*`
+- [x] `npm run build` passes with 0 TypeScript errors
+- [x] `docs/DECISIONS.md` — ADR-007: direct browser upload with client-side dimension probing
+- [x] `README.md` — admin bootstrapping documentation
 
 ---
 

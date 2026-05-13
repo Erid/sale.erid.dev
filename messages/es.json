@@ -129,10 +129,17 @@
     "footer": "Por favor avísame si todavía están disponibles. ¡Gracias!"
   },
   "admin": {
+    "title": "Admin",
     "dashboard": "Panel",
     "items": "Artículos",
     "lists": "Listas",
-    "signIn": "Iniciar sesión",
+    "signIn": {
+      "title": "Iniciar sesión",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "submit": "Iniciar sesión",
+      "error": "Correo o contraseña incorrectos."
+    },
     "signOut": "Cerrar sesión",
     "stats": {
       "totalItems": "Total de artículos",
@@ -144,6 +151,125 @@
       "inventoryValue": "Valor del inventario",
       "paidRevenue": "Ingresos pagados",
       "pendingRevenue": "Ingresos pendientes"
+    },
+    "nav": {
+      "dashboard": "Panel",
+      "items": "Artículos",
+      "lists": "Colecciones"
+    },
+    "itemsPage": {
+      "title": "Artículos",
+      "new": "Nuevo artículo",
+      "edit": "Editar artículo",
+      "searchPlaceholder": "Buscar artículos...",
+      "allCategories": "Todas las categorías",
+      "allStatuses": "Todos los estados",
+      "empty": "Sin artículos. Crea tu primer artículo.",
+      "deleteConfirm": "¿Seguro que deseas eliminar \"{name}\"? Esta acción no se puede deshacer.",
+      "deleted": "Artículo eliminado.",
+      "table": {
+        "image": "Imagen",
+        "name": "Nombre",
+        "price": "Precio",
+        "status": "Estado",
+        "condition": "Condición",
+        "lists": "Colecciones",
+        "actions": "Acciones"
+      }
+    },
+    "itemForm": {
+      "createTitle": "Nuevo artículo",
+      "editTitle": "Editar artículo",
+      "sections": {
+        "basics": "Información básica",
+        "pricing": "Precio e inventario",
+        "status": "Estado",
+        "details": "Detalles",
+        "tags": "Etiquetas",
+        "lists": "Colecciones",
+        "images": "Imágenes"
+      },
+      "fields": {
+        "name": "Nombre",
+        "slug": "Slug",
+        "slugHint": "Generado automáticamente. Debe ser único.",
+        "description": "Descripción",
+        "category": "Categoría",
+        "noCategory": "Sin categoría",
+        "price": "Precio",
+        "currency": "Moneda",
+        "quantity": "Cantidad",
+        "condition": "Condición",
+        "availabilityStatus": "Disponibilidad",
+        "paymentStatus": "Pago",
+        "fulfillmentStatus": "Entrega",
+        "locationArea": "Ubicación",
+        "comparisonUrl": "URL de comparación",
+        "comparisonUrlHint": "Enlace a un artículo similar en línea (opcional).",
+        "tags": "Etiquetas",
+        "tagsHint": "Selecciona etiquetas para categorizar este artículo.",
+        "lists": "Colecciones",
+        "listsHint": "Asigna este artículo a una o más colecciones."
+      },
+      "slugTaken": "Este slug ya está en uso.",
+      "save": "Guardar artículo",
+      "saving": "Guardando...",
+      "createSuccess": "Artículo creado.",
+      "updateSuccess": "Artículo actualizado.",
+      "error": "Error al guardar el artículo."
+    },
+    "imageUploader": {
+      "drop": "Arrastra imágenes aquí o haz clic para subir",
+      "dropHint": "JPEG, PNG, WebP o GIF · Máx. 10 MB cada una",
+      "uploading": "Subiendo...",
+      "setPrimary": "Establecer como principal",
+      "primary": "Principal",
+      "alt": "Texto alternativo",
+      "delete": "Eliminar imagen",
+      "maxSize": "El archivo supera el límite de 10 MB.",
+      "invalidType": "Tipo de archivo no compatible.",
+      "uploadError": "Error al subir."
+    },
+    "listsPage": {
+      "title": "Colecciones",
+      "new": "Nueva colección",
+      "edit": "Editar colección",
+      "empty": "Sin colecciones. Crea tu primera colección.",
+      "deleteConfirm": "¿Seguro que deseas eliminar \"{name}\"? Esta acción no se puede deshacer.",
+      "deleted": "Colección eliminada.",
+      "copyLink": "Copiar enlace público",
+      "linkCopied": "¡Enlace copiado!",
+      "table": {
+        "name": "Nombre",
+        "slug": "Slug",
+        "public": "Pública",
+        "items": "Artículos",
+        "actions": "Acciones"
+      }
+    },
+    "listEditor": {
+      "createTitle": "Nueva colección",
+      "editTitle": "Editar colección",
+      "fields": {
+        "name": "Nombre",
+        "slug": "Slug",
+        "slugHint": "Generado automáticamente. Debe ser único.",
+        "description": "Descripción",
+        "isPublic": "Pública",
+        "isPublicHint": "Al activar, esta colección será visible para todos.",
+        "showSoldItems": "Mostrar artículos vendidos",
+        "showSoldItemsHint": "Muestra artículos marcados como vendidos en esta colección.",
+        "whatsappPhone": "Teléfono de WhatsApp",
+        "whatsappPhoneHint": "Solo dígitos, 8–15 caracteres (ej. 50612345678).",
+        "items": "Artículos en esta colección",
+        "addItems": "Agregar artículos..."
+      },
+      "slugTaken": "Este slug ya está en uso.",
+      "save": "Guardar colección",
+      "saving": "Guardando...",
+      "createSuccess": "Colección creada.",
+      "updateSuccess": "Colección actualizada.",
+      "error": "Error al guardar la colección."
     }
   }
 }

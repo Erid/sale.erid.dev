@@ -129,10 +129,17 @@
     "footer": "Please let me know if they are still available. Thank you!"
   },
   "admin": {
+    "title": "Admin",
     "dashboard": "Dashboard",
     "items": "Items",
     "lists": "Lists",
-    "signIn": "Sign In",
+    "signIn": {
+      "title": "Admin Sign In",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign In",
+      "error": "Invalid email or password."
+    },
     "signOut": "Sign Out",
     "stats": {
       "totalItems": "Total Items",
@@ -144,6 +151,125 @@
       "inventoryValue": "Inventory Value",
       "paidRevenue": "Paid Revenue",
       "pendingRevenue": "Pending Revenue"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "items": "Items",
+      "lists": "Lists"
+    },
+    "itemsPage": {
+      "title": "Items",
+      "new": "New Item",
+      "edit": "Edit Item",
+      "searchPlaceholder": "Search items...",
+      "allCategories": "All categories",
+      "allStatuses": "All statuses",
+      "empty": "No items yet. Create your first item.",
+      "deleteConfirm": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+      "deleted": "Item deleted.",
+      "table": {
+        "image": "Image",
+        "name": "Name",
+        "price": "Price",
+        "status": "Status",
+        "condition": "Condition",
+        "lists": "Lists",
+        "actions": "Actions"
+      }
+    },
+    "itemForm": {
+      "createTitle": "New Item",
+      "editTitle": "Edit Item",
+      "sections": {
+        "basics": "Basics",
+        "pricing": "Pricing & Inventory",
+        "status": "Status",
+        "details": "Details",
+        "tags": "Tags",
+        "lists": "Collections",
+        "images": "Images"
+      },
+      "fields": {
+        "name": "Name",
+        "slug": "Slug",
+        "slugHint": "Auto-generated from name. Must be unique.",
+        "description": "Description",
+        "category": "Category",
+        "noCategory": "No category",
+        "price": "Price",
+        "currency": "Currency",
+        "quantity": "Quantity",
+        "condition": "Condition",
+        "availabilityStatus": "Availability",
+        "paymentStatus": "Payment",
+        "fulfillmentStatus": "Fulfillment",
+        "locationArea": "Location Area",
+        "comparisonUrl": "Comparison URL",
+        "comparisonUrlHint": "Link to a similar item online (optional).",
+        "tags": "Tags",
+        "tagsHint": "Select tags to categorize this item.",
+        "lists": "Collections",
+        "listsHint": "Assign this item to one or more collections."
+      },
+      "slugTaken": "This slug is already in use.",
+      "save": "Save Item",
+      "saving": "Saving...",
+      "createSuccess": "Item created.",
+      "updateSuccess": "Item updated.",
+      "error": "Failed to save item."
+    },
+    "imageUploader": {
+      "drop": "Drop images here or click to upload",
+      "dropHint": "JPEG, PNG, WebP or GIF · Max 10 MB each",
+      "uploading": "Uploading...",
+      "setPrimary": "Set as primary",
+      "primary": "Primary",
+      "alt": "Alt text",
+      "delete": "Delete image",
+      "maxSize": "File exceeds 10 MB limit.",
+      "invalidType": "Unsupported file type.",
+      "uploadError": "Upload failed."
+    },
+    "listsPage": {
+      "title": "Collections",
+      "new": "New Collection",
+      "edit": "Edit Collection",
+      "empty": "No collections yet. Create your first collection.",
+      "deleteConfirm": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+      "deleted": "Collection deleted.",
+      "copyLink": "Copy public link",
+      "linkCopied": "Link copied!",
+      "table": {
+        "name": "Name",
+        "slug": "Slug",
+        "public": "Public",
+        "items": "Items",
+        "actions": "Actions"
+      }
+    },
+    "listEditor": {
+      "createTitle": "New Collection",
+      "editTitle": "Edit Collection",
+      "fields": {
+        "name": "Name",
+        "slug": "Slug",
+        "slugHint": "Auto-generated from name. Must be unique.",
+        "description": "Description",
+        "isPublic": "Public",
+        "isPublicHint": "When enabled, this collection is visible to everyone.",
+        "showSoldItems": "Show sold items",
+        "showSoldItemsHint": "Show items marked as sold in this collection.",
+        "whatsappPhone": "WhatsApp Phone",
+        "whatsappPhoneHint": "Digits only, 8–15 characters (e.g. 50612345678).",
+        "items": "Items in this collection",
+        "addItems": "Add items..."
+      },
+      "slugTaken": "This slug is already in use.",
+      "save": "Save Collection",
+      "saving": "Saving...",
+      "createSuccess": "Collection created.",
+      "updateSuccess": "Collection updated.",
+      "error": "Failed to save collection."
     }
   }
 }

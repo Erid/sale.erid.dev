@@ -97,7 +97,23 @@ Additional hardening:
 
 ---
 
-## ADR-005: Next.js 16 proxy.ts instead of middleware.ts
+## ADR-007: Admin image uploads — direct browser upload with client-side dimension probing
+
+**Date:** 2026-05-12  
+**Status:** Accepted
+
+**Context:** Item images must be uploaded to the `item-images` Supabase Storage bucket. The `item_images` table requires `width` and `height` (NOT NULL, no defaults) for masonry layout. Two options: (a) direct browser upload to Storage, (b) server-side upload via a Next.js API route.
+
+**Decision:** Direct browser upload via `supabase.storage.from("item-images").upload(...)` using the publishable key. The user's authenticated Supabase session is sufficient — Storage RLS already restricts writes to `authenticated` users. Image dimensions are probed client-side with `new Image(); img.naturalWidth / naturalHeight` after `img.decode()`.
+
+**Consequences:**
+- No Next.js function body size limit (10 MB bucket limit enforced by Storage directly).
+- Upload speed is faster (no server hop).
+- Dimension values are provided by the client browser; they match what the browser decoded, which is accurate for standard JPEG/PNG/WebP.
+- File type and size validation is done both client-side (early UX feedback) and enforced by the Storage bucket policy (allowed MIME types, 10 MB limit).
+- Storage path convention: `${itemId}/${randomUUID}.${ext}`, satisfying the bucket's folder-scoping requirement.
+
+---
 
 **Date:** 2026-05-12  
 **Status:** Accepted

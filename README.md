@@ -122,4 +122,19 @@ Should return `{ "ok": true, "hasUser": false }`.
 
 See [docs/PROGRESS.md](docs/PROGRESS.md) for the full phase checklist.
 
-Current status: **Phase 1 complete** (foundation only — no catalog UI yet).
+Current status: **Phase 4 complete** (admin section with full item/list CRUD).
+
+---
+
+## Admin Setup
+
+The admin panel is accessible at `/en/admin` (or `/es/admin`). Authentication uses Supabase Auth email + password.
+
+### Bootstrap the first admin user
+
+1. Open the [Supabase Dashboard → Authentication → Users](https://supabase.com/dashboard/project/vdodkiqzyhsjxnoiogff/auth/users).
+2. Click **Add user** → **Create new user**.
+3. Enter the email and a secure password. Click **Create user**.
+4. Navigate to `/en/admin/login` in the browser, sign in with those credentials.
+
+Only authenticated Supabase users can access the admin (ADR-003). Do not enable public sign-ups in the Supabase Auth settings.
