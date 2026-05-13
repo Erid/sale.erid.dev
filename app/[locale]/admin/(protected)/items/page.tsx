@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getAdminItems } from "@/lib/admin/queries";
 import { getCategories } from "@/lib/catalog/queries";
 import { buttonVariants } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { AdminItemsTable } from "@/components/admin/items-table";
 import { cn } from "@/lib/utils";
 
@@ -34,10 +34,19 @@ export default async function AdminItemsPage({ params, searchParams }: Props) {
         <h1 className="text-2xl font-semibold tracking-tight">
           {t("itemsPage.title")}
         </h1>
-        <Link href={`/${locale}/admin/items/new`} className={cn(buttonVariants(), "gap-1.5")}>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/${locale}/admin/items/import`}
+            className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
+          >
+            <Upload className="h-4 w-4" />
+            {t("itemsImport.title")}
+          </Link>
+          <Link href={`/${locale}/admin/items/new`} className={cn(buttonVariants(), "gap-1.5")}>
             <Plus className="h-4 w-4" />
             {t("itemsPage.new")}
           </Link>
+        </div>
       </div>
 
       <AdminItemsTable

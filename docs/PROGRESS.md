@@ -148,9 +148,24 @@ Phase 5 complete (May 2026). Bilingual content, admin taxonomy manager, category
 
 ---
 
-## Phase 6 — Backlog (deferred from Phase 5)
+## Phase 6 — Polish ✅
 
-- [ ] Better mobile UX (touch-friendly, swipe gestures)
-- [ ] Toast notifications (sonner) — already installed, expand usage
-- [ ] Bulk CSV import for items
-- [ ] Drag-and-drop intra-list item ordering
+Phase 6 complete (May 2026). Mobile UX improvements, consistent sonner coverage, bulk CSV import, and drag-and-drop list ordering.
+
+- [x] `lib/hooks/use-swipe.ts` — `useSwipe` hook for horizontal touch swipe detection (no new dependency)
+- [x] `components/catalog/item-gallery.tsx` — swipe left/right to navigate images in main view and lightbox; larger touch targets on nav buttons (44 px min on mobile) for prev/next/close/zoom
+- [x] `components/cart/cart-drawer.tsx` — drag handle bar at top of Sheet on mobile; Remove button bumped to 44 px tap target on mobile
+- [x] `components/catalog/filter-bar.tsx` — mobile filter trigger button bumped to 44 px; search clear button has min 32 px target
+- [x] `components/cart/add-to-cart-button.tsx` — `toast.success(cart.added)` on add; `toast(cart.removed)` on remove
+- [x] `components/admin/admin-shell.tsx` — `toast.success(admin.signedOut)` after sign-out
+- [x] `components/admin/items-table.tsx` — fix wrong i18n key on delete error (`common.error`)
+- [x] Translation keys: `cart.added`, `cart.removed`, `admin.signedOut` (en + es)
+- [x] `lib/admin/schemas.ts` — `csvItemSchema` + `CsvItemInput` type for CSV row validation
+- [x] `app/api/admin/items/import/route.ts` — POST endpoint; auth-checked, parses CSV via papaparse, validates per-row, auto-generates slugs with uniqueness suffix, inserts via service_role, returns `{ inserted, errors[] }`
+- [x] `components/admin/items-import.tsx` — file picker with drag-and-drop zone, download template link, results panel (inserted count + per-row error table), toast on complete
+- [x] `app/[locale]/admin/(protected)/items/import/page.tsx` — admin import page
+- [x] `app/[locale]/admin/(protected)/items/page.tsx` — "Import Items" button added next to "New Item"
+- [x] `public/admin/items-template.csv` — downloadable CSV template with all supported columns
+- [x] Translation keys: full `admin.itemsImport.*` namespace (en + es)
+- [x] `components/admin/list-editor.tsx` — items section replaced with `@dnd-kit/sortable` `SortableContext`; each item rendered as a draggable card with thumbnail, name, grip handle, and remove button; `TouchSensor` with 250 ms delay for mobile; order persisted via existing `sort_order` mapping in `onSubmit`
+- [x] `npm run build` passes with 0 TypeScript errors; no new lint errors introduced

@@ -6,10 +6,28 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
-import { Check, ChevronsUpDown, X } from "lucide-react";
+import { Check, ChevronsUpDown, X, GripVertical } from "lucide-react";
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+  arrayMove,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { createClient } from "@/lib/supabase/client";
 import { listSchema, type ListInput, slugify } from "@/lib/admin/schemas";
 import type { AdminListRow, AdminItemRow } from "@/lib/admin/queries";
+import { getImagePublicUrl } from "@/lib/catalog/image";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import {
   Form,
@@ -23,7 +41,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -48,6 +65,78 @@ interface ListEditorProps {
   locale: string;
 }
 
+// ---------------------------------------------------------------------------
+// Sortable item row inside the list editor
+// ---------------------------------------------------------------------------
+
+interface SortableItemRowProps {
+  id: string;
+  item: AdminItemRow;
+  onRemove: (id: string) => void;
+}
+
+function SortableItemRow({ id, item, onRemove }: SortableItemRowProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  const primaryImage = item.images.find((img) => img.is_primary) ?? item.images[0];
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={cn(
+        "flex items-center gap-2 rounded-lg border bg-card p-2 text-sm",
+        isDragging && "opacity-50 shadow-lg"
+      )}
+    >
+      {/* Drag handle */}
+      <button
+        type="button"
+        className="cursor-grab touch-none text-muted-foreground hover:text-foreground p-1"
+        {...attributes}
+        {...listeners}
+        aria-label="Drag to reorder"
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
+
+      {/* Thumbnail */}
+      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-md bg-muted">
+        {primaryImage ? (
+          <Image
+            src={getImagePublicUrl(primaryImage.storage_path)}
+            alt={primaryImage.alt_text ?? item.name}
+            fill
+            sizes="36px"
+            className="object-cover"
+          />
+        ) : (
+          <div className="h-full w-full" />
+        )}
+      </div>
+
+      {/* Name */}
+      <span className="flex-1 min-w-0 truncate font-medium">{item.name}</span>
+
+      {/* Remove */}
+      <button
+        type="button"
+        className="p-1 text-muted-foreground hover:text-foreground rounded"
+        onClick={() => onRemove(id)}
+        aria-label={`Remove ${item.name}`}
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
+}
+
 export function ListEditor({
   mode,
   initial,
@@ -59,6 +148,22 @@ export function ListEditor({
   const router = useRouter();
   const [itemsOpen, setItemsOpen] = useState(false);
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>(initialItemIds);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } })
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      setSelectedItemIds((prev) => {
+        const oldIndex = prev.indexOf(active.id as string);
+        const newIndex = prev.indexOf(over.id as string);
+        return arrayMove(prev, oldIndex, newIndex);
+      });
+    }
+  }
 
   const form = useForm<ListInput>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -272,25 +377,35 @@ export function ListEditor({
           <h2 className="text-base font-semibold">{t("fields.items")}</h2>
           <Separator />
           <div className="space-y-2">
-            <div className="flex flex-wrap gap-2 mb-2">
-              {selectedItemIds.map((itemId) => {
-                const item = allItems.find((i) => i.id === itemId);
-                if (!item) return null;
-                return (
-                  <Badge key={itemId} variant="secondary" className="gap-1">
-                    {item.name}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSelectedItemIds((prev) => prev.filter((id) => id !== itemId))
-                      }
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                );
-              })}
-            </div>
+            {selectedItemIds.length > 0 && (
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={selectedItemIds}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <div className="space-y-1">
+                    {selectedItemIds.map((itemId) => {
+                      const item = allItems.find((i) => i.id === itemId);
+                      if (!item) return null;
+                      return (
+                        <SortableItemRow
+                          key={itemId}
+                          id={itemId}
+                          item={item}
+                          onRemove={(id) =>
+                            setSelectedItemIds((prev) => prev.filter((x) => x !== id))
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                </SortableContext>
+              </DndContext>
+            )}
             <Popover open={itemsOpen} onOpenChange={setItemsOpen}>
               <PopoverTrigger
                 render={

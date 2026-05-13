@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ShoppingCart, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -39,10 +40,14 @@ export function AddToCartButton({
   function handleClick() {
     if (inCart) {
       remove(itemId);
+      toast(tc("removed"));
       return;
     }
     const result = add(itemId, listSlug);
-    if (result.ok) return;
+    if (result.ok) {
+      toast.success(tc("added"));
+      return;
+    }
     if (result.reason === "different-list") {
       setShowConfirm(true);
     }
@@ -51,6 +56,7 @@ export function AddToCartButton({
   function handleClearAndAdd() {
     clear();
     add(itemId, listSlug);
+    toast.success(tc("added"));
     setShowConfirm(false);
   }
 

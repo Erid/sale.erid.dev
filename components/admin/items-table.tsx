@@ -111,7 +111,7 @@ export function AdminItemsTable({
     // Delete item (cascades item_images, item_tags, list_items)
     const { error } = await supabase.from("items").delete().eq("id", deleteTarget.id);
     if (error) {
-      toast.error(t("itemsPage.table.actions"));
+      toast.error(t("common.error"));
     } else {
       toast.success(t("itemsPage.deleted"));
       router.refresh();

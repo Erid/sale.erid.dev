@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link, useRouter, usePathname } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { toast } from "sonner";
 import { LayoutDashboard, Package, List, Tag, FolderOpen, LogOut, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,7 @@ export function AdminShell({ children }: AdminShellProps) {
   const handleSignOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
+    toast.success(tAdmin("signedOut"));
     router.replace("/admin/login");
   };
 

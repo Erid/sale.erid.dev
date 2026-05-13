@@ -120,7 +120,9 @@
     "requestSent": "WhatsApp opened — complete your request there.",
     "noAvailableItems": "All items in your cart are unavailable. Please remove them and try again.",
     "soldSuffix": "(sold)",
-    "requestedSuffix": "(requested)"
+    "requestedSuffix": "(requested)",
+    "added": "Added to cart.",
+    "removed": "Removed from cart."
   },
   "whatsapp": {
     "greeting": "Hi! I'm interested in the following items from your garage sale:",
@@ -141,6 +143,7 @@
       "error": "Invalid email or password."
     },
     "signOut": "Sign Out",
+    "signedOut": "Signed out.",
     "stats": {
       "totalItems": "Total Items",
       "available": "Available",
@@ -223,6 +226,23 @@
       "createSuccess": "Item created.",
       "updateSuccess": "Item updated.",
       "error": "Failed to save item."
+    },
+    "itemsImport": {
+      "title": "Import Items",
+      "description": "Upload a CSV file to bulk-create items. Download the template to see the expected format.",
+      "downloadTemplate": "Download template CSV",
+      "selectFile": "Select CSV file",
+      "noFile": "No file selected",
+      "upload": "Import",
+      "uploading": "Importing...",
+      "results": "Import Results",
+      "inserted": "{count, plural, one {# item imported} other {# items imported}}.",
+      "errorsFound": "{count, plural, one {# row had an error} other {# rows had errors}}:",
+      "rowLabel": "Row {row}",
+      "noErrors": "All rows imported successfully.",
+      "success": "Import complete.",
+      "failed": "Import failed.",
+      "invalidFile": "Please select a CSV file."
     },
     "imageUploader": {
       "drop": "Drop images here or click to upload",

@@ -120,7 +120,9 @@
     "requestSent": "WhatsApp abierto — completa tu solicitud allí.",
     "noAvailableItems": "Todos los artículos en tu carrito no están disponibles. Elimínalos e intenta de nuevo.",
     "soldSuffix": "(vendido)",
-    "requestedSuffix": "(reservado)"
+    "requestedSuffix": "(reservado)",
+    "added": "Agregado al carrito.",
+    "removed": "Eliminado del carrito."
   },
   "whatsapp": {
     "greeting": "¡Hola! Me interesan los siguientes artículos de tu venta de garaje:",
@@ -141,6 +143,7 @@
       "error": "Correo o contraseña incorrectos."
     },
     "signOut": "Cerrar sesión",
+    "signedOut": "Sesión cerrada.",
     "stats": {
       "totalItems": "Total de artículos",
       "available": "Disponibles",
@@ -223,6 +226,23 @@
       "createSuccess": "Artículo creado.",
       "updateSuccess": "Artículo actualizado.",
       "error": "Error al guardar el artículo."
+    },
+    "itemsImport": {
+      "title": "Importar artículos",
+      "description": "Sube un archivo CSV para crear artículos en lote. Descarga la plantilla para ver el formato esperado.",
+      "downloadTemplate": "Descargar plantilla CSV",
+      "selectFile": "Seleccionar archivo CSV",
+      "noFile": "Ningún archivo seleccionado",
+      "upload": "Importar",
+      "uploading": "Importando...",
+      "results": "Resultados de la importación",
+      "inserted": "{count, plural, one {# artículo importado} other {# artículos importados}}.",
+      "errorsFound": "{count, plural, one {# fila tuvo un error} other {# filas tuvieron errores}}:",
+      "rowLabel": "Fila {row}",
+      "noErrors": "Todas las filas se importaron correctamente.",
+      "success": "Importación completa.",
+      "failed": "Error en la importación.",
+      "invalidFile": "Por favor selecciona un archivo CSV."
     },
     "imageUploader": {
       "drop": "Arrastra imágenes aquí o haz clic para subir",

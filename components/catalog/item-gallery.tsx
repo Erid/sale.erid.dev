@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { getImagePublicUrl } from "@/lib/catalog/image";
-import { Button } from "@/components/ui/button";
+import { useSwipe } from "@/lib/hooks/use-swipe";
 import type { ItemImage } from "@/lib/catalog/types";
 
 interface ItemGalleryProps {
@@ -28,6 +28,9 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
   const next = useCallback(() => {
     setActiveIndex((i) => (i === images.length - 1 ? 0 : i + 1));
   }, [images.length]);
+
+  const swipeHandlers = useSwipe({ onSwipeLeft: next, onSwipeRight: prev });
+  const lightboxSwipeHandlers = useSwipe({ onSwipeLeft: next, onSwipeRight: prev });
 
   // Keyboard navigation
   useEffect(() => {
@@ -56,6 +59,7 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
         <div
           className="relative overflow-hidden rounded-xl bg-muted cursor-zoom-in"
           onClick={() => setLightboxOpen(true)}
+          {...swipeHandlers}
         >
           <Image
             src={getImagePublicUrl(activeImage.storage_path)}
@@ -72,25 +76,25 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
                   e.stopPropagation();
                   prev();
                 }}
-                className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-1.5 text-white hover:bg-black/60 transition-colors"
+                className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-2.5 sm:p-1.5 text-white hover:bg-black/60 transition-colors min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center"
                 aria-label={t("prev")}
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
               </button>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   next();
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-1.5 text-white hover:bg-black/60 transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-2.5 sm:p-1.5 text-white hover:bg-black/60 transition-colors min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center"
                 aria-label={t("next")}
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-5 w-5 sm:h-4 sm:w-4" />
               </button>
             </>
           )}
-          <div className="absolute top-2 right-2 rounded-full bg-black/30 p-1.5 text-white">
-            <ZoomIn className="h-3.5 w-3.5" />
+          <div className="absolute top-2 right-2 rounded-full bg-black/30 p-2.5 sm:p-1.5 text-white min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center">
+            <ZoomIn className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
           </div>
           {images.length > 1 && (
             <div className="absolute bottom-2 right-2 rounded-full bg-black/40 px-2 py-0.5 text-xs text-white">
@@ -131,10 +135,11 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
           onClick={() => setLightboxOpen(false)}
+          {...lightboxSwipeHandlers}
         >
           <button
             onClick={() => setLightboxOpen(false)}
-            className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors"
+            className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors min-h-11 min-w-11 flex items-center justify-center"
             aria-label={t("close")}
           >
             <X className="h-5 w-5" />
@@ -147,7 +152,7 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
                   e.stopPropagation();
                   prev();
                 }}
-                className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 transition-colors"
+                className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 transition-colors min-h-11 min-w-11 flex items-center justify-center"
                 aria-label={t("prev")}
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -157,7 +162,7 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
                   e.stopPropagation();
                   next();
                 }}
-                className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 transition-colors min-h-11 min-w-11 flex items-center justify-center"
                 aria-label={t("next")}
               >
                 <ChevronRight className="h-5 w-5" />

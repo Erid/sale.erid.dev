@@ -101,3 +101,36 @@ export const taxonomySchema = z.object({
 });
 
 export type TaxonomyInput = z.infer<typeof taxonomySchema>;
+
+// ---------------------------------------------------------------------------
+// CSV import (items only — no taxonomy, lists, or images)
+// ---------------------------------------------------------------------------
+
+export const csvItemSchema = z.object({
+  name: z.string().min(1, "Name is required.").max(200),
+  slug: z.string().max(200).optional(),
+  description: z.string().optional(),
+  price: z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? 0 : Number(v)),
+    z.number().min(0, "Price must be 0 or more.")
+  ),
+  currency: z.enum(["USD", "CRC"]).default("USD"),
+  quantity: z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? 1 : Number(v)),
+    z.number().int().min(0, "Quantity must be 0 or more.")
+  ),
+  condition: z
+    .enum(["new", "like_new", "excellent", "good", "fair", "needs_repair"])
+    .default("good"),
+  availability_status: z.enum(["available", "requested", "sold"]).default("available"),
+  payment_status: z.enum(["unpaid", "paid"]).default("unpaid"),
+  fulfillment_status: z.enum(["pending_pickup", "delivered"]).default("pending_pickup"),
+  location_area: z.string().optional(),
+  comparison_url: z
+    .string()
+    .url("Enter a valid URL.")
+    .optional()
+    .or(z.literal("")),
+});
+
+export type CsvItemInput = z.infer<typeof csvItemSchema>;

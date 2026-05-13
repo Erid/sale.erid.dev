@@ -164,6 +164,8 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent side="right" className="flex flex-col w-full sm:max-w-md">
+          {/* Drag handle — visual affordance on mobile */}
+          <div className="mx-auto mt-1 mb-2 h-1 w-10 rounded-full bg-muted-foreground/20 sm:hidden" />
           <SheetHeader className="border-b pb-3">
             <SheetTitle className="flex items-center gap-2">
               <ShoppingCart className="size-4" />
@@ -241,11 +243,12 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                       {/* Remove */}
                       <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="icon"
+                        className="h-11 w-11 sm:h-8 sm:w-8 shrink-0"
                         onClick={() => remove(entry.itemId)}
                         aria-label="Remove"
                       >
-                        <Trash2 className="size-3.5 text-muted-foreground" />
+                        <Trash2 className="size-4 text-muted-foreground" />
                       </Button>
                     </li>
                   );
