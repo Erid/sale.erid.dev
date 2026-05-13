@@ -18,12 +18,14 @@ export type Currency = "USD" | "CRC";
 export interface Category {
   id: string;
   name: string;
+  name_en: string;
   slug: string;
 }
 
 export interface Tag {
   id: string;
   name: string;
+  name_en: string;
   slug: string;
 }
 
@@ -41,8 +43,10 @@ export interface ItemImage {
 export interface Item {
   id: string;
   name: string;
+  name_en: string | null;
   slug: string;
   description: string | null;
+  description_en: string | null;
   price: number;
   currency: Currency;
   quantity: number;

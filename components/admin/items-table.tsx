@@ -139,7 +139,11 @@ export function AdminItemsTable({
           onValueChange={(v) => updateSearch({ category: (v === "all" || !v) ? "" : (v as string), page: "1" })}
         >
           <SelectTrigger className="w-48">
-            <SelectValue />
+            <SelectValue placeholder={t("itemsPage.allCategories")}>
+              {currentCategory === "" || !currentCategory
+                ? t("itemsPage.allCategories")
+                : (categories.find((c) => c.id === currentCategory)?.name ?? t("itemsPage.allCategories"))}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("itemsPage.allCategories")}</SelectItem>

@@ -74,8 +74,10 @@ export function ItemForm({ mode, initial, categories, tags, lists, locale }: Ite
     resolver: zodResolver(itemSchema) as any,
     defaultValues: {
       name: initial?.name ?? "",
+      name_en: initial?.name_en ?? "",
       slug: initial?.slug ?? "",
       description: initial?.description ?? "",
+      description_en: initial?.description_en ?? "",
       price: initial?.price ?? 0,
       currency: initial?.currency ?? "USD",
       quantity: initial?.quantity ?? 1,
@@ -104,8 +106,10 @@ export function ItemForm({ mode, initial, categories, tags, lists, locale }: Ite
 
     const itemData = {
       name: values.name,
+      name_en: values.name_en || null,
       slug: values.slug,
       description: values.description || null,
+      description_en: values.description_en || null,
       price: values.price,
       currency: values.currency,
       quantity: values.quantity,
@@ -232,6 +236,34 @@ export function ItemForm({ mode, initial, categories, tags, lists, locale }: Ite
           />
           <FormField
             control={form.control}
+            name="name_en"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("fields.nameEn")}</FormLabel>
+                <FormControl>
+                  <Input {...field} value={field.value ?? ""} />
+                </FormControl>
+                <FormDescription>{t("fields.nameEnHint")}</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="description_en"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("fields.descriptionEn")}</FormLabel>
+                <FormControl>
+                  <Textarea rows={4} {...field} value={field.value ?? ""} />
+                </FormControl>
+                <FormDescription>{t("fields.descriptionEnHint")}</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
             name="category_id"
             render={({ field }) => (
               <FormItem>
@@ -242,7 +274,11 @@ export function ItemForm({ mode, initial, categories, tags, lists, locale }: Ite
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue placeholder={t("fields.noCategory")}>
+                        {field.value === null || field.value === undefined
+                          ? t("fields.noCategory")
+                          : (categories.find((c) => c.id === field.value)?.name ?? t("fields.noCategory"))}
+                      </SelectValue>
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>

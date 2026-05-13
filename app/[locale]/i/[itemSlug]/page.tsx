@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { getItemBySlug } from "@/lib/catalog/queries";
 import { getImagePublicUrl } from "@/lib/catalog/image";
+import { pickLocalized, pickDescription } from "@/lib/i18n/localized";
 import { ItemGallery } from "@/components/catalog/item-gallery";
 import { RelatedItems } from "@/components/catalog/related-items";
 import { ConditionBadge } from "@/components/catalog/condition-badge";
@@ -10,7 +11,6 @@ import { Price } from "@/components/catalog/price";
 import { ItemActions } from "@/components/catalog/item-actions";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, MapPin, Tag } from "lucide-react";
-import Link from "next/link";
 import type { Metadata } from "next";
 
 type Props = {
@@ -22,24 +22,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = await getItemBySlug(itemSlug);
   if (!item) return {};
 
+  const appLocale = locale as "en" | "es";
+  const title = pickLocalized(item, appLocale);
+  const description = pickDescription(item, appLocale);
   const primaryImage = item.images.find((img) => img.is_primary) ?? item.images[0];
   const ogImage = primaryImage
     ? getImagePublicUrl(primaryImage.storage_path)
     : undefined;
 
   return {
-    title: item.name,
-    description: item.description ?? undefined,
+    title,
+    description: description ?? undefined,
     openGraph: {
-      title: item.name,
-      description: item.description ?? undefined,
+      title,
+      description: description ?? undefined,
       type: "website",
       images: ogImage ? [{ url: ogImage, width: primaryImage!.width, height: primaryImage!.height }] : [],
     },
     twitter: {
       card: "summary_large_image",
-      title: item.name,
-      description: item.description ?? undefined,
+      title,
+      description: description ?? undefined,
       images: ogImage ? [ogImage] : [],
     },
   };
@@ -56,6 +59,9 @@ export default async function ItemPage({ params }: Props) {
 
   if (!item) notFound();
 
+  const appLocale = locale as "en" | "es";
+  const displayName = pickLocalized(item, appLocale);
+  const displayDescription = pickDescription(item, appLocale);
   const isSold = item.availability_status === "sold";
 
   return (
@@ -63,7 +69,7 @@ export default async function ItemPage({ params }: Props) {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
         {/* Gallery */}
         <div>
-          <ItemGallery images={item.images} itemName={item.name} />
+          <ItemGallery images={item.images} itemName={displayName} />
         </div>
 
         {/* Details */}
@@ -76,7 +82,7 @@ export default async function ItemPage({ params }: Props) {
                 <ItemStatusBadge status={item.availability_status} />
               )}
             </div>
-            <h1 className="text-2xl font-bold leading-tight">{item.name}</h1>
+            <h1 className="text-2xl font-bold leading-tight">{displayName}</h1>
             <Price
               amount={item.price}
               currency={item.currency}
@@ -85,9 +91,9 @@ export default async function ItemPage({ params }: Props) {
           </div>
 
           {/* Description */}
-          {item.description ? (
+          {displayDescription ? (
             <p className="text-muted-foreground leading-relaxed">
-              {item.description}
+              {displayDescription}
             </p>
           ) : (
             <p className="text-muted-foreground text-sm italic">
@@ -106,7 +112,7 @@ export default async function ItemPage({ params }: Props) {
             {item.category && (
               <div>
                 <p className="text-muted-foreground">{t("category")}</p>
-                <p className="font-medium">{item.category.name}</p>
+                <p className="font-medium">{pickLocalized(item.category, appLocale)}</p>
               </div>
             )}
             {item.location_area && (
@@ -128,7 +134,7 @@ export default async function ItemPage({ params }: Props) {
                 {item.tags.map((tag) => (
                   <Badge key={tag.id} variant="secondary" className="text-xs">
                     <Tag className="mr-1 h-3 w-3" />
-                    {tag.name}
+                    {pickLocalized(tag, appLocale)}
                   </Badge>
                 ))}
               </div>

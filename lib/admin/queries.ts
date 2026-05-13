@@ -129,7 +129,7 @@ export async function getAdminItems(opts: {
       .order("sort_order"),
     supabase2
       .from("item_tags")
-      .select("item_id, tags(id, name, slug)")
+      .select("item_id, tags(id, name, name_en, slug)")
       .in("item_id", itemIds),
     supabase2
       .from("list_items")
@@ -167,7 +167,7 @@ export async function getAdminItems(opts: {
     const supabase3 = await createClient();
     const { data: cats } = await supabase3
       .from("categories")
-      .select("id, name, slug")
+      .select("id, name, name_en, slug")
       .in("id", categoryIds);
     for (const c of cats ?? []) categoriesById.set(c.id, c as Category);
   }
@@ -203,7 +203,7 @@ export async function getAdminItem(id: string): Promise<AdminItemRow | null> {
       .order("sort_order"),
     supabase2
       .from("item_tags")
-      .select("tags(id, name, slug)")
+      .select("tags(id, name, name_en, slug)")
       .eq("item_id", id),
     supabase2
       .from("list_items")
@@ -212,7 +212,7 @@ export async function getAdminItem(id: string): Promise<AdminItemRow | null> {
     item.category_id
       ? supabase2
           .from("categories")
-          .select("id, name, slug")
+          .select("id, name, name_en, slug")
           .eq("id", item.category_id)
           .single()
       : Promise.resolve({ data: null }),
@@ -317,6 +317,102 @@ export async function isListSlugTaken(
 ): Promise<boolean> {
   const supabase = await createClient();
   let query = supabase.from("lists").select("id").eq("slug", slug);
+  if (excludeId) query = query.neq("id", excludeId);
+  const { data } = await query.limit(1);
+  return (data?.length ?? 0) > 0;
+}
+
+// ---------------------------------------------------------------------------
+// Categories
+// ---------------------------------------------------------------------------
+
+export interface AdminCategoryRow {
+  id: string;
+  name: string;
+  name_en: string;
+  slug: string;
+  created_at: string;
+  item_count: number;
+}
+
+export async function getAdminCategories(): Promise<AdminCategoryRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, name, name_en, slug, created_at")
+    .order("name");
+  if (error) throw error;
+  if (!data || data.length === 0) return [];
+
+  const supabase2 = await createClient();
+  const counts = await Promise.all(
+    data.map(async (cat) => {
+      const { count } = await supabase2
+        .from("items")
+        .select("*", { count: "exact", head: true })
+        .eq("category_id", cat.id);
+      return { id: cat.id, count: count ?? 0 };
+    })
+  );
+  const countById = new Map(counts.map((c) => [c.id, c.count]));
+
+  return data.map((cat) => ({ ...cat, item_count: countById.get(cat.id) ?? 0 }));
+}
+
+export async function isCategorySlugTaken(
+  slug: string,
+  excludeId?: string
+): Promise<boolean> {
+  const supabase = await createClient();
+  let query = supabase.from("categories").select("id").eq("slug", slug);
+  if (excludeId) query = query.neq("id", excludeId);
+  const { data } = await query.limit(1);
+  return (data?.length ?? 0) > 0;
+}
+
+// ---------------------------------------------------------------------------
+// Tags
+// ---------------------------------------------------------------------------
+
+export interface AdminTagRow {
+  id: string;
+  name: string;
+  name_en: string;
+  slug: string;
+  created_at: string;
+  item_count: number;
+}
+
+export async function getAdminTags(): Promise<AdminTagRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tags")
+    .select("id, name, name_en, slug, created_at")
+    .order("name");
+  if (error) throw error;
+  if (!data || data.length === 0) return [];
+
+  const supabase2 = await createClient();
+  const counts = await Promise.all(
+    data.map(async (tag) => {
+      const { count } = await supabase2
+        .from("item_tags")
+        .select("*", { count: "exact", head: true })
+        .eq("tag_id", tag.id);
+      return { id: tag.id, count: count ?? 0 };
+    })
+  );
+  const countById = new Map(counts.map((c) => [c.id, c.count]));
+
+  return data.map((tag) => ({ ...tag, item_count: countById.get(tag.id) ?? 0 }));
+}
+
+export async function isTagSlugTaken(
+  slug: string,
+  excludeId?: string
+): Promise<boolean> {
+  const supabase = await createClient();
+  let query = supabase.from("tags").select("id").eq("slug", slug);
   if (excludeId) query = query.neq("id", excludeId);
   const { data } = await query.limit(1);
   return (data?.length ?? 0) > 0;

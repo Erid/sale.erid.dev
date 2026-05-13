@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import { SlidersHorizontal, X, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,8 +26,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { cn } from "@/lib/utils";
-import { countActiveFilters, hasActiveFilters } from "@/lib/catalog/filters";
+import { countActiveFilters } from "@/lib/catalog/filters";
+import { pickLocalized } from "@/lib/i18n/localized";
 import type { Category, Tag, FilterState, Condition } from "@/lib/catalog/types";
 
 const CONDITIONS: Condition[] = [
@@ -67,6 +67,7 @@ function FilterControls({
 }: FilterBarProps) {
   const t = useTranslations("catalog");
   const tItem = useTranslations("item.condition");
+  const locale = useLocale() as "en" | "es";
   const [searchInput, setSearchInput] = useState(filters.q);
   const debouncedSearch = useDebounce(searchInput, 250);
   const isFirstRender = useRef(true);
@@ -123,7 +124,7 @@ function FilterControls({
           <SelectItem value="_all">{t("allCategories")}</SelectItem>
           {categories.map((c) => (
             <SelectItem key={c.id} value={c.slug}>
-              {c.name}
+              {pickLocalized(c, locale)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -157,7 +158,10 @@ function FilterControls({
               {filters.tags.length > 0 ? (
                 <span className="truncate">
                   {filters.tags
-                    .map((slug) => tags.find((t) => t.slug === slug)?.name)
+                    .map((slug) => {
+                      const tag = tags.find((t) => t.slug === slug);
+                      return tag ? pickLocalized(tag, locale) : slug;
+                    })
                     .filter(Boolean)
                     .join(", ")}
                 </span>
@@ -178,7 +182,7 @@ function FilterControls({
                   onChange({ tags: next });
                 }}
               >
-                {tag.name}
+                {pickLocalized(tag, locale)}
               </DropdownMenuCheckboxItem>
             ))}
           </DropdownMenuContent>

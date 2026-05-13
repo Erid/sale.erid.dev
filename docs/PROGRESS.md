@@ -21,7 +21,7 @@
 - [x] Write `README.md`, `.env.local.example`, `.gitignore`
 - [x] Verify `npm run build` succeeds
 - [x] **ACTION NEEDED:** Fill in `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_WHATSAPP_PHONE` in `.env.local`  
-      Get service role key from: https://supabase.com/dashboard/project/vdodkiqzyhsjxnoiogff/settings/api-keys
+       Get service role key from: https://supabase.com/dashboard/project/vdodkiqzyhsjxnoiogff/settings/api-keys
 
 ---
 
@@ -116,15 +116,41 @@ Phase 4 complete (May 2026). Full admin section with auth, item/list CRUD, image
 
 ---
 
-## Phase 5 — Polish
+## Phase 5 — Polish ✅
+
+Phase 5 complete (May 2026). Bilingual content, admin taxonomy manager, category dropdown bug fix, and targeted UX polish.
+
+- [x] Database migration: `name_en`/`description_en` sidecar columns on `items` (optional); `name_en` NOT NULL on `categories` and `tags` with backfill (`0008_bilingual_content.sql`)
+- [x] Database migration: `search_items` RPC updated to cover all four text columns using `'simple'` tsvector config for bilingual FTS (`0009_search_items_bilingual.sql`)
+- [x] `lib/catalog/types.ts` — `name_en`/`description_en` added to `Item`; `name_en` added to `Category` and `Tag`
+- [x] `lib/i18n/localized.ts` — `pickLocalized` and `pickDescription` helpers for locale-aware display
+- [x] `lib/catalog/queries.ts` — all category/tag `select` calls include `name_en`
+- [x] `lib/admin/queries.ts` — category/tag selects include `name_en`; added `getAdminCategories`, `getAdminTags`, `isCategorySlugTaken`, `isTagSlugTaken` with item-count aggregation
+- [x] `lib/admin/schemas.ts` — `itemSchema` extended with `name_en`/`description_en`; new `taxonomySchema` for categories and tags
+- [x] `components/catalog/item-card.tsx` — uses `pickLocalized` for title and alt text
+- [x] `app/[locale]/i/[itemSlug]/page.tsx` — uses `pickLocalized`/`pickDescription` for heading, description, tags, category; `generateMetadata` uses localized title/description
+- [x] `app/[locale]/l/[listSlug]/page.tsx` — Twitter card added to `generateMetadata`
+- [x] `components/catalog/filter-bar.tsx` — category and tag option labels use `pickLocalized`
+- [x] `components/admin/item-form.tsx` — "Name (English)" and "Description (English)" optional fields added under basics section; persisted to DB
+- [x] Fix category dropdown bug: `SelectValue` in `items-table.tsx` and `item-form.tsx` now renders the category name, not its UUID
+- [x] `components/admin/categories-manager.tsx` — full CRUD with inline create/edit dialog, item-count display, delete confirmation
+- [x] `components/admin/tags-manager.tsx` — full CRUD with inline create/edit dialog, item-count display, delete confirmation
+- [x] `app/[locale]/admin/(protected)/categories/page.tsx` — categories admin page
+- [x] `app/[locale]/admin/(protected)/tags/page.tsx` — tags admin page
+- [x] `components/admin/admin-shell.tsx` — "Categories" and "Tags" nav entries added
+- [x] `app/[locale]/loading.tsx` — masonry skeleton for catalog routes
+- [x] `app/[locale]/error.tsx` — user-friendly error page with "Try again" button
+- [x] `app/[locale]/admin/(protected)/error.tsx` — admin error page with "Try again" button
+- [x] Translation keys extended: `admin.nav.categories/tags`, `admin.itemForm.fields.nameEn/descriptionEn`, `admin.categoriesPage.*`, `admin.tagsPage.*`, `errors.*` (en + es)
+- [x] `npm run build` passes with 0 TypeScript errors; `npm run lint` shows only pre-existing warnings/errors
+- [x] `get_advisors` — no new security or performance findings from the new migrations
+- [x] `docs/DECISIONS.md` — ADR-008: bilingual sidecar columns + `'simple'` tsvector
+
+---
+
+## Phase 6 — Backlog (deferred from Phase 5)
 
 - [ ] Better mobile UX (touch-friendly, swipe gestures)
-- [ ] Loading skeletons and empty states
-- [ ] Toast notifications (sonner)
-- [ ] Error boundaries and user-friendly error pages
-- [ ] Open Graph / Twitter Card metadata for shared URLs
-- [ ] Seed real items (CSV import or manual)
-- [ ] Deployment config (Vercel, env vars, domain)
-- [ ] Bulk CSV import (nice-to-have)
-- [ ] Duplicate item action (nice-to-have)
-- [ ] Drag-and-drop item ordering in lists (nice-to-have)
+- [ ] Toast notifications (sonner) — already installed, expand usage
+- [ ] Bulk CSV import for items
+- [ ] Drag-and-drop intra-list item ordering

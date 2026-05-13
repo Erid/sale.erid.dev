@@ -8,7 +8,6 @@ import {
 } from "@/lib/catalog/queries";
 import { parseFilters } from "@/lib/catalog/filters";
 import { CatalogShell } from "@/components/catalog/catalog-shell";
-import { getImagePublicUrl } from "@/lib/catalog/image";
 import type { Metadata } from "next";
 
 type Props = {
@@ -30,6 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: list.name,
       description: list.description ?? undefined,
       type: "website",
+    },
+    twitter: {
+      card: "summary",
+      title: list.name,
+      description: list.description ?? undefined,
     },
   };
 }

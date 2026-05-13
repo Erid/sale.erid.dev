@@ -32,11 +32,13 @@ export type LoginInput = z.infer<typeof loginSchema>;
 
 export const itemSchema = z.object({
   name: z.string().min(1, "Name is required.").max(200),
+  name_en: z.string().max(200).nullable().optional(),
   slug: z
     .string()
     .min(1, "Slug is required.")
     .regex(/^[a-z0-9-]+$/, "Slug may only contain lowercase letters, numbers, and hyphens."),
   description: z.string().nullable().optional(),
+  description_en: z.string().nullable().optional(),
   price: z.preprocess(
     (v) => (v === "" || v === null ? 0 : Number(v)),
     z.number().min(0, "Price must be 0 or more.")
@@ -84,3 +86,18 @@ export const listSchema = z.object({
 });
 
 export type ListInput = z.infer<typeof listSchema>;
+
+// ---------------------------------------------------------------------------
+// Taxonomy (categories and tags)
+// ---------------------------------------------------------------------------
+
+export const taxonomySchema = z.object({
+  name: z.string().min(1, "Spanish name is required.").max(200),
+  name_en: z.string().min(1, "English name is required.").max(200),
+  slug: z
+    .string()
+    .min(1, "Slug is required.")
+    .regex(/^[a-z0-9-]+$/, "Slug may only contain lowercase letters, numbers, and hyphens."),
+});
+
+export type TaxonomyInput = z.infer<typeof taxonomySchema>;

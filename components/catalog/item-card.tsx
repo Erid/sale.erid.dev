@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 import { getImagePublicUrl } from "@/lib/catalog/image";
+import { pickLocalized } from "@/lib/i18n/localized";
 import { Price } from "./price";
 import { ConditionBadge } from "./condition-badge";
 import { ItemStatusBadge } from "./item-status-badge";
@@ -19,6 +20,7 @@ interface ItemCardProps {
 
 export function ItemCard({ item, className, style }: ItemCardProps) {
   const locale = useLocale();
+  const displayName = pickLocalized(item, locale as "en" | "es");
   const primaryImage =
     item.images.find((img) => img.is_primary) ?? item.images[0];
 
@@ -41,7 +43,7 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
           {primaryImage ? (
             <Image
               src={getImagePublicUrl(primaryImage.storage_path)}
-              alt={primaryImage.alt_text ?? item.name}
+              alt={primaryImage.alt_text ?? displayName}
               width={primaryImage.width}
               height={primaryImage.height}
               className={cn(
@@ -67,7 +69,7 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
         {/* Info */}
         <div className="p-3 space-y-1.5">
           <h3 className="font-medium text-sm leading-tight line-clamp-2 text-foreground">
-            {item.name}
+            {displayName}
           </h3>
           <div className="flex items-center justify-between gap-2">
             <Price

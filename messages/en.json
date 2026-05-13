@@ -155,7 +155,9 @@
     "nav": {
       "dashboard": "Dashboard",
       "items": "Items",
-      "lists": "Lists"
+      "lists": "Lists",
+      "categories": "Categories",
+      "tags": "Tags"
     },
     "itemsPage": {
       "title": "Items",
@@ -194,6 +196,10 @@
         "slug": "Slug",
         "slugHint": "Auto-generated from name. Must be unique.",
         "description": "Description",
+        "nameEn": "Name (English)",
+        "nameEnHint": "Optional English name shown when browsing in English.",
+        "descriptionEn": "Description (English)",
+        "descriptionEnHint": "Optional English description shown when browsing in English.",
         "category": "Category",
         "noCategory": "No category",
         "price": "Price",
@@ -270,6 +276,77 @@
       "createSuccess": "Collection created.",
       "updateSuccess": "Collection updated.",
       "error": "Failed to save collection."
+    },
+    "categoriesPage": {
+      "title": "Categories",
+      "new": "New Category",
+      "createTitle": "New Category",
+      "editTitle": "Edit Category",
+      "empty": "No categories yet. Create your first category.",
+      "deleteTitle": "Delete category",
+      "deleteConfirm": "Delete \"{name}\"? This cannot be undone.",
+      "deleteInUseWarning": "This category is used by {count} {count, plural, one {item} other {items}}. Deleting it will unset the category on those items.",
+      "deleted": "Category deleted.",
+      "deleteError": "Failed to delete category.",
+      "slugTaken": "This slug is already in use.",
+      "createSuccess": "Category created.",
+      "updateSuccess": "Category updated.",
+      "error": "Failed to save category.",
+      "save": "Save Category",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "fields": {
+        "name": "Name (Spanish)",
+        "nameEn": "Name (English)",
+        "slug": "Slug",
+        "slugHint": "URL-friendly identifier. Must be unique."
+      },
+      "table": {
+        "name": "Spanish Name",
+        "nameEn": "English Name",
+        "slug": "Slug",
+        "items": "Items"
+      }
+    },
+    "tagsPage": {
+      "title": "Tags",
+      "new": "New Tag",
+      "createTitle": "New Tag",
+      "editTitle": "Edit Tag",
+      "empty": "No tags yet. Create your first tag.",
+      "deleteTitle": "Delete tag",
+      "deleteConfirm": "Delete \"{name}\"? This cannot be undone.",
+      "deleteInUseWarning": "This tag is used by {count} {count, plural, one {item} other {items}}. Deleting it will remove the tag from those items.",
+      "deleted": "Tag deleted.",
+      "deleteError": "Failed to delete tag.",
+      "slugTaken": "This slug is already in use.",
+      "createSuccess": "Tag created.",
+      "updateSuccess": "Tag updated.",
+      "error": "Failed to save tag.",
+      "save": "Save Tag",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "fields": {
+        "name": "Name (Spanish)",
+        "nameEn": "Name (English)",
+        "slug": "Slug",
+        "slugHint": "URL-friendly identifier. Must be unique."
+      },
+      "table": {
+        "name": "Spanish Name",
+        "nameEn": "English Name",
+        "slug": "Slug",
+        "items": "Items"
+      }
     }
+  },
+  "errors": {
+    "somethingWentWrong": "Something went wrong",
+    "tryAgain": "Try again",
+    "tryAgainHint": "An unexpected error occurred. Please try again."
   }
 }

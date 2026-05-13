@@ -20,7 +20,7 @@ export async function getCategories(): Promise<Category[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("categories")
-    .select("id, name, slug")
+    .select("id, name, name_en, slug")
     .order("name");
   if (error) throw error;
   return data ?? [];
@@ -30,7 +30,7 @@ export async function getTags(): Promise<Tag[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("tags")
-    .select("id, name, slug")
+    .select("id, name, name_en, slug")
     .order("name");
   if (error) throw error;
   return data ?? [];
@@ -194,7 +194,7 @@ export async function searchItems(opts: {
       .order("sort_order"),
     supabase2
       .from("item_tags")
-      .select("item_id, tags(id, name, slug)")
+      .select("item_id, tags(id, name, name_en, slug)")
       .in("item_id", itemIds),
   ]);
 
@@ -223,7 +223,7 @@ export async function searchItems(opts: {
     const supabase3 = await createClient();
     const { data: cats } = await supabase3
       .from("categories")
-      .select("id, name, slug")
+      .select("id, name, name_en, slug")
       .in("id", categoryIds);
     for (const c of cats ?? []) categoriesById.set(c.id, c as Category);
   }
@@ -270,12 +270,12 @@ export async function getItemBySlug(
       .order("sort_order"),
     supabase2
       .from("item_tags")
-      .select("tags(id, name, slug)")
+      .select("tags(id, name, name_en, slug)")
       .eq("item_id", item.id),
     item.category_id
       ? supabase2
           .from("categories")
-          .select("id, name, slug")
+          .select("id, name, name_en, slug")
           .eq("id", item.category_id)
           .single()
       : Promise.resolve({ data: null }),
@@ -357,7 +357,7 @@ export async function getRelatedItems(
       .order("sort_order"),
     supabase2
       .from("item_tags")
-      .select("item_id, tags(id, name, slug)")
+      .select("item_id, tags(id, name, name_en, slug)")
       .in("item_id", candidateIds),
   ]);
 

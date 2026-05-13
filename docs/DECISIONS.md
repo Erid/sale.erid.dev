@@ -125,3 +125,29 @@ Additional hardening:
 **Consequences:**
 - `middleware.ts` is no longer the correct filename for Next.js 16.
 - The `config.matcher` is set to exclude static assets and API routes.
+
+---
+
+## ADR-008: Bilingual content via sidecar columns + `'simple'` tsvector
+
+**Date:** 2026-05-12  
+**Status:** Accepted
+
+**Context:** The app targets buyers in both English and Spanish. Items need optional English names and descriptions; categories and tags need mandatory English names so filter labels are always translated.
+
+**Decision:** Add `name_en text` and `description_en text` sidecar columns to `items` (optional), and `name_en text NOT NULL` to `categories` and `tags`. Existing Spanish names are backfilled into `name_en` for categories/tags so the NOT NULL constraint can be applied immediately.
+
+Three models were considered:
+1. **Sidecar columns** (chosen) — minimal schema change, mirrors existing code, no join overhead.
+2. **JSONB columns** — flexible but requires updating every query, Zod schema, and UI render.
+3. **Sidecar i18n tables** — most normalized, but requires new RLS policies and query joins everywhere.
+
+The FTS index and `search_items` RPC are switched from `'english'` to `'simple'` text search configuration. `'english'` would stem Spanish words incorrectly (e.g. "vender" → "vend"), whereas `'simple'` stores the exact lowercased token, covering both languages without stemming artifacts.
+
+Locale resolution is done at the render edge with a small `pickLocalized` helper in `lib/i18n/localized.ts`. Queries always return both `name` and `name_en`; the helper picks the right one. This keeps the data layer locale-agnostic.
+
+**Consequences:**
+- English-only searches (e.g. "lamp") match items with `name_en = "lamp"` even when the Spanish name is "lámpara".
+- Weaker stemming on purely English content (e.g. "lamps" won't match "lamp"), which is acceptable for a small-catalog garage sale app.
+- Adding a third locale would require another pair of sidecar columns (or a migration to JSONB/i18n tables).
+- The admin item form now shows two optional EN fields; existing items continue to work with Spanish-only content.

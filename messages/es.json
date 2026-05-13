@@ -155,7 +155,9 @@
     "nav": {
       "dashboard": "Panel",
       "items": "Artículos",
-      "lists": "Colecciones"
+      "lists": "Colecciones",
+      "categories": "Categorías",
+      "tags": "Etiquetas"
     },
     "itemsPage": {
       "title": "Artículos",
@@ -194,6 +196,10 @@
         "slug": "Slug",
         "slugHint": "Generado automáticamente. Debe ser único.",
         "description": "Descripción",
+        "nameEn": "Nombre (inglés)",
+        "nameEnHint": "Nombre opcional en inglés, visible al navegar en inglés.",
+        "descriptionEn": "Descripción (inglés)",
+        "descriptionEnHint": "Descripción opcional en inglés, visible al navegar en inglés.",
         "category": "Categoría",
         "noCategory": "Sin categoría",
         "price": "Precio",
@@ -270,6 +276,77 @@
       "createSuccess": "Colección creada.",
       "updateSuccess": "Colección actualizada.",
       "error": "Error al guardar la colección."
+    },
+    "categoriesPage": {
+      "title": "Categorías",
+      "new": "Nueva categoría",
+      "createTitle": "Nueva categoría",
+      "editTitle": "Editar categoría",
+      "empty": "Sin categorías. Crea tu primera categoría.",
+      "deleteTitle": "Eliminar categoría",
+      "deleteConfirm": "¿Eliminar \"{name}\"? Esta acción no se puede deshacer.",
+      "deleteInUseWarning": "Esta categoría es usada por {count} {count, plural, one {artículo} other {artículos}}. Al eliminarla, esos artículos quedarán sin categoría.",
+      "deleted": "Categoría eliminada.",
+      "deleteError": "Error al eliminar la categoría.",
+      "slugTaken": "Este slug ya está en uso.",
+      "createSuccess": "Categoría creada.",
+      "updateSuccess": "Categoría actualizada.",
+      "error": "Error al guardar la categoría.",
+      "save": "Guardar categoría",
+      "saving": "Guardando...",
+      "cancel": "Cancelar",
+      "delete": "Eliminar",
+      "deleting": "Eliminando...",
+      "fields": {
+        "name": "Nombre (español)",
+        "nameEn": "Nombre (inglés)",
+        "slug": "Slug",
+        "slugHint": "Identificador en la URL. Debe ser único."
+      },
+      "table": {
+        "name": "Nombre en español",
+        "nameEn": "Nombre en inglés",
+        "slug": "Slug",
+        "items": "Artículos"
+      }
+    },
+    "tagsPage": {
+      "title": "Etiquetas",
+      "new": "Nueva etiqueta",
+      "createTitle": "Nueva etiqueta",
+      "editTitle": "Editar etiqueta",
+      "empty": "Sin etiquetas. Crea tu primera etiqueta.",
+      "deleteTitle": "Eliminar etiqueta",
+      "deleteConfirm": "¿Eliminar \"{name}\"? Esta acción no se puede deshacer.",
+      "deleteInUseWarning": "Esta etiqueta es usada por {count} {count, plural, one {artículo} other {artículos}}. Al eliminarla se quitará de esos artículos.",
+      "deleted": "Etiqueta eliminada.",
+      "deleteError": "Error al eliminar la etiqueta.",
+      "slugTaken": "Este slug ya está en uso.",
+      "createSuccess": "Etiqueta creada.",
+      "updateSuccess": "Etiqueta actualizada.",
+      "error": "Error al guardar la etiqueta.",
+      "save": "Guardar etiqueta",
+      "saving": "Guardando...",
+      "cancel": "Cancelar",
+      "delete": "Eliminar",
+      "deleting": "Eliminando...",
+      "fields": {
+        "name": "Nombre (español)",
+        "nameEn": "Nombre (inglés)",
+        "slug": "Slug",
+        "slugHint": "Identificador en la URL. Debe ser único."
+      },
+      "table": {
+        "name": "Nombre en español",
+        "nameEn": "Nombre en inglés",
+        "slug": "Slug",
+        "items": "Artículos"
+      }
     }
+  },
+  "errors": {
+    "somethingWentWrong": "Algo salió mal",
+    "tryAgain": "Intentar de nuevo",
+    "tryAgainHint": "Ocurrió un error inesperado. Por favor intenta de nuevo."
   }
 }

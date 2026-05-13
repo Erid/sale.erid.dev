@@ -3,14 +3,14 @@
 import { useTranslations } from "next-intl";
 import { Link, useRouter, usePathname } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { LayoutDashboard, Package, List, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Package, List, Tag, FolderOpen, LogOut, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
 interface NavItem {
   href: string;
-  labelKey: "dashboard" | "items" | "lists";
+  labelKey: "dashboard" | "items" | "lists" | "categories" | "tags";
   icon: React.ElementType;
 }
 
@@ -18,6 +18,8 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin", labelKey: "dashboard", icon: LayoutDashboard },
   { href: "/admin/items", labelKey: "items", icon: Package },
   { href: "/admin/lists", labelKey: "lists", icon: List },
+  { href: "/admin/categories", labelKey: "categories", icon: FolderOpen },
+  { href: "/admin/tags", labelKey: "tags", icon: Tag },
 ];
 
 interface AdminShellProps {
