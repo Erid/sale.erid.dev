@@ -7,9 +7,9 @@ import { RelatedItems } from "@/components/catalog/related-items";
 import { ConditionBadge } from "@/components/catalog/condition-badge";
 import { ItemStatusBadge } from "@/components/catalog/item-status-badge";
 import { Price } from "@/components/catalog/price";
+import { ItemActions } from "@/components/catalog/item-actions";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ExternalLink, MapPin, ShoppingCart, MessageCircle, Tag } from "lucide-react";
+import { ExternalLink, MapPin, Tag } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -148,33 +148,18 @@ export default async function ItemPage({ params }: Props) {
             </a>
           )}
 
-          {/* CTA buttons — Phase 3 placeholders */}
-          <div className="flex flex-col gap-2 pt-2">
-            <Button
-              disabled
-              size="lg"
-              className="w-full"
-              title={t("cartComingSoon")}
-            >
-              <ShoppingCart className="mr-2 h-4 w-4" />
-              {t("addToCart")}
-            </Button>
-            <Button
-              disabled
-              variant="outline"
-              size="lg"
-              className="w-full"
-              title={t("cartComingSoon")}
-            >
-              <MessageCircle className="mr-2 h-4 w-4" />
-              {t("requestViaWhatsApp")}
-            </Button>
-            {isSold && (
-              <p className="text-center text-xs text-muted-foreground">
-                {t("availability.sold")} — {t("notFoundHint")}
-              </p>
-            )}
-          </div>
+          {/* CTA buttons */}
+          {item.primaryListSlug ? (
+            <ItemActions
+              itemId={item.id}
+              listSlug={item.primaryListSlug}
+              isSold={isSold}
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground pt-2">
+              {t("availability.sold")}
+            </p>
+          )}
         </div>
       </div>
 

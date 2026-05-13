@@ -107,7 +107,26 @@
     "total": "Total",
     "checkout": "Enviar solicitud por WhatsApp",
     "itemUnavailableWarning": "Algunos artículos en tu carrito ya no están disponibles.",
-    "whatsappMessage": "¡Hola! Me interesan estos artículos de la venta de garaje:"
+    "whatsappMessage": "¡Hola! Me interesan estos artículos de la venta de garaje:",
+    "openCart": "Abrir carrito",
+    "continueShopping": "Seguir comprando",
+    "clearCart": "Vaciar carrito",
+    "confirmDifferentList": "Este artículo es de una colección diferente. ¿Vaciar el carrito actual y agregar este artículo?",
+    "confirmDifferentListTitle": "Colección diferente",
+    "clearAndAdd": "Vaciar y agregar",
+    "itemsUnavailable": "Algunos artículos de tu carrito ya no están disponibles y serán eliminados:",
+    "removeUnavailableAndContinue": "Eliminar y continuar",
+    "sending": "Enviando...",
+    "requestSent": "WhatsApp abierto — completa tu solicitud allí.",
+    "noAvailableItems": "Todos los artículos en tu carrito no están disponibles. Elimínalos e intenta de nuevo.",
+    "soldSuffix": "(vendido)",
+    "requestedSuffix": "(reservado)"
+  },
+  "whatsapp": {
+    "greeting": "¡Hola! Me interesan los siguientes artículos de tu venta de garaje:",
+    "itemLine": "• {name} — {price} ({currency})",
+    "totalLine": "Total: {total}",
+    "footer": "Por favor avísame si todavía están disponibles. ¡Gracias!"
   },
   "admin": {
     "dashboard": "Panel",

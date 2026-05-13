@@ -53,14 +53,32 @@ Phase 2 complete (May 2026). All routes, components, and infrastructure are in p
 
 ---
 
-## Phase 3 — Cart & WhatsApp
+## Phase 3 — Cart & WhatsApp ✅
 
-- [ ] Cart store with Zustand (`lib/cart.ts`)
-- [ ] `CartDrawer` component
-- [ ] Add/remove items, show total
-- [ ] Warn if cart items are no longer available (status revalidation)
-- [ ] Generate WhatsApp checkout message with `wa.me` link
-- [ ] Single-item "Request via WhatsApp" button on item detail page
+Phase 3 complete (May 2026). WhatsApp phone is fully privacy-protected; cart is persistent and list-scoped.
+
+- [x] Database migration: `lists.whatsapp_phone` NOT NULL column with format check (`0007_list_whatsapp_phone.sql`)
+- [x] Phone hidden via table-level SELECT REVOKE + per-column re-grant (excludes `whatsapp_phone`) for `anon` and `authenticated`
+- [x] Remove `NEXT_PUBLIC_WHATSAPP_PHONE`; replaced with server-only `WHATSAPP_PHONE` (seed fallback only)
+- [x] Update `scripts/seed-demo.ts` to set `whatsapp_phone` on the demo list
+- [x] `lib/catalog/queries.ts` — explicit `LIST_SAFE_COLUMNS` constant; `getItemBySlug` returns `primaryListSlug`
+- [x] `lib/catalog/types.ts` — `ItemWithDetails.primaryListSlug`
+- [x] `lib/cart/types.ts` — `CartEntry`, `AddResult` types
+- [x] `lib/cart/store.ts` — Zustand store with `persist` + `skipHydration`, single-list-per-cart rule
+- [x] `lib/cart/checkout.ts` — `requestWhatsAppCheckout` client helper (POST to `/api/whatsapp`, returns `ready/review/all_unavailable/error`)
+- [x] `lib/whatsapp/message.ts` — server-side `buildWaMeUrl` with bilingual message builder (en/es)
+- [x] `app/api/whatsapp/route.ts` — POST endpoint; service_role reads phone, validates items, returns `{ url, unavailable[] }`; `no-store` + `noindex` headers
+- [x] `components/cart/cart-hydrator.tsx` — SSR-safe localStorage rehydration
+- [x] `components/cart/cart-button.tsx` — header button with item count badge
+- [x] `components/cart/cart-drawer.tsx` — Sheet with live item revalidation, total, checkout flow, unavailable review dialog
+- [x] `components/cart/add-to-cart-button.tsx` — add/remove button with different-list confirm dialog
+- [x] `components/cart/cart-header-controls.tsx` — client wrapper for button + drawer state
+- [x] `components/catalog/item-actions.tsx` — item page CTAs: Add to Cart + Request via WhatsApp
+- [x] `app/[locale]/layout.tsx` — mounts `CartHydrator`, `CartHeaderControls`, `Toaster`
+- [x] `app/[locale]/i/[itemSlug]/page.tsx` — replaces disabled placeholders with `<ItemActions>`
+- [x] Translation keys: `cart.*` expanded, new `whatsapp.*` namespace (en + es)
+- [x] `docs/DECISIONS.md` — ADR-006: per-list phone privacy pattern
+- [x] Verified: `npm run build` clean, `seed:demo` works, `.next/` scan finds no phone digits, PostgREST rejects `whatsapp_phone` column for anon key, Supabase advisors show no new warnings
 
 ---
 

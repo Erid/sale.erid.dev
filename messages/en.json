@@ -107,7 +107,26 @@
     "total": "Total",
     "checkout": "Send WhatsApp Request",
     "itemUnavailableWarning": "Some items in your cart are no longer available.",
-    "whatsappMessage": "Hi! I'm interested in these garage sale items:"
+    "whatsappMessage": "Hi! I'm interested in these garage sale items:",
+    "openCart": "Open cart",
+    "continueShopping": "Continue shopping",
+    "clearCart": "Clear cart",
+    "confirmDifferentList": "This item is from a different collection. Clear your current cart and add this item?",
+    "confirmDifferentListTitle": "Different collection",
+    "clearAndAdd": "Clear and add",
+    "itemsUnavailable": "Some items in your cart are no longer available and will be removed:",
+    "removeUnavailableAndContinue": "Remove and continue",
+    "sending": "Sending...",
+    "requestSent": "WhatsApp opened — complete your request there.",
+    "noAvailableItems": "All items in your cart are unavailable. Please remove them and try again.",
+    "soldSuffix": "(sold)",
+    "requestedSuffix": "(requested)"
+  },
+  "whatsapp": {
+    "greeting": "Hi! I'm interested in the following items from your garage sale:",
+    "itemLine": "• {name} — {price} ({currency})",
+    "totalLine": "Total: {total}",
+    "footer": "Please let me know if they are still available. Thank you!"
   },
   "admin": {
     "dashboard": "Dashboard",

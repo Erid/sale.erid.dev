@@ -40,12 +40,15 @@ export async function getTags(): Promise<Tag[]> {
 // Lists
 // ---------------------------------------------------------------------------
 
+const LIST_SAFE_COLUMNS =
+  "id, name, slug, description, is_public, show_sold_items, created_at, updated_at";
+
 export async function getPublicLists(): Promise<ListWithCover[]> {
   const supabase = await createClient();
 
   const { data: lists, error } = await supabase
     .from("lists")
-    .select("*")
+    .select(LIST_SAFE_COLUMNS)
     .eq("is_public", true)
     .order("created_at", { ascending: false });
 
@@ -102,7 +105,7 @@ export async function getPublicListBySlug(
 
   const { data: list, error } = await supabase
     .from("lists")
-    .select("*")
+    .select(LIST_SAFE_COLUMNS)
     .eq("slug", slug)
     .eq("is_public", true)
     .single();
@@ -231,6 +234,7 @@ export async function searchItems(opts: {
     images: imagesByItemId.get(item.id) ?? [],
     tags: tagsByItemId.get(item.id) ?? [],
     category: item.category_id ? (categoriesById.get(item.category_id) ?? null) : null,
+    primaryListSlug: null,
   }));
 
   if (filters.tags.length > 0) {
@@ -258,7 +262,7 @@ export async function getItemBySlug(
   if (error || !item) return null;
 
   const supabase2 = await createClient();
-  const [imagesResult, itemTagsResult, categoryResult] = await Promise.all([
+  const [imagesResult, itemTagsResult, categoryResult, listResult] = await Promise.all([
     supabase2
       .from("item_images")
       .select("*")
@@ -275,6 +279,13 @@ export async function getItemBySlug(
           .eq("id", item.category_id)
           .single()
       : Promise.resolve({ data: null }),
+    supabase2
+      .from("list_items")
+      .select("lists!inner(slug, is_public)")
+      .eq("item_id", item.id)
+      .eq("lists.is_public", true)
+      .order("sort_order")
+      .limit(1),
   ]);
 
   const tags = (itemTagsResult.data ?? [])
@@ -284,11 +295,21 @@ export async function getItemBySlug(
     })
     .filter(Boolean) as Tag[];
 
+  const firstListRow = (listResult.data ?? [])[0] as
+    | { lists: { slug: string; is_public: boolean } | { slug: string; is_public: boolean }[] }
+    | undefined;
+  const primaryListSlug = firstListRow
+    ? Array.isArray(firstListRow.lists)
+      ? (firstListRow.lists[0]?.slug ?? null)
+      : firstListRow.lists.slug
+    : null;
+
   return {
     ...(item as Item),
     images: (imagesResult.data ?? []) as ItemImage[],
     tags,
     category: (categoryResult.data as Category | null) ?? null,
+    primaryListSlug,
   };
 }
 
@@ -369,7 +390,8 @@ export async function getRelatedItems(
       ...c,
       images: imagesByItemId.get(c.id) ?? [],
       tags,
-      category: null, // not needed for related items display
+      category: null,
+      primaryListSlug: null,
     }));
 }
 

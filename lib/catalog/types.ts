@@ -61,6 +61,8 @@ export interface ItemWithDetails extends Item {
   images: ItemImage[];
   tags: Tag[];
   category: Category | null;
+  /** Slug of the first public list this item belongs to; null if none. */
+  primaryListSlug: string | null;
 }
 
 export interface List {

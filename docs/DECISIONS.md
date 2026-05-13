@@ -65,6 +65,38 @@
 
 ---
 
+## ADR-006: WhatsApp phone — per-list DB column, hidden via table-level SELECT revoke
+
+**Date:** 2026-05-13  
+**Status:** Accepted
+
+**Context:** The garage sale catalog is public. If a WhatsApp phone number is stored in a `NEXT_PUBLIC_` env var or in a column accessible by anonymous PostgREST queries, it will:
+- Appear in the compiled JS bundle
+- Be indexed by search crawlers
+- Be trivially scraped by anyone inspecting network traffic
+
+**Decision:** Phone numbers are stored in `lists.whatsapp_phone` (not null, format validated). The `anon` and `authenticated` PostgreSQL roles have table-level SELECT revoked and then re-granted on every column *except* `whatsapp_phone`. The `service_role` retains full access.
+
+A server-side API route (`POST /api/whatsapp`) is the only path that reads the phone:
+1. Client POSTs `{ listSlug, itemIds, locale }` — no phone involved.
+2. Route handler uses `createAdminClient()` (service_role) to read the phone and validate items.
+3. Route handler returns `{ url, unavailable[] }` — the `url` is a `wa.me/<phone>?text=...` string that only ever exists in the HTTP response body, never in a static page, bundle, or metadata.
+4. Client opens `window.open(url)` — the phone lives only in memory at this point.
+
+Additional hardening:
+- `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow` on the route response.
+- `robots.txt` disallows `/api/`.
+- `NEXT_PUBLIC_WHATSAPP_PHONE` env var replaced with server-only `WHATSAPP_PHONE` (seed fallback only).
+- All catalog queries on `lists` use explicit column lists (`LIST_SAFE_COLUMNS`) and never include `whatsapp_phone`.
+
+**Consequences:**
+- One extra network round-trip when opening WhatsApp (typically < 100 ms).
+- The phone cannot be obtained via the publishable API key or any static analysis tool.
+- A per-list phone model supports multi-seller scenarios in the future without architecture changes.
+- Adding `whatsapp_phone` to a list requires admin access (Phase 4 admin form).
+
+---
+
 ## ADR-005: Next.js 16 proxy.ts instead of middleware.ts
 
 **Date:** 2026-05-12  

@@ -251,6 +251,7 @@ async function seed() {
       description: "A curated selection of items available for purchase. Contact us via WhatsApp to reserve.",
       is_public: true,
       show_sold_items: true,
+      whatsapp_phone: process.env.WHATSAPP_PHONE ?? "50660010684",
     })
     .select()
     .single();

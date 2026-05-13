@@ -3,6 +3,9 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { CartHydrator } from "@/components/cart/cart-hydrator";
+import { CartHeaderControls } from "@/components/cart/cart-header-controls";
+import { Toaster } from "@/components/ui/sonner";
 
 type Props = {
   children: React.ReactNode;
@@ -26,15 +29,20 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
+      <CartHydrator />
       <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto flex h-14 items-center justify-between px-4">
           <span className="font-semibold text-sm tracking-tight">
             🏷️ Garage Sale
           </span>
-          <LocaleSwitcher />
+          <div className="flex items-center gap-1">
+            <CartHeaderControls />
+            <LocaleSwitcher />
+          </div>
         </div>
       </header>
       <main className="flex-1">{children}</main>
+      <Toaster />
     </NextIntlClientProvider>
   );
 }
