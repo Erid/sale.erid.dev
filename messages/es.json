@@ -33,7 +33,30 @@
     "underConstruction": "Próximamente — ¡vuelve pronto!",
     "noItems": "No se encontraron artículos.",
     "showSoldItems": "Mostrar vendidos",
-    "hideSoldItems": "Ocultar vendidos"
+    "hideSoldItems": "Ocultar vendidos",
+    "publicLists": "Explorar colecciones",
+    "viewList": "Ver colección",
+    "listsEmpty": "Aún no hay colecciones disponibles. ¡Vuelve pronto!",
+    "itemCount": "{count, plural, one {# artículo} other {# artículos}}"
+  },
+  "catalog": {
+    "search": "Buscar artículos...",
+    "filters": "Filtros",
+    "category": "Categoría",
+    "allCategories": "Todas las categorías",
+    "tags": "Etiquetas",
+    "condition": "Condición",
+    "allConditions": "Todas las condiciones",
+    "priceRange": "Rango de precio",
+    "minPrice": "Precio mínimo",
+    "maxPrice": "Precio máximo",
+    "availability": "Disponibilidad",
+    "showSold": "Mostrar vendidos",
+    "hideSold": "Ocultar vendidos",
+    "clearFilters": "Limpiar filtros",
+    "noResults": "Ningún artículo coincide con los filtros.",
+    "noResultsHint": "Intenta ajustar tu búsqueda o limpiar los filtros.",
+    "activeFilters": "{count} {count, plural, one {filtro activo} other {filtros activos}}"
   },
   "item": {
     "condition": {
@@ -65,7 +88,18 @@
     "location": "Ubicación",
     "category": "Categoría",
     "tags": "Etiquetas",
-    "relatedItems": "Artículos relacionados"
+    "relatedItems": "Artículos relacionados",
+    "gallery": {
+      "next": "Imagen siguiente",
+      "prev": "Imagen anterior",
+      "close": "Cerrar galería",
+      "imageOf": "Imagen {current} de {total}"
+    },
+    "cartComingSoon": "Carrito próximamente",
+    "viewComparison": "Ver artículo similar en línea",
+    "noDescription": "Sin descripción disponible.",
+    "notFound": "Artículo no encontrado",
+    "notFoundHint": "Este artículo puede haber sido eliminado o el enlace es incorrecto."
   },
   "cart": {
     "title": "Tu Carrito",

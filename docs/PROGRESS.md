@@ -25,18 +25,31 @@
 
 ---
 
-## Phase 2 — Public Catalog
+## Phase 2 — Public Catalog ✅
 
-- [ ] Public list page (`/en/l/[listSlug]`)
-- [ ] Pinterest-style masonry grid (`MasonryGrid` component)
-- [ ] `ItemCard` component (image, name, price, condition badge, sold/requested badge)
-- [ ] Item detail page (`/en/i/[itemSlug]`)
-- [ ] Image gallery / viewer (`ItemGallery` component)
-- [ ] `RelatedItems` component (same category + shared tags)
-- [ ] Search (full-text via `tsvector` index)
-- [ ] Filters: category, tags, condition, availability, price range
-- [ ] Toggle show/hide sold items (respects `lists.show_sold_items`)
-- [ ] SEO metadata per list and item page
+Phase 2 complete (May 2026). All routes, components, and infrastructure are in place.
+
+- [x] Database migration: `search_items` RPC function with GIN tsvector full-text search (`0005_search_items_rpc.sql`)
+- [x] Database migration: `width`/`height` NOT NULL columns on `item_images` (`0006_image_dimensions.sql`)
+- [x] `lib/catalog/types.ts` — shared domain types (Item, List, ItemImage, FilterState, etc.)
+- [x] `lib/catalog/image.ts` — `getImagePublicUrl` and `getImageTransformUrl` helpers
+- [x] `lib/catalog/filters.ts` — Zod schema, `parseFilters`, `filtersToSearchParams`, `hasActiveFilters`
+- [x] `lib/catalog/queries.ts` — `getPublicLists`, `getPublicListBySlug`, `getItemBySlug`, `getRelatedItems`, `searchItems`, `getCategories`, `getTags`
+- [x] Shared catalog primitives: `price.tsx`, `condition-badge.tsx`, `item-status-badge.tsx`, `empty-state.tsx`
+- [x] `components/catalog/item-card.tsx` — image-first card with badges, hover effects
+- [x] `components/catalog/public-list-card.tsx` — cover collage card for lists index
+- [x] `components/catalog/item-masonry.tsx` — `react-photo-album` MasonryPhotoAlbum wrapper
+- [x] `components/catalog/filter-bar.tsx` — search, category, tags, condition, price range, sold toggle; mobile Sheet
+- [x] `components/catalog/catalog-shell.tsx` — client orchestrator; URL-driven filters + optimistic Supabase refetch
+- [x] `components/catalog/item-gallery.tsx` — client lightbox with keyboard navigation and thumbnails
+- [x] `components/catalog/related-items.tsx` — RSC; same category/tags, max 6
+- [x] `app/[locale]/page.tsx` — public lists index with `PublicListCard` grid
+- [x] `app/[locale]/l/[listSlug]/page.tsx` + `not-found.tsx` — list detail with `CatalogShell`, `generateMetadata`
+- [x] `app/[locale]/i/[itemSlug]/page.tsx` + `not-found.tsx` — item detail with gallery, metadata, related items, Phase 3 CTA placeholders, `generateMetadata` with OG/Twitter cards
+- [x] Translation keys added: `home.publicLists/viewList/listsEmpty/itemCount`, full `catalog.*` namespace, `item.gallery.*`, `item.cartComingSoon`
+- [x] `scripts/seed-demo.ts` — idempotent TS seeder; 8 items + picsum images + demo list; `npm run seed:demo`
+- [x] `app/sitemap.ts` — all locale + list + item URLs
+- [x] `app/robots.ts` — allow all, block `/admin` and `/api`
 
 ---
 

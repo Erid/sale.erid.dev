@@ -33,7 +33,30 @@
     "underConstruction": "Coming soon — check back shortly!",
     "noItems": "No items found.",
     "showSoldItems": "Show sold items",
-    "hideSoldItems": "Hide sold items"
+    "hideSoldItems": "Hide sold items",
+    "publicLists": "Browse Collections",
+    "viewList": "View collection",
+    "listsEmpty": "No collections available yet. Check back soon!",
+    "itemCount": "{count, plural, one {# item} other {# items}}"
+  },
+  "catalog": {
+    "search": "Search items...",
+    "filters": "Filters",
+    "category": "Category",
+    "allCategories": "All categories",
+    "tags": "Tags",
+    "condition": "Condition",
+    "allConditions": "All conditions",
+    "priceRange": "Price range",
+    "minPrice": "Min price",
+    "maxPrice": "Max price",
+    "availability": "Availability",
+    "showSold": "Show sold",
+    "hideSold": "Hide sold",
+    "clearFilters": "Clear filters",
+    "noResults": "No items match your filters.",
+    "noResultsHint": "Try adjusting your search or clearing filters.",
+    "activeFilters": "{count} active {count, plural, one {filter} other {filters}}"
   },
   "item": {
     "condition": {
@@ -65,7 +88,18 @@
     "location": "Location",
     "category": "Category",
     "tags": "Tags",
-    "relatedItems": "Related Items"
+    "relatedItems": "Related Items",
+    "gallery": {
+      "next": "Next image",
+      "prev": "Previous image",
+      "close": "Close gallery",
+      "imageOf": "Image {current} of {total}"
+    },
+    "cartComingSoon": "Cart coming soon",
+    "viewComparison": "See similar item online",
+    "noDescription": "No description available.",
+    "notFound": "Item not found",
+    "notFoundHint": "This item may have been removed or the link is incorrect."
   },
   "cart": {
     "title": "Your Cart",
