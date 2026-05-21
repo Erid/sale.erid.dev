@@ -14,7 +14,6 @@ import type { ItemWithDetails } from "@/lib/catalog/types"
 interface ItemCardProps {
   item: ItemWithDetails
   className?: string
-  /** When provided by react-photo-album, the container dimensions */
   style?: React.CSSProperties
 }
 
@@ -32,9 +31,9 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
       <div
         style={style}
         className={cn(
-          "group relative overflow-hidden rounded-xl bg-card border border-border/50",
-          "transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer",
-          (isSold || isRequested) && "opacity-85",
+          "group relative overflow-hidden rounded-2xl bg-card border border-border/50",
+          "transition-all duration-300 hover:shadow-xl hover:shadow-black/8 hover:-translate-y-1 cursor-pointer",
+          (isSold || isRequested) && "opacity-80",
           className
         )}
       >
@@ -47,7 +46,7 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
               width={primaryImage.width}
               height={primaryImage.height}
               className={cn(
-                "w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.02]",
+                "w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.03]",
                 isSold && "grayscale"
               )}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -60,24 +59,24 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
 
           {/* Status overlay badge */}
           {(isSold || isRequested) && (
-            <div className="absolute top-2 left-2">
+            <div className="absolute top-2.5 left-2.5">
               <ItemStatusBadge status={item.availability_status} />
             </div>
           )}
         </div>
 
         {/* Info */}
-        <div className="p-3 space-y-1.5">
-          <h3 className="font-medium text-sm leading-tight line-clamp-2 text-foreground">
+        <div className="p-3.5 space-y-2">
+          <h3 className="font-semibold text-base leading-tight line-clamp-2 text-foreground">
             {displayName}
           </h3>
           <div className="flex items-center justify-between gap-2">
             <Price
               amount={item.price}
               currency={item.currency}
-              className="font-semibold text-sm"
+              className="font-bold text-base text-primary"
             />
-            <ConditionBadge condition={item.condition} className="text-xs" />
+            <ConditionBadge condition={item.condition} />
           </div>
         </div>
       </div>

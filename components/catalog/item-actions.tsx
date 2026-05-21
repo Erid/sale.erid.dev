@@ -60,7 +60,7 @@ export function ItemActions({ itemId, listSlug, isSold }: ItemActionsProps) {
 
   return (
     <>
-      <div className="flex flex-col gap-2 pt-2">
+      <div className="flex flex-col gap-3">
         <AddToCartButton
           itemId={itemId}
           listSlug={listSlug}
@@ -68,8 +68,8 @@ export function ItemActions({ itemId, listSlug, isSold }: ItemActionsProps) {
         />
         <Button
           variant="outline"
-          size="lg"
-          className="w-full"
+          size="xl"
+          className="w-full rounded-full"
           disabled={isSold || sending}
           onClick={handleWhatsApp}
         >
@@ -80,7 +80,7 @@ export function ItemActions({ itemId, listSlug, isSold }: ItemActionsProps) {
             </>
           ) : (
             <>
-              <MessageCircle className="mr-2 h-4 w-4" />
+              <MessageCircle className="mr-2 h-5 w-5" />
               {t("requestViaWhatsApp")}
             </>
           )}

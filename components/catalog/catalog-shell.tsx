@@ -3,7 +3,7 @@
 import { useState, useTransition, useCallback } from "react"
 import { useRouter, usePathname } from "@/i18n/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { FilterBar } from "./filter-bar"
+import { FilterPills } from "./filter-pills"
 import { ItemMasonry } from "./item-masonry"
 import { filtersToSearchParams } from "@/lib/catalog/filters"
 import { DEFAULT_FILTERS } from "@/lib/catalog/types"
@@ -175,45 +175,27 @@ export function CatalogShell({
 
   return (
     <div className="container mx-auto px-4 py-6">
-      <div className="flex gap-6">
-        {/* Desktop sidebar filters */}
-        <aside className="hidden md:block w-56 shrink-0">
-          <div className="sticky top-20">
-            <FilterBar
-              filters={filters}
-              categories={categories}
-              tags={tags}
-              showSoldToggle={listShowSoldItems}
-              onChange={handleFilterChange}
-              onClear={handleClear}
-            />
-          </div>
-        </aside>
+      {/* Filters — full-width sticky top bar */}
+      <div className="sticky top-16 z-30 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70 -mx-4 px-4 pt-3 pb-3 mb-4 border-b border-border/40">
+        <FilterPills
+          filters={filters}
+          categories={categories}
+          tags={tags}
+          showSoldToggle={listShowSoldItems}
+          onChange={handleFilterChange}
+          onClear={handleClear}
+        />
+      </div>
 
-        {/* Main grid */}
-        <div className="flex-1 min-w-0">
-          {/* Mobile filter bar (inline search + sheet trigger) */}
-          <div className="mb-4 md:hidden">
-            <FilterBar
-              filters={filters}
-              categories={categories}
-              tags={tags}
-              showSoldToggle={listShowSoldItems}
-              onChange={handleFilterChange}
-              onClear={handleClear}
-            />
-          </div>
-
-          <div
-            className={
-              isPending
-                ? "opacity-60 pointer-events-none transition-opacity"
-                : ""
-            }
-          >
-            <ItemMasonry items={items} onClearFilters={handleClear} />
-          </div>
-        </div>
+      {/* Items grid */}
+      <div
+        className={
+          isPending
+            ? "opacity-60 pointer-events-none transition-opacity"
+            : ""
+        }
+      >
+        <ItemMasonry items={items} onClearFilters={handleClear} />
       </div>
     </div>
   )

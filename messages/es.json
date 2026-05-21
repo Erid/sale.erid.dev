@@ -88,6 +88,8 @@
     "comparisonLink": "Ver artículo similar",
     "quantity": "Cantidad",
     "location": "Ubicación",
+    "area": "Zona / Barrio",
+    "areaHint": "Barrio, ciudad, país (ej. Guachipelín, Escazú, Costa Rica)",
     "category": "Categoría",
     "tags": "Etiquetas",
     "relatedItems": "Artículos relacionados",
@@ -101,7 +103,14 @@
     "viewComparison": "Ver artículo similar en línea",
     "noDescription": "Sin descripción disponible.",
     "notFound": "Artículo no encontrado",
-    "notFoundHint": "Este artículo puede haber sido eliminado o el enlace es incorrecto."
+    "notFoundHint": "Este artículo puede haber sido eliminado o el enlace es incorrecto.",
+    "comparison": {
+      "title": "Comparar con nuevo",
+      "cta": "Ver nuevo en {host}",
+      "save": "Ahorra {percent}%",
+      "ourPrice": "Nuestro precio",
+      "newPrice": "Precio nuevo"
+    }
   },
   "cart": {
     "title": "Tu Carrito",
@@ -367,11 +376,48 @@
         "slug": "Slug",
         "items": "Artículos"
       }
+    },
+    "itemPanel": {
+      "title": "Panel Admin",
+      "availability": "Disponibilidad",
+      "available": "Disponible",
+      "requested": "Reservado",
+      "sold": "Vendido",
+      "payment": "Pago",
+      "unpaid": "Sin pagar",
+      "paid": "Pagado",
+      "fulfillment": "Entrega",
+      "pendingPickup": "Pendiente de entrega",
+      "delivered": "Entregado",
+      "requestDialog": {
+        "title": "Marcar como reservado",
+        "description": "Registra los datos del comprador para seguimiento.",
+        "name": "Nombre del comprador",
+        "namePlaceholder": "ej. María García",
+        "phone": "Teléfono",
+        "phonePlaceholder": "ej. +506 8888-1234",
+        "phoneHint": "Se permiten dígitos, espacios, guiones y +.",
+        "notes": "Notas (opcional)",
+        "notesPlaceholder": "Detalles adicionales...",
+        "save": "Marcar como reservado",
+        "cancel": "Cancelar"
+      },
+      "latestRequest": "Última solicitud",
+      "call": "Llamar",
+      "whatsapp": "WhatsApp",
+      "statusUpdated": "Estado actualizado.",
+      "requestSaved": "Solicitud guardada.",
+      "error": "Algo salió mal."
     }
   },
   "errors": {
     "somethingWentWrong": "Algo salió mal",
     "tryAgain": "Intentar de nuevo",
     "tryAgainHint": "Ocurrió un error inesperado. Por favor intenta de nuevo."
+  },
+  "theme": {
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
   }
 }

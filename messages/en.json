@@ -88,6 +88,8 @@
     "comparisonLink": "See similar item",
     "quantity": "Quantity",
     "location": "Location",
+    "area": "Area / Neighborhood",
+    "areaHint": "Neighborhood, city, country (e.g. Guachipelín, Escazú, Costa Rica)",
     "category": "Category",
     "tags": "Tags",
     "relatedItems": "Related Items",
@@ -101,7 +103,14 @@
     "viewComparison": "See similar item online",
     "noDescription": "No description available.",
     "notFound": "Item not found",
-    "notFoundHint": "This item may have been removed or the link is incorrect."
+    "notFoundHint": "This item may have been removed or the link is incorrect.",
+    "comparison": {
+      "title": "Compare with new",
+      "cta": "View new on {host}",
+      "save": "Save {percent}%",
+      "ourPrice": "Our price",
+      "newPrice": "New price"
+    }
   },
   "cart": {
     "title": "Your Cart",
@@ -367,11 +376,48 @@
         "slug": "Slug",
         "items": "Items"
       }
+    },
+    "itemPanel": {
+      "title": "Admin Panel",
+      "availability": "Availability",
+      "available": "Available",
+      "requested": "Requested",
+      "sold": "Sold",
+      "payment": "Payment",
+      "unpaid": "Unpaid",
+      "paid": "Paid",
+      "fulfillment": "Fulfillment",
+      "pendingPickup": "Pending Pickup",
+      "delivered": "Delivered",
+      "requestDialog": {
+        "title": "Mark as Requested",
+        "description": "Record the buyer's contact information for easy follow-up.",
+        "name": "Buyer Name",
+        "namePlaceholder": "e.g. María García",
+        "phone": "Phone Number",
+        "phonePlaceholder": "e.g. +506 8888-1234",
+        "phoneHint": "Digits, spaces, dashes and + allowed.",
+        "notes": "Notes (optional)",
+        "notesPlaceholder": "Any additional details...",
+        "save": "Mark as Requested",
+        "cancel": "Cancel"
+      },
+      "latestRequest": "Latest Request",
+      "call": "Call",
+      "whatsapp": "WhatsApp",
+      "statusUpdated": "Status updated.",
+      "requestSaved": "Request saved.",
+      "error": "Something went wrong."
     }
   },
   "errors": {
     "somethingWentWrong": "Something went wrong",
     "tryAgain": "Try again",
     "tryAgainHint": "An unexpected error occurred. Please try again."
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   }
 }

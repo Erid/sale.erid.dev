@@ -57,8 +57,21 @@ export interface Item {
   category_id: string | null
   location_area: string | null
   comparison_url: string | null
+  comparison_price: number | null
   created_at: string
   updated_at: string
+}
+
+export type ItemRequestStatus = "open" | "fulfilled" | "cancelled"
+
+export interface ItemRequest {
+  id: string
+  item_id: string
+  requester_name: string
+  requester_phone: string
+  notes: string | null
+  status: ItemRequestStatus
+  created_at: string
 }
 
 export interface ItemWithDetails extends Item {

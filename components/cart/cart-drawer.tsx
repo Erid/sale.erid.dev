@@ -198,10 +198,10 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                   return (
                     <li
                       key={entry.itemId}
-                      className={`flex items-center gap-3 rounded-lg p-2 ${isUnavailable ? "opacity-50" : "hover:bg-muted/50"}`}
+                      className={`flex items-center gap-3 rounded-xl p-2.5 ${isUnavailable ? "opacity-50" : "hover:bg-muted/50"}`}
                     >
                       {/* Thumbnail */}
-                      <div className="relative size-14 shrink-0 overflow-hidden rounded-md bg-muted">
+                      <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted">
                         {live?.primaryImage ? (
                           <Image
                             src={getImagePublicUrl(
@@ -285,7 +285,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
 
               <Button
                 className="w-full"
-                size="lg"
+                size="xl"
                 disabled={sending || availableEntries.length === 0}
                 onClick={handleCheckout}
               >

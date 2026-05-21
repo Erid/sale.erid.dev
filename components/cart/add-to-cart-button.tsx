@@ -19,7 +19,7 @@ interface AddToCartButtonProps {
   itemId: string
   listSlug: string
   disabled?: boolean
-  size?: "default" | "sm" | "lg"
+  size?: "default" | "sm" | "lg" | "xl"
   className?: string
 }
 
@@ -27,7 +27,7 @@ export function AddToCartButton({
   itemId,
   listSlug,
   disabled,
-  size = "lg",
+  size = "xl",
   className,
 }: AddToCartButtonProps) {
   const [showConfirm, setShowConfirm] = useState(false)
@@ -65,7 +65,7 @@ export function AddToCartButton({
       <Button
         size={size}
         variant={inCart ? "secondary" : "default"}
-        className={className ?? "w-full"}
+        className={className ?? "w-full rounded-full"}
         disabled={disabled}
         onClick={handleClick}
       >

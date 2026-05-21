@@ -104,6 +104,7 @@ export function ItemForm({
       category_id: initial?.category_id ?? null,
       location_area: initial?.location_area ?? "",
       comparison_url: initial?.comparison_url ?? "",
+      comparison_price: initial?.comparison_price ?? null,
       tag_ids: initial?.tags.map((t) => t.id) ?? [],
       list_ids: initial?.list_ids ?? [],
     },
@@ -136,6 +137,7 @@ export function ItemForm({
       category_id: values.category_id || null,
       location_area: values.location_area || null,
       comparison_url: values.comparison_url || null,
+      comparison_price: values.comparison_price ?? null,
     }
 
     let itemId: string
@@ -499,10 +501,17 @@ export function ItemForm({
               name="location_area"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("fields.locationArea")}</FormLabel>
+                  <FormLabel>Area / Neighborhood</FormLabel>
                   <FormControl>
-                    <Input {...field} value={field.value ?? ""} />
+                    <Input
+                      placeholder="e.g. Guachipelín, Escazú, Costa Rica"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
                   </FormControl>
+                  <FormDescription>
+                    Physical area where the item is located (neighborhood, city, country).
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -518,6 +527,34 @@ export function ItemForm({
                   </FormControl>
                   <FormDescription>
                     {t("fields.comparisonUrlHint")}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="comparison_price"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Comparison Price (optional)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      placeholder="Price of same item new"
+                      {...field}
+                      value={field.value ?? ""}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? null : Number(e.target.value)
+                        )
+                      }
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    If set, a savings badge will appear on the public item page.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

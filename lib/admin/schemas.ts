@@ -70,6 +70,11 @@ export const itemSchema = z.object({
     .nullable()
     .optional()
     .or(z.literal("")),
+  comparison_price: z
+    .preprocess(
+      (v) => (v === "" || v === null || v === undefined ? null : Number(v)),
+      z.number().min(0).nullable().optional()
+    ),
   tag_ids: z.array(z.string().uuid()).default([]),
   list_ids: z.array(z.string().uuid()).default([]),
 })
