@@ -64,11 +64,30 @@ export function CatalogShell({
       } else if (!nextFilters.showSold && !listShowSoldItems) {
         query = query.neq("availability_status", "sold")
       }
-      if (nextFilters.minPrice !== "") {
-        query = query.gte("price", Number(nextFilters.minPrice))
-      }
-      if (nextFilters.maxPrice !== "") {
-        query = query.lte("price", Number(nextFilters.maxPrice))
+      if (nextFilters.minPriceUsd !== "" || nextFilters.maxPriceUsd !== "" || nextFilters.minPriceCrc !== "" || nextFilters.maxPriceCrc !== "") {
+        const usdActive = nextFilters.minPriceUsd !== "" || nextFilters.maxPriceUsd !== ""
+        const crcActive = nextFilters.minPriceCrc !== "" || nextFilters.maxPriceCrc !== ""
+
+        const usdMin = usdActive && nextFilters.minPriceUsd !== "" ? Number(nextFilters.minPriceUsd) : null
+        const usdMax = usdActive && nextFilters.maxPriceUsd !== "" ? Number(nextFilters.maxPriceUsd) : null
+        const crcMin = crcActive && nextFilters.minPriceCrc !== "" ? Number(nextFilters.minPriceCrc) : null
+        const crcMax = crcActive && nextFilters.maxPriceCrc !== "" ? Number(nextFilters.maxPriceCrc) : null
+
+        const usdParts: string[] = ["currency.eq.USD"]
+        if (usdMin !== null) usdParts.push(`price.gte.${usdMin}`)
+        if (usdMax !== null) usdParts.push(`price.lte.${usdMax}`)
+
+        const crcParts: string[] = ["currency.eq.CRC"]
+        if (crcMin !== null) crcParts.push(`price.gte.${crcMin}`)
+        if (crcMax !== null) crcParts.push(`price.lte.${crcMax}`)
+
+        if (usdActive && crcActive) {
+          query = query.or(`and(${usdParts.join(",")}),and(${crcParts.join(",")})`)
+        } else if (usdActive) {
+          query = query.or(`and(${usdParts.join(",")}),currency.eq.CRC`)
+        } else {
+          query = query.or(`and(${crcParts.join(",")}),currency.eq.USD`)
+        }
       }
 
       const { data: rawItems } = await query

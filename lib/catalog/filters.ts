@@ -31,8 +31,10 @@ export const filterSchema = z.object({
     .optional()
     .default("" as Condition),
   availability: z.enum(AVAILABILITY_OPTIONS).optional().default("all"),
-  minPrice: z.coerce.number().optional(),
-  maxPrice: z.coerce.number().optional(),
+  minUsd: z.coerce.number().optional(),
+  maxUsd: z.coerce.number().optional(),
+  minCrc: z.coerce.number().optional(),
+  maxCrc: z.coerce.number().optional(),
   showSold: z
     .union([z.literal("true"), z.literal("false"), z.boolean()])
     .optional()
@@ -55,8 +57,10 @@ export function parseFilters(raw: RawSearchParams): FilterState {
       tags: [],
       condition: "",
       availability: "all",
-      minPrice: "",
-      maxPrice: "",
+      minPriceUsd: "",
+      maxPriceUsd: "",
+      minPriceCrc: "",
+      maxPriceCrc: "",
       showSold: false,
     }
   }
@@ -66,8 +70,10 @@ export function parseFilters(raw: RawSearchParams): FilterState {
     tags: result.data.tags ?? [],
     condition: (result.data.condition ?? "") as Condition | "",
     availability: result.data.availability ?? "all",
-    minPrice: result.data.minPrice ?? "",
-    maxPrice: result.data.maxPrice ?? "",
+    minPriceUsd: result.data.minUsd ?? "",
+    maxPriceUsd: result.data.maxUsd ?? "",
+    minPriceCrc: result.data.minCrc ?? "",
+    maxPriceCrc: result.data.maxCrc ?? "",
     showSold: result.data.showSold ?? false,
   }
 }
@@ -84,8 +90,10 @@ export function filtersToSearchParams(filters: FilterState): URLSearchParams {
   if (filters.condition) params.set("condition", filters.condition)
   if (filters.availability !== "all")
     params.set("availability", filters.availability)
-  if (filters.minPrice !== "") params.set("minPrice", String(filters.minPrice))
-  if (filters.maxPrice !== "") params.set("maxPrice", String(filters.maxPrice))
+  if (filters.minPriceUsd !== "") params.set("minUsd", String(filters.minPriceUsd))
+  if (filters.maxPriceUsd !== "") params.set("maxUsd", String(filters.maxPriceUsd))
+  if (filters.minPriceCrc !== "") params.set("minCrc", String(filters.minPriceCrc))
+  if (filters.maxPriceCrc !== "") params.set("maxCrc", String(filters.maxPriceCrc))
   if (filters.showSold) params.set("showSold", "true")
   return params
 }
@@ -101,8 +109,10 @@ export function hasActiveFilters(filters: FilterState): boolean {
     filters.tags.length > 0 ||
     !!filters.condition ||
     filters.availability !== "all" ||
-    filters.minPrice !== "" ||
-    filters.maxPrice !== "" ||
+    filters.minPriceUsd !== "" ||
+    filters.maxPriceUsd !== "" ||
+    filters.minPriceCrc !== "" ||
+    filters.maxPriceCrc !== "" ||
     filters.showSold
   )
 }
@@ -114,8 +124,8 @@ export function countActiveFilters(filters: FilterState): number {
   if (filters.tags.length > 0) count++
   if (filters.condition) count++
   if (filters.availability !== "all") count++
-  if (filters.minPrice !== "") count++
-  if (filters.maxPrice !== "") count++
+  if (filters.minPriceUsd !== "" || filters.maxPriceUsd !== "") count++
+  if (filters.minPriceCrc !== "" || filters.maxPriceCrc !== "") count++
   if (filters.showSold) count++
   return count
 }

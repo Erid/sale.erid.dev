@@ -99,8 +99,10 @@ export interface FilterState {
   tags: string[]
   condition: Condition | ""
   availability: "available" | "requested" | "sold" | "all"
-  minPrice: number | ""
-  maxPrice: number | ""
+  minPriceUsd: number | ""
+  maxPriceUsd: number | ""
+  minPriceCrc: number | ""
+  maxPriceCrc: number | ""
   showSold: boolean
 }
 
@@ -110,7 +112,9 @@ export const DEFAULT_FILTERS: FilterState = {
   tags: [],
   condition: "",
   availability: "all",
-  minPrice: "",
-  maxPrice: "",
+  minPriceUsd: "",
+  maxPriceUsd: "",
+  minPriceCrc: "",
+  maxPriceCrc: "",
   showSold: false,
 }

@@ -164,12 +164,30 @@ export async function searchItems(opts: {
     query = query.eq("availability_status", filters.availability)
   }
 
-  if (filters.minPrice !== "") {
-    query = query.gte("price", Number(filters.minPrice))
-  }
+  if (filters.minPriceUsd !== "" || filters.maxPriceUsd !== "" || filters.minPriceCrc !== "" || filters.maxPriceCrc !== "") {
+    const usdActive = filters.minPriceUsd !== "" || filters.maxPriceUsd !== ""
+    const crcActive = filters.minPriceCrc !== "" || filters.maxPriceCrc !== ""
 
-  if (filters.maxPrice !== "") {
-    query = query.lte("price", Number(filters.maxPrice))
+    const usdMin = usdActive && filters.minPriceUsd !== "" ? Number(filters.minPriceUsd) : null
+    const usdMax = usdActive && filters.maxPriceUsd !== "" ? Number(filters.maxPriceUsd) : null
+    const crcMin = crcActive && filters.minPriceCrc !== "" ? Number(filters.minPriceCrc) : null
+    const crcMax = crcActive && filters.maxPriceCrc !== "" ? Number(filters.maxPriceCrc) : null
+
+    const usdParts: string[] = ["currency.eq.USD"]
+    if (usdMin !== null) usdParts.push(`price.gte.${usdMin}`)
+    if (usdMax !== null) usdParts.push(`price.lte.${usdMax}`)
+
+    const crcParts: string[] = ["currency.eq.CRC"]
+    if (crcMin !== null) crcParts.push(`price.gte.${crcMin}`)
+    if (crcMax !== null) crcParts.push(`price.lte.${crcMax}`)
+
+    if (usdActive && crcActive) {
+      query = query.or(`and(${usdParts.join(",")}),and(${crcParts.join(",")})`)
+    } else if (usdActive) {
+      query = query.or(`and(${usdParts.join(",")}),currency.eq.CRC`)
+    } else {
+      query = query.or(`and(${crcParts.join(",")}),currency.eq.USD`)
+    }
   }
 
   // If list is configured to show sold items, showSold toggle overrides

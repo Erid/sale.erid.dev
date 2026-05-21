@@ -48,8 +48,10 @@
     "condition": "Condición",
     "allConditions": "Todas las condiciones",
     "priceRange": "Rango de precio",
-    "minPrice": "Precio mínimo",
-    "maxPrice": "Precio máximo",
+    "priceUsdRange": "Precio USD",
+    "priceCrcRange": "Precio CRC",
+    "minPrice": "Mín",
+    "maxPrice": "Máx",
     "availability": "Disponibilidad",
     "showSold": "Mostrar vendidos",
     "hideSold": "Ocultar vendidos",
@@ -153,7 +155,8 @@
       "sold": "Vendidos",
       "inventoryValue": "Valor del inventario",
       "paidRevenue": "Ingresos pagados",
-      "pendingRevenue": "Ingresos pendientes"
+      "pendingRevenue": "Ingresos pendientes",
+      "byCurrencyCount": "{usd} USD · {crc} CRC"
     },
     "nav": {
       "dashboard": "Panel",

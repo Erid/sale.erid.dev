@@ -1,6 +1,6 @@
 import "server-only"
 import { createClient } from "@/lib/supabase/server"
-import type { Item, ItemImage, Tag, Category, List } from "@/lib/catalog/types"
+import type { Item, ItemImage, Tag, Category, List, Currency } from "@/lib/catalog/types"
 
 // ---------------------------------------------------------------------------
 // Admin-safe column list for lists (excludes whatsapp_phone which is column-
@@ -25,6 +25,13 @@ export interface AdminListRow extends List {
   item_count: number
 }
 
+export interface CurrencyTotals {
+  inventoryValue: number
+  paidRevenue: number
+  pendingRevenue: number
+  itemCount: number
+}
+
 export interface DashboardStats {
   totalItems: number
   available: number
@@ -32,9 +39,7 @@ export interface DashboardStats {
   sold: number
   paid: number
   delivered: number
-  inventoryValue: number
-  paidRevenue: number
-  pendingRevenue: number
+  byCurrency: Record<Currency, CurrencyTotals>
 }
 
 // ---------------------------------------------------------------------------
@@ -46,12 +51,20 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   const { data, error } = await supabase
     .from("items")
     .select(
-      "availability_status, payment_status, fulfillment_status, price, quantity"
+      "availability_status, payment_status, fulfillment_status, price, quantity, currency"
     )
 
   if (error) throw error
 
   const rows = data ?? []
+
+  const emptyCurrencyTotals = (): CurrencyTotals => ({
+    inventoryValue: 0,
+    paidRevenue: 0,
+    pendingRevenue: 0,
+    itemCount: 0,
+  })
+
   const stats: DashboardStats = {
     totalItems: rows.length,
     available: 0,
@@ -59,29 +72,35 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     sold: 0,
     paid: 0,
     delivered: 0,
-    inventoryValue: 0,
-    paidRevenue: 0,
-    pendingRevenue: 0,
+    byCurrency: {
+      USD: emptyCurrencyTotals(),
+      CRC: emptyCurrencyTotals(),
+    },
   }
 
   for (const row of rows) {
+    const currency: Currency = row.currency === "CRC" ? "CRC" : "USD"
+    const bucket = stats.byCurrency[currency]
+
     if (row.availability_status === "available") stats.available++
     if (row.availability_status === "requested") stats.requested++
     if (row.availability_status === "sold") stats.sold++
     if (row.payment_status === "paid") stats.paid++
     if (row.fulfillment_status === "delivered") stats.delivered++
 
+    bucket.itemCount++
+
     if (row.availability_status !== "sold") {
-      stats.inventoryValue += Number(row.price) * (row.quantity ?? 1)
+      bucket.inventoryValue += Number(row.price) * (row.quantity ?? 1)
     }
     if (row.payment_status === "paid") {
-      stats.paidRevenue += Number(row.price)
+      bucket.paidRevenue += Number(row.price)
     }
     if (
       row.availability_status === "requested" &&
       row.payment_status === "unpaid"
     ) {
-      stats.pendingRevenue += Number(row.price)
+      bucket.pendingRevenue += Number(row.price)
     }
   }
 

@@ -5,18 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
 import { Package, List, TrendingUp } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Price } from "@/components/catalog/price"
 
 type Props = {
   params: Promise<{ locale: string }>
-}
-
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount)
 }
 
 interface StatCardProps {
@@ -52,6 +44,11 @@ export default async function AdminDashboardPage({ params }: Props) {
     getTranslations({ locale, namespace: "admin" }),
   ])
 
+  const byCurrencyCount = t("stats.byCurrencyCount", {
+    usd: stats.byCurrency.USD.itemCount,
+    crc: stats.byCurrency.CRC.itemCount,
+  })
+
   return (
     <div className="space-y-8">
       <div>
@@ -69,8 +66,15 @@ export default async function AdminDashboardPage({ params }: Props) {
           Inventory
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          <StatCard title={t("stats.totalItems")} value={stats.totalItems} />
-          <StatCard title={t("stats.available")} value={stats.available} />
+          <StatCard
+            title={t("stats.totalItems")}
+            value={stats.totalItems}
+            description={byCurrencyCount}
+          />
+          <StatCard
+            title={t("stats.available")}
+            value={stats.available}
+          />
           <StatCard title={t("stats.requested")} value={stats.requested} />
           <StatCard title={t("stats.sold")} value={stats.sold} />
           <StatCard title={t("stats.paid")} value={stats.paid} />
@@ -84,21 +88,74 @@ export default async function AdminDashboardPage({ params }: Props) {
           Revenue
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <StatCard
-            title={t("stats.inventoryValue")}
-            value={formatCurrency(stats.inventoryValue)}
-            description="Non-sold items at listed price"
-          />
-          <StatCard
-            title={t("stats.paidRevenue")}
-            value={formatCurrency(stats.paidRevenue)}
-            description="Items with payment confirmed"
-          />
-          <StatCard
-            title={t("stats.pendingRevenue")}
-            value={formatCurrency(stats.pendingRevenue)}
-            description="Requested but not yet paid"
-          />
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("stats.inventoryValue")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-0.5">
+              <Price
+                amount={stats.byCurrency.USD.inventoryValue}
+                currency="USD"
+                className="block text-2xl font-bold"
+              />
+              <Price
+                amount={stats.byCurrency.CRC.inventoryValue}
+                currency="CRC"
+                className="block text-base text-muted-foreground"
+              />
+              <p className="text-xs text-muted-foreground pt-1">
+                Non-sold items at listed price
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("stats.paidRevenue")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-0.5">
+              <Price
+                amount={stats.byCurrency.USD.paidRevenue}
+                currency="USD"
+                className="block text-2xl font-bold"
+              />
+              <Price
+                amount={stats.byCurrency.CRC.paidRevenue}
+                currency="CRC"
+                className="block text-base text-muted-foreground"
+              />
+              <p className="text-xs text-muted-foreground pt-1">
+                Items with payment confirmed
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("stats.pendingRevenue")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-0.5">
+              <Price
+                amount={stats.byCurrency.USD.pendingRevenue}
+                currency="USD"
+                className="block text-2xl font-bold"
+              />
+              <Price
+                amount={stats.byCurrency.CRC.pendingRevenue}
+                currency="CRC"
+                className="block text-base text-muted-foreground"
+              />
+              <p className="text-xs text-muted-foreground pt-1">
+                Requested but not yet paid
+              </p>
+            </CardContent>
+          </Card>
         </div>
       </section>
 

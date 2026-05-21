@@ -127,6 +127,11 @@ Bucket: `item-images` (public read, 10 MB max, images only).
 
 Items support `USD` and `CRC` (Costa Rican Colón). The `currency` field is enforced at DB level via a CHECK constraint. Prices are stored as-is; no conversion is done automatically.
 
+- **Price filters** in the public catalog treat USD and CRC independently. Separate min/max inputs exist for each currency; filtering on USD bounds leaves CRC items unrestricted (and vice versa). URL params: `minUsd`, `maxUsd`, `minCrc`, `maxCrc`.
+- **Dashboard stats** bucket `inventoryValue`, `paidRevenue`, and `pendingRevenue` per currency (`stats.byCurrency.USD` / `stats.byCurrency.CRC`). Revenue cards display both values stacked.
+- **Cart and WhatsApp** totals are already correctly grouped by currency.
+- Default currency on new items and CSV import: `USD`.
+
 ---
 
 ## Environment Variables

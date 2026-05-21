@@ -191,32 +191,66 @@ function FilterControls({
         </DropdownMenu>
       )}
 
-      {/* Price range */}
-      <div className="flex gap-2">
-        <Input
-          type="number"
-          min={0}
-          placeholder={t("minPrice")}
-          value={filters.minPrice === "" ? "" : String(filters.minPrice)}
-          onChange={(e) =>
-            onChange({
-              minPrice: e.target.value === "" ? "" : Number(e.target.value),
-            })
-          }
-          className="w-full"
-        />
-        <Input
-          type="number"
-          min={0}
-          placeholder={t("maxPrice")}
-          value={filters.maxPrice === "" ? "" : String(filters.maxPrice)}
-          onChange={(e) =>
-            onChange({
-              maxPrice: e.target.value === "" ? "" : Number(e.target.value),
-            })
-          }
-          className="w-full"
-        />
+      {/* USD price range */}
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium text-muted-foreground">{t("priceUsdRange")}</p>
+        <div className="flex gap-2">
+          <Input
+            type="number"
+            min={0}
+            placeholder={t("minPrice")}
+            value={filters.minPriceUsd === "" ? "" : String(filters.minPriceUsd)}
+            onChange={(e) =>
+              onChange({
+                minPriceUsd: e.target.value === "" ? "" : Number(e.target.value),
+              })
+            }
+            className="w-full"
+          />
+          <Input
+            type="number"
+            min={0}
+            placeholder={t("maxPrice")}
+            value={filters.maxPriceUsd === "" ? "" : String(filters.maxPriceUsd)}
+            onChange={(e) =>
+              onChange({
+                maxPriceUsd: e.target.value === "" ? "" : Number(e.target.value),
+              })
+            }
+            className="w-full"
+          />
+        </div>
+      </div>
+
+      {/* CRC price range */}
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium text-muted-foreground">{t("priceCrcRange")}</p>
+        <div className="flex gap-2">
+          <Input
+            type="number"
+            min={0}
+            placeholder={t("minPrice")}
+            value={filters.minPriceCrc === "" ? "" : String(filters.minPriceCrc)}
+            onChange={(e) =>
+              onChange({
+                minPriceCrc: e.target.value === "" ? "" : Number(e.target.value),
+              })
+            }
+            className="w-full"
+          />
+          <Input
+            type="number"
+            min={0}
+            placeholder={t("maxPrice")}
+            value={filters.maxPriceCrc === "" ? "" : String(filters.maxPriceCrc)}
+            onChange={(e) =>
+              onChange({
+                maxPriceCrc: e.target.value === "" ? "" : Number(e.target.value),
+              })
+            }
+            className="w-full"
+          />
+        </div>
       </div>
 
       {/* Show sold toggle */}
