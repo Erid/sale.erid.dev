@@ -1,9 +1,9 @@
-import type { Currency } from "@/lib/catalog/types";
+import type { Currency } from "@/lib/catalog/types"
 
 interface PriceProps {
-  amount: number;
-  currency: Currency;
-  className?: string;
+  amount: number
+  currency: Currency
+  className?: string
 }
 
 const formatters: Record<Currency, Intl.NumberFormat> = {
@@ -19,9 +19,10 @@ const formatters: Record<Currency, Intl.NumberFormat> = {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }),
-};
+}
 
 export function Price({ amount, currency, className }: PriceProps) {
-  const formatted = formatters[currency]?.format(amount) ?? `${currency} ${amount}`;
-  return <span className={className}>{formatted}</span>;
+  const formatted =
+    formatters[currency]?.format(amount) ?? `${currency} ${amount}`
+  return <span className={className}>{formatted}</span>
 }

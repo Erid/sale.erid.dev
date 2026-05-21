@@ -6,7 +6,7 @@
  * right value at the render edge without changing the underlying data model.
  */
 
-export type AppLocale = "en" | "es";
+export type AppLocale = "en" | "es"
 
 /**
  * Returns `name_en` when locale is "en" and the field is non-empty,
@@ -15,8 +15,8 @@ export type AppLocale = "en" | "es";
 export function pickLocalized<
   T extends { name: string; name_en?: string | null },
 >(row: T, locale: AppLocale): string {
-  if (locale === "en" && row.name_en) return row.name_en;
-  return row.name;
+  if (locale === "en" && row.name_en) return row.name_en
+  return row.name
 }
 
 /**
@@ -27,6 +27,6 @@ export function pickDescription(
   row: { description: string | null; description_en?: string | null },
   locale: AppLocale
 ): string | null {
-  if (locale === "en" && row.description_en) return row.description_en;
-  return row.description;
+  if (locale === "en" && row.description_en) return row.description_en
+  return row.description
 }

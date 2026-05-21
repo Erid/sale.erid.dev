@@ -1,29 +1,33 @@
-"use client";
+"use client"
 
-import { MasonryPhotoAlbum } from "react-photo-album";
-import "react-photo-album/masonry.css";
-import type { Photo, RenderPhotoProps, RenderPhotoContext } from "react-photo-album";
-import { ItemCard } from "./item-card";
-import { EmptyState } from "./empty-state";
-import { useTranslations } from "next-intl";
-import { getImagePublicUrl } from "@/lib/catalog/image";
-import type { ItemWithDetails, ItemImage } from "@/lib/catalog/types";
+import { MasonryPhotoAlbum } from "react-photo-album"
+import "react-photo-album/masonry.css"
+import type {
+  Photo,
+  RenderPhotoProps,
+  RenderPhotoContext,
+} from "react-photo-album"
+import { ItemCard } from "./item-card"
+import { EmptyState } from "./empty-state"
+import { useTranslations } from "next-intl"
+import { getImagePublicUrl } from "@/lib/catalog/image"
+import type { ItemWithDetails, ItemImage } from "@/lib/catalog/types"
 
 interface ItemMasonryProps {
-  items: ItemWithDetails[];
-  onClearFilters?: () => void;
+  items: ItemWithDetails[]
+  onClearFilters?: () => void
 }
 
 interface PhotoWithItem extends Photo {
-  item: ItemWithDetails;
+  item: ItemWithDetails
 }
 
 function primaryImage(item: ItemWithDetails): ItemImage | undefined {
-  return item.images.find((img) => img.is_primary) ?? item.images[0];
+  return item.images.find((img) => img.is_primary) ?? item.images[0]
 }
 
 export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
-  const t = useTranslations("catalog");
+  const t = useTranslations("catalog")
 
   if (items.length === 0) {
     return (
@@ -36,25 +40,24 @@ export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
             : undefined
         }
       />
-    );
+    )
   }
 
-  const photos = items
-    .flatMap((item) => {
-      const img = primaryImage(item);
-      if (!img) return [];
-      const photo: PhotoWithItem = {
-        src: getImagePublicUrl(img.storage_path),
-        width: img.width,
-        height: img.height,
-        key: item.id,
-        item,
-      };
-      return [photo];
-    });
+  const photos = items.flatMap((item) => {
+    const img = primaryImage(item)
+    if (!img) return []
+    const photo: PhotoWithItem = {
+      src: getImagePublicUrl(img.storage_path),
+      width: img.width,
+      height: img.height,
+      key: item.id,
+      item,
+    }
+    return [photo]
+  })
 
   // Items without images rendered below the masonry grid
-  const itemsWithoutImages = items.filter((item) => item.images.length === 0);
+  const itemsWithoutImages = items.filter((item) => item.images.length === 0)
 
   return (
     <div className="space-y-4">
@@ -62,9 +65,9 @@ export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
         <MasonryPhotoAlbum<PhotoWithItem>
           photos={photos}
           columns={(containerWidth) => {
-            if (containerWidth < 768) return 2;
-            if (containerWidth < 1200) return 3;
-            return 4;
+            if (containerWidth < 768) return 2
+            if (containerWidth < 1200) return 3
+            return 4
           }}
           spacing={12}
           render={{
@@ -75,7 +78,11 @@ export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
               <ItemCard
                 key={context.photo.item.id}
                 item={context.photo.item}
-                style={{ width: context.width, height: context.height, display: "block" }}
+                style={{
+                  width: context.width,
+                  height: context.height,
+                  display: "block",
+                }}
               />
             ),
           }}
@@ -89,5 +96,5 @@ export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
         </div>
       )}
     </div>
-  );
+  )
 }

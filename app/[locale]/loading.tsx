@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/skeleton"
 
 export default function CatalogLoading() {
   return (
@@ -23,7 +23,10 @@ export default function CatalogLoading() {
               >
                 <Skeleton
                   className="w-full"
-                  style={{ aspectRatio: i % 3 === 0 ? "3/4" : i % 3 === 1 ? "1/1" : "4/3" }}
+                  style={{
+                    aspectRatio:
+                      i % 3 === 0 ? "3/4" : i % 3 === 1 ? "1/1" : "4/3",
+                  }}
                 />
                 <div className="p-3 space-y-2">
                   <Skeleton className="h-4 w-3/4" />
@@ -35,5 +38,5 @@ export default function CatalogLoading() {
         </div>
       </div>
     </div>
-  );
+  )
 }

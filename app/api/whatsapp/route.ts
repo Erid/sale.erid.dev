@@ -1,53 +1,53 @@
-import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { buildWaMeUrl } from "@/lib/whatsapp/message";
+import { z } from "zod"
+import { createAdminClient } from "@/lib/supabase/admin"
+import { buildWaMeUrl } from "@/lib/whatsapp/message"
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
 
 const NOINDEX = {
   "X-Robots-Tag": "noindex, nofollow",
   "Cache-Control": "no-store, no-cache",
-};
+}
 
 const Body = z.object({
   listSlug: z.string().min(1).max(100),
   itemIds: z.array(z.string().uuid()).min(1).max(50),
   locale: z.enum(["en", "es"]).default("en"),
-});
+})
 
 export interface WhatsAppUnavailableItem {
-  id: string;
-  name?: string;
-  reason: "sold" | "requested" | "missing";
+  id: string
+  name?: string
+  reason: "sold" | "requested" | "missing"
 }
 
 export interface WhatsAppResponse {
-  url: string;
-  unavailable: WhatsAppUnavailableItem[];
+  url: string
+  unavailable: WhatsAppUnavailableItem[]
 }
 
 export async function POST(req: Request): Promise<Response> {
-  let body: unknown;
+  let body: unknown
   try {
-    body = await req.json();
+    body = await req.json()
   } catch {
     return Response.json(
       { error: "invalid_json" },
-      { status: 400, headers: NOINDEX },
-    );
+      { status: 400, headers: NOINDEX }
+    )
   }
 
-  const parsed = Body.safeParse(body);
+  const parsed = Body.safeParse(body)
   if (!parsed.success) {
     return Response.json(
       { error: "invalid_input", issues: parsed.error.issues },
-      { status: 400, headers: NOINDEX },
-    );
+      { status: 400, headers: NOINDEX }
+    )
   }
 
-  const { listSlug, itemIds, locale } = parsed.data;
-  const admin = createAdminClient();
+  const { listSlug, itemIds, locale } = parsed.data
+  const admin = createAdminClient()
 
   // Read the list including the phone (service_role only column)
   const { data: list } = await admin
@@ -55,49 +55,47 @@ export async function POST(req: Request): Promise<Response> {
     .select("id, slug, name, is_public, whatsapp_phone")
     .eq("slug", listSlug)
     .eq("is_public", true)
-    .single();
+    .single()
 
   if (!list) {
     return Response.json(
       { error: "list_not_found" },
-      { status: 404, headers: NOINDEX },
-    );
+      { status: 404, headers: NOINDEX }
+    )
   }
 
   // Fetch requested items, verifying they belong to this list via inner join
   const { data: items } = await admin
     .from("items")
     .select(
-      "id, name, price, currency, availability_status, list_items!inner(list_id)",
+      "id, name, price, currency, availability_status, list_items!inner(list_id)"
     )
     .in("id", itemIds)
-    .eq("list_items.list_id", list.id);
+    .eq("list_items.list_id", list.id)
 
-  const found = new Map(
-    (items ?? []).map((i) => [i.id, i]),
-  );
+  const found = new Map((items ?? []).map((i) => [i.id, i]))
 
-  const unavailable: WhatsAppUnavailableItem[] = [];
+  const unavailable: WhatsAppUnavailableItem[] = []
   for (const id of itemIds) {
-    const it = found.get(id);
+    const it = found.get(id)
     if (!it) {
-      unavailable.push({ id, reason: "missing" });
+      unavailable.push({ id, reason: "missing" })
     } else if (it.availability_status === "sold") {
-      unavailable.push({ id, name: it.name ?? undefined, reason: "sold" });
+      unavailable.push({ id, name: it.name ?? undefined, reason: "sold" })
     } else if (it.availability_status === "requested") {
-      unavailable.push({ id, name: it.name ?? undefined, reason: "requested" });
+      unavailable.push({ id, name: it.name ?? undefined, reason: "requested" })
     }
   }
 
   const purchasable = (items ?? []).filter(
-    (i) => i.availability_status === "available",
-  );
+    (i) => i.availability_status === "available"
+  )
 
   if (purchasable.length === 0) {
     return Response.json(
       { error: "no_available_items", unavailable },
-      { status: 409, headers: NOINDEX },
-    );
+      { status: 409, headers: NOINDEX }
+    )
   }
 
   const url = buildWaMeUrl({
@@ -108,10 +106,9 @@ export async function POST(req: Request): Promise<Response> {
       currency: i.currency,
     })),
     locale,
-  });
+  })
 
-  return Response.json(
-    { url, unavailable } satisfies WhatsAppResponse,
-    { headers: NOINDEX },
-  );
+  return Response.json({ url, unavailable } satisfies WhatsAppResponse, {
+    headers: NOINDEX,
+  })
 }

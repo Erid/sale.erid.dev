@@ -1,35 +1,37 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getPublicLists } from "@/lib/catalog/queries";
-import { PublicListCard } from "@/components/catalog/public-list-card";
-import { Package } from "lucide-react";
-import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server"
+import { getPublicLists } from "@/lib/catalog/queries"
+import { PublicListCard } from "@/components/catalog/public-list-card"
+import { Package } from "lucide-react"
+import type { Metadata } from "next"
 
 type Props = {
-  params: Promise<{ locale: string }>;
-};
+  params: Promise<{ locale: string }>
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "home" });
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "home" })
   return {
     title: t("title"),
     description: t("subtitle"),
-  };
+  }
 }
 
 export default async function HomePage({ params }: Props) {
-  const { locale } = await params;
-  setRequestLocale(locale);
+  const { locale } = await params
+  setRequestLocale(locale)
 
   const [t, lists] = await Promise.all([
     getTranslations("home"),
     getPublicLists(),
-  ]);
+  ])
 
   return (
     <div className="container mx-auto px-4 py-10">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">{t("publicLists")}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">
+          {t("publicLists")}
+        </h1>
         <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -48,5 +50,5 @@ export default async function HomePage({ params }: Props) {
         </div>
       )}
     </div>
-  );
+  )
 }

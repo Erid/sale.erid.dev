@@ -1,15 +1,19 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import { toast } from "sonner";
-import { Pencil, Trash2, Plus } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import { taxonomySchema, type TaxonomyInput, slugify } from "@/lib/admin/schemas";
-import type { AdminTagRow } from "@/lib/admin/queries";
+import { useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useTranslations } from "next-intl"
+import { useRouter } from "@/i18n/navigation"
+import { toast } from "sonner"
+import { Pencil, Trash2, Plus } from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
+import {
+  taxonomySchema,
+  type TaxonomyInput,
+  slugify,
+} from "@/lib/admin/schemas"
+import type { AdminTagRow } from "@/lib/admin/queries"
 import {
   Form,
   FormControl,
@@ -18,16 +22,16 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,7 +41,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog"
 import {
   Table,
   TableBody,
@@ -45,10 +49,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/table"
 
 interface TagsManagerProps {
-  tags: AdminTagRow[];
+  tags: AdminTagRow[]
 }
 
 function TagForm({
@@ -56,12 +60,12 @@ function TagForm({
   onSuccess,
   onCancel,
 }: {
-  initial?: AdminTagRow;
-  onSuccess: () => void;
-  onCancel: () => void;
+  initial?: AdminTagRow
+  onSuccess: () => void
+  onCancel: () => void
 }) {
-  const t = useTranslations("admin.tagsPage");
-  const [saving, setSaving] = useState(false);
+  const t = useTranslations("admin.tagsPage")
+  const [saving, setSaving] = useState(false)
 
   const form = useForm<TaxonomyInput>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -71,55 +75,63 @@ function TagForm({
       name_en: initial?.name_en ?? "",
       slug: initial?.slug ?? "",
     },
-  });
+  })
 
-  const watchName = form.watch("name");
+  const watchName = form.watch("name")
 
   if (!initial && watchName) {
-    const auto = slugify(watchName);
+    const auto = slugify(watchName)
     if (form.getValues("slug") !== auto) {
-      form.setValue("slug", auto, { shouldValidate: false });
+      form.setValue("slug", auto, { shouldValidate: false })
     }
   }
 
   const onSubmit = async (values: TaxonomyInput) => {
-    setSaving(true);
-    const supabase = createClient();
+    setSaving(true)
+    const supabase = createClient()
     if (initial) {
       const { error } = await supabase
         .from("tags")
-        .update({ name: values.name, name_en: values.name_en, slug: values.slug })
-        .eq("id", initial.id);
+        .update({
+          name: values.name,
+          name_en: values.name_en,
+          slug: values.slug,
+        })
+        .eq("id", initial.id)
       if (error) {
         if (error.code === "23505") {
-          form.setError("slug", { message: t("slugTaken") });
-          setSaving(false);
-          return;
+          form.setError("slug", { message: t("slugTaken") })
+          setSaving(false)
+          return
         }
-        toast.error(t("error"));
-        setSaving(false);
-        return;
+        toast.error(t("error"))
+        setSaving(false)
+        return
       }
-      toast.success(t("updateSuccess"));
+      toast.success(t("updateSuccess"))
     } else {
       const { error } = await supabase
         .from("tags")
-        .insert({ name: values.name, name_en: values.name_en, slug: values.slug });
+        .insert({
+          name: values.name,
+          name_en: values.name_en,
+          slug: values.slug,
+        })
       if (error) {
         if (error.code === "23505") {
-          form.setError("slug", { message: t("slugTaken") });
-          setSaving(false);
-          return;
+          form.setError("slug", { message: t("slugTaken") })
+          setSaving(false)
+          return
         }
-        toast.error(t("error"));
-        setSaving(false);
-        return;
+        toast.error(t("error"))
+        setSaving(false)
+        return
       }
-      toast.success(t("createSuccess"));
+      toast.success(t("createSuccess"))
     }
-    setSaving(false);
-    onSuccess();
-  };
+    setSaving(false)
+    onSuccess()
+  }
 
   return (
     <Form {...form}>
@@ -165,7 +177,12 @@ function TagForm({
           )}
         />
         <div className="flex gap-2 justify-end pt-2">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={saving}
+          >
             {t("cancel")}
           </Button>
           <Button type="submit" disabled={saving}>
@@ -174,37 +191,40 @@ function TagForm({
         </div>
       </form>
     </Form>
-  );
+  )
 }
 
 export function TagsManager({ tags: initialTags }: TagsManagerProps) {
-  const t = useTranslations("admin.tagsPage");
-  const router = useRouter();
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editTarget, setEditTarget] = useState<AdminTagRow | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<AdminTagRow | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const t = useTranslations("admin.tagsPage")
+  const router = useRouter()
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [editTarget, setEditTarget] = useState<AdminTagRow | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<AdminTagRow | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const handleFormSuccess = () => {
-    setDialogOpen(false);
-    setEditTarget(null);
-    router.refresh();
-  };
+    setDialogOpen(false)
+    setEditTarget(null)
+    router.refresh()
+  }
 
   const handleDelete = async () => {
-    if (!deleteTarget) return;
-    setIsDeleting(true);
-    const supabase = createClient();
-    const { error } = await supabase.from("tags").delete().eq("id", deleteTarget.id);
-    setIsDeleting(false);
-    setDeleteTarget(null);
+    if (!deleteTarget) return
+    setIsDeleting(true)
+    const supabase = createClient()
+    const { error } = await supabase
+      .from("tags")
+      .delete()
+      .eq("id", deleteTarget.id)
+    setIsDeleting(false)
+    setDeleteTarget(null)
     if (error) {
-      toast.error(t("deleteError"));
-      return;
+      toast.error(t("deleteError"))
+      return
     }
-    toast.success(t("deleted"));
-    router.refresh();
-  };
+    toast.success(t("deleted"))
+    router.refresh()
+  }
 
   return (
     <div className="space-y-4">
@@ -212,8 +232,8 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
         <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
         <Button
           onClick={() => {
-            setEditTarget(null);
-            setDialogOpen(true);
+            setEditTarget(null)
+            setDialogOpen(true)
           }}
           size="sm"
           className="gap-1.5"
@@ -224,7 +244,9 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
       </div>
 
       {initialTags.length === 0 ? (
-        <p className="text-muted-foreground text-sm py-8 text-center">{t("empty")}</p>
+        <p className="text-muted-foreground text-sm py-8 text-center">
+          {t("empty")}
+        </p>
       ) : (
         <Table>
           <TableHeader>
@@ -240,7 +262,9 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
             {initialTags.map((tag) => (
               <TableRow key={tag.id}>
                 <TableCell className="font-medium">{tag.name}</TableCell>
-                <TableCell className="text-muted-foreground">{tag.name_en}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {tag.name_en}
+                </TableCell>
                 <TableCell>
                   <Badge variant="secondary" className="font-mono text-xs">
                     {tag.slug}
@@ -254,8 +278,8 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
                       size="icon"
                       className="h-8 w-8"
                       onClick={() => {
-                        setEditTarget(tag);
-                        setDialogOpen(true);
+                        setEditTarget(tag)
+                        setDialogOpen(true)
                       }}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -277,7 +301,13 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
       )}
 
       {/* Create / Edit dialog */}
-      <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) setEditTarget(null); }}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(open) => {
+          setDialogOpen(open)
+          if (!open) setEditTarget(null)
+        }}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
@@ -287,13 +317,21 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
           <TagForm
             initial={editTarget ?? undefined}
             onSuccess={handleFormSuccess}
-            onCancel={() => { setDialogOpen(false); setEditTarget(null); }}
+            onCancel={() => {
+              setDialogOpen(false)
+              setEditTarget(null)
+            }}
           />
         </DialogContent>
       </Dialog>
 
       {/* Delete confirmation */}
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null)
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
@@ -304,7 +342,9 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>
+              {t("cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isDeleting}
@@ -316,5 +356,5 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  );
+  )
 }

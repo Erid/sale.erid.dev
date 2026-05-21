@@ -1,5 +1,5 @@
-import "server-only";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import "server-only"
+import { createClient as createSupabaseClient } from "@supabase/supabase-js"
 
 export function createAdminClient() {
   return createSupabaseClient(
@@ -11,5 +11,5 @@ export function createAdminClient() {
         persistSession: false,
       },
     }
-  );
+  )
 }

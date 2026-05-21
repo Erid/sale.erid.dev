@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod"
 
 // ---------------------------------------------------------------------------
 // Slug helpers
@@ -12,7 +12,7 @@ export function slugify(text: string): string {
     .replace(/[^a-z0-9\s-]/g, "")
     .trim()
     .replace(/[\s]+/g, "-")
-    .replace(/-+/g, "-");
+    .replace(/-+/g, "-")
 }
 
 // ---------------------------------------------------------------------------
@@ -22,9 +22,9 @@ export function slugify(text: string): string {
 export const loginSchema = z.object({
   email: z.string().email("Enter a valid email address."),
   password: z.string().min(1, "Password is required."),
-});
+})
 
-export type LoginInput = z.infer<typeof loginSchema>;
+export type LoginInput = z.infer<typeof loginSchema>
 
 // ---------------------------------------------------------------------------
 // Item
@@ -36,7 +36,10 @@ export const itemSchema = z.object({
   slug: z
     .string()
     .min(1, "Slug is required.")
-    .regex(/^[a-z0-9-]+$/, "Slug may only contain lowercase letters, numbers, and hyphens."),
+    .regex(
+      /^[a-z0-9-]+$/,
+      "Slug may only contain lowercase letters, numbers, and hyphens."
+    ),
   description: z.string().nullable().optional(),
   description_en: z.string().nullable().optional(),
   price: z.preprocess(
@@ -48,7 +51,14 @@ export const itemSchema = z.object({
     (v) => (v === "" || v === null ? 0 : Number(v)),
     z.number().int().min(0, "Quantity must be 0 or more.")
   ),
-  condition: z.enum(["new", "like_new", "excellent", "good", "fair", "needs_repair"]),
+  condition: z.enum([
+    "new",
+    "like_new",
+    "excellent",
+    "good",
+    "fair",
+    "needs_repair",
+  ]),
   availability_status: z.enum(["available", "requested", "sold"]),
   payment_status: z.enum(["unpaid", "paid"]),
   fulfillment_status: z.enum(["pending_pickup", "delivered"]),
@@ -62,9 +72,9 @@ export const itemSchema = z.object({
     .or(z.literal("")),
   tag_ids: z.array(z.string().uuid()).default([]),
   list_ids: z.array(z.string().uuid()).default([]),
-});
+})
 
-export type ItemInput = z.infer<typeof itemSchema>;
+export type ItemInput = z.infer<typeof itemSchema>
 
 // ---------------------------------------------------------------------------
 // List
@@ -75,7 +85,10 @@ export const listSchema = z.object({
   slug: z
     .string()
     .min(1, "Slug is required.")
-    .regex(/^[a-z0-9-]+$/, "Slug may only contain lowercase letters, numbers, and hyphens."),
+    .regex(
+      /^[a-z0-9-]+$/,
+      "Slug may only contain lowercase letters, numbers, and hyphens."
+    ),
   description: z.string().nullable().optional(),
   is_public: z.boolean().default(false),
   show_sold_items: z.boolean().default(true),
@@ -83,9 +96,9 @@ export const listSchema = z.object({
     .string()
     .regex(/^[0-9]{8,15}$/, "Phone must be 8–15 digits only."),
   item_ids: z.array(z.string().uuid()).default([]),
-});
+})
 
-export type ListInput = z.infer<typeof listSchema>;
+export type ListInput = z.infer<typeof listSchema>
 
 // ---------------------------------------------------------------------------
 // Taxonomy (categories and tags)
@@ -97,10 +110,13 @@ export const taxonomySchema = z.object({
   slug: z
     .string()
     .min(1, "Slug is required.")
-    .regex(/^[a-z0-9-]+$/, "Slug may only contain lowercase letters, numbers, and hyphens."),
-});
+    .regex(
+      /^[a-z0-9-]+$/,
+      "Slug may only contain lowercase letters, numbers, and hyphens."
+    ),
+})
 
-export type TaxonomyInput = z.infer<typeof taxonomySchema>;
+export type TaxonomyInput = z.infer<typeof taxonomySchema>
 
 // ---------------------------------------------------------------------------
 // CSV import (items only — no taxonomy, lists, or images)
@@ -122,15 +138,19 @@ export const csvItemSchema = z.object({
   condition: z
     .enum(["new", "like_new", "excellent", "good", "fair", "needs_repair"])
     .default("good"),
-  availability_status: z.enum(["available", "requested", "sold"]).default("available"),
+  availability_status: z
+    .enum(["available", "requested", "sold"])
+    .default("available"),
   payment_status: z.enum(["unpaid", "paid"]).default("unpaid"),
-  fulfillment_status: z.enum(["pending_pickup", "delivered"]).default("pending_pickup"),
+  fulfillment_status: z
+    .enum(["pending_pickup", "delivered"])
+    .default("pending_pickup"),
   location_area: z.string().optional(),
   comparison_url: z
     .string()
     .url("Enter a valid URL.")
     .optional()
     .or(z.literal("")),
-});
+})
 
-export type CsvItemInput = z.infer<typeof csvItemSchema>;
+export type CsvItemInput = z.infer<typeof csvItemSchema>

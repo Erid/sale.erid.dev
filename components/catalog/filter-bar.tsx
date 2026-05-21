@@ -1,34 +1,34 @@
-"use client";
+"use client"
 
-import { useEffect, useRef, useState } from "react";
-import { useTranslations, useLocale } from "next-intl";
-import { SlidersHorizontal, X, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useRef, useState } from "react"
+import { useTranslations, useLocale } from "next-intl"
+import { SlidersHorizontal, X, Check } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/components/ui/select"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuCheckboxItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu"
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet";
-import { countActiveFilters } from "@/lib/catalog/filters";
-import { pickLocalized } from "@/lib/i18n/localized";
-import type { Category, Tag, FilterState, Condition } from "@/lib/catalog/types";
+} from "@/components/ui/sheet"
+import { countActiveFilters } from "@/lib/catalog/filters"
+import { pickLocalized } from "@/lib/i18n/localized"
+import type { Category, Tag, FilterState, Condition } from "@/lib/catalog/types"
 
 const CONDITIONS: Condition[] = [
   "new",
@@ -37,24 +37,24 @@ const CONDITIONS: Condition[] = [
   "good",
   "fair",
   "needs_repair",
-];
+]
 
 interface FilterBarProps {
-  filters: FilterState;
-  categories: Category[];
-  tags: Tag[];
-  showSoldToggle: boolean;
-  onChange: (patch: Partial<FilterState>) => void;
-  onClear: () => void;
+  filters: FilterState
+  categories: Category[]
+  tags: Tag[]
+  showSoldToggle: boolean
+  onChange: (patch: Partial<FilterState>) => void
+  onClear: () => void
 }
 
 function useDebounce<T>(value: T, delay: number): T {
-  const [debounced, setDebounced] = useState(value);
+  const [debounced, setDebounced] = useState(value)
   useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
+    const timer = setTimeout(() => setDebounced(value), delay)
+    return () => clearTimeout(timer)
+  }, [value, delay])
+  return debounced
 }
 
 function FilterControls({
@@ -65,29 +65,29 @@ function FilterControls({
   onChange,
   onClear,
 }: FilterBarProps) {
-  const t = useTranslations("catalog");
-  const tItem = useTranslations("item.condition");
-  const locale = useLocale() as "en" | "es";
-  const [searchInput, setSearchInput] = useState(filters.q);
-  const debouncedSearch = useDebounce(searchInput, 250);
-  const isFirstRender = useRef(true);
+  const t = useTranslations("catalog")
+  const tItem = useTranslations("item.condition")
+  const locale = useLocale() as "en" | "es"
+  const [searchInput, setSearchInput] = useState(filters.q)
+  const debouncedSearch = useDebounce(searchInput, 250)
+  const isFirstRender = useRef(true)
 
   useEffect(() => {
     if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
+      isFirstRender.current = false
+      return
     }
-    onChange({ q: debouncedSearch });
+    onChange({ q: debouncedSearch })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch]);
+  }, [debouncedSearch])
 
   // Sync external filter.q resets back to search input
   useEffect(() => {
-    if (filters.q !== searchInput) setSearchInput(filters.q);
+    if (filters.q !== searchInput) setSearchInput(filters.q)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.q]);
+  }, [filters.q])
 
-  const activeCount = countActiveFilters(filters);
+  const activeCount = countActiveFilters(filters)
 
   return (
     <div className="flex flex-col gap-3">
@@ -102,8 +102,8 @@ function FilterControls({
         {searchInput && (
           <button
             onClick={() => {
-              setSearchInput("");
-              onChange({ q: "" });
+              setSearchInput("")
+              onChange({ q: "" })
             }}
             className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 min-h-8 min-w-8 flex items-center justify-center"
           >
@@ -115,7 +115,9 @@ function FilterControls({
       {/* Category */}
       <Select
         value={filters.category || "_all"}
-        onValueChange={(v) => onChange({ category: !v || v === "_all" ? "" : v })}
+        onValueChange={(v) =>
+          onChange({ category: !v || v === "_all" ? "" : v })
+        }
       >
         <SelectTrigger>
           <SelectValue placeholder={t("allCategories")} />
@@ -159,8 +161,8 @@ function FilterControls({
                 <span className="truncate">
                   {filters.tags
                     .map((slug) => {
-                      const tag = tags.find((t) => t.slug === slug);
-                      return tag ? pickLocalized(tag, locale) : slug;
+                      const tag = tags.find((t) => t.slug === slug)
+                      return tag ? pickLocalized(tag, locale) : slug
                     })
                     .filter(Boolean)
                     .join(", ")}
@@ -178,8 +180,8 @@ function FilterControls({
                 onCheckedChange={(checked) => {
                   const next = checked
                     ? [...filters.tags, tag.slug]
-                    : filters.tags.filter((s) => s !== tag.slug);
-                  onChange({ tags: next });
+                    : filters.tags.filter((s) => s !== tag.slug)
+                  onChange({ tags: next })
                 }}
               >
                 {pickLocalized(tag, locale)}
@@ -244,12 +246,12 @@ function FilterControls({
         </Button>
       )}
     </div>
-  );
+  )
 }
 
 export function FilterBar(props: FilterBarProps) {
-  const t = useTranslations("catalog");
-  const activeCount = countActiveFilters(props.filters);
+  const t = useTranslations("catalog")
+  const activeCount = countActiveFilters(props.filters)
 
   return (
     <>
@@ -268,9 +270,7 @@ export function FilterBar(props: FilterBarProps) {
           />
         </div>
         <Sheet>
-          <SheetTrigger
-            className="relative shrink-0 inline-flex items-center justify-center rounded-lg border border-border bg-background p-2.5 text-sm hover:bg-muted transition-colors min-h-11 min-w-11"
-          >
+          <SheetTrigger className="relative shrink-0 inline-flex items-center justify-center rounded-lg border border-border bg-background p-2.5 text-sm hover:bg-muted transition-colors min-h-11 min-w-11">
             <SlidersHorizontal className="h-4 w-4" />
             {activeCount > 0 && (
               <Badge className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full p-0 flex items-center justify-center text-[10px]">
@@ -287,5 +287,5 @@ export function FilterBar(props: FilterBarProps) {
         </Sheet>
       </div>
     </>
-  );
+  )
 }

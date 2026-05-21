@@ -1,18 +1,27 @@
-"use client";
+"use client"
 
-import { useTranslations } from "next-intl";
-import { Link, useRouter, usePathname } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { toast } from "sonner";
-import { LayoutDashboard, Package, List, Tag, FolderOpen, LogOut, Menu, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useTranslations } from "next-intl"
+import { Link, useRouter, usePathname } from "@/i18n/navigation"
+import { createClient } from "@/lib/supabase/client"
+import { toast } from "sonner"
+import {
+  LayoutDashboard,
+  Package,
+  List,
+  Tag,
+  FolderOpen,
+  LogOut,
+  Menu,
+  X,
+} from "lucide-react"
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { useState } from "react"
 
 interface NavItem {
-  href: string;
-  labelKey: "dashboard" | "items" | "lists" | "categories" | "tags";
-  icon: React.ElementType;
+  href: string
+  labelKey: "dashboard" | "items" | "lists" | "categories" | "tags"
+  icon: React.ElementType
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -21,34 +30,34 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/lists", labelKey: "lists", icon: List },
   { href: "/admin/categories", labelKey: "categories", icon: FolderOpen },
   { href: "/admin/tags", labelKey: "tags", icon: Tag },
-];
+]
 
 interface AdminShellProps {
-  children: React.ReactNode;
+  children: React.ReactNode
 }
 
 export function AdminShell({ children }: AdminShellProps) {
-  const t = useTranslations("admin.nav");
-  const tAdmin = useTranslations("admin");
-  const router = useRouter();
-  const pathname = usePathname();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const t = useTranslations("admin.nav")
+  const tAdmin = useTranslations("admin")
+  const router = useRouter()
+  const pathname = usePathname()
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const handleSignOut = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    toast.success(tAdmin("signedOut"));
-    router.replace("/admin/login");
-  };
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    toast.success(tAdmin("signedOut"))
+    router.replace("/admin/login")
+  }
 
   const navContent = (
     <nav className="flex flex-col gap-1 p-3">
       {NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
+        const Icon = item.icon
         const isActive =
           item.href === "/admin"
             ? pathname === "/admin"
-            : pathname.startsWith(item.href);
+            : pathname.startsWith(item.href)
         return (
           <Link
             key={item.href}
@@ -64,10 +73,10 @@ export function AdminShell({ children }: AdminShellProps) {
             <Icon className="h-4 w-4" />
             {t(item.labelKey)}
           </Link>
-        );
+        )
       })}
     </nav>
-  );
+  )
 
   return (
     <div className="flex min-h-screen">
@@ -159,5 +168,5 @@ export function AdminShell({ children }: AdminShellProps) {
         <main className="flex-1 p-4 lg:p-6">{children}</main>
       </div>
     </div>
-  );
+  )
 }

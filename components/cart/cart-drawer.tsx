@@ -1,17 +1,17 @@
-"use client";
+"use client"
 
-import { useState, useEffect, useCallback } from "react";
-import { Trash2, MessageCircle, Loader2, ShoppingCart } from "lucide-react";
-import Image from "next/image";
-import { useTranslations, useLocale } from "next-intl";
-import { toast } from "sonner";
+import { useState, useEffect, useCallback } from "react"
+import { Trash2, MessageCircle, Loader2, ShoppingCart } from "lucide-react"
+import Image from "next/image"
+import { useTranslations, useLocale } from "next-intl"
+import { toast } from "sonner"
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetFooter,
-} from "@/components/ui/sheet";
+} from "@/components/ui/sheet"
 import {
   Dialog,
   DialogContent,
@@ -19,58 +19,58 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { useCartStore } from "@/lib/cart/store";
-import { createClient } from "@/lib/supabase/client";
-import { getImagePublicUrl } from "@/lib/catalog/image";
-import { Price } from "@/components/catalog/price";
-import { requestWhatsAppCheckout } from "@/lib/cart/checkout";
-import type { Currency } from "@/lib/catalog/types";
-import type { WhatsAppUnavailableItem } from "@/app/api/whatsapp/route";
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { useCartStore } from "@/lib/cart/store"
+import { createClient } from "@/lib/supabase/client"
+import { getImagePublicUrl } from "@/lib/catalog/image"
+import { Price } from "@/components/catalog/price"
+import { requestWhatsAppCheckout } from "@/lib/cart/checkout"
+import type { Currency } from "@/lib/catalog/types"
+import type { WhatsAppUnavailableItem } from "@/app/api/whatsapp/route"
 
 interface LiveItem {
-  id: string;
-  name: string;
-  price: number;
-  currency: Currency;
-  availability_status: "available" | "requested" | "sold";
-  slug: string;
-  primaryImage?: { storage_path: string; width: number; height: number };
+  id: string
+  name: string
+  price: number
+  currency: Currency
+  availability_status: "available" | "requested" | "sold"
+  slug: string
+  primaryImage?: { storage_path: string; width: number; height: number }
 }
 
 interface CartDrawerProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }
 
 export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
-  const t = useTranslations("cart");
-  const locale = useLocale();
-  const { entries, remove, clear } = useCartStore();
+  const t = useTranslations("cart")
+  const locale = useLocale()
+  const { entries, remove, clear } = useCartStore()
 
-  const [liveItems, setLiveItems] = useState<Map<string, LiveItem>>(new Map());
-  const [loadingItems, setLoadingItems] = useState(false);
-  const [sending, setSending] = useState(false);
+  const [liveItems, setLiveItems] = useState<Map<string, LiveItem>>(new Map())
+  const [loadingItems, setLoadingItems] = useState(false)
+  const [sending, setSending] = useState(false)
   const [reviewDialog, setReviewDialog] = useState<{
-    url: string;
-    unavailable: WhatsAppUnavailableItem[];
-  } | null>(null);
+    url: string
+    unavailable: WhatsAppUnavailableItem[]
+  } | null>(null)
 
   const fetchLiveItems = useCallback(async () => {
-    if (entries.length === 0) return;
-    setLoadingItems(true);
+    if (entries.length === 0) return
+    setLoadingItems(true)
     try {
-      const supabase = createClient();
-      const itemIds = entries.map((e) => e.itemId);
+      const supabase = createClient()
+      const itemIds = entries.map((e) => e.itemId)
       const { data: items } = await supabase
         .from("items")
         .select("id, name, price, currency, availability_status, slug")
-        .in("id", itemIds);
+        .in("id", itemIds)
 
-      const itemMap = new Map<string, LiveItem>();
+      const itemMap = new Map<string, LiveItem>()
       for (const item of items ?? []) {
-        itemMap.set(item.id, item as LiveItem);
+        itemMap.set(item.id, item as LiveItem)
       }
 
       // Fetch primary images
@@ -78,86 +78,86 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
         .from("item_images")
         .select("item_id, storage_path, width, height")
         .in("item_id", itemIds)
-        .eq("is_primary", true);
+        .eq("is_primary", true)
 
       for (const img of images ?? []) {
-        const existing = itemMap.get(img.item_id);
+        const existing = itemMap.get(img.item_id)
         if (existing) {
           existing.primaryImage = {
             storage_path: img.storage_path,
             width: img.width,
             height: img.height,
-          };
+          }
         }
       }
 
-      setLiveItems(itemMap);
+      setLiveItems(itemMap)
     } finally {
-      setLoadingItems(false);
+      setLoadingItems(false)
     }
-  }, [entries]);
+  }, [entries])
 
   useEffect(() => {
     if (open) {
-      fetchLiveItems();
+      fetchLiveItems()
     }
-  }, [open, fetchLiveItems]);
+  }, [open, fetchLiveItems])
 
   const unavailableCount = entries.filter((e) => {
-    const live = liveItems.get(e.itemId);
-    return live && live.availability_status !== "available";
-  }).length;
+    const live = liveItems.get(e.itemId)
+    return live && live.availability_status !== "available"
+  }).length
 
   const availableEntries = entries.filter((e) => {
-    const live = liveItems.get(e.itemId);
-    return !live || live.availability_status === "available";
-  });
+    const live = liveItems.get(e.itemId)
+    return !live || live.availability_status === "available"
+  })
 
   const total = availableEntries.reduce((acc, e) => {
-    const live = liveItems.get(e.itemId);
-    if (!live) return acc;
-    const key = live.currency;
-    acc.set(key, (acc.get(key) ?? 0) + live.price);
-    return acc;
-  }, new Map<string, number>());
+    const live = liveItems.get(e.itemId)
+    if (!live) return acc
+    const key = live.currency
+    acc.set(key, (acc.get(key) ?? 0) + live.price)
+    return acc
+  }, new Map<string, number>())
 
-  const listSlug = entries[0]?.listSlug ?? null;
+  const listSlug = entries[0]?.listSlug ?? null
 
   async function handleCheckout() {
-    if (!listSlug || entries.length === 0) return;
-    setSending(true);
+    if (!listSlug || entries.length === 0) return
+    setSending(true)
     try {
       const result = await requestWhatsAppCheckout({
         listSlug,
         itemIds: entries.map((e) => e.itemId),
         locale,
-      });
+      })
 
       if (result.status === "ready") {
-        window.open(result.url, "_blank", "noopener,noreferrer");
-        toast.success(t("requestSent"));
-        onOpenChange(false);
+        window.open(result.url, "_blank", "noopener,noreferrer")
+        toast.success(t("requestSent"))
+        onOpenChange(false)
       } else if (result.status === "review") {
-        setReviewDialog({ url: result.url, unavailable: result.unavailable });
+        setReviewDialog({ url: result.url, unavailable: result.unavailable })
       } else if (result.status === "all_unavailable") {
-        toast.error(t("noAvailableItems"));
+        toast.error(t("noAvailableItems"))
       } else {
-        toast.error(t("itemUnavailableWarning"));
+        toast.error(t("itemUnavailableWarning"))
       }
     } finally {
-      setSending(false);
+      setSending(false)
     }
   }
 
   function handleReviewConfirm() {
-    if (!reviewDialog) return;
+    if (!reviewDialog) return
     for (const item of reviewDialog.unavailable) {
-      remove(item.id);
+      remove(item.id)
     }
-    window.open(reviewDialog.url, "_blank", "noopener,noreferrer");
-    toast.success(t("requestSent"));
-    setReviewDialog(null);
-    onOpenChange(false);
+    window.open(reviewDialog.url, "_blank", "noopener,noreferrer")
+    toast.success(t("requestSent"))
+    setReviewDialog(null)
+    onOpenChange(false)
   }
 
   return (
@@ -192,9 +192,9 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
             ) : (
               <ul className="space-y-1 px-1">
                 {entries.map((entry) => {
-                  const live = liveItems.get(entry.itemId);
+                  const live = liveItems.get(entry.itemId)
                   const isUnavailable =
-                    live && live.availability_status !== "available";
+                    live && live.availability_status !== "available"
                   return (
                     <li
                       key={entry.itemId}
@@ -205,7 +205,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                         {live?.primaryImage ? (
                           <Image
                             src={getImagePublicUrl(
-                              live.primaryImage.storage_path,
+                              live.primaryImage.storage_path
                             )}
                             alt={live.name}
                             fill
@@ -251,7 +251,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                         <Trash2 className="size-4 text-muted-foreground" />
                       </Button>
                     </li>
-                  );
+                  )
                 })}
               </ul>
             )}
@@ -329,9 +329,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                 {reviewDialog?.unavailable.map((item) => (
                   <li key={item.id} className="text-sm">
                     • {item.name ?? item.id}{" "}
-                    <span className="text-destructive">
-                      ({item.reason})
-                    </span>
+                    <span className="text-destructive">({item.reason})</span>
                   </li>
                 ))}
               </ul>
@@ -348,5 +346,5 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
         </DialogContent>
       </Dialog>
     </>
-  );
+  )
 }

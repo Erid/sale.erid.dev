@@ -1,10 +1,10 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { ShoppingCart, Check } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { useState } from "react"
+import { ShoppingCart, Check } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -12,15 +12,15 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { useCartStore } from "@/lib/cart/store";
+} from "@/components/ui/dialog"
+import { useCartStore } from "@/lib/cart/store"
 
 interface AddToCartButtonProps {
-  itemId: string;
-  listSlug: string;
-  disabled?: boolean;
-  size?: "default" | "sm" | "lg";
-  className?: string;
+  itemId: string
+  listSlug: string
+  disabled?: boolean
+  size?: "default" | "sm" | "lg"
+  className?: string
 }
 
 export function AddToCartButton({
@@ -30,34 +30,34 @@ export function AddToCartButton({
   size = "lg",
   className,
 }: AddToCartButtonProps) {
-  const [showConfirm, setShowConfirm] = useState(false);
-  const t = useTranslations("item");
-  const tc = useTranslations("cart");
+  const [showConfirm, setShowConfirm] = useState(false)
+  const t = useTranslations("item")
+  const tc = useTranslations("cart")
 
-  const { add, remove, has, clear } = useCartStore();
-  const inCart = has(itemId);
+  const { add, remove, has, clear } = useCartStore()
+  const inCart = has(itemId)
 
   function handleClick() {
     if (inCart) {
-      remove(itemId);
-      toast(tc("removed"));
-      return;
+      remove(itemId)
+      toast(tc("removed"))
+      return
     }
-    const result = add(itemId, listSlug);
+    const result = add(itemId, listSlug)
     if (result.ok) {
-      toast.success(tc("added"));
-      return;
+      toast.success(tc("added"))
+      return
     }
     if (result.reason === "different-list") {
-      setShowConfirm(true);
+      setShowConfirm(true)
     }
   }
 
   function handleClearAndAdd() {
-    clear();
-    add(itemId, listSlug);
-    toast.success(tc("added"));
-    setShowConfirm(false);
+    clear()
+    add(itemId, listSlug)
+    toast.success(tc("added"))
+    setShowConfirm(false)
   }
 
   return (
@@ -86,9 +86,7 @@ export function AddToCartButton({
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{tc("confirmDifferentListTitle")}</DialogTitle>
-            <DialogDescription>
-              {tc("confirmDifferentList")}
-            </DialogDescription>
+            <DialogDescription>{tc("confirmDifferentList")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowConfirm(false)}>
@@ -99,5 +97,5 @@ export function AddToCartButton({
         </DialogContent>
       </Dialog>
     </>
-  );
+  )
 }

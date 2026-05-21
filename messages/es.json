@@ -169,6 +169,7 @@
       "searchPlaceholder": "Buscar artículos...",
       "allCategories": "Todas las categorías",
       "allStatuses": "Todos los estados",
+      "allPaymentStatuses": "Todos los pagos",
       "empty": "Sin artículos. Crea tu primer artículo.",
       "deleteConfirm": "¿Seguro que deseas eliminar \"{name}\"? Esta acción no se puede deshacer.",
       "deleted": "Artículo eliminado.",
@@ -176,7 +177,8 @@
         "image": "Imagen",
         "name": "Nombre",
         "price": "Precio",
-        "status": "Estado",
+        "availability": "Disponibilidad",
+        "payment": "Pago",
         "condition": "Condición",
         "lists": "Colecciones",
         "actions": "Acciones"

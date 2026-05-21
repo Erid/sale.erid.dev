@@ -1,10 +1,10 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { MessageCircle, Loader2 } from "lucide-react";
-import { useTranslations, useLocale } from "next-intl";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { useState } from "react"
+import { MessageCircle, Loader2 } from "lucide-react"
+import { useTranslations, useLocale } from "next-intl"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -12,49 +12,49 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { AddToCartButton } from "@/components/cart/add-to-cart-button";
-import { requestWhatsAppCheckout } from "@/lib/cart/checkout";
-import type { WhatsAppUnavailableItem } from "@/app/api/whatsapp/route";
+} from "@/components/ui/dialog"
+import { AddToCartButton } from "@/components/cart/add-to-cart-button"
+import { requestWhatsAppCheckout } from "@/lib/cart/checkout"
+import type { WhatsAppUnavailableItem } from "@/app/api/whatsapp/route"
 
 interface ItemActionsProps {
-  itemId: string;
-  listSlug: string;
-  isSold: boolean;
+  itemId: string
+  listSlug: string
+  isSold: boolean
 }
 
 export function ItemActions({ itemId, listSlug, isSold }: ItemActionsProps) {
-  const t = useTranslations("item");
-  const tc = useTranslations("cart");
-  const locale = useLocale();
+  const t = useTranslations("item")
+  const tc = useTranslations("cart")
+  const locale = useLocale()
 
-  const [sending, setSending] = useState(false);
+  const [sending, setSending] = useState(false)
   const [reviewDialog, setReviewDialog] = useState<{
-    url: string;
-    unavailable: WhatsAppUnavailableItem[];
-  } | null>(null);
+    url: string
+    unavailable: WhatsAppUnavailableItem[]
+  } | null>(null)
 
   async function handleWhatsApp() {
-    setSending(true);
+    setSending(true)
     try {
       const result = await requestWhatsAppCheckout({
         listSlug,
         itemIds: [itemId],
         locale,
-      });
+      })
 
       if (result.status === "ready") {
-        window.open(result.url, "_blank", "noopener,noreferrer");
-        toast.success(tc("requestSent"));
+        window.open(result.url, "_blank", "noopener,noreferrer")
+        toast.success(tc("requestSent"))
       } else if (result.status === "review") {
-        setReviewDialog({ url: result.url, unavailable: result.unavailable });
+        setReviewDialog({ url: result.url, unavailable: result.unavailable })
       } else if (result.status === "all_unavailable") {
-        toast.error(tc("noAvailableItems"));
+        toast.error(tc("noAvailableItems"))
       } else {
-        toast.error(tc("itemUnavailableWarning"));
+        toast.error(tc("itemUnavailableWarning"))
       }
     } finally {
-      setSending(false);
+      setSending(false)
     }
   }
 
@@ -94,9 +94,7 @@ export function ItemActions({ itemId, listSlug, isSold }: ItemActionsProps) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{tc("itemUnavailableWarning")}</DialogTitle>
-            <DialogDescription>
-              {tc("itemsUnavailable")}
-            </DialogDescription>
+            <DialogDescription>{tc("itemsUnavailable")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setReviewDialog(null)}>
@@ -104,10 +102,10 @@ export function ItemActions({ itemId, listSlug, isSold }: ItemActionsProps) {
             </Button>
             <Button
               onClick={() => {
-                if (!reviewDialog) return;
-                window.open(reviewDialog.url, "_blank", "noopener,noreferrer");
-                toast.success(tc("requestSent"));
-                setReviewDialog(null);
+                if (!reviewDialog) return
+                window.open(reviewDialog.url, "_blank", "noopener,noreferrer")
+                toast.success(tc("requestSent"))
+                setReviewDialog(null)
               }}
             >
               {tc("removeUnavailableAndContinue")}
@@ -116,5 +114,5 @@ export function ItemActions({ itemId, listSlug, isSold }: ItemActionsProps) {
         </DialogContent>
       </Dialog>
     </>
-  );
+  )
 }

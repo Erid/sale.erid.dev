@@ -1,55 +1,61 @@
-"use client";
+"use client"
 
-import { useState, useCallback, useEffect } from "react";
-import Image from "next/image";
-import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { cn } from "@/lib/utils";
-import { getImagePublicUrl } from "@/lib/catalog/image";
-import { useSwipe } from "@/lib/hooks/use-swipe";
-import type { ItemImage } from "@/lib/catalog/types";
+import { useState, useCallback, useEffect } from "react"
+import Image from "next/image"
+import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { cn } from "@/lib/utils"
+import { getImagePublicUrl } from "@/lib/catalog/image"
+import { useSwipe } from "@/lib/hooks/use-swipe"
+import type { ItemImage } from "@/lib/catalog/types"
 
 interface ItemGalleryProps {
-  images: ItemImage[];
-  itemName: string;
+  images: ItemImage[]
+  itemName: string
 }
 
 export function ItemGallery({ images, itemName }: ItemGalleryProps) {
-  const t = useTranslations("item.gallery");
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const t = useTranslations("item.gallery")
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
 
-  const activeImage = images[activeIndex];
+  const activeImage = images[activeIndex]
 
   const prev = useCallback(() => {
-    setActiveIndex((i) => (i === 0 ? images.length - 1 : i - 1));
-  }, [images.length]);
+    setActiveIndex((i) => (i === 0 ? images.length - 1 : i - 1))
+  }, [images.length])
 
   const next = useCallback(() => {
-    setActiveIndex((i) => (i === images.length - 1 ? 0 : i + 1));
-  }, [images.length]);
+    setActiveIndex((i) => (i === images.length - 1 ? 0 : i + 1))
+  }, [images.length])
 
-  const swipeRef = useSwipe<HTMLDivElement>({ onSwipeLeft: next, onSwipeRight: prev });
-  const lightboxSwipeRef = useSwipe<HTMLDivElement>({ onSwipeLeft: next, onSwipeRight: prev });
+  const swipeRef = useSwipe<HTMLDivElement>({
+    onSwipeLeft: next,
+    onSwipeRight: prev,
+  })
+  const lightboxSwipeRef = useSwipe<HTMLDivElement>({
+    onSwipeLeft: next,
+    onSwipeRight: prev,
+  })
 
   // Keyboard navigation
   useEffect(() => {
-    if (!lightboxOpen) return;
+    if (!lightboxOpen) return
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") prev();
-      else if (e.key === "ArrowRight") next();
-      else if (e.key === "Escape") setLightboxOpen(false);
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [lightboxOpen, prev, next]);
+      if (e.key === "ArrowLeft") prev()
+      else if (e.key === "ArrowRight") next()
+      else if (e.key === "Escape") setLightboxOpen(false)
+    }
+    document.addEventListener("keydown", handler)
+    return () => document.removeEventListener("keydown", handler)
+  }, [lightboxOpen, prev, next])
 
   if (images.length === 0) {
     return (
       <div className="aspect-square w-full rounded-xl bg-muted flex items-center justify-center">
         <span className="text-muted-foreground text-sm">No images</span>
       </div>
-    );
+    )
   }
 
   return (
@@ -73,8 +79,8 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
             <>
               <button
                 onClick={(e) => {
-                  e.stopPropagation();
-                  prev();
+                  e.stopPropagation()
+                  prev()
                 }}
                 className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-2.5 sm:p-1.5 text-white hover:bg-black/60 transition-colors min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center"
                 aria-label={t("prev")}
@@ -83,8 +89,8 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
               </button>
               <button
                 onClick={(e) => {
-                  e.stopPropagation();
-                  next();
+                  e.stopPropagation()
+                  next()
                 }}
                 className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-2.5 sm:p-1.5 text-white hover:bg-black/60 transition-colors min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center"
                 aria-label={t("next")}
@@ -149,8 +155,8 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
             <>
               <button
                 onClick={(e) => {
-                  e.stopPropagation();
-                  prev();
+                  e.stopPropagation()
+                  prev()
                 }}
                 className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 transition-colors min-h-11 min-w-11 flex items-center justify-center"
                 aria-label={t("prev")}
@@ -159,8 +165,8 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
               </button>
               <button
                 onClick={(e) => {
-                  e.stopPropagation();
-                  next();
+                  e.stopPropagation()
+                  next()
                 }}
                 className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 transition-colors min-h-11 min-w-11 flex items-center justify-center"
                 aria-label={t("next")}
@@ -193,5 +199,5 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
         </div>
       )}
     </>
-  );
+  )
 }

@@ -1,0 +1,15 @@
+# Build outputs
+.next/
+out/
+build/
+
+# Generated files
+next-env.d.ts
+lib/supabase/types.ts
+pnpm-lock.yaml
+
+# Dependencies
+node_modules/
+
+# Misc
+.DS_Store

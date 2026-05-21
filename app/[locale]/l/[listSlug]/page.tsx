@@ -1,26 +1,26 @@
-import { notFound } from "next/navigation";
-import { setRequestLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation"
+import { setRequestLocale, getTranslations } from "next-intl/server"
 import {
   getPublicListBySlug,
   searchItems,
   getCategories,
   getTags,
-} from "@/lib/catalog/queries";
-import { parseFilters } from "@/lib/catalog/filters";
-import { CatalogShell } from "@/components/catalog/catalog-shell";
-import type { Metadata } from "next";
+} from "@/lib/catalog/queries"
+import { parseFilters } from "@/lib/catalog/filters"
+import { CatalogShell } from "@/components/catalog/catalog-shell"
+import type { Metadata } from "next"
 
 type Props = {
-  params: Promise<{ locale: string; listSlug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
+  params: Promise<{ locale: string; listSlug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { listSlug, locale } = await params;
-  const list = await getPublicListBySlug(listSlug);
-  if (!list) return {};
+  const { listSlug, locale } = await params
+  const list = await getPublicListBySlug(listSlug)
+  if (!list) return {}
 
-  const t = await getTranslations({ locale, namespace: "home" });
+  const t = await getTranslations({ locale, namespace: "home" })
 
   return {
     title: list.name,
@@ -35,30 +35,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: list.name,
       description: list.description ?? undefined,
     },
-  };
+  }
 }
 
 export default async function ListPage({ params, searchParams }: Props) {
-  const { locale, listSlug } = await params;
-  setRequestLocale(locale);
+  const { locale, listSlug } = await params
+  setRequestLocale(locale)
 
-  const sp = await searchParams;
-  const list = await getPublicListBySlug(listSlug);
-  if (!list) notFound();
+  const sp = await searchParams
+  const list = await getPublicListBySlug(listSlug)
+  if (!list) notFound()
 
-  const filters = parseFilters(sp);
+  const filters = parseFilters(sp)
 
   // Apply show_sold_items list setting: if list hides sold, force showSold off
   const effectiveFilters = {
     ...filters,
     showSold: list.show_sold_items ? filters.showSold : false,
-  };
+  }
 
   const [initialItems, categories, tags] = await Promise.all([
     searchItems({ listSlug, filters: effectiveFilters }),
     getCategories(),
     getTags(),
-  ]);
+  ])
 
   return (
     <div>
@@ -84,5 +84,5 @@ export default async function ListPage({ params, searchParams }: Props) {
         tags={tags}
       />
     </div>
-  );
+  )
 }

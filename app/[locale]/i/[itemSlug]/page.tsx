@@ -1,34 +1,35 @@
-import { notFound } from "next/navigation";
-import { setRequestLocale, getTranslations } from "next-intl/server";
-import { getItemBySlug } from "@/lib/catalog/queries";
-import { getImagePublicUrl } from "@/lib/catalog/image";
-import { pickLocalized, pickDescription } from "@/lib/i18n/localized";
-import { ItemGallery } from "@/components/catalog/item-gallery";
-import { RelatedItems } from "@/components/catalog/related-items";
-import { ConditionBadge } from "@/components/catalog/condition-badge";
-import { ItemStatusBadge } from "@/components/catalog/item-status-badge";
-import { Price } from "@/components/catalog/price";
-import { ItemActions } from "@/components/catalog/item-actions";
-import { Badge } from "@/components/ui/badge";
-import { ExternalLink, MapPin, Tag } from "lucide-react";
-import type { Metadata } from "next";
+import { notFound } from "next/navigation"
+import { setRequestLocale, getTranslations } from "next-intl/server"
+import { getItemBySlug } from "@/lib/catalog/queries"
+import { getImagePublicUrl } from "@/lib/catalog/image"
+import { pickLocalized, pickDescription } from "@/lib/i18n/localized"
+import { ItemGallery } from "@/components/catalog/item-gallery"
+import { RelatedItems } from "@/components/catalog/related-items"
+import { ConditionBadge } from "@/components/catalog/condition-badge"
+import { ItemStatusBadge } from "@/components/catalog/item-status-badge"
+import { Price } from "@/components/catalog/price"
+import { ItemActions } from "@/components/catalog/item-actions"
+import { Badge } from "@/components/ui/badge"
+import { ExternalLink, MapPin, Tag } from "lucide-react"
+import type { Metadata } from "next"
 
 type Props = {
-  params: Promise<{ locale: string; itemSlug: string }>;
-};
+  params: Promise<{ locale: string; itemSlug: string }>
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, itemSlug } = await params;
-  const item = await getItemBySlug(itemSlug);
-  if (!item) return {};
+  const { locale, itemSlug } = await params
+  const item = await getItemBySlug(itemSlug)
+  if (!item) return {}
 
-  const appLocale = locale as "en" | "es";
-  const title = pickLocalized(item, appLocale);
-  const description = pickDescription(item, appLocale);
-  const primaryImage = item.images.find((img) => img.is_primary) ?? item.images[0];
+  const appLocale = locale as "en" | "es"
+  const title = pickLocalized(item, appLocale)
+  const description = pickDescription(item, appLocale)
+  const primaryImage =
+    item.images.find((img) => img.is_primary) ?? item.images[0]
   const ogImage = primaryImage
     ? getImagePublicUrl(primaryImage.storage_path)
-    : undefined;
+    : undefined
 
   return {
     title,
@@ -37,7 +38,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description: description ?? undefined,
       type: "website",
-      images: ogImage ? [{ url: ogImage, width: primaryImage!.width, height: primaryImage!.height }] : [],
+      images: ogImage
+        ? [
+            {
+              url: ogImage,
+              width: primaryImage!.width,
+              height: primaryImage!.height,
+            },
+          ]
+        : [],
     },
     twitter: {
       card: "summary_large_image",
@@ -45,24 +54,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: description ?? undefined,
       images: ogImage ? [ogImage] : [],
     },
-  };
+  }
 }
 
 export default async function ItemPage({ params }: Props) {
-  const { locale, itemSlug } = await params;
-  setRequestLocale(locale);
+  const { locale, itemSlug } = await params
+  setRequestLocale(locale)
 
   const [item, t] = await Promise.all([
     getItemBySlug(itemSlug),
     getTranslations("item"),
-  ]);
+  ])
 
-  if (!item) notFound();
+  if (!item) notFound()
 
-  const appLocale = locale as "en" | "es";
-  const displayName = pickLocalized(item, appLocale);
-  const displayDescription = pickDescription(item, appLocale);
-  const isSold = item.availability_status === "sold";
+  const appLocale = locale as "en" | "es"
+  const displayName = pickLocalized(item, appLocale)
+  const displayDescription = pickDescription(item, appLocale)
+  const isSold = item.availability_status === "sold"
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -112,7 +121,9 @@ export default async function ItemPage({ params }: Props) {
             {item.category && (
               <div>
                 <p className="text-muted-foreground">{t("category")}</p>
-                <p className="font-medium">{pickLocalized(item.category, appLocale)}</p>
+                <p className="font-medium">
+                  {pickLocalized(item.category, appLocale)}
+                </p>
               </div>
             )}
             {item.location_area && (
@@ -172,5 +183,5 @@ export default async function ItemPage({ params }: Props) {
       {/* Related items */}
       <RelatedItems item={item} />
     </div>
-  );
+  )
 }

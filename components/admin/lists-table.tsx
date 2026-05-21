@@ -1,21 +1,28 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import { toast } from "sonner";
-import { Pencil, Trash2, Link2, MoreHorizontal, Globe, Lock } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import type { AdminListRow } from "@/lib/admin/queries";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react"
+import Link from "next/link"
+import { useTranslations } from "next-intl"
+import { useRouter } from "@/i18n/navigation"
+import { toast } from "sonner"
+import {
+  Pencil,
+  Trash2,
+  Link2,
+  MoreHorizontal,
+  Globe,
+  Lock,
+} from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
+import type { AdminListRow } from "@/lib/admin/queries"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,7 +32,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog"
 import {
   Table,
   TableBody,
@@ -33,47 +40,47 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/table"
 
 interface AdminListsTableProps {
-  lists: AdminListRow[];
-  locale: string;
+  lists: AdminListRow[]
+  locale: string
 }
 
 export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
-  const t = useTranslations("admin");
-  const router = useRouter();
-  const [deleteTarget, setDeleteTarget] = useState<AdminListRow | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const t = useTranslations("admin")
+  const router = useRouter()
+  const [deleteTarget, setDeleteTarget] = useState<AdminListRow | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const siteUrl =
     typeof window !== "undefined"
       ? window.location.origin
-      : process.env.NEXT_PUBLIC_SITE_URL ?? "";
+      : (process.env.NEXT_PUBLIC_SITE_URL ?? "")
 
   const handleCopyLink = async (list: AdminListRow) => {
-    const url = `${siteUrl}/${locale}/l/${list.slug}`;
-    await navigator.clipboard.writeText(url);
-    toast.success(t("listsPage.linkCopied"));
-  };
+    const url = `${siteUrl}/${locale}/l/${list.slug}`
+    await navigator.clipboard.writeText(url)
+    toast.success(t("listsPage.linkCopied"))
+  }
 
   const handleDelete = async () => {
-    if (!deleteTarget) return;
-    setIsDeleting(true);
-    const supabase = createClient();
+    if (!deleteTarget) return
+    setIsDeleting(true)
+    const supabase = createClient()
     const { error } = await supabase
       .from("lists")
       .delete()
-      .eq("id", deleteTarget.id);
+      .eq("id", deleteTarget.id)
     if (error) {
-      toast.error(t("common.error"));
+      toast.error(t("common.error"))
     } else {
-      toast.success(t("listsPage.deleted"));
-      router.refresh();
+      toast.success(t("listsPage.deleted"))
+      router.refresh()
     }
-    setIsDeleting(false);
-    setDeleteTarget(null);
-  };
+    setIsDeleting(false)
+    setDeleteTarget(null)
+  }
 
   return (
     <div className="space-y-4">
@@ -87,9 +94,15 @@ export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
             <TableHeader>
               <TableRow>
                 <TableHead>{t("listsPage.table.name")}</TableHead>
-                <TableHead className="hidden md:table-cell">{t("listsPage.table.slug")}</TableHead>
-                <TableHead className="hidden sm:table-cell">{t("listsPage.table.public")}</TableHead>
-                <TableHead className="hidden sm:table-cell">{t("listsPage.table.items")}</TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {t("listsPage.table.slug")}
+                </TableHead>
+                <TableHead className="hidden sm:table-cell">
+                  {t("listsPage.table.public")}
+                </TableHead>
+                <TableHead className="hidden sm:table-cell">
+                  {t("listsPage.table.items")}
+                </TableHead>
                 <TableHead className="w-12" />
               </TableRow>
             </TableHeader>
@@ -132,7 +145,11 @@ export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         render={
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                             <span className="sr-only">Actions</span>
                           </Button>
@@ -141,14 +158,16 @@ export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
                           onSelect={() => {
-                            window.location.href = `/${locale}/admin/lists/${list.id}`;
+                            window.location.href = `/${locale}/admin/lists/${list.id}`
                           }}
                         >
                           <Pencil className="h-4 w-4 mr-2" />
                           {t("listsPage.edit")}
                         </DropdownMenuItem>
                         {list.is_public && (
-                          <DropdownMenuItem onSelect={() => handleCopyLink(list)}>
+                          <DropdownMenuItem
+                            onSelect={() => handleCopyLink(list)}
+                          >
                             <Link2 className="h-4 w-4 mr-2" />
                             {t("listsPage.copyLink")}
                           </DropdownMenuItem>
@@ -170,7 +189,10 @@ export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
         </div>
       )}
 
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete collection</AlertDialogTitle>
@@ -193,5 +215,5 @@ export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  );
+  )
 }

@@ -1,19 +1,19 @@
-import { getTranslations } from "next-intl/server";
-import { getRelatedItems } from "@/lib/catalog/queries";
-import { ItemCard } from "./item-card";
-import type { ItemWithDetails } from "@/lib/catalog/types";
+import { getTranslations } from "next-intl/server"
+import { getRelatedItems } from "@/lib/catalog/queries"
+import { ItemCard } from "./item-card"
+import type { ItemWithDetails } from "@/lib/catalog/types"
 
 interface RelatedItemsProps {
-  item: ItemWithDetails;
+  item: ItemWithDetails
 }
 
 export async function RelatedItems({ item }: RelatedItemsProps) {
   const [t, related] = await Promise.all([
     getTranslations("item"),
     getRelatedItems(item, 6),
-  ]);
+  ])
 
-  if (related.length === 0) return null;
+  if (related.length === 0) return null
 
   return (
     <section className="border-t pt-8 mt-8">
@@ -24,5 +24,5 @@ export async function RelatedItems({ item }: RelatedItemsProps) {
         ))}
       </div>
     </section>
-  );
+  )
 }

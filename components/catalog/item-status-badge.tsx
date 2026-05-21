@@ -1,23 +1,25 @@
-import { Badge } from "@/components/ui/badge";
-import { useTranslations } from "next-intl";
-import type { AvailabilityStatus } from "@/lib/catalog/types";
+import { Badge } from "@/components/ui/badge"
+import { useTranslations } from "next-intl"
+import type { AvailabilityStatus } from "@/lib/catalog/types"
 
 interface ItemStatusBadgeProps {
-  status: AvailabilityStatus;
-  className?: string;
+  status: AvailabilityStatus
+  className?: string
 }
 
 export function ItemStatusBadge({ status, className }: ItemStatusBadgeProps) {
-  const t = useTranslations("item.availability");
+  const t = useTranslations("item.availability")
 
-  if (status === "available") return null;
+  const variant =
+    status === "sold"
+      ? "destructive"
+      : status === "requested"
+        ? "secondary"
+        : "outline"
 
   return (
-    <Badge
-      variant={status === "sold" ? "destructive" : "secondary"}
-      className={className}
-    >
+    <Badge variant={variant} className={className}>
       {t(status)}
     </Badge>
-  );
+  )
 }

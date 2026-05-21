@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import "./globals.css";
+import type { Metadata } from "next"
+import { Geist } from "next/font/google"
+import "./globals.css"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
-});
+})
 
 export const metadata: Metadata = {
   title: {
@@ -13,12 +13,12 @@ export const metadata: Metadata = {
     default: "Garage Sale",
   },
   description: "Browse and purchase garage sale items.",
-};
+}
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.ReactNode
 }>) {
   return (
     <html className={`${geistSans.variable} h-full antialiased`}>
@@ -26,5 +26,5 @@ export default function RootLayout({
         {children}
       </body>
     </html>
-  );
+  )
 }

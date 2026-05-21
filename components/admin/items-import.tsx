@@ -1,76 +1,82 @@
-"use client";
+"use client"
 
-import { useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { toast } from "sonner";
-import { Upload, FileText, AlertCircle, CheckCircle2, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import type { ImportResult } from "@/app/api/admin/items/import/route";
+import { useRef, useState } from "react"
+import { useTranslations } from "next-intl"
+import { toast } from "sonner"
+import {
+  Upload,
+  FileText,
+  AlertCircle,
+  CheckCircle2,
+  Download,
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import type { ImportResult } from "@/app/api/admin/items/import/route"
 
 export function ItemsImport() {
-  const t = useTranslations("admin.itemsImport");
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [result, setResult] = useState<ImportResult | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const t = useTranslations("admin.itemsImport")
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [file, setFile] = useState<File | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const [result, setResult] = useState<ImportResult | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0] ?? null;
-    setFile(f);
-    setResult(null);
+    const f = e.target.files?.[0] ?? null
+    setFile(f)
+    setResult(null)
   }
 
   function handleDrop(e: React.DragEvent) {
-    e.preventDefault();
-    setIsDragging(false);
-    const f = e.dataTransfer.files?.[0];
+    e.preventDefault()
+    setIsDragging(false)
+    const f = e.dataTransfer.files?.[0]
     if (f && (f.type === "text/csv" || f.name.endsWith(".csv"))) {
-      setFile(f);
-      setResult(null);
+      setFile(f)
+      setResult(null)
     }
   }
 
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+    e.preventDefault()
     if (!file) {
-      toast.error(t("invalidFile"));
-      return;
+      toast.error(t("invalidFile"))
+      return
     }
 
-    const formData = new FormData();
-    formData.append("file", file);
+    const formData = new FormData()
+    formData.append("file", file)
 
-    setUploading(true);
-    setResult(null);
+    setUploading(true)
+    setResult(null)
 
     try {
       const res = await fetch("/api/admin/items/import", {
         method: "POST",
         body: formData,
-      });
+      })
 
       if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        toast.error((body as { error?: string }).error ?? t("failed"));
-        return;
+        const body = await res.json().catch(() => ({}))
+        toast.error((body as { error?: string }).error ?? t("failed"))
+        return
       }
 
-      const data: ImportResult = await res.json();
-      setResult(data);
+      const data: ImportResult = await res.json()
+      setResult(data)
 
       if (data.errors.length === 0) {
-        toast.success(t("success"));
+        toast.success(t("success"))
       } else if (data.inserted > 0) {
-        toast.success(t("success"));
+        toast.success(t("success"))
       } else {
-        toast.error(t("failed"));
+        toast.error(t("failed"))
       }
     } catch {
-      toast.error(t("failed"));
+      toast.error(t("failed"))
     } finally {
-      setUploading(false);
+      setUploading(false)
     }
   }
 
@@ -114,7 +120,9 @@ export function ItemsImport() {
             <>
               <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm font-medium">{t("selectFile")}</p>
-              <p className="text-xs text-muted-foreground mt-1">{t("noFile")}</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {t("noFile")}
+              </p>
             </>
           )}
           <input
@@ -164,5 +172,5 @@ export function ItemsImport() {
         </div>
       )}
     </div>
-  );
+  )
 }

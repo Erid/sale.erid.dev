@@ -8,100 +8,100 @@ export type Condition =
   | "excellent"
   | "good"
   | "fair"
-  | "needs_repair";
+  | "needs_repair"
 
-export type AvailabilityStatus = "available" | "requested" | "sold";
-export type PaymentStatus = "unpaid" | "paid";
-export type FulfillmentStatus = "pending_pickup" | "delivered";
-export type Currency = "USD" | "CRC";
+export type AvailabilityStatus = "available" | "requested" | "sold"
+export type PaymentStatus = "unpaid" | "paid"
+export type FulfillmentStatus = "pending_pickup" | "delivered"
+export type Currency = "USD" | "CRC"
 
 export interface Category {
-  id: string;
-  name: string;
-  name_en: string;
-  slug: string;
+  id: string
+  name: string
+  name_en: string
+  slug: string
 }
 
 export interface Tag {
-  id: string;
-  name: string;
-  name_en: string;
-  slug: string;
+  id: string
+  name: string
+  name_en: string
+  slug: string
 }
 
 export interface ItemImage {
-  id: string;
-  item_id: string;
-  storage_path: string;
-  alt_text: string | null;
-  sort_order: number;
-  is_primary: boolean;
-  width: number;
-  height: number;
+  id: string
+  item_id: string
+  storage_path: string
+  alt_text: string | null
+  sort_order: number
+  is_primary: boolean
+  width: number
+  height: number
 }
 
 export interface Item {
-  id: string;
-  name: string;
-  name_en: string | null;
-  slug: string;
-  description: string | null;
-  description_en: string | null;
-  price: number;
-  currency: Currency;
-  quantity: number;
-  condition: Condition;
-  availability_status: AvailabilityStatus;
-  payment_status: PaymentStatus;
-  fulfillment_status: FulfillmentStatus;
-  category_id: string | null;
-  location_area: string | null;
-  comparison_url: string | null;
-  created_at: string;
-  updated_at: string;
+  id: string
+  name: string
+  name_en: string | null
+  slug: string
+  description: string | null
+  description_en: string | null
+  price: number
+  currency: Currency
+  quantity: number
+  condition: Condition
+  availability_status: AvailabilityStatus
+  payment_status: PaymentStatus
+  fulfillment_status: FulfillmentStatus
+  category_id: string | null
+  location_area: string | null
+  comparison_url: string | null
+  created_at: string
+  updated_at: string
 }
 
 export interface ItemWithDetails extends Item {
-  images: ItemImage[];
-  tags: Tag[];
-  category: Category | null;
+  images: ItemImage[]
+  tags: Tag[]
+  category: Category | null
   /** Slug of the first public list this item belongs to; null if none. */
-  primaryListSlug: string | null;
+  primaryListSlug: string | null
 }
 
 export interface List {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  is_public: boolean;
-  show_sold_items: boolean;
-  created_at: string;
-  updated_at: string;
+  id: string
+  name: string
+  slug: string
+  description: string | null
+  is_public: boolean
+  show_sold_items: boolean
+  created_at: string
+  updated_at: string
 }
 
 export interface ListWithCover extends List {
-  item_count: number;
-  cover_images: ItemImage[];
+  item_count: number
+  cover_images: ItemImage[]
 }
 
 export interface ListWithItems extends List {
-  item_count: number;
-  items: ItemWithDetails[];
+  item_count: number
+  items: ItemWithDetails[]
 }
 
 // ---------------------------------------------------------------------------
 // Filter state (mirrors the URL search params schema)
 // ---------------------------------------------------------------------------
 export interface FilterState {
-  q: string;
-  category: string;
-  tags: string[];
-  condition: Condition | "";
-  availability: "available" | "requested" | "sold" | "all";
-  minPrice: number | "";
-  maxPrice: number | "";
-  showSold: boolean;
+  q: string
+  category: string
+  tags: string[]
+  condition: Condition | ""
+  availability: "available" | "requested" | "sold" | "all"
+  minPrice: number | ""
+  maxPrice: number | ""
+  showSold: boolean
 }
 
 export const DEFAULT_FILTERS: FilterState = {
@@ -113,4 +113,4 @@ export const DEFAULT_FILTERS: FilterState = {
   minPrice: "",
   maxPrice: "",
   showSold: false,
-};
+}

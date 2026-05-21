@@ -28,13 +28,13 @@ cp .env.local.example .env.local
 
 Edit `.env.local` and fill in:
 
-| Variable | Where to get it |
-|----------|----------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Already set (`https://vdodkiqzyhsjxnoiogff.supabase.co`) |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Already set |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Already set (legacy, used by CLI) |
-| `SUPABASE_SERVICE_ROLE_KEY` | [Supabase Dashboard → Settings → API Keys](https://supabase.com/dashboard/project/vdodkiqzyhsjxnoiogff/settings/api-keys) |
-| `NEXT_PUBLIC_WHATSAPP_PHONE` | Your WhatsApp number with country code, no `+` (e.g. `50688887777`) |
+| Variable                               | Where to get it                                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Already set (`https://vdodkiqzyhsjxnoiogff.supabase.co`)                                                                  |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Already set                                                                                                               |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`        | Already set (legacy, used by CLI)                                                                                         |
+| `SUPABASE_SERVICE_ROLE_KEY`            | [Supabase Dashboard → Settings → API Keys](https://supabase.com/dashboard/project/vdodkiqzyhsjxnoiogff/settings/api-keys) |
+| `NEXT_PUBLIC_WHATSAPP_PHONE`           | Your WhatsApp number with country code, no `+` (e.g. `50688887777`)                                                       |
 
 ### 3. Run the development server
 

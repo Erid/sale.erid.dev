@@ -12,22 +12,22 @@
 
 Represents a for-sale object.
 
-| Field | Type | Notes |
-|-------|------|-------|
-| `id` | uuid | PK |
-| `name` | text | Required |
-| `slug` | text | Unique, URL-safe |
-| `description` | text | Optional |
-| `price` | numeric(10,2) | |
-| `currency` | text | `USD` or `CRC` only |
-| `quantity` | int | Default 1 |
-| `condition` | text | See enum below |
-| `availability_status` | text | `available` / `requested` / `sold` |
-| `payment_status` | text | `unpaid` / `paid` |
-| `fulfillment_status` | text | `pending_pickup` / `delivered` |
-| `category_id` | uuid | FK → categories |
-| `location_area` | text | e.g. "Garage", "Bedroom 2" |
-| `comparison_url` | text | Link to similar item online |
+| Field                 | Type          | Notes                              |
+| --------------------- | ------------- | ---------------------------------- |
+| `id`                  | uuid          | PK                                 |
+| `name`                | text          | Required                           |
+| `slug`                | text          | Unique, URL-safe                   |
+| `description`         | text          | Optional                           |
+| `price`               | numeric(10,2) |                                    |
+| `currency`            | text          | `USD` or `CRC` only                |
+| `quantity`            | int           | Default 1                          |
+| `condition`           | text          | See enum below                     |
+| `availability_status` | text          | `available` / `requested` / `sold` |
+| `payment_status`      | text          | `unpaid` / `paid`                  |
+| `fulfillment_status`  | text          | `pending_pickup` / `delivered`     |
+| `category_id`         | uuid          | FK → categories                    |
+| `location_area`       | text          | e.g. "Garage", "Bedroom 2"         |
+| `comparison_url`      | text          | Link to similar item online        |
 
 **Condition values:** `new` · `like_new` · `excellent` · `good` · `fair` · `needs_repair`
 
@@ -35,20 +35,20 @@ Payment and delivery are independent — an item can be paid but not yet deliver
 
 ### Item Images
 
-| Field | Notes |
-|-------|-------|
+| Field          | Notes                                             |
+| -------------- | ------------------------------------------------- |
 | `storage_path` | Path in the `item-images` Supabase Storage bucket |
-| `sort_order` | Display order; 0 = first |
-| `is_primary` | Used as card thumbnail |
+| `sort_order`   | Display order; 0 = first                          |
+| `is_primary`   | Used as card thumbnail                            |
 
 ### Lists / Boards
 
 A list is a shareable Pinterest-style board.
 
-| Field | Notes |
-|-------|-------|
-| `slug` | Used in public URLs: `/en/l/[slug]` |
-| `is_public` | When false, hidden from anon users |
+| Field             | Notes                                                 |
+| ----------------- | ----------------------------------------------------- |
+| `slug`            | Used in public URLs: `/en/l/[slug]`                   |
+| `is_public`       | When false, hidden from anon users                    |
 | `show_sold_items` | Controls whether sold items render in the public view |
 
 Items belong to lists via the `list_items` join table with `sort_order`.
@@ -65,15 +65,15 @@ Many-to-many via `item_tags`. Seeded: Montessori, Toddler, Board Game, Wooden, B
 
 ## RLS Model
 
-| Table | Anon | Authenticated |
-|-------|------|---------------|
-| `categories` | SELECT | ALL |
-| `tags` | SELECT | ALL |
-| `lists` | SELECT where `is_public=true` | ALL |
-| `list_items` | SELECT where list is public | ALL |
-| `items` | SELECT if in a public list | ALL |
-| `item_images` | SELECT if item is in a public list | ALL |
-| `item_tags` | SELECT if item is in a public list | ALL |
+| Table         | Anon                               | Authenticated |
+| ------------- | ---------------------------------- | ------------- |
+| `categories`  | SELECT                             | ALL           |
+| `tags`        | SELECT                             | ALL           |
+| `lists`       | SELECT where `is_public=true`      | ALL           |
+| `list_items`  | SELECT where list is public        | ALL           |
+| `items`       | SELECT if in a public list         | ALL           |
+| `item_images` | SELECT if item is in a public list | ALL           |
+| `item_tags`   | SELECT if item is in a public list | ALL           |
 
 Admin model: **any authenticated Supabase user is admin** (no role table, no email allow-list).
 
@@ -101,16 +101,16 @@ Bucket: `item-images` (public read, 10 MB max, images only).
 
 ## URL Structure
 
-| Route | Description |
-|-------|-------------|
-| `/en` or `/es` | Locale-redirected landing (or list splash) |
-| `/en/l/[listSlug]` | Public list/board page |
-| `/en/i/[itemSlug]` | Item detail page |
-| `/en/cart` | Cart page (localStorage, no login) |
-| `/en/admin` | Admin dashboard |
-| `/en/admin/items` | Item management |
-| `/en/admin/lists` | List management |
-| `/api/health` | Connectivity check |
+| Route              | Description                                |
+| ------------------ | ------------------------------------------ |
+| `/en` or `/es`     | Locale-redirected landing (or list splash) |
+| `/en/l/[listSlug]` | Public list/board page                     |
+| `/en/i/[itemSlug]` | Item detail page                           |
+| `/en/cart`         | Cart page (localStorage, no login)         |
+| `/en/admin`        | Admin dashboard                            |
+| `/en/admin/items`  | Item management                            |
+| `/en/admin/lists`  | List management                            |
+| `/api/health`      | Connectivity check                         |
 
 ---
 
@@ -133,11 +133,11 @@ Items support `USD` and `CRC` (Costa Rican Colón). The `currency` field is enfo
 
 See `.env.local.example` for the full list. Key variables:
 
-| Variable | Notes |
-|----------|-------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe for browser |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Legacy key, used by Supabase CLI |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only, never expose to browser |
-| `NEXT_PUBLIC_SITE_URL` | Used in share links |
-| `NEXT_PUBLIC_WHATSAPP_PHONE` | Recipient phone (country code, no +) |
+| Variable                               | Notes                                |
+| -------------------------------------- | ------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Project URL                          |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe for browser                     |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`        | Legacy key, used by Supabase CLI     |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, never expose to browser |
+| `NEXT_PUBLIC_SITE_URL`                 | Used in share links                  |
+| `NEXT_PUBLIC_WHATSAPP_PHONE`           | Recipient phone (country code, no +) |

@@ -1,11 +1,11 @@
-"use client";
+"use client"
 
-import { useEffect } from "react";
-import { useCartStore } from "@/lib/cart/store";
+import { useEffect } from "react"
+import { useCartStore } from "@/lib/cart/store"
 
 export function CartHydrator() {
   useEffect(() => {
-    useCartStore.persist.rehydrate();
-  }, []);
-  return null;
+    useCartStore.persist.rehydrate()
+  }, [])
+  return null
 }

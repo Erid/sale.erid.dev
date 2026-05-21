@@ -1,21 +1,21 @@
-import Image from "next/image";
-import { Link } from "@/i18n/navigation";
-import { ArrowRight, Package } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-import { getImagePublicUrl } from "@/lib/catalog/image";
-import type { ListWithCover } from "@/lib/catalog/types";
-import { cn } from "@/lib/utils";
+import Image from "next/image"
+import { Link } from "@/i18n/navigation"
+import { ArrowRight, Package } from "lucide-react"
+import { getTranslations } from "next-intl/server"
+import { getImagePublicUrl } from "@/lib/catalog/image"
+import type { ListWithCover } from "@/lib/catalog/types"
+import { cn } from "@/lib/utils"
 
 interface PublicListCardProps {
-  list: ListWithCover;
-  locale: string;
+  list: ListWithCover
+  locale: string
 }
 
 export async function PublicListCard({ list, locale }: PublicListCardProps) {
-  const t = await getTranslations("home");
+  const t = await getTranslations("home")
 
-  const coverImages = list.cover_images.slice(0, 3);
-  const hasImages = coverImages.length > 0;
+  const coverImages = list.cover_images.slice(0, 3)
+  const hasImages = coverImages.length > 0
 
   return (
     <Link href={`/l/${list.slug}`} locale={locale as "en" | "es"}>
@@ -62,7 +62,9 @@ export async function PublicListCard({ list, locale }: PublicListCardProps) {
         <div className="p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="font-semibold text-base leading-tight">{list.name}</h3>
+              <h3 className="font-semibold text-base leading-tight">
+                {list.name}
+              </h3>
               {list.description && (
                 <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
                   {list.description}
@@ -77,5 +79,5 @@ export async function PublicListCard({ list, locale }: PublicListCardProps) {
         </div>
       </div>
     </Link>
-  );
+  )
 }

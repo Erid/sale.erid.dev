@@ -1,12 +1,12 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { loginSchema, type LoginInput } from "@/lib/admin/schemas";
+import { useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useTranslations } from "next-intl"
+import { useRouter } from "@/i18n/navigation"
+import { createClient } from "@/lib/supabase/client"
+import { loginSchema, type LoginInput } from "@/lib/admin/schemas"
 import {
   Form,
   FormControl,
@@ -14,33 +14,33 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
 
 export function LoginForm() {
-  const t = useTranslations("admin.signIn");
-  const router = useRouter();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const t = useTranslations("admin.signIn")
+  const router = useRouter()
+  const [serverError, setServerError] = useState<string | null>(null)
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
-  });
+  })
 
   const onSubmit = async (values: LoginInput) => {
-    setServerError(null);
-    const supabase = createClient();
+    setServerError(null)
+    const supabase = createClient()
     const { error } = await supabase.auth.signInWithPassword({
       email: values.email,
       password: values.password,
-    });
+    })
     if (error) {
-      setServerError(t("error"));
-      return;
+      setServerError(t("error"))
+      return
     }
-    router.replace("/admin");
-  };
+    router.replace("/admin")
+  }
 
   return (
     <Form {...form}>
@@ -92,5 +92,5 @@ export function LoginForm() {
         </Button>
       </form>
     </Form>
-  );
+  )
 }

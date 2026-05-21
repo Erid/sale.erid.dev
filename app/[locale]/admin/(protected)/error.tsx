@@ -1,12 +1,12 @@
-"use client";
+"use client"
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
 
 export default function AdminError({
   reset,
 }: {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: Error & { digest?: string }
+  reset: () => void
 }) {
   return (
     <div className="flex flex-col items-center gap-4 py-16 text-center">
@@ -16,5 +16,5 @@ export default function AdminError({
       </p>
       <Button onClick={reset}>Try again</Button>
     </div>
-  );
+  )
 }

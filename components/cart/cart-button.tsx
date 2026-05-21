@@ -1,17 +1,17 @@
-"use client";
+"use client"
 
-import { ShoppingCart } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useCartStore } from "@/lib/cart/store";
-import { useTranslations } from "next-intl";
+import { ShoppingCart } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { useCartStore } from "@/lib/cart/store"
+import { useTranslations } from "next-intl"
 
 interface CartButtonProps {
-  onClick: () => void;
+  onClick: () => void
 }
 
 export function CartButton({ onClick }: CartButtonProps) {
-  const count = useCartStore((s) => s.entries.length);
-  const t = useTranslations("nav");
+  const count = useCartStore((s) => s.entries.length)
+  const t = useTranslations("nav")
 
   return (
     <Button
@@ -28,5 +28,5 @@ export function CartButton({ onClick }: CartButtonProps) {
         </span>
       )}
     </Button>
-  );
+  )
 }

@@ -1,12 +1,12 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import { toast } from "sonner";
-import { Check, ChevronsUpDown, X, GripVertical } from "lucide-react";
+import { useEffect, useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useTranslations } from "next-intl"
+import { useRouter } from "@/i18n/navigation"
+import { toast } from "sonner"
+import { Check, ChevronsUpDown, X, GripVertical } from "lucide-react"
 import {
   DndContext,
   closestCenter,
@@ -15,20 +15,20 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
-} from "@dnd-kit/core";
+} from "@dnd-kit/core"
 import {
   SortableContext,
   useSortable,
   verticalListSortingStrategy,
   arrayMove,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { createClient } from "@/lib/supabase/client";
-import { listSchema, type ListInput, slugify } from "@/lib/admin/schemas";
-import type { AdminListRow, AdminItemRow } from "@/lib/admin/queries";
-import { getImagePublicUrl } from "@/lib/catalog/image";
-import Image from "next/image";
-import { cn } from "@/lib/utils";
+} from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
+import { createClient } from "@/lib/supabase/client"
+import { listSchema, type ListInput, slugify } from "@/lib/admin/schemas"
+import type { AdminListRow, AdminItemRow } from "@/lib/admin/queries"
+import { getImagePublicUrl } from "@/lib/catalog/image"
+import Image from "next/image"
+import { cn } from "@/lib/utils"
 import {
   Form,
   FormControl,
@@ -37,17 +37,17 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
+import { Separator } from "@/components/ui/separator"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/components/ui/popover"
 import {
   Command,
   CommandEmpty,
@@ -55,14 +55,14 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
+} from "@/components/ui/command"
 
 interface ListEditorProps {
-  mode: "create" | "edit";
-  initial?: AdminListRow & { whatsapp_phone?: string };
-  initialItemIds: string[];
-  allItems: AdminItemRow[];
-  locale: string;
+  mode: "create" | "edit"
+  initial?: AdminListRow & { whatsapp_phone?: string }
+  initialItemIds: string[]
+  allItems: AdminItemRow[]
+  locale: string
 }
 
 // ---------------------------------------------------------------------------
@@ -70,21 +70,28 @@ interface ListEditorProps {
 // ---------------------------------------------------------------------------
 
 interface SortableItemRowProps {
-  id: string;
-  item: AdminItemRow;
-  onRemove: (id: string) => void;
+  id: string
+  item: AdminItemRow
+  onRemove: (id: string) => void
 }
 
 function SortableItemRow({ id, item, onRemove }: SortableItemRowProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id })
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-  };
+  }
 
-  const primaryImage = item.images.find((img) => img.is_primary) ?? item.images[0];
+  const primaryImage =
+    item.images.find((img) => img.is_primary) ?? item.images[0]
 
   return (
     <div
@@ -134,7 +141,7 @@ function SortableItemRow({ id, item, onRemove }: SortableItemRowProps) {
         <X className="h-3.5 w-3.5" />
       </button>
     </div>
-  );
+  )
 }
 
 export function ListEditor({
@@ -144,24 +151,27 @@ export function ListEditor({
   allItems,
   locale,
 }: ListEditorProps) {
-  const t = useTranslations("admin.listEditor");
-  const router = useRouter();
-  const [itemsOpen, setItemsOpen] = useState(false);
-  const [selectedItemIds, setSelectedItemIds] = useState<string[]>(initialItemIds);
+  const t = useTranslations("admin.listEditor")
+  const router = useRouter()
+  const [itemsOpen, setItemsOpen] = useState(false)
+  const [selectedItemIds, setSelectedItemIds] =
+    useState<string[]>(initialItemIds)
 
   const sensors = useSensors(
     useSensor(PointerSensor),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } })
-  );
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 5 },
+    })
+  )
 
   function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
+    const { active, over } = event
     if (over && active.id !== over.id) {
       setSelectedItemIds((prev) => {
-        const oldIndex = prev.indexOf(active.id as string);
-        const newIndex = prev.indexOf(over.id as string);
-        return arrayMove(prev, oldIndex, newIndex);
-      });
+        const oldIndex = prev.indexOf(active.id as string)
+        const newIndex = prev.indexOf(over.id as string)
+        return arrayMove(prev, oldIndex, newIndex)
+      })
     }
   }
 
@@ -177,18 +187,18 @@ export function ListEditor({
       whatsapp_phone: initial?.whatsapp_phone ?? "",
       item_ids: initialItemIds,
     },
-  });
+  })
 
   // Auto-generate slug from name when creating
-  const watchName = form.watch("name");
+  const watchName = form.watch("name")
   useEffect(() => {
     if (mode === "create" && watchName) {
-      form.setValue("slug", slugify(watchName), { shouldValidate: false });
+      form.setValue("slug", slugify(watchName), { shouldValidate: false })
     }
-  }, [watchName, mode, form]);
+  }, [watchName, mode, form])
 
   const onSubmit = async (values: ListInput) => {
-    const supabase = createClient();
+    const supabase = createClient()
 
     const listData = {
       name: values.name,
@@ -196,38 +206,38 @@ export function ListEditor({
       description: values.description || null,
       is_public: values.is_public,
       show_sold_items: values.show_sold_items,
-    };
+    }
 
-    let listId: string;
+    let listId: string
 
     if (mode === "create") {
       const { data, error } = await supabase
         .from("lists")
         .insert(listData)
         .select("id")
-        .single();
+        .single()
       if (error) {
         if (error.code === "23505") {
-          form.setError("slug", { message: t("slugTaken") });
-          return;
+          form.setError("slug", { message: t("slugTaken") })
+          return
         }
-        toast.error(t("error"));
-        return;
+        toast.error(t("error"))
+        return
       }
-      listId = data.id;
+      listId = data.id
     } else {
-      listId = initial!.id;
+      listId = initial!.id
       const { error } = await supabase
         .from("lists")
         .update(listData)
-        .eq("id", listId);
+        .eq("id", listId)
       if (error) {
         if (error.code === "23505") {
-          form.setError("slug", { message: t("slugTaken") });
-          return;
+          form.setError("slug", { message: t("slugTaken") })
+          return
         }
-        toast.error(t("error"));
-        return;
+        toast.error(t("error"))
+        return
       }
     }
 
@@ -236,14 +246,14 @@ export function ListEditor({
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ phone: values.whatsapp_phone }),
-    });
+    })
     if (!phoneRes.ok) {
-      toast.error(t("error"));
-      return;
+      toast.error(t("error"))
+      return
     }
 
     // Sync list_items
-    await supabase.from("list_items").delete().eq("list_id", listId);
+    await supabase.from("list_items").delete().eq("list_id", listId)
     if (selectedItemIds.length > 0) {
       await supabase.from("list_items").insert(
         selectedItemIds.map((itemId, idx) => ({
@@ -251,16 +261,18 @@ export function ListEditor({
           item_id: itemId,
           sort_order: idx,
         }))
-      );
+      )
     }
 
     if (mode === "create") {
-      toast.success(t("createSuccess"));
-      router.push(`/${locale}/admin/lists/${listId}` as Parameters<typeof router.push>[0]);
+      toast.success(t("createSuccess"))
+      router.push(
+        `/${locale}/admin/lists/${listId}` as Parameters<typeof router.push>[0]
+      )
     } else {
-      toast.success(t("updateSuccess"));
+      toast.success(t("updateSuccess"))
     }
-  };
+  }
 
   return (
     <Form {...form}>
@@ -321,11 +333,16 @@ export function ListEditor({
             render={({ field }) => (
               <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                 <div className="space-y-0.5">
-                  <FormLabel className="text-base">{t("fields.isPublic")}</FormLabel>
+                  <FormLabel className="text-base">
+                    {t("fields.isPublic")}
+                  </FormLabel>
                   <FormDescription>{t("fields.isPublicHint")}</FormDescription>
                 </div>
                 <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
                 </FormControl>
               </FormItem>
             )}
@@ -336,11 +353,18 @@ export function ListEditor({
             render={({ field }) => (
               <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                 <div className="space-y-0.5">
-                  <FormLabel className="text-base">{t("fields.showSoldItems")}</FormLabel>
-                  <FormDescription>{t("fields.showSoldItemsHint")}</FormDescription>
+                  <FormLabel className="text-base">
+                    {t("fields.showSoldItems")}
+                  </FormLabel>
+                  <FormDescription>
+                    {t("fields.showSoldItemsHint")}
+                  </FormDescription>
                 </div>
                 <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
                 </FormControl>
               </FormItem>
             )}
@@ -365,7 +389,9 @@ export function ListEditor({
                     {...field}
                   />
                 </FormControl>
-                <FormDescription>{t("fields.whatsappPhoneHint")}</FormDescription>
+                <FormDescription>
+                  {t("fields.whatsappPhoneHint")}
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -389,18 +415,20 @@ export function ListEditor({
                 >
                   <div className="space-y-1">
                     {selectedItemIds.map((itemId) => {
-                      const item = allItems.find((i) => i.id === itemId);
-                      if (!item) return null;
+                      const item = allItems.find((i) => i.id === itemId)
+                      if (!item) return null
                       return (
                         <SortableItemRow
                           key={itemId}
                           id={itemId}
                           item={item}
                           onRemove={(id) =>
-                            setSelectedItemIds((prev) => prev.filter((x) => x !== id))
+                            setSelectedItemIds((prev) =>
+                              prev.filter((x) => x !== id)
+                            )
                           }
                         />
-                      );
+                      )
                     })}
                   </div>
                 </SortableContext>
@@ -425,7 +453,7 @@ export function ListEditor({
                     <CommandEmpty>No items found.</CommandEmpty>
                     <CommandGroup>
                       {allItems.map((item) => {
-                        const selected = selectedItemIds.includes(item.id);
+                        const selected = selectedItemIds.includes(item.id)
                         return (
                           <CommandItem
                             key={item.id}
@@ -434,7 +462,7 @@ export function ListEditor({
                                 selected
                                   ? prev.filter((id) => id !== item.id)
                                   : [...prev, item.id]
-                              );
+                              )
                             }}
                           >
                             <Check
@@ -450,7 +478,7 @@ export function ListEditor({
                               </p>
                             </div>
                           </CommandItem>
-                        );
+                        )
                       })}
                     </CommandGroup>
                   </CommandList>
@@ -468,7 +496,9 @@ export function ListEditor({
             type="button"
             variant="outline"
             onClick={() =>
-              router.push(`/${locale}/admin/lists` as Parameters<typeof router.push>[0])
+              router.push(
+                `/${locale}/admin/lists` as Parameters<typeof router.push>[0]
+              )
             }
           >
             Cancel
@@ -476,5 +506,5 @@ export function ListEditor({
         </div>
       </form>
     </Form>
-  );
+  )
 }

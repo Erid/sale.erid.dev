@@ -169,6 +169,7 @@
       "searchPlaceholder": "Search items...",
       "allCategories": "All categories",
       "allStatuses": "All statuses",
+      "allPaymentStatuses": "All payments",
       "empty": "No items yet. Create your first item.",
       "deleteConfirm": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
       "deleted": "Item deleted.",
@@ -176,7 +177,8 @@
         "image": "Image",
         "name": "Name",
         "price": "Price",
-        "status": "Status",
+        "availability": "Availability",
+        "payment": "Payment",
         "condition": "Condition",
         "lists": "Lists",
         "actions": "Actions"

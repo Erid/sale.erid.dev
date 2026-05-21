@@ -1,11 +1,11 @@
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
-import { buttonVariants } from "@/components/ui/button";
-import { PackageOpen } from "lucide-react";
-import { cn } from "@/lib/utils";
+import Link from "next/link"
+import { getTranslations } from "next-intl/server"
+import { buttonVariants } from "@/components/ui/button"
+import { PackageOpen } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 export default async function ItemNotFound() {
-  const t = await getTranslations("item");
+  const t = await getTranslations("item")
 
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-32 text-center px-4">
@@ -22,5 +22,5 @@ export default async function ItemNotFound() {
         Back to collections
       </Link>
     </div>
-  );
+  )
 }

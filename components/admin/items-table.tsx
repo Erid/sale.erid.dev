@@ -1,32 +1,32 @@
-"use client";
+"use client"
 
-import { useRouter, usePathname } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
-import Image from "next/image";
-import Link from "next/link";
-import { useState, useTransition, useCallback } from "react";
-import { toast } from "sonner";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import { getImagePublicUrl } from "@/lib/catalog/image";
-import type { AdminItemRow } from "@/lib/admin/queries";
-import type { Category } from "@/lib/catalog/types";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { useRouter, usePathname } from "@/i18n/navigation"
+import { useTranslations } from "next-intl"
+import Image from "next/image"
+import Link from "next/link"
+import { useState, useTransition, useCallback } from "react"
+import { toast } from "sonner"
+import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
+import { getImagePublicUrl } from "@/lib/catalog/image"
+import type { AdminItemRow } from "@/lib/admin/queries"
+import type { Category } from "@/lib/catalog/types"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/components/ui/select"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,7 +36,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog"
 import {
   Table,
   TableBody,
@@ -44,20 +44,21 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { ItemStatusBadge } from "@/components/catalog/item-status-badge";
-import { ConditionBadge } from "@/components/catalog/condition-badge";
-import { Price } from "@/components/catalog/price";
+} from "@/components/ui/table"
+import { ItemStatusBadge } from "@/components/catalog/item-status-badge"
+import { ConditionBadge } from "@/components/catalog/condition-badge"
+import { Price } from "@/components/catalog/price"
 
 interface AdminItemsTableProps {
-  items: AdminItemRow[];
-  total: number;
-  categories: Category[];
-  locale: string;
-  currentQ: string;
-  currentCategory: string;
-  currentAvailability: string;
-  currentPage: number;
+  items: AdminItemRow[]
+  total: number
+  categories: Category[]
+  locale: string
+  currentQ: string
+  currentCategory: string
+  currentAvailability: string
+  currentPayment: string
+  currentPage: number
 }
 
 export function AdminItemsTable({
@@ -68,57 +69,73 @@ export function AdminItemsTable({
   currentQ,
   currentCategory,
   currentAvailability,
+  currentPayment,
   currentPage,
 }: AdminItemsTableProps) {
-  const t = useTranslations("admin");
-  const router = useRouter();
-  const pathname = usePathname();
-  const [isPending, startTransition] = useTransition();
-  const [deleteTarget, setDeleteTarget] = useState<AdminItemRow | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const t = useTranslations("admin")
+  const tPayment = useTranslations("item.payment")
+  const router = useRouter()
+  const pathname = usePathname()
+  const [isPending, startTransition] = useTransition()
+  const [deleteTarget, setDeleteTarget] = useState<AdminItemRow | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const updateSearch = useCallback(
     (params: Record<string, string>) => {
-      const sp = new URLSearchParams();
+      const sp = new URLSearchParams()
       const merged = {
         q: currentQ,
         category: currentCategory,
         availability: currentAvailability,
+        payment: currentPayment,
         page: String(currentPage),
         ...params,
-      };
+      }
       for (const [k, v] of Object.entries(merged)) {
-        if (v && v !== "all") sp.set(k, v);
+        if (v && v !== "all") sp.set(k, v)
       }
       startTransition(() => {
-        router.replace(`${pathname}?${sp.toString()}` as Parameters<typeof router.replace>[0]);
-      });
+        router.replace(
+          `${pathname}?${sp.toString()}` as Parameters<typeof router.replace>[0]
+        )
+      })
     },
-    [currentQ, currentCategory, currentAvailability, currentPage, pathname, router]
-  );
+    [
+      currentQ,
+      currentCategory,
+      currentAvailability,
+      currentPayment,
+      currentPage,
+      pathname,
+      router,
+    ]
+  )
 
   const handleDelete = async () => {
-    if (!deleteTarget) return;
-    setIsDeleting(true);
-    const supabase = createClient();
+    if (!deleteTarget) return
+    setIsDeleting(true)
+    const supabase = createClient()
 
     // Delete images from storage
     if (deleteTarget.images.length > 0) {
-      const paths = deleteTarget.images.map((img) => img.storage_path);
-      await supabase.storage.from("item-images").remove(paths);
+      const paths = deleteTarget.images.map((img) => img.storage_path)
+      await supabase.storage.from("item-images").remove(paths)
     }
 
     // Delete item (cascades item_images, item_tags, list_items)
-    const { error } = await supabase.from("items").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase
+      .from("items")
+      .delete()
+      .eq("id", deleteTarget.id)
     if (error) {
-      toast.error(t("common.error"));
+      toast.error(t("common.error"))
     } else {
-      toast.success(t("itemsPage.deleted"));
-      router.refresh();
+      toast.success(t("itemsPage.deleted"))
+      router.refresh()
     }
-    setIsDeleting(false);
-    setDeleteTarget(null);
-  };
+    setIsDeleting(false)
+    setDeleteTarget(null)
+  }
 
   return (
     <div className="space-y-4">
@@ -129,20 +146,29 @@ export function AdminItemsTable({
           defaultValue={currentQ}
           className="w-full sm:w-64"
           onChange={(e) => {
-            const val = e.target.value;
-            const timer = setTimeout(() => updateSearch({ q: val, page: "1" }), 400);
-            return () => clearTimeout(timer);
+            const val = e.target.value
+            const timer = setTimeout(
+              () => updateSearch({ q: val, page: "1" }),
+              400
+            )
+            return () => clearTimeout(timer)
           }}
         />
         <Select
           value={currentCategory || "all"}
-          onValueChange={(v) => updateSearch({ category: (v === "all" || !v) ? "" : (v as string), page: "1" })}
+          onValueChange={(v) =>
+            updateSearch({
+              category: v === "all" || !v ? "" : (v as string),
+              page: "1",
+            })
+          }
         >
           <SelectTrigger className="w-48">
             <SelectValue placeholder={t("itemsPage.allCategories")}>
               {currentCategory === "" || !currentCategory
                 ? t("itemsPage.allCategories")
-                : (categories.find((c) => c.id === currentCategory)?.name ?? t("itemsPage.allCategories"))}
+                : (categories.find((c) => c.id === currentCategory)?.name ??
+                  t("itemsPage.allCategories"))}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -156,7 +182,9 @@ export function AdminItemsTable({
         </Select>
         <Select
           value={currentAvailability || "all"}
-          onValueChange={(v) => updateSearch({ availability: (v as string) || "all", page: "1" })}
+          onValueChange={(v) =>
+            updateSearch({ availability: (v as string) || "all", page: "1" })
+          }
         >
           <SelectTrigger className="w-40">
             <SelectValue />
@@ -166,6 +194,23 @@ export function AdminItemsTable({
             <SelectItem value="available">Available</SelectItem>
             <SelectItem value="requested">Requested</SelectItem>
             <SelectItem value="sold">Sold</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select
+          value={currentPayment || "all"}
+          onValueChange={(v) =>
+            updateSearch({ payment: (v as string) || "all", page: "1" })
+          }
+        >
+          <SelectTrigger className="w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">
+              {t("itemsPage.allPaymentStatuses")}
+            </SelectItem>
+            <SelectItem value="unpaid">{tPayment("unpaid")}</SelectItem>
+            <SelectItem value="paid">{tPayment("paid")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -180,18 +225,29 @@ export function AdminItemsTable({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-16">{t("itemsPage.table.image")}</TableHead>
+                <TableHead className="w-16">
+                  {t("itemsPage.table.image")}
+                </TableHead>
                 <TableHead>{t("itemsPage.table.name")}</TableHead>
-                <TableHead className="hidden md:table-cell">{t("itemsPage.table.price")}</TableHead>
-                <TableHead className="hidden md:table-cell">{t("itemsPage.table.status")}</TableHead>
-                <TableHead className="hidden lg:table-cell">{t("itemsPage.table.condition")}</TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {t("itemsPage.table.price")}
+                </TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {t("itemsPage.table.availability")}
+                </TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {t("itemsPage.table.payment")}
+                </TableHead>
+                <TableHead className="hidden lg:table-cell">
+                  {t("itemsPage.table.condition")}
+                </TableHead>
                 <TableHead className="w-12" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {items.map((item) => {
                 const primaryImage =
-                  item.images.find((img) => img.is_primary) ?? item.images[0];
+                  item.images.find((img) => img.is_primary) ?? item.images[0]
                 return (
                   <TableRow key={item.id}>
                     <TableCell>
@@ -206,7 +262,9 @@ export function AdminItemsTable({
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
-                            <span className="text-muted-foreground text-xs">—</span>
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
                           </div>
                         )}
                       </div>
@@ -219,7 +277,9 @@ export function AdminItemsTable({
                         >
                           {item.name}
                         </Link>
-                        <p className="text-xs text-muted-foreground">{item.slug}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.slug}
+                        </p>
                         {item.category && (
                           <Badge variant="outline" className="text-xs mt-1">
                             {item.category.name}
@@ -228,10 +288,26 @@ export function AdminItemsTable({
                       </div>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
-                      <Price amount={item.price} currency={item.currency} className="text-sm" />
+                      <Price
+                        amount={item.price}
+                        currency={item.currency}
+                        className="text-sm"
+                      />
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
                       <ItemStatusBadge status={item.availability_status} />
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <Badge
+                        variant={
+                          item.payment_status === "paid"
+                            ? "default"
+                            : "secondary"
+                        }
+                        className="text-xs"
+                      >
+                        {tPayment(item.payment_status as "paid" | "unpaid")}
+                      </Badge>
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">
                       <ConditionBadge condition={item.condition} />
@@ -240,7 +316,11 @@ export function AdminItemsTable({
                       <DropdownMenu>
                         <DropdownMenuTrigger
                           render={
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                            >
                               <MoreHorizontal className="h-4 w-4" />
                               <span className="sr-only">Actions</span>
                             </Button>
@@ -249,7 +329,7 @@ export function AdminItemsTable({
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
                             onSelect={() => {
-                              window.location.href = `/${locale}/admin/items/${item.id}`;
+                              window.location.href = `/${locale}/admin/items/${item.id}`
                             }}
                           >
                             <Pencil className="h-4 w-4 mr-2" />
@@ -266,7 +346,7 @@ export function AdminItemsTable({
                       </DropdownMenu>
                     </TableCell>
                   </TableRow>
-                );
+                )
               })}
             </TableBody>
           </Table>
@@ -302,7 +382,10 @@ export function AdminItemsTable({
       )}
 
       {/* Delete confirm dialog */}
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete item</AlertDialogTitle>
@@ -325,5 +408,5 @@ export function AdminItemsTable({
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  );
+  )
 }

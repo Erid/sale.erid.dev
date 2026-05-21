@@ -1,13 +1,13 @@
-import { PackageOpen } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { PackageOpen } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 interface EmptyStateProps {
-  title: string;
-  description?: string;
+  title: string
+  description?: string
   action?: {
-    label: string;
-    onClick: () => void;
-  };
+    label: string
+    onClick: () => void
+  }
 }
 
 export function EmptyState({ title, description, action }: EmptyStateProps) {
@@ -19,7 +19,9 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
       <div className="space-y-1">
         <p className="font-medium text-foreground">{title}</p>
         {description && (
-          <p className="text-sm text-muted-foreground max-w-xs">{description}</p>
+          <p className="text-sm text-muted-foreground max-w-xs">
+            {description}
+          </p>
         )}
       </div>
       {action && (
@@ -28,5 +30,5 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
         </Button>
       )}
     </div>
-  );
+  )
 }

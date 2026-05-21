@@ -1,31 +1,31 @@
-"use client";
+"use client"
 
-import Image from "next/image";
-import { Link } from "@/i18n/navigation";
-import { useLocale } from "next-intl";
-import { cn } from "@/lib/utils";
-import { getImagePublicUrl } from "@/lib/catalog/image";
-import { pickLocalized } from "@/lib/i18n/localized";
-import { Price } from "./price";
-import { ConditionBadge } from "./condition-badge";
-import { ItemStatusBadge } from "./item-status-badge";
-import type { ItemWithDetails } from "@/lib/catalog/types";
+import Image from "next/image"
+import { Link } from "@/i18n/navigation"
+import { useLocale } from "next-intl"
+import { cn } from "@/lib/utils"
+import { getImagePublicUrl } from "@/lib/catalog/image"
+import { pickLocalized } from "@/lib/i18n/localized"
+import { Price } from "./price"
+import { ConditionBadge } from "./condition-badge"
+import { ItemStatusBadge } from "./item-status-badge"
+import type { ItemWithDetails } from "@/lib/catalog/types"
 
 interface ItemCardProps {
-  item: ItemWithDetails;
-  className?: string;
+  item: ItemWithDetails
+  className?: string
   /** When provided by react-photo-album, the container dimensions */
-  style?: React.CSSProperties;
+  style?: React.CSSProperties
 }
 
 export function ItemCard({ item, className, style }: ItemCardProps) {
-  const locale = useLocale();
-  const displayName = pickLocalized(item, locale as "en" | "es");
+  const locale = useLocale()
+  const displayName = pickLocalized(item, locale as "en" | "es")
   const primaryImage =
-    item.images.find((img) => img.is_primary) ?? item.images[0];
+    item.images.find((img) => img.is_primary) ?? item.images[0]
 
-  const isSold = item.availability_status === "sold";
-  const isRequested = item.availability_status === "requested";
+  const isSold = item.availability_status === "sold"
+  const isRequested = item.availability_status === "requested"
 
   return (
     <Link href={`/i/${item.slug}`} locale={locale as "en" | "es"}>
@@ -82,5 +82,5 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
         </div>
       </div>
     </Link>
-  );
+  )
 }

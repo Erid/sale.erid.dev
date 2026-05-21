@@ -1,14 +1,14 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import Link from "next/link";
-import { getDashboardStats } from "@/lib/admin/queries";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
-import { Package, List, TrendingUp } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { getTranslations, setRequestLocale } from "next-intl/server"
+import Link from "next/link"
+import { getDashboardStats } from "@/lib/admin/queries"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { buttonVariants } from "@/components/ui/button"
+import { Package, List, TrendingUp } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 type Props = {
-  params: Promise<{ locale: string }>;
-};
+  params: Promise<{ locale: string }>
+}
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -16,13 +16,13 @@ function formatCurrency(amount: number): string {
     currency: "USD",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(amount)
 }
 
 interface StatCardProps {
-  title: string;
-  value: string | number;
-  description?: string;
+  title: string
+  value: string | number
+  description?: string
 }
 
 function StatCard({ title, value, description }: StatCardProps) {
@@ -40,22 +40,24 @@ function StatCard({ title, value, description }: StatCardProps) {
         )}
       </CardContent>
     </Card>
-  );
+  )
 }
 
 export default async function AdminDashboardPage({ params }: Props) {
-  const { locale } = await params;
-  setRequestLocale(locale);
+  const { locale } = await params
+  setRequestLocale(locale)
 
   const [stats, t] = await Promise.all([
     getDashboardStats(),
     getTranslations({ locale, namespace: "admin" }),
-  ]);
+  ])
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("nav.dashboard")}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {t("nav.dashboard")}
+        </h1>
         <p className="text-sm text-muted-foreground mt-1">
           {stats.totalItems} items in inventory
         </p>
@@ -106,24 +108,37 @@ export default async function AdminDashboardPage({ params }: Props) {
           Quick Actions
         </h2>
         <div className="flex flex-wrap gap-3">
-          <Link href={`/${locale}/admin/items/new`} className={cn(buttonVariants(), "gap-1.5")}>
+          <Link
+            href={`/${locale}/admin/items/new`}
+            className={cn(buttonVariants(), "gap-1.5")}
+          >
             <Package className="h-4 w-4" />
             New Item
           </Link>
-          <Link href={`/${locale}/admin/items`} className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}>
+          <Link
+            href={`/${locale}/admin/items`}
+            className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
+          >
             <Package className="h-4 w-4" />
             {t("nav.items")}
           </Link>
-          <Link href={`/${locale}/admin/lists`} className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}>
+          <Link
+            href={`/${locale}/admin/lists`}
+            className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
+          >
             <List className="h-4 w-4" />
             {t("nav.lists")}
           </Link>
-          <Link href={`/${locale}`} target="_blank" className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}>
+          <Link
+            href={`/${locale}`}
+            target="_blank"
+            className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
+          >
             <TrendingUp className="h-4 w-4" />
             View Public Site
           </Link>
         </div>
       </section>
     </div>
-  );
+  )
 }

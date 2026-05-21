@@ -12,6 +12,7 @@
 **Decision:** Use `next-intl` 4.x with `localePrefix: 'always'`. Every URL has an explicit locale prefix (`/en/...`, `/es/...`). Browser `Accept-Language` detection redirects `/` to the appropriate locale on first visit. Locale is persisted via the `NEXT_LOCALE` cookie managed by next-intl's middleware.
 
 **Consequences:**
+
 - All shareable URLs are locale-specific. A WhatsApp share link includes the sender's locale (`/en/l/sale`).
 - No bare `/l/[slug]` route exists — always prefixed.
 - Adding new locales requires only a new messages file and updating `routing.ts`.
@@ -28,6 +29,7 @@
 **Decision:** The `items.currency` column accepts only `'USD'` or `'CRC'`, enforced by a DB-level CHECK constraint. No currency conversion is performed; prices are displayed as-is with the currency label.
 
 **Consequences:**
+
 - Adding a third currency requires a migration to update the CHECK constraint.
 - No exchange rate logic needed in Phase 1–4.
 
@@ -43,6 +45,7 @@
 **Decision:** Any user who successfully authenticates via Supabase Auth is treated as an admin. RLS uses `to authenticated` for all write operations. No `admins` table, no email allow-list in Phase 1.
 
 **Consequences:**
+
 - If the Supabase project is accidentally made public or OAuth is misconfigured, any user could become an admin.
 - Mitigation: keep the Supabase project private; do not enable public OAuth sign-ups.
 - Can be upgraded to email allow-list by adding a middleware check in Phase 4.
@@ -59,6 +62,7 @@
 **Decision:** The `item-images` Supabase Storage bucket is `public = true`. Images are served directly via the Supabase CDN at `https://...supabase.co/storage/v1/object/public/item-images/{path}`. Storage policies still restrict upload/delete to authenticated users.
 
 **Consequences:**
+
 - Anyone with a direct image URL can view it, even for items in private lists.
 - Acceptable trade-off: garage sale images have minimal privacy sensitivity.
 - File size limited to 10 MB; allowed types: jpeg, png, webp, gif.
@@ -71,25 +75,29 @@
 **Status:** Accepted
 
 **Context:** The garage sale catalog is public. If a WhatsApp phone number is stored in a `NEXT_PUBLIC_` env var or in a column accessible by anonymous PostgREST queries, it will:
+
 - Appear in the compiled JS bundle
 - Be indexed by search crawlers
 - Be trivially scraped by anyone inspecting network traffic
 
-**Decision:** Phone numbers are stored in `lists.whatsapp_phone` (not null, format validated). The `anon` and `authenticated` PostgreSQL roles have table-level SELECT revoked and then re-granted on every column *except* `whatsapp_phone`. The `service_role` retains full access.
+**Decision:** Phone numbers are stored in `lists.whatsapp_phone` (not null, format validated). The `anon` and `authenticated` PostgreSQL roles have table-level SELECT revoked and then re-granted on every column _except_ `whatsapp_phone`. The `service_role` retains full access.
 
 A server-side API route (`POST /api/whatsapp`) is the only path that reads the phone:
+
 1. Client POSTs `{ listSlug, itemIds, locale }` — no phone involved.
 2. Route handler uses `createAdminClient()` (service_role) to read the phone and validate items.
 3. Route handler returns `{ url, unavailable[] }` — the `url` is a `wa.me/<phone>?text=...` string that only ever exists in the HTTP response body, never in a static page, bundle, or metadata.
 4. Client opens `window.open(url)` — the phone lives only in memory at this point.
 
 Additional hardening:
+
 - `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow` on the route response.
 - `robots.txt` disallows `/api/`.
 - `NEXT_PUBLIC_WHATSAPP_PHONE` env var replaced with server-only `WHATSAPP_PHONE` (seed fallback only).
 - All catalog queries on `lists` use explicit column lists (`LIST_SAFE_COLUMNS`) and never include `whatsapp_phone`.
 
 **Consequences:**
+
 - One extra network round-trip when opening WhatsApp (typically < 100 ms).
 - The phone cannot be obtained via the publishable API key or any static analysis tool.
 - A per-list phone model supports multi-seller scenarios in the future without architecture changes.
@@ -107,6 +115,7 @@ Additional hardening:
 **Decision:** Direct browser upload via `supabase.storage.from("item-images").upload(...)` using the publishable key. The user's authenticated Supabase session is sufficient — Storage RLS already restricts writes to `authenticated` users. Image dimensions are probed client-side with `new Image(); img.naturalWidth / naturalHeight` after `img.decode()`.
 
 **Consequences:**
+
 - No Next.js function body size limit (10 MB bucket limit enforced by Storage directly).
 - Upload speed is faster (no server hop).
 - Dimension values are provided by the client browser; they match what the browser decoded, which is accurate for standard JPEG/PNG/WebP.
@@ -123,6 +132,7 @@ Additional hardening:
 **Decision:** Auth session refresh and next-intl locale routing run in `proxy.ts`. Both are chained: next-intl runs first (to get locale), then Supabase session refresh runs on every matched route.
 
 **Consequences:**
+
 - `middleware.ts` is no longer the correct filename for Next.js 16.
 - The `config.matcher` is set to exclude static assets and API routes.
 
@@ -138,6 +148,7 @@ Additional hardening:
 **Decision:** Add `name_en text` and `description_en text` sidecar columns to `items` (optional), and `name_en text NOT NULL` to `categories` and `tags`. Existing Spanish names are backfilled into `name_en` for categories/tags so the NOT NULL constraint can be applied immediately.
 
 Three models were considered:
+
 1. **Sidecar columns** (chosen) — minimal schema change, mirrors existing code, no join overhead.
 2. **JSONB columns** — flexible but requires updating every query, Zod schema, and UI render.
 3. **Sidecar i18n tables** — most normalized, but requires new RLS policies and query joins everywhere.
@@ -147,6 +158,7 @@ The FTS index and `search_items` RPC are switched from `'english'` to `'simple'`
 Locale resolution is done at the render edge with a small `pickLocalized` helper in `lib/i18n/localized.ts`. Queries always return both `name` and `name_en`; the helper picks the right one. This keeps the data layer locale-agnostic.
 
 **Consequences:**
+
 - English-only searches (e.g. "lamp") match items with `name_en = "lamp"` even when the Spanish name is "lámpara".
 - Weaker stemming on purely English content (e.g. "lamps" won't match "lamp"), which is acceptable for a small-catalog garage sale app.
 - Adding a third locale would require another pair of sidecar columns (or a migration to JSONB/i18n tables).

@@ -1,15 +1,19 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import { toast } from "sonner";
-import { Pencil, Trash2, Plus } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import { taxonomySchema, type TaxonomyInput, slugify } from "@/lib/admin/schemas";
-import type { AdminCategoryRow } from "@/lib/admin/queries";
+import { useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useTranslations } from "next-intl"
+import { useRouter } from "@/i18n/navigation"
+import { toast } from "sonner"
+import { Pencil, Trash2, Plus } from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
+import {
+  taxonomySchema,
+  type TaxonomyInput,
+  slugify,
+} from "@/lib/admin/schemas"
+import type { AdminCategoryRow } from "@/lib/admin/queries"
 import {
   Form,
   FormControl,
@@ -18,16 +22,16 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,7 +41,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog"
 import {
   Table,
   TableBody,
@@ -45,10 +49,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/table"
 
 interface CategoriesManagerProps {
-  categories: AdminCategoryRow[];
+  categories: AdminCategoryRow[]
 }
 
 function CategoryForm({
@@ -56,12 +60,12 @@ function CategoryForm({
   onSuccess,
   onCancel,
 }: {
-  initial?: AdminCategoryRow;
-  onSuccess: () => void;
-  onCancel: () => void;
+  initial?: AdminCategoryRow
+  onSuccess: () => void
+  onCancel: () => void
 }) {
-  const t = useTranslations("admin.categoriesPage");
-  const [saving, setSaving] = useState(false);
+  const t = useTranslations("admin.categoriesPage")
+  const [saving, setSaving] = useState(false)
 
   const form = useForm<TaxonomyInput>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -71,56 +75,64 @@ function CategoryForm({
       name_en: initial?.name_en ?? "",
       slug: initial?.slug ?? "",
     },
-  });
+  })
 
-  const watchName = form.watch("name");
+  const watchName = form.watch("name")
 
   // Auto-fill slug only on create
   if (!initial && watchName) {
-    const auto = slugify(watchName);
+    const auto = slugify(watchName)
     if (form.getValues("slug") !== auto) {
-      form.setValue("slug", auto, { shouldValidate: false });
+      form.setValue("slug", auto, { shouldValidate: false })
     }
   }
 
   const onSubmit = async (values: TaxonomyInput) => {
-    setSaving(true);
-    const supabase = createClient();
+    setSaving(true)
+    const supabase = createClient()
     if (initial) {
       const { error } = await supabase
         .from("categories")
-        .update({ name: values.name, name_en: values.name_en, slug: values.slug })
-        .eq("id", initial.id);
+        .update({
+          name: values.name,
+          name_en: values.name_en,
+          slug: values.slug,
+        })
+        .eq("id", initial.id)
       if (error) {
         if (error.code === "23505") {
-          form.setError("slug", { message: t("slugTaken") });
-          setSaving(false);
-          return;
+          form.setError("slug", { message: t("slugTaken") })
+          setSaving(false)
+          return
         }
-        toast.error(t("error"));
-        setSaving(false);
-        return;
+        toast.error(t("error"))
+        setSaving(false)
+        return
       }
-      toast.success(t("updateSuccess"));
+      toast.success(t("updateSuccess"))
     } else {
       const { error } = await supabase
         .from("categories")
-        .insert({ name: values.name, name_en: values.name_en, slug: values.slug });
+        .insert({
+          name: values.name,
+          name_en: values.name_en,
+          slug: values.slug,
+        })
       if (error) {
         if (error.code === "23505") {
-          form.setError("slug", { message: t("slugTaken") });
-          setSaving(false);
-          return;
+          form.setError("slug", { message: t("slugTaken") })
+          setSaving(false)
+          return
         }
-        toast.error(t("error"));
-        setSaving(false);
-        return;
+        toast.error(t("error"))
+        setSaving(false)
+        return
       }
-      toast.success(t("createSuccess"));
+      toast.success(t("createSuccess"))
     }
-    setSaving(false);
-    onSuccess();
-  };
+    setSaving(false)
+    onSuccess()
+  }
 
   return (
     <Form {...form}>
@@ -166,7 +178,12 @@ function CategoryForm({
           )}
         />
         <div className="flex gap-2 justify-end pt-2">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={saving}
+          >
             {t("cancel")}
           </Button>
           <Button type="submit" disabled={saving}>
@@ -175,40 +192,44 @@ function CategoryForm({
         </div>
       </form>
     </Form>
-  );
+  )
 }
 
-export function CategoriesManager({ categories: initialCategories }: CategoriesManagerProps) {
-  const t = useTranslations("admin.categoriesPage");
-  const router = useRouter();
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editTarget, setEditTarget] = useState<AdminCategoryRow | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<AdminCategoryRow | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+export function CategoriesManager({
+  categories: initialCategories,
+}: CategoriesManagerProps) {
+  const t = useTranslations("admin.categoriesPage")
+  const router = useRouter()
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [editTarget, setEditTarget] = useState<AdminCategoryRow | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<AdminCategoryRow | null>(
+    null
+  )
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const handleFormSuccess = () => {
-    setDialogOpen(false);
-    setEditTarget(null);
-    router.refresh();
-  };
+    setDialogOpen(false)
+    setEditTarget(null)
+    router.refresh()
+  }
 
   const handleDelete = async () => {
-    if (!deleteTarget) return;
-    setIsDeleting(true);
-    const supabase = createClient();
+    if (!deleteTarget) return
+    setIsDeleting(true)
+    const supabase = createClient()
     const { error } = await supabase
       .from("categories")
       .delete()
-      .eq("id", deleteTarget.id);
-    setIsDeleting(false);
-    setDeleteTarget(null);
+      .eq("id", deleteTarget.id)
+    setIsDeleting(false)
+    setDeleteTarget(null)
     if (error) {
-      toast.error(t("deleteError"));
-      return;
+      toast.error(t("deleteError"))
+      return
     }
-    toast.success(t("deleted"));
-    router.refresh();
-  };
+    toast.success(t("deleted"))
+    router.refresh()
+  }
 
   return (
     <div className="space-y-4">
@@ -216,8 +237,8 @@ export function CategoriesManager({ categories: initialCategories }: CategoriesM
         <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
         <Button
           onClick={() => {
-            setEditTarget(null);
-            setDialogOpen(true);
+            setEditTarget(null)
+            setDialogOpen(true)
           }}
           size="sm"
           className="gap-1.5"
@@ -228,7 +249,9 @@ export function CategoriesManager({ categories: initialCategories }: CategoriesM
       </div>
 
       {initialCategories.length === 0 ? (
-        <p className="text-muted-foreground text-sm py-8 text-center">{t("empty")}</p>
+        <p className="text-muted-foreground text-sm py-8 text-center">
+          {t("empty")}
+        </p>
       ) : (
         <Table>
           <TableHeader>
@@ -244,7 +267,9 @@ export function CategoriesManager({ categories: initialCategories }: CategoriesM
             {initialCategories.map((cat) => (
               <TableRow key={cat.id}>
                 <TableCell className="font-medium">{cat.name}</TableCell>
-                <TableCell className="text-muted-foreground">{cat.name_en}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {cat.name_en}
+                </TableCell>
                 <TableCell>
                   <Badge variant="secondary" className="font-mono text-xs">
                     {cat.slug}
@@ -258,8 +283,8 @@ export function CategoriesManager({ categories: initialCategories }: CategoriesM
                       size="icon"
                       className="h-8 w-8"
                       onClick={() => {
-                        setEditTarget(cat);
-                        setDialogOpen(true);
+                        setEditTarget(cat)
+                        setDialogOpen(true)
                       }}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -281,7 +306,13 @@ export function CategoriesManager({ categories: initialCategories }: CategoriesM
       )}
 
       {/* Create / Edit dialog */}
-      <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) setEditTarget(null); }}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(open) => {
+          setDialogOpen(open)
+          if (!open) setEditTarget(null)
+        }}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
@@ -291,13 +322,21 @@ export function CategoriesManager({ categories: initialCategories }: CategoriesM
           <CategoryForm
             initial={editTarget ?? undefined}
             onSuccess={handleFormSuccess}
-            onCancel={() => { setDialogOpen(false); setEditTarget(null); }}
+            onCancel={() => {
+              setDialogOpen(false)
+              setEditTarget(null)
+            }}
           />
         </DialogContent>
       </Dialog>
 
       {/* Delete confirmation */}
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null)
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
@@ -308,7 +347,9 @@ export function CategoriesManager({ categories: initialCategories }: CategoriesM
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>
+              {t("cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isDeleting}
@@ -320,5 +361,5 @@ export function CategoriesManager({ categories: initialCategories }: CategoriesM
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  );
+  )
 }
