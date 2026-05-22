@@ -65,11 +65,16 @@ export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
         <MasonryPhotoAlbum<PhotoWithItem>
           photos={photos}
           columns={(containerWidth) => {
+            if (containerWidth < 480) return 2
             if (containerWidth < 768) return 2
-            if (containerWidth < 1200) return 3
-            return 4
+            if (containerWidth < 1024) return 3
+            if (containerWidth < 1440) return 4
+            return 5
           }}
-          spacing={12}
+          spacing={(containerWidth) => {
+            if (containerWidth < 640) return 10
+            return 14
+          }}
           render={{
             photo: (
               _props: RenderPhotoProps,
@@ -89,7 +94,7 @@ export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
         />
       )}
       {itemsWithoutImages.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {itemsWithoutImages.map((item) => (
             <ItemCard key={item.id} item={item} />
           ))}

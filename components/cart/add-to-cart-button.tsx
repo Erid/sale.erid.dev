@@ -64,8 +64,8 @@ export function AddToCartButton({
     <>
       <Button
         size={size}
-        variant={inCart ? "secondary" : "default"}
-        className={className ?? "w-full rounded-full"}
+        variant={inCart ? "pill-outline" : "pill"}
+        className={className ?? "w-full"}
         disabled={disabled}
         onClick={handleClick}
       >

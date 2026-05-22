@@ -14,7 +14,7 @@ import { ItemActions } from "@/components/catalog/item-actions"
 import { ComparisonCard } from "@/components/catalog/comparison-card"
 import { AdminItemPanel } from "@/components/catalog/admin-item-panel"
 import { Badge } from "@/components/ui/badge"
-import { MapPinned, Tag } from "lucide-react"
+import { MapPin, Tag, Package } from "lucide-react"
 import type { Metadata } from "next"
 
 type Props = {
@@ -87,93 +87,92 @@ export default async function ItemPage({ params }: Props) {
   const latestRequest = isAdmin ? await getLatestRequest(item.id) : null
 
   return (
-    <div className="container mx-auto px-4 py-8 lg:py-12">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14">
+    <div className="container mx-auto px-4 py-8 lg:py-12 max-w-6xl">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
         {/* Gallery */}
-        <div>
+        <div className="lg:sticky lg:top-24 lg:self-start">
           <ItemGallery images={item.images} itemName={displayName} />
         </div>
 
         {/* Details */}
         <div className="space-y-6">
-          {/* Badges row */}
+          {/* Eyebrow chips: category + location */}
           <div className="flex flex-wrap gap-2 items-center">
-            <ConditionBadge condition={item.condition} />
+            {item.category && (
+              <Badge variant="sage" className="gap-1 h-auto px-2.5 py-1 text-xs">
+                <Package className="h-3 w-3" />
+                {pickLocalized(item.category, appLocale)}
+              </Badge>
+            )}
+            {item.location_area && (
+              <Badge variant="terracotta" className="gap-1 h-auto px-2.5 py-1 text-xs">
+                <MapPin className="h-3 w-3" />
+                {item.location_area}
+              </Badge>
+            )}
+            <ConditionBadge condition={item.condition} className="h-auto px-2.5 py-1 text-xs" />
             {item.availability_status !== "available" && (
-              <ItemStatusBadge status={item.availability_status} />
+              <ItemStatusBadge status={item.availability_status} className="h-auto px-2.5 py-1 text-xs" />
             )}
           </div>
 
-          {/* Name */}
-          <h1 className="text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-foreground">
+          {/* Title */}
+          <h1 className="font-serif text-4xl sm:text-5xl font-semibold leading-tight tracking-tight text-foreground">
             {displayName}
           </h1>
 
-          {/* Price — large, accent colored */}
+          {/* Price */}
           <div className="flex items-baseline gap-3">
             <Price
               amount={item.price}
               currency={item.currency}
-              className="text-4xl font-extrabold text-primary"
+              className="font-serif text-4xl font-bold text-primary"
             />
+            {item.comparison_price && item.comparison_price > item.price && (
+              <Price
+                amount={item.comparison_price}
+                currency={item.currency}
+                className="text-xl text-muted-foreground line-through"
+              />
+            )}
           </div>
 
           {/* Description */}
-          {displayDescription ? (
-            <p className="text-base text-muted-foreground leading-relaxed">
-              {displayDescription}
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              {t("about")}
             </p>
-          ) : (
-            <p className="text-muted-foreground text-sm italic">
-              {t("noDescription")}
-            </p>
-          )}
-
-          {/* Metadata rows */}
-          <div className="space-y-2.5 text-sm">
-            {item.quantity > 1 && (
-              <div className="flex items-center gap-3">
-                <span className="w-28 shrink-0 text-muted-foreground font-medium">
-                  {t("quantity")}
-                </span>
-                <span className="font-semibold">{item.quantity}</span>
-              </div>
-            )}
-            {item.category && (
-              <div className="flex items-center gap-3">
-                <span className="w-28 shrink-0 text-muted-foreground font-medium">
-                  {t("category")}
-                </span>
-                <span className="font-semibold">
-                  {pickLocalized(item.category, appLocale)}
-                </span>
-              </div>
-            )}
-            {item.location_area && (
-              <div className="flex items-start gap-3">
-                <span className="w-28 shrink-0 text-muted-foreground font-medium pt-0.5">
-                  {t("area")}
-                </span>
-                <div className="flex items-start gap-1.5 font-semibold">
-                  <MapPinned className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                  <span className="leading-snug">{item.location_area}</span>
-                </div>
-              </div>
+            {displayDescription ? (
+              <p className="text-base text-muted-foreground leading-relaxed">
+                {displayDescription}
+              </p>
+            ) : (
+              <p className="text-muted-foreground/60 text-sm italic">
+                {t("noDescription")}
+              </p>
             )}
           </div>
+
+          {/* Quantity */}
+          {item.quantity > 1 && (
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-muted-foreground font-medium">{t("quantity")}</span>
+              <span className="font-semibold">{item.quantity}</span>
+            </div>
+          )}
 
           {/* Tags */}
           {item.tags.length > 0 && (
             <div className="space-y-2">
-              <p className="text-sm font-medium text-muted-foreground">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                 {t("tags")}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {item.tags.map((tag) => (
                   <Badge
                     key={tag.id}
-                    variant="secondary"
-                    className="rounded-full px-3 py-0.5 text-xs gap-1"
+                    variant="outline"
+                    className="rounded-full px-3 py-0.5 text-xs gap-1 h-auto"
                   >
                     <Tag className="h-3 w-3" />
                     {pickLocalized(tag, appLocale)}
@@ -193,17 +192,18 @@ export default async function ItemPage({ params }: Props) {
             />
           )}
 
+          {/* Separator */}
+          <div className="border-t border-border/40" />
+
           {/* CTA buttons */}
           {item.primaryListSlug ? (
-            <div className="pt-2">
-              <ItemActions
-                itemId={item.id}
-                listSlug={item.primaryListSlug}
-                isSold={isSold}
-              />
-            </div>
+            <ItemActions
+              itemId={item.id}
+              listSlug={item.primaryListSlug}
+              isSold={isSold}
+            />
           ) : (
-            <p className="text-sm text-muted-foreground pt-2">
+            <p className="text-sm text-muted-foreground">
               {t("availability.sold")}
             </p>
           )}

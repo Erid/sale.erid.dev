@@ -60,16 +60,22 @@ export function ItemActions({ itemId, listSlug, isSold }: ItemActionsProps) {
 
   return (
     <>
+      {/* Mobile sticky CTA bar + static on desktop */}
       <div className="flex flex-col gap-3">
+        {/* Primary: Add to Cart */}
         <AddToCartButton
           itemId={itemId}
           listSlug={listSlug}
           disabled={isSold}
-        />
-        <Button
-          variant="outline"
           size="xl"
-          className="w-full rounded-full"
+          className="w-full rounded-full shadow-soft"
+        />
+
+        {/* Secondary: WhatsApp */}
+        <Button
+          variant="pill-outline"
+          size="xl"
+          className="w-full"
           disabled={isSold || sending}
           onClick={handleWhatsApp}
         >
@@ -80,7 +86,7 @@ export function ItemActions({ itemId, listSlug, isSold }: ItemActionsProps) {
             </>
           ) : (
             <>
-              <MessageCircle className="mr-2 h-5 w-5" />
+              <MessageCircle className="mr-2 h-5 w-5 text-[#25D366]" />
               {t("requestViaWhatsApp")}
             </>
           )}

@@ -13,10 +13,12 @@ import {
   LogOut,
   Menu,
   X,
+  ExternalLink,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
+import Image from "next/image"
 
 interface NavItem {
   href: string
@@ -51,7 +53,7 @@ export function AdminShell({ children }: AdminShellProps) {
   }
 
   const navContent = (
-    <nav className="flex flex-col gap-1 p-3">
+    <nav className="flex flex-col gap-0.5 p-3">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon
         const isActive =
@@ -64,13 +66,13 @@ export function AdminShell({ children }: AdminShellProps) {
             href={item.href}
             onClick={() => setSidebarOpen(false)}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150",
               isActive
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-4 w-4 shrink-0" />
             {t(item.labelKey)}
           </Link>
         )
@@ -78,91 +80,96 @@ export function AdminShell({ children }: AdminShellProps) {
     </nav>
   )
 
+  const sidebarHeader = (
+    <div className="flex h-14 items-center px-5 border-b border-border/40">
+      <div className="flex items-center gap-2">
+        <Image
+          src="/logo.png"
+          alt="Garage Sale"
+          width={28}
+          height={28}
+          className="rounded-lg"
+        />
+        <span className="font-serif font-semibold text-sm tracking-tight text-foreground">
+          {tAdmin("title")}
+        </span>
+      </div>
+    </div>
+  )
+
+  const sidebarFooter = (
+    <div className="border-t border-border/40 p-3 space-y-1">
+      <Link
+        href="/"
+        target="_blank"
+        className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
+      >
+        <ExternalLink className="h-4 w-4 shrink-0" />
+        View Public Site
+      </Link>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="w-full justify-start gap-3 text-muted-foreground hover:text-foreground"
+        onClick={handleSignOut}
+      >
+        <LogOut className="h-4 w-4" />
+        {tAdmin("signOut")}
+      </Button>
+    </div>
+  )
+
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-background">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-56 border-r bg-card shrink-0">
-        <div className="flex h-14 items-center px-4 border-b">
-          <span className="font-semibold text-sm tracking-tight">
-            {tAdmin("title")}
-          </span>
-        </div>
+      <aside className="hidden lg:flex flex-col w-56 border-r border-border/40 bg-card shrink-0">
+        {sidebarHeader}
         <div className="flex-1 overflow-y-auto">{navContent}</div>
-        <div className="border-t p-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full justify-start gap-3 text-muted-foreground"
-            onClick={handleSignOut}
-          >
-            <LogOut className="h-4 w-4" />
-            {tAdmin("signOut")}
-          </Button>
-        </div>
+        {sidebarFooter}
       </aside>
 
       {/* Mobile overlay sidebar */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex flex-col w-56 border-r bg-card transition-transform duration-200 lg:hidden",
+          "fixed inset-y-0 left-0 z-50 flex flex-col w-56 border-r border-border/40 bg-card transition-transform duration-200 lg:hidden",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex h-14 items-center justify-between px-4 border-b">
-          <span className="font-semibold text-sm tracking-tight">
+        <div className="flex h-14 items-center justify-between px-4 border-b border-border/40">
+          <span className="font-serif font-semibold text-sm tracking-tight">
             {tAdmin("title")}
           </span>
           <Button
             variant="ghost"
-            size="icon"
-            className="h-8 w-8"
+            size="icon-sm"
             onClick={() => setSidebarOpen(false)}
           >
             <X className="h-4 w-4" />
           </Button>
         </div>
         <div className="flex-1 overflow-y-auto">{navContent}</div>
-        <div className="border-t p-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full justify-start gap-3 text-muted-foreground"
-            onClick={handleSignOut}
-          >
-            <LogOut className="h-4 w-4" />
-            {tAdmin("signOut")}
-          </Button>
-        </div>
+        {sidebarFooter}
       </aside>
 
       {/* Main content */}
       <div className="flex flex-col flex-1 min-w-0">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/95 backdrop-blur px-4">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/40 bg-background/95 backdrop-blur px-4">
           <Button
             variant="ghost"
-            size="icon"
-            className="h-8 w-8 lg:hidden"
+            size="icon-sm"
+            className="lg:hidden"
             onClick={() => setSidebarOpen(true)}
           >
             <Menu className="h-4 w-4" />
           </Button>
           <div className="flex-1" />
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-2 text-muted-foreground hidden lg:flex"
-            onClick={handleSignOut}
-          >
-            <LogOut className="h-4 w-4" />
-            {tAdmin("signOut")}
-          </Button>
         </header>
 
         <main className="flex-1 p-4 lg:p-6">{children}</main>

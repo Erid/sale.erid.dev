@@ -217,11 +217,11 @@ export function AdminItemsTable({
 
       {/* Table */}
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground py-8 text-center">
+        <p className="text-sm text-muted-foreground py-12 text-center">
           {t("itemsPage.empty")}
         </p>
       ) : (
-        <div className="rounded-lg border overflow-hidden">
+        <div className="rounded-2xl border border-border/50 overflow-hidden shadow-soft">
           <Table>
             <TableHeader>
               <TableRow>
@@ -251,7 +251,7 @@ export function AdminItemsTable({
                 return (
                   <TableRow key={item.id}>
                     <TableCell>
-                      <div className="w-12 h-12 rounded-md overflow-hidden bg-muted shrink-0">
+                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-muted shrink-0 ring-1 ring-border/40">
                         {primaryImage ? (
                           <Image
                             src={getImagePublicUrl(primaryImage.storage_path)}
@@ -273,7 +273,7 @@ export function AdminItemsTable({
                       <div>
                         <Link
                           href={`/${locale}/admin/items/${item.id}`}
-                          className="font-medium text-sm hover:underline"
+                          className="font-serif font-medium text-sm hover:text-primary transition-colors"
                         >
                           {item.name}
                         </Link>

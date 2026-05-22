@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { Trash2, MessageCircle, Loader2, ShoppingCart } from "lucide-react"
+import { Trash2, MessageCircle, Loader2, ShoppingBag } from "lucide-react"
 import Image from "next/image"
 import { useTranslations, useLocale } from "next-intl"
 import { toast } from "sonner"
@@ -21,6 +21,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { useCartStore } from "@/lib/cart/store"
 import { createClient } from "@/lib/supabase/client"
 import { getImagePublicUrl } from "@/lib/catalog/image"
@@ -73,7 +74,6 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
         itemMap.set(item.id, item as LiveItem)
       }
 
-      // Fetch primary images
       const { data: images } = await supabase
         .from("item_images")
         .select("item_id, storage_path, width, height")
@@ -163,27 +163,30 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="flex flex-col w-full sm:max-w-md">
-          {/* Drag handle — visual affordance on mobile */}
+        <SheetContent side="right" className="flex flex-col w-full sm:max-w-md bg-card">
+          {/* Drag handle — mobile affordance */}
           <div className="mx-auto mt-1 mb-2 h-1 w-10 rounded-full bg-muted-foreground/20 sm:hidden" />
-          <SheetHeader className="border-b pb-3">
-            <SheetTitle className="flex items-center gap-2">
-              <ShoppingCart className="size-4" />
+
+          <SheetHeader className="border-b border-border/40 pb-4">
+            <SheetTitle className="flex items-center gap-2 font-serif text-lg">
+              <ShoppingBag className="size-5 text-primary" />
               {t("title")}
               {entries.length > 0 && (
-                <span className="ml-auto text-xs text-muted-foreground font-normal">
-                  {entries.length} {entries.length === 1 ? "item" : "items"}
-                </span>
+                <Badge variant="terracotta" className="ml-auto h-auto px-2 py-0.5 text-xs font-semibold">
+                  {entries.length}
+                </Badge>
               )}
             </SheetTitle>
           </SheetHeader>
 
           {/* Items list */}
-          <div className="flex-1 overflow-y-auto py-2">
+          <div className="flex-1 overflow-y-auto py-3">
             {entries.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full gap-3 py-12 text-center text-muted-foreground">
-                <ShoppingCart className="size-10 opacity-30" />
-                <p className="text-sm">{t("empty")}</p>
+              <div className="flex flex-col items-center justify-center h-full gap-4 py-16 text-center text-muted-foreground">
+                <div className="rounded-full bg-muted/60 p-5 ring-1 ring-border/50">
+                  <ShoppingBag className="size-8 text-muted-foreground/40" />
+                </div>
+                <p className="text-sm font-medium">{t("empty")}</p>
               </div>
             ) : loadingItems && liveItems.size === 0 ? (
               <div className="flex items-center justify-center h-32">
@@ -198,43 +201,50 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                   return (
                     <li
                       key={entry.itemId}
-                      className={`flex items-center gap-3 rounded-xl p-2.5 ${isUnavailable ? "opacity-50" : "hover:bg-muted/50"}`}
+                      className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors ${
+                        isUnavailable
+                          ? "opacity-50"
+                          : "hover:bg-muted/50"
+                      }`}
                     >
                       {/* Thumbnail */}
-                      <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+                      <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-muted ring-1 ring-border/40">
                         {live?.primaryImage ? (
                           <Image
-                            src={getImagePublicUrl(
-                              live.primaryImage.storage_path
-                            )}
+                            src={getImagePublicUrl(live.primaryImage.storage_path)}
                             alt={live.name}
                             fill
-                            sizes="56px"
+                            sizes="64px"
                             className="object-cover"
                           />
                         ) : (
-                          <div className="size-full bg-muted" />
+                          <div className="size-full bg-muted flex items-center justify-center">
+                            <ShoppingBag className="size-5 text-muted-foreground/30" />
+                          </div>
                         )}
                       </div>
 
                       {/* Details */}
                       <div className="flex-1 min-w-0">
-                        <p className="truncate text-sm font-medium">
+                        <p className="truncate text-sm font-serif font-medium text-foreground leading-snug">
                           {live?.name ?? entry.itemId}
                         </p>
                         {live && (
-                          <div className="flex items-center gap-1.5 mt-0.5">
+                          <div className="flex items-center gap-1.5 mt-1">
                             <Price
                               amount={live.price}
                               currency={live.currency as Currency}
-                              className="text-sm"
+                              className="text-sm font-semibold text-primary"
                             />
                             {isUnavailable && (
-                              <span className="text-xs text-destructive">
+                              <Badge
+                                variant={live.availability_status === "sold" ? "stone" : "amber"}
+                                className="text-[10px] h-auto px-1.5 py-0.5"
+                              >
                                 {live.availability_status === "sold"
                                   ? t("soldSuffix")
                                   : t("requestedSuffix")}
-                              </span>
+                              </Badge>
                             )}
                           </div>
                         )}
@@ -243,12 +253,12 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                       {/* Remove */}
                       <Button
                         variant="ghost"
-                        size="icon"
-                        className="h-11 w-11 sm:h-8 sm:w-8 shrink-0"
+                        size="icon-sm"
+                        className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/8 transition-colors"
                         onClick={() => remove(entry.itemId)}
                         aria-label="Remove"
                       >
-                        <Trash2 className="size-4 text-muted-foreground" />
+                        <Trash2 className="size-3.5" />
                       </Button>
                     </li>
                   )
@@ -259,33 +269,36 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
 
           {/* Footer */}
           {entries.length > 0 && (
-            <SheetFooter className="border-t pt-3 gap-2">
+            <SheetFooter className="border-t border-border/40 pt-4 gap-3 flex-col">
+              {/* Unavailability warning */}
               {unavailableCount > 0 && (
-                <p className="text-xs text-destructive text-center px-1">
+                <p className="text-xs text-amber-warm-fg bg-amber-warm/30 rounded-xl px-3 py-2 text-center">
                   {t("itemUnavailableWarning")}
                 </p>
               )}
 
-              {/* Totals */}
+              {/* Totals card */}
               {total.size > 0 && (
-                <div className="flex justify-between items-center text-sm px-1">
-                  <span className="text-muted-foreground">{t("total")}</span>
+                <div className="flex justify-between items-center bg-muted/50 rounded-xl px-4 py-3 text-sm">
+                  <span className="text-muted-foreground font-medium">{t("total")}</span>
                   <div className="text-right space-y-0.5">
                     {[...total.entries()].map(([currency, amount]) => (
                       <Price
                         key={currency}
                         amount={amount}
                         currency={currency as Currency}
-                        className="font-semibold"
+                        className="font-bold text-foreground"
                       />
                     ))}
                   </div>
                 </div>
               )}
 
+              {/* Checkout CTA */}
               <Button
-                className="w-full"
+                variant="pill"
                 size="xl"
+                className="w-full"
                 disabled={sending || availableEntries.length === 0}
                 onClick={handleCheckout}
               >
@@ -296,7 +309,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                   </>
                 ) : (
                   <>
-                    <MessageCircle className="mr-2 size-4" />
+                    <MessageCircle className="mr-2 size-5 text-[#25D366]" />
                     {t("checkout")}
                   </>
                 )}
@@ -305,7 +318,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-full text-muted-foreground"
+                className="w-full text-muted-foreground hover:text-foreground"
                 onClick={() => clear()}
               >
                 {t("clearCart")}
@@ -322,7 +335,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("itemUnavailableWarning")}</DialogTitle>
+            <DialogTitle className="font-serif">{t("itemUnavailableWarning")}</DialogTitle>
             <DialogDescription>
               {t("itemsUnavailable")}
               <ul className="mt-2 space-y-1">

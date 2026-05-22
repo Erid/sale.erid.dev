@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next"
 import { createClient } from "@/lib/supabase/server"
 import { routing } from "@/i18n/routing"
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sell.erid.dev"
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sale.erid.dev"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient()

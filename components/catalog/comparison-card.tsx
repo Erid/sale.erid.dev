@@ -1,5 +1,6 @@
-import { ExternalLink, Tag } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 import { getTranslations } from "next-intl/server"
+import { Badge } from "@/components/ui/badge"
 
 interface ComparisonCardProps {
   comparisonUrl: string
@@ -45,28 +46,27 @@ export async function ComparisonCard({
   }
 
   return (
-    <div className="rounded-2xl border border-border/60 bg-muted/30 p-4 space-y-3">
-      <div className="flex items-center gap-2">
-        <Tag className="h-4 w-4 text-primary" />
+    <div className="rounded-2xl border border-border/60 bg-linen/50 p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-semibold text-foreground">{t("title")}</p>
         {savingsPercent && savingsPercent > 0 && (
-          <span className="ml-auto inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 px-2.5 py-0.5 text-xs font-bold">
+          <Badge variant="sage" className="text-xs font-bold h-auto px-2 py-0.5">
             {t("save", { percent: savingsPercent })}
-          </span>
+          </Badge>
         )}
       </div>
 
       {comparisonPrice && (
         <div className="flex items-center gap-4 text-sm">
           <div>
-            <p className="text-xs text-muted-foreground">{t("ourPrice")}</p>
+            <p className="text-xs text-muted-foreground mb-0.5">{t("ourPrice")}</p>
             <p className="font-bold text-primary text-base">
               {formatPrice(ourPrice)}
             </p>
           </div>
           <div className="h-8 w-px bg-border" />
           <div>
-            <p className="text-xs text-muted-foreground">{t("newPrice")}</p>
+            <p className="text-xs text-muted-foreground mb-0.5">{t("newPrice")}</p>
             <p className="font-medium text-muted-foreground line-through">
               {formatPrice(comparisonPrice)}
             </p>
@@ -78,20 +78,20 @@ export async function ComparisonCard({
         href={comparisonUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-medium hover:bg-muted transition-colors group"
+        className="group flex items-center gap-2 rounded-xl border border-border/60 bg-card px-3 py-2.5 text-sm font-medium hover:bg-muted hover:border-border transition-all duration-150"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={faviconUrl}
           alt={host}
-          width={16}
-          height={16}
-          className="rounded-sm shrink-0"
+          width={14}
+          height={14}
+          className="rounded-sm shrink-0 opacity-80"
         />
-        <span className="flex-1 text-foreground">
+        <span className="flex-1 text-muted-foreground group-hover:text-foreground transition-colors truncate">
           {t("cta", { host })}
         </span>
-        <ExternalLink className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+        <ExternalLink className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
       </a>
     </div>
   )

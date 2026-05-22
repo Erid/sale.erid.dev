@@ -93,6 +93,8 @@
     "category": "Categoría",
     "tags": "Etiquetas",
     "relatedItems": "Artículos relacionados",
+    "relatedEyebrow": "También te podría gustar",
+    "about": "Sobre este artículo",
     "gallery": {
       "next": "Imagen siguiente",
       "prev": "Imagen anterior",

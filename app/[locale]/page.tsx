@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getPublicLists } from "@/lib/catalog/queries"
 import { PublicListCard } from "@/components/catalog/public-list-card"
-import { Package } from "lucide-react"
+import { EmptyState } from "@/components/catalog/empty-state"
 import type { Metadata } from "next"
 
 type Props = {
@@ -29,27 +29,34 @@ export default async function HomePage({ params }: Props) {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border/40 bg-gradient-to-br from-background via-background to-primary/5">
-        {/* Decorative blob */}
+      <section className="relative overflow-hidden border-b border-border/30">
+        {/* Warm gradient background */}
+        <div className="absolute inset-0 bg-linear-to-br from-linen via-background to-background" aria-hidden />
+        {/* Decorative blobs */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
+          className="pointer-events-none absolute -top-32 -right-32 h-[500px] w-[500px] rounded-full bg-primary/8 blur-3xl"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-16 -left-16 h-72 w-72 rounded-full bg-primary/8 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-amber-warm/20 blur-3xl"
         />
 
-        <div className="container mx-auto px-4 py-16 sm:py-24 relative z-10">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary mb-5">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              {t("title")}
+        <div className="relative z-10 container mx-auto px-4 py-16 sm:py-24">
+          <div className="max-w-2xl space-y-6">
+            {/* Eyebrow */}
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/20 px-3.5 py-1.5 text-sm font-medium text-primary">
+              <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+              Open Garage Sale
             </div>
-            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight leading-tight text-foreground">
+
+            {/* Heading */}
+            <h1 className="font-serif text-5xl sm:text-6xl font-semibold tracking-tight leading-[1.1] text-foreground">
               {t("publicLists")}
             </h1>
-            <p className="mt-4 text-lg text-muted-foreground leading-relaxed max-w-xl">
+
+            {/* Subtitle */}
+            <p className="text-lg text-muted-foreground leading-relaxed max-w-xl">
               {t("subtitle")}
             </p>
           </div>
@@ -57,20 +64,21 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Collections grid */}
-      <section className="container mx-auto px-4 py-12">
+      <section className="container mx-auto px-4 py-12 sm:py-16">
         {lists.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-            <div className="rounded-full bg-muted p-6">
-              <Package className="h-12 w-12 text-muted-foreground" />
-            </div>
-            <p className="text-muted-foreground max-w-xs text-lg">
-              {t("listsEmpty")}
-            </p>
-          </div>
+          <EmptyState
+            title={t("listsEmpty")}
+            description="Collections will appear here when they're made available."
+          />
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {lists.map((list) => (
-              <PublicListCard key={list.id} list={list} locale={locale} />
+            {lists.map((list, i) => (
+              <PublicListCard
+                key={list.id}
+                list={list}
+                locale={locale}
+                featured={i === 0}
+              />
             ))}
           </div>
         )}

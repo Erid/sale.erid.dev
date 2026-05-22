@@ -13,7 +13,6 @@ import type {
   ItemWithDetails,
   Tag,
 } from "@/lib/catalog/types"
-import { getImagePublicUrl } from "@/lib/catalog/image"
 
 interface CatalogShellProps {
   listSlug: string
@@ -133,11 +132,11 @@ export function CatalogShell({
         category: null,
       }))
 
-      // Client-side tag filter (can't push OR arrays easily to the RPC chain)
+      // Client-side tag filter
       if (nextFilters.tags.length > 0) {
         enriched = enriched.filter((item: ItemWithDetails) =>
           nextFilters.tags.every((tagSlug) =>
-            item.tags.some((t) => t.slug === tagSlug)
+            item.tags.some((tt) => tt.slug === tagSlug)
           )
         )
       }
@@ -175,8 +174,8 @@ export function CatalogShell({
 
   return (
     <div className="container mx-auto px-4 py-6">
-      {/* Filters — full-width sticky top bar */}
-      <div className="sticky top-16 z-30 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70 -mx-4 px-4 pt-3 pb-3 mb-4 border-b border-border/40">
+      {/* Sticky filter bar */}
+      <div className="sticky top-16 z-30 -mx-4 px-4 py-2.5 mb-5 bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75 border-b border-border/30">
         <FilterPills
           filters={filters}
           categories={categories}
@@ -191,8 +190,8 @@ export function CatalogShell({
       <div
         className={
           isPending
-            ? "opacity-60 pointer-events-none transition-opacity"
-            : ""
+            ? "opacity-60 pointer-events-none transition-opacity duration-200"
+            : "transition-opacity duration-200"
         }
       >
         <ItemMasonry items={items} onClearFilters={handleClear} />

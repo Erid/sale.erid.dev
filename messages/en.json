@@ -93,6 +93,8 @@
     "category": "Category",
     "tags": "Tags",
     "relatedItems": "Related Items",
+    "relatedEyebrow": "You might also love",
+    "about": "About this piece",
     "gallery": {
       "next": "Next image",
       "prev": "Previous image",

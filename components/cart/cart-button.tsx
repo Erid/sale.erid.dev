@@ -1,6 +1,6 @@
 "use client"
 
-import { ShoppingCart } from "lucide-react"
+import { ShoppingBag } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useCartStore } from "@/lib/cart/store"
 import { useTranslations } from "next-intl"
@@ -18,12 +18,12 @@ export function CartButton({ onClick }: CartButtonProps) {
       variant="ghost"
       size="icon"
       onClick={onClick}
-      className="relative"
+      className="relative h-8 w-8 rounded-full"
       aria-label={t("cart")}
     >
-      <ShoppingCart className="size-4" />
+      <ShoppingBag className="size-4" />
       {count > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+        <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground leading-none shadow-soft">
           {count > 9 ? "9+" : count}
         </span>
       )}

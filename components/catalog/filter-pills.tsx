@@ -7,9 +7,9 @@ import {
   SlidersHorizontal,
   X,
   ChevronDown,
-  DollarSign,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Chip } from "@/components/ui/chip"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
@@ -73,13 +73,14 @@ function PricePopover({
     <Popover>
       <PopoverTrigger
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all shrink-0",
+          "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all shrink-0 cursor-pointer",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
           hasPriceFilter
-            ? "bg-primary text-primary-foreground border-primary shadow-sm"
-            : "border-border bg-background hover:bg-muted"
+            ? "bg-primary text-primary-foreground border-primary shadow-soft"
+            : "border-border bg-card hover:bg-muted"
         )}
       >
-        <DollarSign className="h-3.5 w-3.5" />
+        <span className="text-xs font-bold">$</span>
         {t("priceRange")}
         {hasPriceFilter && (
           <span className="ml-0.5 inline-flex items-center justify-center rounded-full bg-primary-foreground/20 h-4 w-4 text-[10px] font-bold">
@@ -173,96 +174,75 @@ function FilterControls({
   showSoldToggle,
   onChange,
   onClear,
-  compact = false,
-}: FilterPillsProps & { compact?: boolean }) {
+}: FilterPillsProps) {
   const t = useTranslations("catalog")
   const tItem = useTranslations("item.condition")
   const locale = useLocale() as "en" | "es"
   const activeCount = countActiveFilters(filters)
 
   return (
-    <div className={cn("space-y-4", compact && "space-y-3")}>
+    <div className="space-y-5">
       {/* Category */}
       {categories.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t("category")}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button
+            <Chip
+              active={!filters.category}
               onClick={() => onChange({ category: "" })}
-              className={cn(
-                "inline-flex items-center rounded-full border px-3 py-1 text-sm font-medium transition-colors",
-                !filters.category
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "border-border bg-background hover:bg-muted"
-              )}
             >
               {t("allCategories")}
-            </button>
+            </Chip>
             {categories.map((c) => (
-              <button
+              <Chip
                 key={c.id}
+                active={filters.category === c.slug}
                 onClick={() =>
                   onChange({
                     category: filters.category === c.slug ? "" : c.slug,
                   })
                 }
-                className={cn(
-                  "inline-flex items-center rounded-full border px-3 py-1 text-sm font-medium transition-colors",
-                  filters.category === c.slug
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "border-border bg-background hover:bg-muted"
-                )}
               >
                 {pickLocalized(c, locale)}
-              </button>
+              </Chip>
             ))}
           </div>
         </div>
       )}
 
       {/* Condition */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("condition")}
         </p>
         <div className="flex flex-wrap gap-2">
-          <button
+          <Chip
+            active={!filters.condition}
             onClick={() => onChange({ condition: "" })}
-            className={cn(
-              "inline-flex items-center rounded-full border px-3 py-1 text-sm font-medium transition-colors",
-              !filters.condition
-                ? "bg-primary text-primary-foreground border-primary"
-                : "border-border bg-background hover:bg-muted"
-            )}
           >
             {t("allConditions")}
-          </button>
+          </Chip>
           {CONDITIONS.map((c) => (
-            <button
+            <Chip
               key={c}
+              active={filters.condition === c}
               onClick={() =>
                 onChange({
                   condition: filters.condition === c ? "" : c,
                 })
               }
-              className={cn(
-                "inline-flex items-center rounded-full border px-3 py-1 text-sm font-medium transition-colors",
-                filters.condition === c
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "border-border bg-background hover:bg-muted"
-              )}
             >
               {tItem(c)}
-            </button>
+            </Chip>
           ))}
         </div>
       </div>
 
       {/* Tags */}
       {tags.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t("tags")}
           </p>
@@ -270,23 +250,18 @@ function FilterControls({
             {tags.map((tag) => {
               const active = filters.tags.includes(tag.slug)
               return (
-                <button
+                <Chip
                   key={tag.id}
+                  active={active}
                   onClick={() => {
                     const next = active
                       ? filters.tags.filter((s) => s !== tag.slug)
                       : [...filters.tags, tag.slug]
                     onChange({ tags: next })
                   }}
-                  className={cn(
-                    "inline-flex items-center rounded-full border px-3 py-1 text-sm font-medium transition-colors",
-                    active
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "border-border bg-background hover:bg-muted"
-                  )}
                 >
                   {pickLocalized(tag, locale)}
-                </button>
+                </Chip>
               )
             })}
           </div>
@@ -294,7 +269,7 @@ function FilterControls({
       )}
 
       {/* Price */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("priceRange")}
         </p>
@@ -354,18 +329,13 @@ function FilterControls({
 
       {/* Show sold toggle */}
       {showSoldToggle && (
-        <div className="flex items-center gap-2 pt-1">
-          <button
+        <div className="flex items-center gap-2">
+          <Chip
+            active={filters.showSold}
             onClick={() => onChange({ showSold: !filters.showSold })}
-            className={cn(
-              "inline-flex items-center rounded-full border px-3 py-1 text-sm font-medium transition-colors",
-              filters.showSold
-                ? "bg-primary text-primary-foreground border-primary"
-                : "border-border bg-background hover:bg-muted"
-            )}
           >
             {filters.showSold ? t("hideSold") : t("showSold")}
-          </button>
+          </Chip>
         </div>
       )}
 
@@ -392,6 +362,7 @@ export function FilterPills(props: FilterPillsProps) {
   const [searchInput, setSearchInput] = useState(props.filters.q)
   const debouncedSearch = useDebounce(searchInput, 250)
   const isFirstRender = useRef(true)
+  const searchRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -407,6 +378,22 @@ export function FilterPills(props: FilterPillsProps) {
     if (props.filters.q !== searchInput) setSearchInput(props.filters.q)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.filters.q])
+
+  // Keyboard shortcut: "/" to focus search
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (
+        e.key === "/" &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement)
+      ) {
+        e.preventDefault()
+        searchRef.current?.focus()
+      }
+    }
+    document.addEventListener("keydown", handler)
+    return () => document.removeEventListener("keydown", handler)
+  }, [])
 
   // Active filter chips for display
   const activeFilterChips: { key: string; label: string; onRemove: () => void }[] = []
@@ -429,7 +416,7 @@ export function FilterPills(props: FilterPillsProps) {
     })
   }
   for (const tagSlug of props.filters.tags) {
-    const tag = props.tags.find((t) => t.slug === tagSlug)
+    const tag = props.tags.find((tt) => tt.slug === tagSlug)
     if (tag) {
       activeFilterChips.push({
         key: `tag-${tagSlug}`,
@@ -461,62 +448,64 @@ export function FilterPills(props: FilterPillsProps) {
   }
 
   return (
-    <div className="space-y-3">
-      {/* Top bar: search + chips + mobile sheet trigger */}
-      <div className="flex items-center gap-2 flex-wrap">
+    <div className="space-y-2.5">
+      {/* Top bar: search + quick chips + mobile sheet trigger */}
+      <div className="flex items-center gap-2">
         {/* Search */}
-        <div className="relative flex-1 min-w-[180px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <div className="relative flex-1 min-w-[140px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
           <input
+            ref={searchRef}
             type="text"
             placeholder={t("search")}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full h-10 rounded-full border border-border bg-background pl-9 pr-8 text-sm outline-none focus:ring-2 focus:ring-ring/50 focus:border-ring transition-all"
+            className="w-full h-9 rounded-full border border-border bg-card pl-8.5 pr-8 text-sm outline-none focus:ring-2 focus:ring-ring/50 focus:border-ring transition-all placeholder:text-muted-foreground/70"
           />
-          {searchInput && (
+          {searchInput ? (
             <button
               onClick={() => {
                 setSearchInput("")
                 props.onChange({ q: "" })
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Clear search"
             >
               <X className="h-3.5 w-3.5" />
             </button>
+          ) : (
+            <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center rounded border border-border px-1 text-[9px] font-mono text-muted-foreground/60">
+              /
+            </kbd>
           )}
         </div>
 
-        {/* Desktop: horizontal chip pills */}
-        <div className="hidden md:flex items-center gap-2 flex-wrap">
+        {/* Desktop: horizontal chip pills — scrollable rail */}
+        <div className="hidden md:flex items-center gap-2 overflow-x-auto no-scrollbar">
           {/* Category quick-select pills (first 4) */}
           {props.categories.slice(0, 4).map((c) => (
-            <button
+            <Chip
               key={c.id}
+              active={props.filters.category === c.slug}
               onClick={() =>
                 props.onChange({
                   category: props.filters.category === c.slug ? "" : c.slug,
                 })
               }
-              className={cn(
-                "inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all",
-                props.filters.category === c.slug
-                  ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                  : "border-border bg-background hover:bg-muted hover:border-border/80"
-              )}
             >
               {pickLocalized(c, locale)}
-            </button>
+            </Chip>
           ))}
 
           {/* Condition popover */}
           <Popover>
             <PopoverTrigger
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all",
+                "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all shrink-0 cursor-pointer",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                 props.filters.condition
-                  ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                  : "border-border bg-background hover:bg-muted"
+                  ? "bg-primary text-primary-foreground border-primary shadow-soft"
+                  : "border-border bg-card hover:bg-muted"
               )}
             >
               {props.filters.condition
@@ -526,34 +515,24 @@ export function FilterPills(props: FilterPillsProps) {
             </PopoverTrigger>
             <PopoverContent className="w-56 p-3" align="start">
               <div className="flex flex-wrap gap-2">
-                <button
+                <Chip
+                  active={!props.filters.condition}
                   onClick={() => props.onChange({ condition: "" })}
-                  className={cn(
-                    "inline-flex items-center rounded-full border px-3 py-1 text-sm font-medium transition-colors",
-                    !props.filters.condition
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "border-border bg-background hover:bg-muted"
-                  )}
                 >
                   {t("allConditions")}
-                </button>
+                </Chip>
                 {CONDITIONS.map((c) => (
-                  <button
+                  <Chip
                     key={c}
+                    active={props.filters.condition === c}
                     onClick={() =>
                       props.onChange({
                         condition: props.filters.condition === c ? "" : c,
                       })
                     }
-                    className={cn(
-                      "inline-flex items-center rounded-full border px-3 py-1 text-sm font-medium transition-colors",
-                      props.filters.condition === c
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "border-border bg-background hover:bg-muted"
-                    )}
                   >
                     {tItem(c)}
-                  </button>
+                  </Chip>
                 ))}
               </div>
             </PopoverContent>
@@ -564,33 +543,30 @@ export function FilterPills(props: FilterPillsProps) {
 
           {/* Show sold */}
           {props.showSoldToggle && (
-            <button
-              onClick={() => props.onChange({ showSold: !props.filters.showSold })}
-              className={cn(
-                "inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all",
-                props.filters.showSold
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "border-border bg-background hover:bg-muted"
-              )}
+            <Chip
+              active={props.filters.showSold}
+              onClick={() =>
+                props.onChange({ showSold: !props.filters.showSold })
+              }
             >
               {props.filters.showSold ? t("hideSold") : t("showSold")}
-            </button>
+            </Chip>
           )}
         </div>
 
         {/* Mobile: Filters sheet trigger */}
         <Sheet>
-          <SheetTrigger className="relative md:hidden inline-flex items-center justify-center h-10 w-10 rounded-full border border-border bg-background hover:bg-muted transition-colors shrink-0">
-              <SlidersHorizontal className="h-4 w-4" />
-              {activeCount > 0 && (
-                <Badge className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full p-0 flex items-center justify-center text-[10px] bg-primary text-primary-foreground border-0">
-                  {activeCount}
-                </Badge>
-              )}
+          <SheetTrigger className="relative md:hidden inline-flex items-center justify-center h-9 w-9 rounded-full border border-border bg-card hover:bg-muted transition-colors shrink-0">
+            <SlidersHorizontal className="h-4 w-4" />
+            {activeCount > 0 && (
+              <Badge className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full p-0 flex items-center justify-center text-[9px] bg-primary text-primary-foreground border-0 leading-none">
+                {activeCount}
+              </Badge>
+            )}
           </SheetTrigger>
           <SheetContent side="right" className="w-80 overflow-y-auto">
             <SheetHeader className="mb-5">
-              <SheetTitle className="flex items-center gap-2">
+              <SheetTitle className="flex items-center gap-2 font-serif">
                 <SlidersHorizontal className="h-4 w-4" />
                 {t("filters")}
                 {activeCount > 0 && (
@@ -609,7 +585,7 @@ export function FilterPills(props: FilterPillsProps) {
           {activeFilterChips.map((chip) => (
             <span
               key={chip.key}
-              className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary border border-primary/20 px-3 py-1 text-sm font-medium"
+              className="inline-flex items-center gap-1 rounded-full bg-primary/8 text-primary border border-primary/15 px-2.5 py-0.5 text-xs font-medium"
             >
               {chip.label}
               <button
@@ -624,7 +600,7 @@ export function FilterPills(props: FilterPillsProps) {
           {activeFilterChips.length > 1 && (
             <button
               onClick={props.onClear}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               {t("clearFilters")}
             </button>

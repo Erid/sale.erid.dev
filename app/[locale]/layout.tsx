@@ -1,6 +1,7 @@
 import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
+import Image from "next/image"
 import { routing } from "@/i18n/routing"
 import { LocaleSwitcher } from "@/components/locale-switcher"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -33,19 +34,27 @@ export default async function LocaleLayout({ children, params }: Props) {
     <NextIntlClientProvider locale={locale} messages={messages}>
       <CartHydrator />
       <PublicHeaderGuard>
-        <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+        <header className="sticky top-0 z-50 border-b border-border/40 bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75">
           <div className="container mx-auto flex h-16 items-center justify-between px-4 gap-4">
             {/* Brand */}
-            <span className="font-bold text-base tracking-tight flex items-center gap-2 shrink-0">
-              <span className="inline-flex items-center justify-center h-7 w-7 rounded-full bg-primary text-primary-foreground text-xs font-bold">
-                🏷
+            <a href={`/${locale}`} className="flex items-center gap-2.5 shrink-0 group">
+              <Image
+                src="/logo.png"
+                alt="Garage Sale"
+                width={32}
+                height={32}
+                className="rounded-xl"
+                priority
+              />
+              <span className="font-serif font-semibold text-base tracking-tight text-foreground">
+                Garage Sale
               </span>
-              <span>Garage Sale</span>
-            </span>
+            </a>
 
-            {/* Controls */}
-            <div className="flex items-center gap-1">
+            {/* Controls cluster */}
+            <div className="flex items-center gap-1 rounded-full border border-border/50 bg-card px-1.5 py-1 shadow-soft">
               <CartHeaderControls />
+              <div className="h-4 w-px bg-border/60" />
               <LocaleSwitcher />
               <ThemeToggle />
             </div>
