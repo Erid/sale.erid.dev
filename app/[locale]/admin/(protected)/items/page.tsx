@@ -13,7 +13,6 @@ type Props = {
     q?: string
     category?: string
     availability?: string
-    payment?: string
     page?: string
   }>
 }
@@ -26,7 +25,6 @@ export default async function AdminItemsPage({ params, searchParams }: Props) {
   const q = sp.q ?? ""
   const categoryId = sp.category ?? ""
   const availability = sp.availability ?? "all"
-  const payment = sp.payment ?? "all"
   const page = Math.max(1, Number(sp.page ?? 1))
 
   const [{ items, total }, categories, t] = await Promise.all([
@@ -34,7 +32,6 @@ export default async function AdminItemsPage({ params, searchParams }: Props) {
       q,
       categoryId: categoryId || undefined,
       availability,
-      payment,
       page,
       pageSize: 50,
     }),
@@ -74,7 +71,6 @@ export default async function AdminItemsPage({ params, searchParams }: Props) {
         currentQ={q}
         currentCategory={categoryId}
         currentAvailability={availability}
-        currentPayment={payment}
         currentPage={page}
       />
     </div>

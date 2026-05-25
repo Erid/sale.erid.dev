@@ -6,7 +6,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useState, useTransition, useCallback } from "react"
 import { toast } from "sonner"
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
+import { MoreHorizontal, Pencil, Trash2, User } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { getImagePublicUrl } from "@/lib/catalog/image"
 import type { AdminItemRow } from "@/lib/admin/queries"
@@ -57,7 +57,6 @@ interface AdminItemsTableProps {
   currentQ: string
   currentCategory: string
   currentAvailability: string
-  currentPayment: string
   currentPage: number
 }
 
@@ -69,11 +68,9 @@ export function AdminItemsTable({
   currentQ,
   currentCategory,
   currentAvailability,
-  currentPayment,
   currentPage,
 }: AdminItemsTableProps) {
   const t = useTranslations("admin")
-  const tPayment = useTranslations("item.payment")
   const router = useRouter()
   const pathname = usePathname()
   const [isPending, startTransition] = useTransition()
@@ -87,7 +84,6 @@ export function AdminItemsTable({
         q: currentQ,
         category: currentCategory,
         availability: currentAvailability,
-        payment: currentPayment,
         page: String(currentPage),
         ...params,
       }
@@ -104,7 +100,6 @@ export function AdminItemsTable({
       currentQ,
       currentCategory,
       currentAvailability,
-      currentPayment,
       currentPage,
       pathname,
       router,
@@ -116,13 +111,11 @@ export function AdminItemsTable({
     setIsDeleting(true)
     const supabase = createClient()
 
-    // Delete images from storage
     if (deleteTarget.images.length > 0) {
       const paths = deleteTarget.images.map((img) => img.storage_path)
       await supabase.storage.from("item-images").remove(paths)
     }
 
-    // Delete item (cascades item_images, item_tags, list_items)
     const { error } = await supabase
       .from("items")
       .delete()
@@ -196,23 +189,6 @@ export function AdminItemsTable({
             <SelectItem value="sold">Sold</SelectItem>
           </SelectContent>
         </Select>
-        <Select
-          value={currentPayment || "all"}
-          onValueChange={(v) =>
-            updateSearch({ payment: (v as string) || "all", page: "1" })
-          }
-        >
-          <SelectTrigger className="w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">
-              {t("itemsPage.allPaymentStatuses")}
-            </SelectItem>
-            <SelectItem value="unpaid">{tPayment("unpaid")}</SelectItem>
-            <SelectItem value="paid">{tPayment("paid")}</SelectItem>
-          </SelectContent>
-        </Select>
       </div>
 
       {/* Table */}
@@ -235,8 +211,8 @@ export function AdminItemsTable({
                 <TableHead className="hidden md:table-cell">
                   {t("itemsPage.table.availability")}
                 </TableHead>
-                <TableHead className="hidden md:table-cell">
-                  {t("itemsPage.table.payment")}
+                <TableHead className="hidden lg:table-cell">
+                  {t("itemsPage.table.customer")}
                 </TableHead>
                 <TableHead className="hidden lg:table-cell">
                   {t("itemsPage.table.condition")}
@@ -248,6 +224,7 @@ export function AdminItemsTable({
               {items.map((item) => {
                 const primaryImage =
                   item.images.find((img) => img.is_primary) ?? item.images[0]
+                const customer = item.activeRecord?.customer
                 return (
                   <TableRow key={item.id}>
                     <TableCell>
@@ -297,17 +274,18 @@ export function AdminItemsTable({
                     <TableCell className="hidden md:table-cell">
                       <ItemStatusBadge status={item.availability_status} />
                     </TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      <Badge
-                        variant={
-                          item.payment_status === "paid"
-                            ? "default"
-                            : "secondary"
-                        }
-                        className="text-xs"
-                      >
-                        {tPayment(item.payment_status as "paid" | "unpaid")}
-                      </Badge>
+                    <TableCell className="hidden lg:table-cell">
+                      {customer ? (
+                        <Link
+                          href={`/${locale}/admin/customers/${customer.id}`}
+                          className="flex items-center gap-1.5 text-xs hover:text-primary transition-colors"
+                        >
+                          <User className="h-3 w-3 text-muted-foreground" />
+                          {customer.name}
+                        </Link>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">—</span>
+                      )}
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">
                       <ConditionBadge condition={item.condition} />
@@ -335,6 +313,16 @@ export function AdminItemsTable({
                             <Pencil className="h-4 w-4 mr-2" />
                             {t("itemsPage.edit")}
                           </DropdownMenuItem>
+                          {customer && (
+                            <DropdownMenuItem
+                              onSelect={() => {
+                                window.location.href = `/${locale}/admin/customers/${customer.id}`
+                              }}
+                            >
+                              <User className="h-4 w-4 mr-2" />
+                              View customer
+                            </DropdownMenuItem>
+                          )}
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
                             onSelect={() => setDeleteTarget(item)}

@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
-import type { AvailabilityStatus, PaymentStatus, FulfillmentStatus, ItemRequest } from "@/lib/catalog/types"
-import { z } from "zod"
+import type { CustomerItem, PaymentStatus, FulfillmentStatus } from "@/lib/catalog/types"
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -19,58 +18,287 @@ async function requireAuth() {
   return { supabase, user }
 }
 
+function revalidateItemAndAdmin() {
+  revalidatePath("/[locale]/i/[itemSlug]", "page")
+  revalidatePath("/[locale]/admin/items", "page")
+  revalidatePath("/[locale]/admin/customers", "page")
+  revalidatePath("/[locale]/admin/sales", "page")
+}
+
 // ---------------------------------------------------------------------------
-// Status update actions
+// Request an item — upserts customer by phone, creates open customer_items row
+// Uses the request_item Postgres RPC for atomicity.
 // ---------------------------------------------------------------------------
 
-export async function updateAvailabilityStatus(
-  itemId: string,
-  status: AvailabilityStatus
+export async function requestItem(input: {
+  itemId: string
+  // Existing customer
+  customerId?: string
+  // New / inline customer
+  customerName?: string
+  customerPhone?: string
+  customerNotes?: string
+  // Request-level notes
+  notes?: string
+}): Promise<{ recordId?: string; customerId?: string; error?: string }> {
+  try {
+    const { supabase } = await requireAuth()
+
+    if (input.customerId) {
+      // Use existing customer — insert directly
+      const { data, error } = await supabase
+        .from("customer_items")
+        .insert({
+          item_id: input.itemId,
+          customer_id: input.customerId,
+          notes: input.notes ?? null,
+        })
+        .select("id")
+        .single()
+
+      if (error) {
+        if (error.code === "23505")
+          return { error: "Item already has an active request." }
+        return { error: error.message }
+      }
+      revalidateItemAndAdmin()
+      revalidatePath(`/[locale]/admin/customers/${input.customerId}`, "page")
+      return { recordId: data.id, customerId: input.customerId }
+    }
+
+    // New customer via RPC
+    if (!input.customerName || !input.customerPhone) {
+      return { error: "Customer name and phone are required." }
+    }
+
+    const { data, error } = await supabase.rpc("request_item", {
+      p_item_id: input.itemId,
+      p_phone: input.customerPhone.trim(),
+      p_name: input.customerName.trim(),
+      p_notes: input.customerNotes?.trim() ?? null,
+      p_req_notes: input.notes?.trim() ?? null,
+    })
+
+    if (error) {
+      if (error.code === "23505")
+        return { error: "Item already has an active request." }
+      return { error: error.message }
+    }
+
+    revalidateItemAndAdmin()
+    return { recordId: data as string }
+  } catch {
+    return { error: "Unauthorized" }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cancel a request — puts item back on stock, preserves history
+// ---------------------------------------------------------------------------
+
+export async function cancelRequest(
+  customerItemId: string
 ): Promise<{ error?: string }> {
   try {
     const { supabase } = await requireAuth()
     const { error } = await supabase
-      .from("items")
-      .update({ availability_status: status })
-      .eq("id", itemId)
+      .from("customer_items")
+      .update({ state: "cancelled", cancelled_at: new Date().toISOString() })
+      .eq("id", customerItemId)
+
     if (error) return { error: error.message }
-    revalidatePath(`/[locale]/i/[itemSlug]`, "page")
+    revalidateItemAndAdmin()
     return {}
   } catch {
     return { error: "Unauthorized" }
   }
 }
 
-export async function updatePaymentStatus(
-  itemId: string,
+// ---------------------------------------------------------------------------
+// Mark sold — transitions an open record to sold and auto-sets paid+delivered.
+// For direct sales with no prior request, also accepts itemId+customerId.
+// ---------------------------------------------------------------------------
+
+export async function markSold(input: {
+  customerItemId?: string
+  // For direct sales without a prior request:
+  itemId?: string
+  customerId?: string
+}): Promise<{ error?: string }> {
+  try {
+    const { supabase } = await requireAuth()
+    const now = new Date().toISOString()
+
+    if (input.customerItemId) {
+      const { error } = await supabase
+        .from("customer_items")
+        .update({
+          state: "sold",
+          sold_at: now,
+          payment_status: "paid",
+          paid_at: now,
+          fulfillment_status: "delivered",
+          delivered_at: now,
+        })
+        .eq("id", input.customerItemId)
+      if (error) return { error: error.message }
+    } else if (input.itemId && input.customerId) {
+      // Direct sale: create a new sold record (skipping the open state)
+      const { error } = await supabase.from("customer_items").insert({
+        item_id: input.itemId,
+        customer_id: input.customerId,
+        state: "sold",
+        sold_at: now,
+        payment_status: "paid",
+        paid_at: now,
+        fulfillment_status: "delivered",
+        delivered_at: now,
+      })
+      if (error) return { error: error.message }
+    } else {
+      return { error: "Provide customerItemId or both itemId and customerId." }
+    }
+
+    revalidateItemAndAdmin()
+    return {}
+  } catch {
+    return { error: "Unauthorized" }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Refund a completed sale — transitions sold→refunded, returns item to stock.
+// Only valid on records that are sold+paid+delivered.
+// ---------------------------------------------------------------------------
+
+export async function refundSale(
+  customerItemId: string
+): Promise<{ error?: string }> {
+  try {
+    const { supabase } = await requireAuth()
+
+    // Fetch the record first to verify it is eligible
+    const { data: record, error: fetchError } = await supabase
+      .from("customer_items")
+      .select("id, state, payment_status, fulfillment_status")
+      .eq("id", customerItemId)
+      .single()
+
+    if (fetchError || !record) return { error: "Record not found." }
+
+    if (
+      record.state !== "sold" ||
+      record.payment_status !== "paid" ||
+      record.fulfillment_status !== "delivered"
+    ) {
+      return {
+        error:
+          "Only fully completed sales (paid + delivered) can be refunded.",
+      }
+    }
+
+    const { error } = await supabase
+      .from("customer_items")
+      .update({
+        state: "refunded",
+        refunded_at: new Date().toISOString(),
+      })
+      .eq("id", customerItemId)
+
+    if (error) return { error: error.message }
+    revalidateItemAndAdmin()
+    return {}
+  } catch {
+    return { error: "Unauthorized" }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Set payment status on a customer_items record.
+// If both paid AND delivered, auto-advance state to 'sold'.
+// ---------------------------------------------------------------------------
+
+export async function setPaymentStatus(
+  customerItemId: string,
   status: PaymentStatus
 ): Promise<{ error?: string }> {
   try {
     const { supabase } = await requireAuth()
+
+    // Fetch current record to check fulfillment_status
+    const { data: record, error: fetchError } = await supabase
+      .from("customer_items")
+      .select("id, state, fulfillment_status")
+      .eq("id", customerItemId)
+      .single()
+
+    if (fetchError || !record) return { error: "Record not found." }
+
+    const now = new Date().toISOString()
+    const shouldAutoSold =
+      status === "paid" &&
+      record.fulfillment_status === "delivered" &&
+      record.state === "open"
+
     const { error } = await supabase
-      .from("items")
-      .update({ payment_status: status })
-      .eq("id", itemId)
+      .from("customer_items")
+      .update({
+        payment_status: status,
+        paid_at: status === "paid" ? now : null,
+        ...(shouldAutoSold
+          ? { state: "sold", sold_at: now }
+          : {}),
+      })
+      .eq("id", customerItemId)
+
     if (error) return { error: error.message }
-    revalidatePath(`/[locale]/i/[itemSlug]`, "page")
+    revalidateItemAndAdmin()
     return {}
   } catch {
     return { error: "Unauthorized" }
   }
 }
 
-export async function updateFulfillmentStatus(
-  itemId: string,
+// ---------------------------------------------------------------------------
+// Set fulfillment status on a customer_items record.
+// If both paid AND delivered, auto-advance state to 'sold'.
+// ---------------------------------------------------------------------------
+
+export async function setFulfillmentStatus(
+  customerItemId: string,
   status: FulfillmentStatus
 ): Promise<{ error?: string }> {
   try {
     const { supabase } = await requireAuth()
+
+    // Fetch current record to check payment_status
+    const { data: record, error: fetchError } = await supabase
+      .from("customer_items")
+      .select("id, state, payment_status")
+      .eq("id", customerItemId)
+      .single()
+
+    if (fetchError || !record) return { error: "Record not found." }
+
+    const now = new Date().toISOString()
+    const shouldAutoSold =
+      status === "delivered" &&
+      record.payment_status === "paid" &&
+      record.state === "open"
+
     const { error } = await supabase
-      .from("items")
-      .update({ fulfillment_status: status })
-      .eq("id", itemId)
+      .from("customer_items")
+      .update({
+        fulfillment_status: status,
+        delivered_at: status === "delivered" ? now : null,
+        ...(shouldAutoSold
+          ? { state: "sold", sold_at: now }
+          : {}),
+      })
+      .eq("id", customerItemId)
+
     if (error) return { error: error.message }
-    revalidatePath(`/[locale]/i/[itemSlug]`, "page")
+    revalidateItemAndAdmin()
     return {}
   } catch {
     return { error: "Unauthorized" }
@@ -78,63 +306,13 @@ export async function updateFulfillmentStatus(
 }
 
 // ---------------------------------------------------------------------------
-// Request creation
+// Get active record for an item (open or sold-but-not-closed)
+// Returns the latest open or sold record with customer joined.
 // ---------------------------------------------------------------------------
 
-const createRequestSchema = z.object({
-  itemId: z.string().uuid(),
-  requesterName: z.string().min(1, "Name is required").max(200),
-  requesterPhone: z
-    .string()
-    .regex(/^[0-9+\s\-().]{7,25}$/, "Enter a valid phone number"),
-  notes: z.string().max(500).optional(),
-})
-
-export async function createItemRequest(input: {
+export async function getActiveRecord(
   itemId: string
-  requesterName: string
-  requesterPhone: string
-  notes?: string
-}): Promise<{ error?: string }> {
-  const parsed = createRequestSchema.safeParse(input)
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input" }
-  }
-
-  try {
-    const { supabase } = await requireAuth()
-
-    // Insert request
-    const { error: reqError } = await supabase.from("item_requests").insert({
-      item_id: parsed.data.itemId,
-      requester_name: parsed.data.requesterName,
-      requester_phone: parsed.data.requesterPhone,
-      notes: parsed.data.notes ?? null,
-      status: "open",
-    })
-    if (reqError) return { error: reqError.message }
-
-    // Update item availability
-    const { error: itemError } = await supabase
-      .from("items")
-      .update({ availability_status: "requested" })
-      .eq("id", parsed.data.itemId)
-    if (itemError) return { error: itemError.message }
-
-    revalidatePath(`/[locale]/i/[itemSlug]`, "page")
-    return {}
-  } catch {
-    return { error: "Unauthorized" }
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Fetch latest request for an item (server helper)
-// ---------------------------------------------------------------------------
-
-export async function getLatestRequest(
-  itemId: string
-): Promise<ItemRequest | null> {
+): Promise<CustomerItem | null> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -142,12 +320,50 @@ export async function getLatestRequest(
   if (!user) return null
 
   const { data } = await supabase
-    .from("item_requests")
-    .select("*")
+    .from("customer_items")
+    .select(
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at)"
+    )
     .eq("item_id", itemId)
-    .order("created_at", { ascending: false })
+    .in("state", ["open", "sold"])
+    .order("requested_at", { ascending: false })
     .limit(1)
-    .single()
+    .maybeSingle()
 
-  return (data as ItemRequest) ?? null
+  if (!data) return null
+
+  // Flatten nested customer join into .customer field
+  const { customers, ...rest } = data as typeof data & {
+    customers: unknown
+  }
+  return { ...rest, customer: customers } as unknown as CustomerItem
+}
+
+// ---------------------------------------------------------------------------
+// Get full history for an item — all records all states, customer joined.
+// Admin-only (used by item page history panel).
+// ---------------------------------------------------------------------------
+
+export async function getItemHistory(
+  itemId: string
+): Promise<CustomerItem[]> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return []
+
+  const { data } = await supabase
+    .from("customer_items")
+    .select(
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at)"
+    )
+    .eq("item_id", itemId)
+    .order("requested_at", { ascending: false })
+
+  return ((data ?? []) as unknown[]).map((r) => {
+    const row = r as Record<string, unknown>
+    const { customers, ...rest } = row
+    return { ...rest, customer: customers } as unknown as CustomerItem
+  })
 }

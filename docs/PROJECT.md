@@ -22,16 +22,50 @@ Represents a for-sale object.
 | `currency`            | text          | `USD` or `CRC` only                |
 | `quantity`            | int           | Default 1                          |
 | `condition`           | text          | See enum below                     |
-| `availability_status` | text          | `available` / `requested` / `sold` |
-| `payment_status`      | text          | `unpaid` / `paid`                  |
-| `fulfillment_status`  | text          | `pending_pickup` / `delivered`     |
+| `availability_status` | text          | `available` / `requested` / `sold` — derived and synced by trigger from `customer_items` |
 | `category_id`         | uuid          | FK → categories                    |
 | `location_area`       | text          | e.g. "Garage", "Bedroom 2"         |
 | `comparison_url`      | text          | Link to similar item online        |
 
 **Condition values:** `new` · `like_new` · `excellent` · `good` · `fair` · `needs_repair`
 
-Payment and delivery are independent — an item can be paid but not yet delivered, or delivered but still awaiting payment.
+`availability_status` is maintained automatically by the `customer_items_sync_availability` trigger: `sold` if any `customer_items` row is `sold`; `requested` if any row is `open`; otherwise `available`.
+
+### Customers
+
+Tracks buyers. Phone is the unique identifier.
+
+| Field        | Type | Notes              |
+| ------------ | ---- | ------------------ |
+| `id`         | uuid | PK                 |
+| `name`       | text | Required           |
+| `phone`      | text | Unique; format-checked |
+| `notes`      | text | Optional free text |
+| `created_at` | timestamptz | |
+| `updated_at` | timestamptz | Auto-updated by trigger |
+
+### Customer Items
+
+One row per customer-item lifecycle interaction. Replaces the old `item_requests` table.
+
+| Field                | Type        | Notes                                        |
+| -------------------- | ----------- | -------------------------------------------- |
+| `id`                 | uuid        | PK                                           |
+| `item_id`            | uuid        | FK → items (cascade delete)                  |
+| `customer_id`        | uuid        | FK → customers (restrict delete)             |
+| `state`              | text        | `open` / `cancelled` / `sold`                |
+| `payment_status`     | text        | `unpaid` / `paid`                            |
+| `fulfillment_status` | text        | `pending_pickup` / `delivered`               |
+| `notes`              | text        | Optional per-request notes                   |
+| `requested_at`       | timestamptz | Created time                                 |
+| `sold_at`            | timestamptz | Set when state → sold                        |
+| `cancelled_at`       | timestamptz | Set when state → cancelled                   |
+| `paid_at`            | timestamptz | Set when payment_status → paid               |
+| `delivered_at`       | timestamptz | Set when fulfillment_status → delivered      |
+
+A partial unique index (`customer_items_one_open_per_item_idx`) prevents more than one `open` row per item at a time.
+
+Payment and delivery are tracked on the `customer_items` record (not on the item itself). An item can be sold-but-unpaid, or sold-paid-but-not-yet-delivered, all tracked with full timestamps.
 
 ### Item Images
 

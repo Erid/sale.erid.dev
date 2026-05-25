@@ -11,6 +11,7 @@ export type Condition =
   | "needs_repair"
 
 export type AvailabilityStatus = "available" | "requested" | "sold"
+export type CustomerItemState = "open" | "cancelled" | "sold" | "refunded"
 export type PaymentStatus = "unpaid" | "paid"
 export type FulfillmentStatus = "pending_pickup" | "delivered"
 export type Currency = "USD" | "CRC"
@@ -52,8 +53,6 @@ export interface Item {
   quantity: number
   condition: Condition
   availability_status: AvailabilityStatus
-  payment_status: PaymentStatus
-  fulfillment_status: FulfillmentStatus
   category_id: string | null
   location_area: string | null
   comparison_url: string | null
@@ -62,16 +61,32 @@ export interface Item {
   updated_at: string
 }
 
-export type ItemRequestStatus = "open" | "fulfilled" | "cancelled"
+export interface Customer {
+  id: string
+  name: string
+  phone: string
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
 
-export interface ItemRequest {
+export interface CustomerItem {
   id: string
   item_id: string
-  requester_name: string
-  requester_phone: string
+  customer_id: string
+  state: CustomerItemState
+  payment_status: PaymentStatus
+  fulfillment_status: FulfillmentStatus
   notes: string | null
-  status: ItemRequestStatus
-  created_at: string
+  requested_at: string
+  sold_at: string | null
+  cancelled_at: string | null
+  paid_at: string | null
+  delivered_at: string | null
+  refunded_at: string | null
+  // Joined relations (present when fetched with select)
+  customer?: Customer
+  item?: Item
 }
 
 export interface ItemWithDetails extends Item {

@@ -59,9 +59,6 @@ export const itemSchema = z.object({
     "fair",
     "needs_repair",
   ]),
-  availability_status: z.enum(["available", "requested", "sold"]),
-  payment_status: z.enum(["unpaid", "paid"]),
-  fulfillment_status: z.enum(["pending_pickup", "delivered"]),
   category_id: z.string().uuid().nullable().optional(),
   location_area: z.string().nullable().optional(),
   comparison_url: z
@@ -143,13 +140,6 @@ export const csvItemSchema = z.object({
   condition: z
     .enum(["new", "like_new", "excellent", "good", "fair", "needs_repair"])
     .default("good"),
-  availability_status: z
-    .enum(["available", "requested", "sold"])
-    .default("available"),
-  payment_status: z.enum(["unpaid", "paid"]).default("unpaid"),
-  fulfillment_status: z
-    .enum(["pending_pickup", "delivered"])
-    .default("pending_pickup"),
   location_area: z.string().optional(),
   comparison_url: z
     .string()
@@ -159,3 +149,40 @@ export const csvItemSchema = z.object({
 })
 
 export type CsvItemInput = z.infer<typeof csvItemSchema>
+
+// ---------------------------------------------------------------------------
+// Customer
+// ---------------------------------------------------------------------------
+
+export const customerSchema = z.object({
+  name: z.string().min(1, "Name is required.").max(200),
+  phone: z
+    .string()
+    .regex(
+      /^[0-9+\s\-().]{7,25}$/,
+      "Phone must be 7–25 characters: digits, spaces, dashes, and + allowed."
+    ),
+  notes: z.string().max(1000).nullable().optional(),
+})
+
+export type CustomerInput = z.infer<typeof customerSchema>
+
+// ---------------------------------------------------------------------------
+// Request / customer-item creation
+// ---------------------------------------------------------------------------
+
+export const createCustomerItemSchema = z.object({
+  itemId: z.string().uuid(),
+  // Either select an existing customer by id …
+  customerId: z.string().uuid().optional(),
+  // … or supply new customer fields
+  customerName: z.string().min(1).max(200).optional(),
+  customerPhone: z
+    .string()
+    .regex(/^[0-9+\s\-().]{7,25}$/, "Enter a valid phone number")
+    .optional(),
+  customerNotes: z.string().max(1000).optional(),
+  notes: z.string().max(500).optional(),
+})
+
+export type CreateCustomerItemInput = z.infer<typeof createCustomerItemSchema>

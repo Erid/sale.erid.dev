@@ -1,6 +1,6 @@
 import "server-only"
 import { createClient } from "@/lib/supabase/server"
-import type { Item, ItemImage, Tag, Category, List, Currency } from "@/lib/catalog/types"
+import type { Item, ItemImage, Tag, Category, List, Currency, CustomerItem } from "@/lib/catalog/types"
 
 // ---------------------------------------------------------------------------
 // Admin-safe column list for lists (excludes whatsapp_phone which is column-
@@ -19,6 +19,7 @@ export interface AdminItemRow extends Item {
   tags: Tag[]
   category: Category | null
   list_ids: string[]
+  activeRecord?: CustomerItem | null
 }
 
 export interface AdminListRow extends List {
@@ -37,8 +38,8 @@ export interface DashboardStats {
   available: number
   requested: number
   sold: number
-  paid: number
-  delivered: number
+  totalCustomers: number
+  needsFollowUp: number
   byCurrency: Record<Currency, CurrencyTotals>
 }
 
@@ -48,15 +49,26 @@ export interface DashboardStats {
 
 export async function getDashboardStats(): Promise<DashboardStats> {
   const supabase = await createClient()
-  const { data, error } = await supabase
-    .from("items")
-    .select(
-      "availability_status, payment_status, fulfillment_status, price, quantity, currency"
-    )
 
-  if (error) throw error
+  const [itemsResult, recordsResult, customersResult] = await Promise.all([
+    supabase.from("items").select("id, availability_status, price, quantity, currency"),
+    supabase
+      .from("customer_items")
+      .select("id, item_id, state, payment_status, fulfillment_status, items(id, price, currency)"),
+    supabase.from("customers").select("id", { count: "exact", head: true }),
+  ])
 
-  const rows = data ?? []
+  if (itemsResult.error) throw itemsResult.error
+
+  const items = itemsResult.data ?? []
+  const records = (recordsResult.data ?? []) as unknown as Array<{
+    id: string
+    item_id: string
+    state: string
+    payment_status: string
+    fulfillment_status: string
+    items: { id: string; price: number; currency: string } | null
+  }>
 
   const emptyCurrencyTotals = (): CurrencyTotals => ({
     inventoryValue: 0,
@@ -66,45 +78,135 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   })
 
   const stats: DashboardStats = {
-    totalItems: rows.length,
+    totalItems: items.length,
     available: 0,
     requested: 0,
     sold: 0,
-    paid: 0,
-    delivered: 0,
+    totalCustomers: customersResult.count ?? 0,
+    needsFollowUp: 0,
     byCurrency: {
       USD: emptyCurrencyTotals(),
       CRC: emptyCurrencyTotals(),
     },
   }
 
-  for (const row of rows) {
-    const currency: Currency = row.currency === "CRC" ? "CRC" : "USD"
+  for (const item of items) {
+    const currency: Currency = item.currency === "CRC" ? "CRC" : "USD"
     const bucket = stats.byCurrency[currency]
 
-    if (row.availability_status === "available") stats.available++
-    if (row.availability_status === "requested") stats.requested++
-    if (row.availability_status === "sold") stats.sold++
-    if (row.payment_status === "paid") stats.paid++
-    if (row.fulfillment_status === "delivered") stats.delivered++
+    if (item.availability_status === "available") stats.available++
+    if (item.availability_status === "requested") stats.requested++
+    if (item.availability_status === "sold") stats.sold++
 
     bucket.itemCount++
 
-    if (row.availability_status !== "sold") {
-      bucket.inventoryValue += Number(row.price) * (row.quantity ?? 1)
-    }
-    if (row.payment_status === "paid") {
-      bucket.paidRevenue += Number(row.price)
-    }
-    if (
-      row.availability_status === "requested" &&
-      row.payment_status === "unpaid"
-    ) {
-      bucket.pendingRevenue += Number(row.price)
+    if (item.availability_status !== "sold") {
+      bucket.inventoryValue += Number(item.price) * (item.quantity ?? 1)
     }
   }
 
+  // Revenue and needs-follow-up from customer_items
+  for (const record of records) {
+    const itemData = record.items
+    if (!itemData) continue
+    const currency: Currency = itemData.currency === "CRC" ? "CRC" : "USD"
+    const bucket = stats.byCurrency[currency]
+
+    if (record.state === "sold" && record.payment_status === "paid") {
+      bucket.paidRevenue += Number(itemData.price)
+    }
+    if (record.state === "open" && record.payment_status === "unpaid") {
+      bucket.pendingRevenue += Number(itemData.price)
+    }
+
+    // Needs follow-up: open, or sold-but-incomplete payment/fulfillment
+    const needsAttention =
+      record.state === "open" ||
+      (record.state === "sold" &&
+        !(record.payment_status === "paid" && record.fulfillment_status === "delivered"))
+    if (needsAttention) stats.needsFollowUp++
+  }
+
   return stats
+}
+
+// ---------------------------------------------------------------------------
+// Recent activity for dashboard
+// ---------------------------------------------------------------------------
+
+export async function getRecentCustomerItems(limit = 8): Promise<CustomerItem[]> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from("customer_items")
+    .select(
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at), items(id, name, slug, price, currency, availability_status)"
+    )
+    .order("requested_at", { ascending: false })
+    .limit(limit)
+
+  return ((data ?? []) as unknown[]).map((r) => {
+    const row = r as Record<string, unknown>
+    const { customers, items, ...rest } = row
+    return { ...rest, customer: customers, item: items } as unknown as CustomerItem
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Sales page query
+// ---------------------------------------------------------------------------
+
+export type SalesFilter = "all" | "needs_follow_up" | "open" | "sold" | "cancelled" | "refunded"
+
+export async function getSalesActivity(opts: {
+  filter?: SalesFilter
+  page?: number
+  pageSize?: number
+}): Promise<{ records: CustomerItem[]; total: number }> {
+  const supabase = await createClient()
+  const { filter = "all", page = 1, pageSize = 50 } = opts
+  const offset = (page - 1) * pageSize
+
+  let query = supabase
+    .from("customer_items")
+    .select(
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at), items(id, name, slug, price, currency, availability_status)",
+      { count: "exact" }
+    )
+    .order("requested_at", { ascending: false })
+    .range(offset, offset + pageSize - 1)
+
+  if (filter === "open") {
+    query = query.eq("state", "open")
+  } else if (filter === "sold") {
+    query = query.eq("state", "sold")
+  } else if (filter === "cancelled") {
+    query = query.eq("state", "cancelled")
+  } else if (filter === "refunded") {
+    query = query.eq("state", "refunded")
+  }
+  // "needs_follow_up" is filtered client-side after fetch for simplicity,
+  // or we can use a server-side or clause:
+  // open OR (sold AND (payment_status != 'paid' OR fulfillment_status != 'delivered'))
+
+  const { data, count, error } = await query
+  if (error) throw error
+
+  let records = ((data ?? []) as unknown[]).map((r) => {
+    const row = r as Record<string, unknown>
+    const { customers, items, ...rest } = row
+    return { ...rest, customer: customers, item: items } as unknown as CustomerItem
+  })
+
+  if (filter === "needs_follow_up") {
+    records = records.filter(
+      (r) =>
+        r.state === "open" ||
+        (r.state === "sold" &&
+          !(r.payment_status === "paid" && r.fulfillment_status === "delivered"))
+    )
+  }
+
+  return { records, total: count ?? 0 }
 }
 
 // ---------------------------------------------------------------------------
@@ -115,12 +217,11 @@ export async function getAdminItems(opts: {
   q?: string
   categoryId?: string
   availability?: string
-  payment?: string
   page?: number
   pageSize?: number
 }): Promise<{ items: AdminItemRow[]; total: number }> {
   const supabase = await createClient()
-  const { q, categoryId, availability, payment, page = 1, pageSize = 50 } = opts
+  const { q, categoryId, availability, page = 1, pageSize = 50 } = opts
   const offset = (page - 1) * pageSize
 
   let query = supabase
@@ -138,9 +239,6 @@ export async function getAdminItems(opts: {
   if (availability && availability !== "all") {
     query = query.eq("availability_status", availability)
   }
-  if (payment && payment !== "all") {
-    query = query.eq("payment_status", payment)
-  }
 
   const { data: items, count, error } = await query
   if (error) throw error
@@ -149,7 +247,7 @@ export async function getAdminItems(opts: {
   const itemIds = items.map((i: Item) => i.id)
   const supabase2 = await createClient()
 
-  const [imagesResult, tagsResult, listItemsResult] = await Promise.all([
+  const [imagesResult, tagsResult, listItemsResult, activeRecordsResult] = await Promise.all([
     supabase2
       .from("item_images")
       .select("*")
@@ -163,6 +261,12 @@ export async function getAdminItems(opts: {
       .from("list_items")
       .select("item_id, list_id")
       .in("item_id", itemIds),
+    supabase2
+      .from("customer_items")
+      .select("id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at)")
+      .in("item_id", itemIds)
+      .in("state", ["open", "sold"])
+      .order("requested_at", { ascending: false }),
   ])
 
   const imagesByItemId = new Map<string, ItemImage[]>()
@@ -184,6 +288,18 @@ export async function getAdminItems(opts: {
     const r = row as { item_id: string; list_id: string }
     if (!listIdsByItemId.has(r.item_id)) listIdsByItemId.set(r.item_id, [])
     listIdsByItemId.get(r.item_id)!.push(r.list_id)
+  }
+
+  // Pick the most recent active record per item (open first, then sold)
+  const activeByItemId = new Map<string, CustomerItem>()
+  for (const row of (activeRecordsResult.data ?? []) as unknown[]) {
+    const r = row as Record<string, unknown>
+    const { customers, ...rest } = r
+    const record = { ...rest, customer: customers } as unknown as CustomerItem
+    const existing = activeByItemId.get(record.item_id)
+    if (!existing || (record.state === "open" && existing.state !== "open")) {
+      activeByItemId.set(record.item_id, record)
+    }
   }
 
   // Fetch categories
@@ -210,6 +326,7 @@ export async function getAdminItems(opts: {
       ? (categoriesById.get(item.category_id) ?? null)
       : null,
     list_ids: listIdsByItemId.get(item.id) ?? [],
+    activeRecord: activeByItemId.get(item.id) ?? null,
   }))
 
   return { items: enriched, total: count ?? 0 }

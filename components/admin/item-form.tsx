@@ -98,9 +98,6 @@ export function ItemForm({
       currency: initial?.currency ?? "USD",
       quantity: initial?.quantity ?? 1,
       condition: initial?.condition ?? "good",
-      availability_status: initial?.availability_status ?? "available",
-      payment_status: initial?.payment_status ?? "unpaid",
-      fulfillment_status: initial?.fulfillment_status ?? "pending_pickup",
       category_id: initial?.category_id ?? null,
       location_area: initial?.location_area ?? "",
       comparison_url: initial?.comparison_url ?? "",
@@ -131,9 +128,6 @@ export function ItemForm({
       currency: values.currency,
       quantity: values.quantity,
       condition: values.condition,
-      availability_status: values.availability_status,
-      payment_status: values.payment_status,
-      fulfillment_status: values.fulfillment_status,
       category_id: values.category_id || null,
       location_area: values.location_area || null,
       comparison_url: values.comparison_url || null,
@@ -385,7 +379,7 @@ export function ItemForm({
         <section className="space-y-4">
           <h2 className="text-base font-semibold">{t("sections.status")}</h2>
           <Separator />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="condition"
@@ -404,84 +398,6 @@ export function ItemForm({
                           {tItem(`condition.${c}`)}
                         </SelectItem>
                       ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="availability_status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.availabilityStatus")}</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="available">
-                        {tItem("availability.available")}
-                      </SelectItem>
-                      <SelectItem value="requested">
-                        {tItem("availability.requested")}
-                      </SelectItem>
-                      <SelectItem value="sold">
-                        {tItem("availability.sold")}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="payment_status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.paymentStatus")}</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="unpaid">
-                        {tItem("payment.unpaid")}
-                      </SelectItem>
-                      <SelectItem value="paid">
-                        {tItem("payment.paid")}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="fulfillment_status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.fulfillmentStatus")}</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="pending_pickup">
-                        {tItem("fulfillment.pending_pickup")}
-                      </SelectItem>
-                      <SelectItem value="delivered">
-                        {tItem("fulfillment.delivered")}
-                      </SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />

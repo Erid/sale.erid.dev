@@ -1,2 +1,2 @@
-name,slug,description,price,currency,quantity,condition,availability_status,payment_status,fulfillment_status,location_area,comparison_url
-Example Item,,A sample description,25.00,USD,1,good,available,unpaid,pending_pickup,Garage,
+name,slug,description,price,currency,quantity,condition,location_area,comparison_url
+Example Item,,A sample description,25.00,USD,1,good,Garage,

@@ -80,9 +80,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       currency: raw["currency"] || undefined,
       quantity: raw["quantity"],
       condition: raw["condition"] || undefined,
-      availability_status: raw["availability_status"] || undefined,
-      payment_status: raw["payment_status"] || undefined,
-      fulfillment_status: raw["fulfillment_status"] || undefined,
       location_area: raw["location_area"] || undefined,
       comparison_url: raw["comparison_url"] || undefined,
     })
@@ -146,9 +143,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       currency: data.currency,
       quantity: data.quantity,
       condition: data.condition,
-      availability_status: data.availability_status,
-      payment_status: data.payment_status,
-      fulfillment_status: data.fulfillment_status,
       location_area: data.location_area ?? null,
       comparison_url: data.comparison_url || null,
     })

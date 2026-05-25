@@ -169,3 +169,38 @@ Phase 6 complete (May 2026). Mobile UX improvements, consistent sonner coverage,
 - [x] Translation keys: full `admin.itemsImport.*` namespace (en + es)
 - [x] `components/admin/list-editor.tsx` — items section replaced with `@dnd-kit/sortable` `SortableContext`; each item rendered as a draggable card with thumbnail, name, grip handle, and remove button; `TouchSensor` with 250 ms delay for mobile; order persisted via existing `sort_order` mapping in `onSubmit`
 - [x] `npm run build` passes with 0 TypeScript errors; no new lint errors introduced
+
+---
+
+## Phase 7 — Customers & Sales Tracking ✅
+
+Phase 7 complete (May 2026). Replaced thin `item_requests` model with a full customer-centric tracking system.
+
+- [x] `supabase/migrations/0012_customers_and_sales.sql` — drop `item_requests`; drop `payment_status`/`fulfillment_status` from `items`; create `customers` (phone-unique); create `customer_items` with partial-unique-open index and lifecycle timestamps; `sync_item_availability` trigger; `request_item` RPC; applied to remote
+- [x] `supabase/migrations/0012b_fix_function_security.sql` — revoke anon/public execute on RPC and trigger functions; fix mutable `search_path`
+- [x] `lib/catalog/types.ts` — drop `PaymentStatus`/`FulfillmentStatus` from `Item`; add `Customer`, `CustomerItem`, `CustomerItemState` types
+- [x] `lib/admin/schemas.ts` — drop status fields from `itemSchema`/`csvItemSchema`; add `customerSchema`, `createCustomerItemSchema`
+- [x] `lib/admin/customers.ts` (new) — `listCustomers`, `getCustomer`, `findCustomerByPhone`, `searchCustomers`, `createCustomer`, `updateCustomer`, `deleteCustomer` server actions
+- [x] `lib/admin/requests.ts` (rewritten) — `requestItem`, `cancelRequest`, `markSold`, `setPaymentStatus`, `setFulfillmentStatus`, `getActiveRecord`
+- [x] `lib/admin/queries.ts` — updated `getDashboardStats` (stats from `customer_items`); new `getRecentCustomerItems`, `getSalesActivity`; `AdminItemRow.activeRecord`
+- [x] `components/admin/request-dialog.tsx` (new) — customer picker combobox (search + inline create)
+- [x] `components/catalog/admin-item-panel.tsx` — refactored to use `RequestDialog` and lifecycle actions; shows `currentCustomer` card with WhatsApp/call/profile links
+- [x] `app/[locale]/i/[itemSlug]/page.tsx` — passes `activeRecord` instead of `latestRequest`
+- [x] `components/admin/customers-table.tsx` (new) — searchable table with activity badges
+- [x] `components/admin/customer-form.tsx` (new) — create/edit customer form with delete
+- [x] `components/admin/customer-activity.tsx` (new) — active / completed / cancelled record sections with inline actions
+- [x] `app/[locale]/admin/(protected)/customers/page.tsx` (new) — customer list page
+- [x] `app/[locale]/admin/(protected)/customers/[id]/page.tsx` (new) — customer detail with activity
+- [x] `app/[locale]/admin/(protected)/customers/new/page.tsx` (new) — new customer page
+- [x] `components/admin/sales-table.tsx` (new) — sales activity table with filter and inline actions
+- [x] `app/[locale]/admin/(protected)/sales/page.tsx` (new) — sales / activity feed page
+- [x] `components/admin/items-table.tsx` — Customer column; removed payment filter; "View customer" dropdown action
+- [x] `components/admin/item-form.tsx` — removed availability/payment/fulfillment fields (status is now derived)
+- [x] `app/api/admin/items/import/route.ts` — removed payment/fulfillment columns from CSV importer
+- [x] `public/admin/items-template.csv` — regenerated without status columns
+- [x] `components/admin/admin-shell.tsx` — Customers and Sales nav entries
+- [x] `app/[locale]/admin/(protected)/page.tsx` — updated stat cards (totalCustomers, needsFollowUp); recent activity feed; quick-action buttons for Customers/Sales
+- [x] Translation keys: `admin.nav.customers/sales`, `admin.requestDialog.*`, `admin.customersPage.*`, `admin.customerForm.*`, `admin.customerDetail.*`, `admin.salesPage.*`; removed obsolete `admin.itemPanel.requestDialog.*`, `admin.itemPanel.latestRequest`, `admin.stats.paid/delivered` (en + es)
+- [x] `npm run build` passes with 0 TypeScript errors; all 35 routes registered
+- [x] `get_advisors` — new function security issues resolved (revoked anon execute, fixed search_path)
+- [x] `docs/PROJECT.md` — updated Item schema; added Customers and Customer Items entity descriptions

@@ -4,7 +4,7 @@ import { getItemBySlug } from "@/lib/catalog/queries"
 import { getImagePublicUrl } from "@/lib/catalog/image"
 import { pickLocalized, pickDescription } from "@/lib/i18n/localized"
 import { createClient } from "@/lib/supabase/server"
-import { getLatestRequest } from "@/lib/admin/requests"
+import { getActiveRecord, getItemHistory } from "@/lib/admin/requests"
 import { ItemGallery } from "@/components/catalog/item-gallery"
 import { RelatedItems } from "@/components/catalog/related-items"
 import { ConditionBadge } from "@/components/catalog/condition-badge"
@@ -13,6 +13,7 @@ import { Price } from "@/components/catalog/price"
 import { ItemActions } from "@/components/catalog/item-actions"
 import { ComparisonCard } from "@/components/catalog/comparison-card"
 import { AdminItemPanel } from "@/components/catalog/admin-item-panel"
+import { AdminItemHistory } from "@/components/catalog/admin-item-history"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, Tag, Package } from "lucide-react"
 import type { Metadata } from "next"
@@ -84,7 +85,8 @@ export default async function ItemPage({ params }: Props) {
   } = await supabase.auth.getUser()
   const isAdmin = !!user
 
-  const latestRequest = isAdmin ? await getLatestRequest(item.id) : null
+  const activeRecord = isAdmin ? await getActiveRecord(item.id) : null
+  const itemHistory = isAdmin ? await getItemHistory(item.id) : []
 
   return (
     <div className="container mx-auto px-4 py-8 lg:py-12 max-w-6xl">
@@ -213,14 +215,19 @@ export default async function ItemPage({ params }: Props) {
       {/* Related items */}
       <RelatedItems item={item} />
 
+      {/* Admin: history of all past requests */}
+      {isAdmin && itemHistory.length > 0 && (
+        <div className="mt-10 border-t border-border/40 pt-8">
+          <AdminItemHistory records={itemHistory} locale={locale} />
+        </div>
+      )}
+
       {/* Admin floating panel */}
       {isAdmin && (
         <AdminItemPanel
           itemId={item.id}
           currentAvailability={item.availability_status}
-          currentPayment={item.payment_status}
-          currentFulfillment={item.fulfillment_status}
-          latestRequest={latestRequest}
+          activeRecord={activeRecord}
         />
       )}
     </div>

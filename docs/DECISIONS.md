@@ -163,3 +163,66 @@ Locale resolution is done at the render edge with a small `pickLocalized` helper
 - Weaker stemming on purely English content (e.g. "lamps" won't match "lamp"), which is acceptable for a small-catalog garage sale app.
 - Adding a third locale would require another pair of sidecar columns (or a migration to JSONB/i18n tables).
 - The admin item form now shows two optional EN fields; existing items continue to work with Spanish-only content.
+
+---
+
+## ADR-010: Schema migration workflow — Supabase CLI, no Atlas
+
+**Date:** 2026-05-25  
+**Status:** Accepted
+
+**Context:** Every schema change needs a repeatable, auditable workflow. The question arose whether to adopt [Atlas](https://atlasgo.io/) for declarative schema management.
+
+**Decision:** Continue with hand-authored Supabase CLI migrations. Do not adopt Atlas.
+
+Rationale:
+- The Supabase CLI already provides `db push`, `db pull`, and `db diff` — covering every scenario that Atlas would.
+- The project is solo-operated with one remote environment. Atlas adds most value at multi-team, multi-environment scale.
+- Atlas's declarative "desired-state" model conflicts with Supabase's RLS and RPC conventions, which require imperative SQL.
+
+**Migration checklist** — follow this every time `supabase/migrations/` is touched:
+
+1. **Write** the new file as `supabase/migrations/<NN>_<short_description>.sql` (increment `NN` by 1).
+2. **Test locally** if a local stack is running: `supabase db reset` replays all migrations.
+3. **Diff** against remote to confirm only the intended changes: `pnpm db:diff`.
+4. **Push** to remote: `pnpm db:push`.
+5. **Regenerate types** if any table/column/RPC signature changed: `pnpm db:types`.
+6. **Update docs** — `docs/PROJECT.md` if the entity model changed; add a `PROGRESS.md` bullet; add/update an ADR here if the decision is non-obvious.
+
+**Consequences:**
+
+- Every schema change is a versioned, sequential SQL file checked into git.
+- `pnpm db:diff` catches local-vs-remote drift before it becomes a problem.
+- A pre-commit hook (`.git/hooks/pre-commit`) warns when migrations are staged but `docs/PROJECT.md` is not — a lightweight nudge to keep docs current.
+- Adding Atlas later is always possible; the numbered migration format is compatible.
+
+---
+
+## ADR-009: Customer-centric sales tracking — single `customer_items` table
+
+**Date:** 2026-05-25  
+**Status:** Accepted
+
+**Context:** The original `item_requests` table only captured a requester's name and phone with no lifecycle tracking. We needed: (1) first-class `customers` table; (2) payment and delivery tracked per-transaction, not per-item; (3) cancellation history preserved while returning the item to stock.
+
+**Decision:**
+
+- Drop `item_requests` and the `payment_status`/`fulfillment_status` columns on `items`.
+- Add a `customers` table (phone-unique) and a `customer_items` join table.
+- `customer_items` tracks the full lifecycle: `open → sold` or `open → cancelled`, plus `payment_status` and `fulfillment_status` with timestamps for each transition.
+- `items.availability_status` remains as a fast-filter column but is now **derived** and kept in sync by a Postgres trigger (`sync_item_availability`) after every `customer_items` insert/update/delete.
+- A partial unique index (`customer_items_one_open_per_item_idx where state='open'`) enforces at-most-one-open-request per item.
+- New `request_item` Postgres RPC provides atomic upsert-customer + insert-record in one statement.
+- "Needs follow-up" is defined as `state='open'` OR (`state='sold'` AND payment or delivery is still pending).
+
+**Alternatives considered:**
+
+- **Two separate tables** (requests + sales): rejected — adds complexity and makes history harder to query.
+- **Status on items** (old approach): rejected — payment/delivery belong to the transaction, not the item; same item could be sold to different customers in sequence.
+
+**Consequences:**
+
+- `payment_status` / `fulfillment_status` are no longer on `items`; admin item form no longer sets them.
+- CSV import no longer accepts payment/fulfillment columns — all imported items start as `available`.
+- Dashboard revenue stats now derive from `customer_items` joined to `items`.
+- Admin UI gains `/admin/customers`, `/admin/sales`, and a customer-picker in the request dialog.

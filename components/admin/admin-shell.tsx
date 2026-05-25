@@ -14,6 +14,8 @@ import {
   Menu,
   X,
   ExternalLink,
+  Users,
+  ShoppingBag,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -22,13 +24,15 @@ import Image from "next/image"
 
 interface NavItem {
   href: string
-  labelKey: "dashboard" | "items" | "lists" | "categories" | "tags"
+  labelKey: "dashboard" | "items" | "lists" | "categories" | "tags" | "customers" | "sales"
   icon: React.ElementType
 }
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/admin", labelKey: "dashboard", icon: LayoutDashboard },
   { href: "/admin/items", labelKey: "items", icon: Package },
+  { href: "/admin/customers", labelKey: "customers", icon: Users },
+  { href: "/admin/sales", labelKey: "sales", icon: ShoppingBag },
   { href: "/admin/lists", labelKey: "lists", icon: List },
   { href: "/admin/categories", labelKey: "categories", icon: FolderOpen },
   { href: "/admin/tags", labelKey: "tags", icon: Tag },

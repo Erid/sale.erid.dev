@@ -15,7 +15,9 @@
     "format:check": "prettier --check .",
     "db:push": "supabase db push",
     "db:pull": "supabase db pull",
+    "db:diff": "supabase db diff --use-migra",
     "db:types": "supabase gen types typescript --project-id vdodkiqzyhsjxnoiogff > lib/supabase/types.ts",
+    "prepare": "node scripts/install-hooks.mjs",
     "seed:demo": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
