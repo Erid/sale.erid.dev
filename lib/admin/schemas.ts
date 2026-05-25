@@ -96,7 +96,7 @@ export const listSchema = z.object({
   show_sold_items: z.boolean().default(true),
   whatsapp_phone: z
     .string()
-    .regex(/^[0-9]{8,15}$/, "Phone must be 8–15 digits only."),
+    .regex(/^\+[0-9]{7,15}$/, "Enter a valid phone number with country code (e.g. +50688887777)."),
   item_ids: z.array(z.string().uuid()).default([]),
 })
 
@@ -159,8 +159,8 @@ export const customerSchema = z.object({
   phone: z
     .string()
     .regex(
-      /^[0-9+\s\-().]{7,25}$/,
-      "Phone must be 7–25 characters: digits, spaces, dashes, and + allowed."
+      /^\+[0-9]{7,15}$/,
+      "Enter a valid phone number with country code (e.g. +50688887777)."
     ),
   notes: z.string().max(1000).nullable().optional(),
 })
@@ -179,7 +179,7 @@ export const createCustomerItemSchema = z.object({
   customerName: z.string().min(1).max(200).optional(),
   customerPhone: z
     .string()
-    .regex(/^[0-9+\s\-().]{7,25}$/, "Enter a valid phone number")
+    .regex(/^\+[0-9]{7,15}$/, "Enter a valid phone number with country code (e.g. +50688887777)")
     .optional(),
   customerNotes: z.string().max(1000).optional(),
   notes: z.string().max(500).optional(),

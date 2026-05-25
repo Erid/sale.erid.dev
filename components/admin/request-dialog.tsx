@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { PhoneInput } from "@/components/ui/phone-input"
+import { PhoneDisplay } from "@/components/ui/phone-display"
 import {
   Command,
   CommandEmpty,
@@ -166,7 +168,7 @@ export function RequestDialog({
                         <User className="h-3.5 w-3.5 shrink-0 text-primary" />
                         <span className="font-medium">{selected.name}</span>
                         <span className="text-muted-foreground">
-                          {selected.phone}
+                          <PhoneDisplay phone={selected.phone} />
                         </span>
                       </>
                     ) : (
@@ -211,7 +213,7 @@ export function RequestDialog({
                                 />
                                 <span className="font-medium">{opt.name}</span>
                                 <span className="ml-2 text-xs text-muted-foreground">
-                                  {opt.phone}
+                                  <PhoneDisplay phone={opt.phone} />
                                 </span>
                               </CommandItem>
                             ))}
@@ -260,10 +262,9 @@ export function RequestDialog({
               </div>
               <div className="space-y-1.5">
                 <label className="text-sm font-medium">{t("phone")}</label>
-                <Input
-                  placeholder={t("phonePlaceholder")}
+                <PhoneInput
                   value={newPhone}
-                  onChange={(e) => setNewPhone(e.target.value)}
+                  onChange={setNewPhone}
                 />
                 <p className="text-xs text-muted-foreground">{t("phoneHint")}</p>
               </div>

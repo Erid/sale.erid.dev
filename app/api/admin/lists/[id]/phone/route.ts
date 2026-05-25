@@ -12,7 +12,7 @@ const NOINDEX_HEADERS = {
 }
 
 const phoneSchema = z.object({
-  phone: z.string().regex(/^[0-9]{8,15}$/, "Phone must be 8–15 digits only."),
+  phone: z.string().regex(/^\+[0-9]{7,15}$/, "Enter a valid phone number with country code (e.g. +50688887777)."),
 })
 
 async function getAuthenticatedUser(_request: NextRequest) {

@@ -76,5 +76,5 @@ export function buildWaMeUrl({
   lines.push("", strings.footer)
 
   const text = lines.join("\n")
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+  return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`
 }

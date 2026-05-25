@@ -13,6 +13,7 @@ import {
   ExternalLink,
   RotateCcw,
 } from "lucide-react"
+import { PhoneDisplay } from "@/components/ui/phone-display"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import {
@@ -370,9 +371,9 @@ export function AdminItemPanel({
                   <p className="text-sm font-medium text-foreground">
                     {record.customer.name}
                   </p>
-                  <p className="text-sm text-muted-foreground">
-                    {record.customer.phone}
-                  </p>
+                  <div className="text-sm text-muted-foreground">
+                    <PhoneDisplay phone={record.customer.phone} />
+                  </div>
                   {record.notes && (
                     <p className="text-xs text-muted-foreground italic">
                       {record.notes}

@@ -43,6 +43,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
+import { PhoneInput } from "@/components/ui/phone-input"
 import {
   Popover,
   PopoverContent,
@@ -382,11 +383,11 @@ export function ListEditor({
               <FormItem>
                 <FormLabel>{t("fields.whatsappPhone")}</FormLabel>
                 <FormControl>
-                  <Input
-                    type="tel"
-                    inputMode="numeric"
-                    placeholder="50612345678"
-                    {...field}
+                  <PhoneInput
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    disabled={field.disabled}
                   />
                 </FormControl>
                 <FormDescription>

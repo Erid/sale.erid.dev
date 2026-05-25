@@ -4,6 +4,7 @@ import Link from "next/link"
 import { getCustomer } from "@/lib/admin/customers"
 import { CustomerForm } from "@/components/admin/customer-form"
 import { CustomerActivity } from "@/components/admin/customer-activity"
+import { PhoneDisplay } from "@/components/ui/phone-display"
 import { ArrowLeft } from "lucide-react"
 
 type Props = {
@@ -37,7 +38,9 @@ export default async function AdminCustomerDetailPage({ params }: Props) {
         <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
           {customer.name}
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">{customer.phone}</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          <PhoneDisplay phone={customer.phone} />
+        </p>
       </div>
 
       {/* Edit form */}

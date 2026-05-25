@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
+import { PhoneInput } from "@/components/ui/phone-input"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -133,7 +134,12 @@ export function CustomerForm({ mode, initial, locale }: CustomerFormProps) {
               <FormItem>
                 <FormLabel>{t("fields.phone")}</FormLabel>
                 <FormControl>
-                  <Input placeholder={t("fields.phonePlaceholder")} {...field} />
+                  <PhoneInput
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    disabled={field.disabled}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

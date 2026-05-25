@@ -4,9 +4,10 @@ import { useRouter, usePathname } from "@/i18n/navigation"
 import { useTranslations } from "next-intl"
 import { useState, useTransition, useCallback } from "react"
 import Link from "next/link"
-import { User, ChevronRight } from "lucide-react"
+import { User, ChevronRight, Phone, MessageCircle } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { PhoneDisplay } from "@/components/ui/phone-display"
 import {
   Table,
   TableBody,
@@ -111,14 +112,55 @@ export function CustomersTable({
                       </div>
                       <div>
                         <p className="font-medium text-sm">{customer.name}</p>
-                        <p className="text-xs text-muted-foreground md:hidden">
-                          {customer.phone}
-                        </p>
+                        {/* Mobile: show phone + inline action links */}
+                        <div className="flex items-center gap-2 md:hidden">
+                          <span className="text-xs text-muted-foreground">
+                            <PhoneDisplay phone={customer.phone} />
+                          </span>
+                          <a
+                            href={`tel:${customer.phone}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-muted-foreground hover:text-foreground transition-colors"
+                            aria-label="Call"
+                          >
+                            <Phone className="h-3 w-3" />
+                          </a>
+                          <a
+                            href={`https://wa.me/${customer.phone.replace(/\D/g, "")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-[#25D366] hover:text-[#25D366]/80 transition-colors"
+                            aria-label="WhatsApp"
+                          >
+                            <MessageCircle className="h-3 w-3" />
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
-                    {customer.phone}
+                  <TableCell className="hidden md:table-cell">
+                    <div className="flex items-center gap-2">
+                      <PhoneDisplay phone={customer.phone} className="text-muted-foreground" />
+                      <a
+                        href={`tel:${customer.phone}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                      >
+                        <Phone className="h-3 w-3" />
+                        Call
+                      </a>
+                      <a
+                        href={`https://wa.me/${customer.phone.replace(/\D/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 rounded-md border border-[#25D366]/40 px-1.5 py-0.5 text-xs text-[#25D366] hover:bg-[#25D366]/10 transition-colors"
+                      >
+                        <MessageCircle className="h-3 w-3" />
+                        WA
+                      </a>
+                    </div>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
                     <div className="flex gap-1.5">
