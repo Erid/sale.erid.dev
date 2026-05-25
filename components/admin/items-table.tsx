@@ -25,6 +25,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -305,23 +306,15 @@ export function AdminItemsTable({
                           }
                         />
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onSelect={() => {
-                              window.location.href = `/${locale}/admin/items/${item.id}`
-                            }}
-                          >
+                          <DropdownMenuLinkItem href={`/${locale}/admin/items/${item.id}`}>
                             <Pencil className="h-4 w-4 mr-2" />
                             {t("itemsPage.edit")}
-                          </DropdownMenuItem>
+                          </DropdownMenuLinkItem>
                           {customer && (
-                            <DropdownMenuItem
-                              onSelect={() => {
-                                window.location.href = `/${locale}/admin/customers/${customer.id}`
-                              }}
-                            >
+                            <DropdownMenuLinkItem href={`/${locale}/admin/customers/${customer.id}`}>
                               <User className="h-4 w-4 mr-2" />
                               View customer
-                            </DropdownMenuItem>
+                            </DropdownMenuLinkItem>
                           )}
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"

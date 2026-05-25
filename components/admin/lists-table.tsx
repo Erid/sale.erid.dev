@@ -21,6 +21,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -156,14 +157,10 @@ export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
                         }
                       />
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onSelect={() => {
-                            window.location.href = `/${locale}/admin/lists/${list.id}`
-                          }}
-                        >
+                        <DropdownMenuLinkItem href={`/${locale}/admin/lists/${list.id}`}>
                           <Pencil className="h-4 w-4 mr-2" />
                           {t("listsPage.edit")}
-                        </DropdownMenuItem>
+                        </DropdownMenuLinkItem>
                         {list.is_public && (
                           <DropdownMenuItem
                             onSelect={() => handleCopyLink(list)}

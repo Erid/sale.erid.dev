@@ -100,10 +100,7 @@ export function CustomersTable({
               {customers.map((customer) => (
                 <TableRow
                   key={customer.id}
-                  className="cursor-pointer hover:bg-muted/30"
-                  onClick={() =>
-                    (window.location.href = `/${locale}/admin/customers/${customer.id}`)
-                  }
+                  className="hover:bg-muted/30"
                 >
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -119,7 +116,6 @@ export function CustomersTable({
                           </span>
                           <a
                             href={`tel:${customer.phone}`}
-                            onClick={(e) => e.stopPropagation()}
                             className="text-muted-foreground hover:text-foreground transition-colors"
                             aria-label="Call"
                           >
@@ -129,7 +125,6 @@ export function CustomersTable({
                             href={`https://wa.me/${customer.phone.replace(/\D/g, "")}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
                             className="text-[#25D366] hover:text-[#25D366]/80 transition-colors"
                             aria-label="WhatsApp"
                           >
@@ -144,7 +139,6 @@ export function CustomersTable({
                       <PhoneDisplay phone={customer.phone} className="text-muted-foreground" />
                       <a
                         href={`tel:${customer.phone}`}
-                        onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                       >
                         <Phone className="h-3 w-3" />
@@ -154,7 +148,6 @@ export function CustomersTable({
                         href={`https://wa.me/${customer.phone.replace(/\D/g, "")}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center gap-1 rounded-md border border-[#25D366]/40 px-1.5 py-0.5 text-xs text-[#25D366] hover:bg-[#25D366]/10 transition-colors"
                       >
                         <MessageCircle className="h-3 w-3" />
@@ -190,7 +183,6 @@ export function CustomersTable({
                   <TableCell>
                     <Link
                       href={`/${locale}/admin/customers/${customer.id}`}
-                      onClick={(e) => e.stopPropagation()}
                     >
                       <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     </Link>
