@@ -301,7 +301,7 @@
         "showSoldItems": "Mostrar artículos vendidos",
         "showSoldItemsHint": "Muestra artículos marcados como vendidos en esta colección.",
         "whatsappPhone": "Teléfono de WhatsApp",
-        "whatsappPhoneHint": "Solo dígitos, 8–15 caracteres (ej. 50612345678).",
+        "whatsappPhoneHint": "Número de teléfono donde los clientes pueden solicitar artículos via WhatsApp.",
         "items": "Artículos en esta colección",
         "addItems": "Agregar artículos..."
       },
