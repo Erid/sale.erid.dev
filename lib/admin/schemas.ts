@@ -126,7 +126,6 @@ export type TaxonomyInput = z.infer<typeof taxonomySchema>
 
 export const csvItemSchema = z.object({
   name: z.string().min(1, "Name is required.").max(200),
-  slug: z.string().max(200).optional(),
   description: z.string().optional(),
   price: z.preprocess(
     (v) => (v === "" || v === null || v === undefined ? 0 : Number(v)),
@@ -146,6 +145,7 @@ export const csvItemSchema = z.object({
     .url("Enter a valid URL.")
     .optional()
     .or(z.literal("")),
+  image_url: z.string().optional(),
 })
 
 export type CsvItemInput = z.infer<typeof csvItemSchema>

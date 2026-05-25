@@ -1,2 +1,2 @@
-name,slug,description,price,currency,quantity,condition,location_area,comparison_url
-Example Item,,A sample description,25.00,USD,1,good,Garage,
+name,description,price,currency,quantity,condition,location_area,comparison_url,image_url
+Example Item,A sample description,25.00,USD,1,good,Garage,,
