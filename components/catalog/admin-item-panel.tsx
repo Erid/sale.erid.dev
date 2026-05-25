@@ -149,19 +149,19 @@ export function AdminItemPanel({
       value: "available",
       label: t("available"),
       color:
-        "data-[active=true]:bg-emerald-500 data-[active=true]:text-white data-[active=true]:border-emerald-500",
+        "data-[active=true]:bg-sage data-[active=true]:text-sage-fg data-[active=true]:border-sage",
     },
     {
       value: "requested",
       label: t("requested"),
       color:
-        "data-[active=true]:bg-amber-500 data-[active=true]:text-white data-[active=true]:border-amber-500",
+        "data-[active=true]:bg-amber-warm data-[active=true]:text-amber-warm-fg data-[active=true]:border-amber-warm",
     },
     {
       value: "sold",
       label: t("sold"),
       color:
-        "data-[active=true]:bg-red-500 data-[active=true]:text-white data-[active=true]:border-red-500",
+        "data-[active=true]:bg-destructive data-[active=true]:text-primary-foreground data-[active=true]:border-destructive",
     },
   ]
 
@@ -169,7 +169,7 @@ export function AdminItemPanel({
     <>
       {/* Floating panel — fixed bottom-right on desktop, bottom bar on mobile */}
       <div className="fixed bottom-4 right-4 z-50 w-72 sm:w-80">
-        <div className="rounded-2xl border border-border bg-card shadow-2xl shadow-black/20 overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card shadow-lift overflow-hidden">
           {/* Header / toggle */}
           <button
             onClick={() => setExpanded((v) => !v)}
@@ -232,7 +232,7 @@ export function AdminItemPanel({
                         "rounded-lg border px-2 py-1.5 text-xs font-medium transition-all",
                         "border-border bg-background hover:bg-muted disabled:opacity-50",
                         v === "paid"
-                          ? "data-[active=true]:bg-emerald-500 data-[active=true]:text-white data-[active=true]:border-emerald-500"
+                          ? "data-[active=true]:bg-sage data-[active=true]:text-sage-fg data-[active=true]:border-sage"
                           : "data-[active=true]:bg-muted data-[active=true]:font-bold"
                       )}
                     >
@@ -263,7 +263,7 @@ export function AdminItemPanel({
                         "rounded-lg border px-2 py-1.5 text-xs font-medium transition-all",
                         "border-border bg-background hover:bg-muted disabled:opacity-50",
                         v === "delivered"
-                          ? "data-[active=true]:bg-emerald-500 data-[active=true]:text-white data-[active=true]:border-emerald-500"
+                          ? "data-[active=true]:bg-sage data-[active=true]:text-sage-fg data-[active=true]:border-sage"
                           : "data-[active=true]:bg-muted data-[active=true]:font-bold"
                       )}
                     >
@@ -302,7 +302,7 @@ export function AdminItemPanel({
                       href={`https://wa.me/${latestRequest.requester_phone.replace(/\D/g, "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 text-white px-2 py-1.5 text-xs font-medium hover:bg-emerald-600 transition-colors"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#25D366]/40 bg-card text-[#25D366] px-2 py-1.5 text-xs font-medium hover:bg-[#25D366]/10 transition-colors"
                     >
                       <MessageCircle className="h-3 w-3" />
                       {t("whatsapp")}

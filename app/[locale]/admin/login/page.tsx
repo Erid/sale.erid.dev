@@ -33,7 +33,7 @@ export default async function AdminLoginPage({ params }: Props) {
             {t("title")}
           </h1>
         </div>
-        <div className="rounded-xl border bg-card p-6 shadow-sm">
+        <div className="rounded-xl border bg-card p-6 shadow-soft">
           <LoginForm />
         </div>
       </div>

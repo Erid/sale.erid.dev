@@ -145,7 +145,7 @@ export function ItemsImport() {
           <h3 className="text-sm font-semibold">{t("results")}</h3>
 
           <div className="flex items-center gap-2 text-sm">
-            <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-sage-fg shrink-0" />
             <span>{t("inserted", { count: result.inserted })}</span>
           </div>
 

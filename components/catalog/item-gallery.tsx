@@ -91,14 +91,14 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
             <>
               <button
                 onClick={(e) => { e.stopPropagation(); prev() }}
-                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 dark:bg-black/60 p-2 text-foreground shadow-soft hover:bg-white dark:hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100 min-h-10 min-w-10 flex items-center justify-center"
+                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground shadow-soft hover:bg-background transition-all opacity-0 group-hover:opacity-100 min-h-10 min-w-10 flex items-center justify-center"
                 aria-label={t("prev")}
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <button
                 onClick={(e) => { e.stopPropagation(); next() }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 dark:bg-black/60 p-2 text-foreground shadow-soft hover:bg-white dark:hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100 min-h-10 min-w-10 flex items-center justify-center"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground shadow-soft hover:bg-background transition-all opacity-0 group-hover:opacity-100 min-h-10 min-w-10 flex items-center justify-center"
                 aria-label={t("next")}
               >
                 <ChevronRight className="h-5 w-5" />
@@ -108,7 +108,7 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
 
           {/* Zoom + counter */}
           <div className="absolute top-3 right-3 flex items-center gap-2">
-            <div className="rounded-full bg-white/70 dark:bg-black/50 backdrop-blur-sm p-2 text-foreground/80 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="rounded-full bg-background/80 backdrop-blur-sm p-2 text-foreground/80 opacity-0 group-hover:opacity-100 transition-opacity">
               <ZoomIn className="h-4 w-4" />
             </div>
           </div>
