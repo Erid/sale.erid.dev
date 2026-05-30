@@ -165,9 +165,31 @@
       "totalCustomers": "Clientes",
       "needsFollowUp": "Requiere atención",
       "inventoryValue": "Valor del inventario",
-      "paidRevenue": "Ingresos pagados",
+      "paidRevenue": "Cobrado",
+      "toCollect": "Por cobrar",
+      "toDeliver": "Por entregar",
       "pendingRevenue": "Ingresos pendientes",
       "byCurrencyCount": "{usd} USD · {crc} CRC"
+    },
+    "dashboard": {
+      "inventory": "Inventario",
+      "financial": "Resumen financiero",
+      "followUp": "Requiere atención",
+      "followUpEmpty": "¡Todo al día!",
+      "deliveredAwaitingPayment": "Entregado, esperando pago",
+      "deliveredAwaitingPaymentDesc": "Estos artículos ya fueron entregados pero aún no se confirma el pago.",
+      "paidAwaitingDelivery": "Pagado, esperando entrega",
+      "paidAwaitingDeliveryDesc": "Pago confirmado — estos artículos aún deben entregarse.",
+      "requestedNoAction": "Reservado, sin acción",
+      "requestedNoActionDesc": "Nuevas solicitudes sin pago ni entrega. No las dejes esperando demasiado.",
+      "listRevenue": "Ingresos por colección",
+      "listRevenueEmpty": "Aún no hay ventas pagadas registradas.",
+      "markPaid": "Marcar pagado",
+      "markDelivered": "Marcar entregado",
+      "markSold": "Marcar vendido",
+      "cancel": "Cancelar",
+      "viewAll": "Ver todo",
+      "recentActivity": "Actividad reciente"
     },
     "nav": {
       "dashboard": "Panel",
@@ -240,7 +262,9 @@
       "saving": "Guardando...",
       "createSuccess": "Artículo creado.",
       "updateSuccess": "Artículo actualizado.",
-      "error": "Error al guardar el artículo."
+      "error": "Error al guardar el artículo.",
+      "showMore": "Mostrar más detalles",
+      "showLess": "Ocultar detalles"
     },
     "itemsImport": {
       "title": "Importar artículos",
@@ -285,6 +309,7 @@
         "slug": "Slug",
         "public": "Pública",
         "items": "Artículos",
+        "revenue": "Ingresos",
         "actions": "Acciones"
       }
     },

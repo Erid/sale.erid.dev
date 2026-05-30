@@ -11,11 +11,11 @@ import {
   Tag,
   FolderOpen,
   LogOut,
-  Menu,
-  X,
   ExternalLink,
   Users,
   ShoppingBag,
+  MoreHorizontal,
+  X,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -38,6 +38,9 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/tags", labelKey: "tags", icon: Tag },
 ]
 
+// Primary tabs shown in the bottom bar (most used)
+const BOTTOM_TAB_KEYS: NavItem["labelKey"][] = ["dashboard", "items", "customers", "sales"]
+
 interface AdminShellProps {
   children: React.ReactNode
 }
@@ -47,7 +50,7 @@ export function AdminShell({ children }: AdminShellProps) {
   const tAdmin = useTranslations("admin")
   const router = useRouter()
   const pathname = usePathname()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
 
   const handleSignOut = async () => {
     const supabase = createClient()
@@ -56,22 +59,21 @@ export function AdminShell({ children }: AdminShellProps) {
     router.replace("/admin/login")
   }
 
-  const navContent = (
+  const isActive = (href: string) =>
+    href === "/admin" ? pathname === "/admin" : pathname.startsWith(href)
+
+  // Desktop sidebar nav content (all items)
+  const sidebarNav = (
     <nav className="flex flex-col gap-0.5 p-3">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon
-        const isActive =
-          item.href === "/admin"
-            ? pathname === "/admin"
-            : pathname.startsWith(item.href)
         return (
           <Link
             key={item.href}
             href={item.href}
-            onClick={() => setSidebarOpen(false)}
             className={cn(
               "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150",
-              isActive
+              isActive(item.href)
                 ? "bg-primary/10 text-primary"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
@@ -87,13 +89,7 @@ export function AdminShell({ children }: AdminShellProps) {
   const sidebarHeader = (
     <div className="flex h-14 items-center px-5 border-b border-border/40">
       <div className="flex items-center gap-2">
-        <Image
-          src="/logo.png"
-          alt="Garage Sale"
-          width={28}
-          height={28}
-          className="rounded-lg"
-        />
+        <Image src="/logo.png" alt="Garage Sale" width={28} height={28} className="rounded-lg" />
         <span className="font-serif font-semibold text-sm tracking-tight text-foreground">
           {tAdmin("title")}
         </span>
@@ -123,61 +119,123 @@ export function AdminShell({ children }: AdminShellProps) {
     </div>
   )
 
+  const primaryTabs = NAV_ITEMS.filter((item) => BOTTOM_TAB_KEYS.includes(item.labelKey))
+  const moreTabs = NAV_ITEMS.filter((item) => !BOTTOM_TAB_KEYS.includes(item.labelKey))
+
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex flex-col w-56 border-r border-border/40 bg-card shrink-0">
         {sidebarHeader}
-        <div className="flex-1 overflow-y-auto">{navContent}</div>
+        <div className="flex-1 overflow-y-auto">{sidebarNav}</div>
         {sidebarFooter}
       </aside>
 
-      {/* Mobile overlay sidebar */}
-      {sidebarOpen && (
+      {/* "More" sheet overlay (mobile) */}
+      {moreOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
-          onClick={() => setSidebarOpen(false)}
+          onClick={() => setMoreOpen(false)}
         />
       )}
-      <aside
+      {/* "More" sheet (mobile) */}
+      <div
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex flex-col w-56 border-r border-border/40 bg-card transition-transform duration-200 lg:hidden",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          "fixed bottom-0 inset-x-0 z-50 bg-card border-t border-border/40 rounded-t-2xl transition-transform duration-200 lg:hidden",
+          moreOpen ? "translate-y-0" : "translate-y-full"
         )}
       >
-        <div className="flex h-14 items-center justify-between px-4 border-b border-border/40">
-          <span className="font-serif font-semibold text-sm tracking-tight">
-            {tAdmin("title")}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => setSidebarOpen(false)}
-          >
+        <div className="flex items-center justify-between px-4 pt-4 pb-2">
+          <span className="text-sm font-semibold">{tAdmin("title")}</span>
+          <Button variant="ghost" size="icon-sm" onClick={() => setMoreOpen(false)}>
             <X className="h-4 w-4" />
           </Button>
         </div>
-        <div className="flex-1 overflow-y-auto">{navContent}</div>
-        {sidebarFooter}
-      </aside>
+        <nav className="flex flex-col gap-0.5 p-3 pb-safe">
+          {moreTabs.map((item) => {
+            const Icon = item.icon
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMoreOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all",
+                  isActive(item.href)
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <Icon className="h-5 w-5 shrink-0" />
+                {t(item.labelKey)}
+              </Link>
+            )
+          })}
+          <Link
+            href="/"
+            target="_blank"
+            onClick={() => setMoreOpen(false)}
+            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
+          >
+            <ExternalLink className="h-5 w-5 shrink-0" />
+            View Public Site
+          </Link>
+          <button
+            onClick={() => { setMoreOpen(false); handleSignOut() }}
+            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-all w-full text-left"
+          >
+            <LogOut className="h-5 w-5 shrink-0" />
+            {tAdmin("signOut")}
+          </button>
+        </nav>
+      </div>
 
       {/* Main content */}
       <div className="flex flex-col flex-1 min-w-0">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/40 bg-background/95 backdrop-blur px-4">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="lg:hidden"
-            onClick={() => setSidebarOpen(true)}
-          >
-            <Menu className="h-4 w-4" />
-          </Button>
-          <div className="flex-1" />
+        {/* Compact top bar — only logo on mobile, nothing on desktop (sidebar handles it) */}
+        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-border/40 bg-background/95 backdrop-blur px-4 lg:hidden">
+          <div className="flex items-center gap-2">
+            <Image src="/logo.png" alt="Garage Sale" width={22} height={22} className="rounded-md" />
+            <span className="font-serif font-semibold text-sm tracking-tight text-foreground">
+              {tAdmin("title")}
+            </span>
+          </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-6">{children}</main>
+        <main className="flex-1 p-4 lg:p-6 pb-24 lg:pb-6">{children}</main>
       </div>
+
+      {/* Bottom tab bar (mobile only) */}
+      <nav className="fixed bottom-0 inset-x-0 z-30 flex items-end bg-card/95 backdrop-blur border-t border-border/40 lg:hidden safe-area-bottom">
+        {primaryTabs.map((item) => {
+          const Icon = item.icon
+          const active = isActive(item.href)
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex flex-col items-center justify-center gap-1 flex-1 py-2.5 text-[10px] font-medium transition-colors",
+                active ? "text-primary" : "text-muted-foreground"
+              )}
+            >
+              <Icon className={cn("h-5 w-5", active && "stroke-[2.5]")} />
+              <span className="leading-none">{t(item.labelKey)}</span>
+            </Link>
+          )
+        })}
+        {/* More button */}
+        <button
+          onClick={() => setMoreOpen(true)}
+          className={cn(
+            "flex flex-col items-center justify-center gap-1 flex-1 py-2.5 text-[10px] font-medium transition-colors",
+            moreOpen ? "text-primary" : "text-muted-foreground"
+          )}
+        >
+          <MoreHorizontal className="h-5 w-5" />
+          <span className="leading-none">More</span>
+        </button>
+      </nav>
     </div>
   )
 }

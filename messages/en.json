@@ -165,9 +165,31 @@
       "totalCustomers": "Customers",
       "needsFollowUp": "Needs Follow-up",
       "inventoryValue": "Inventory Value",
-      "paidRevenue": "Paid Revenue",
+      "paidRevenue": "Collected",
+      "toCollect": "To Collect",
+      "toDeliver": "To Deliver",
       "pendingRevenue": "Pending Revenue",
       "byCurrencyCount": "{usd} USD · {crc} CRC"
+    },
+    "dashboard": {
+      "inventory": "Inventory",
+      "financial": "Financial Summary",
+      "followUp": "Needs Follow-up",
+      "followUpEmpty": "All caught up!",
+      "deliveredAwaitingPayment": "Delivered, awaiting payment",
+      "deliveredAwaitingPaymentDesc": "These items have been delivered but payment has not been confirmed yet.",
+      "paidAwaitingDelivery": "Paid, awaiting delivery",
+      "paidAwaitingDeliveryDesc": "Payment confirmed — these items still need to be handed over.",
+      "requestedNoAction": "Requested, pending action",
+      "requestedNoActionDesc": "New requests without payment or delivery yet. Don't let these sit too long.",
+      "listRevenue": "Revenue by List",
+      "listRevenueEmpty": "No paid sales recorded yet.",
+      "markPaid": "Mark Paid",
+      "markDelivered": "Mark Delivered",
+      "markSold": "Mark Sold",
+      "cancel": "Cancel",
+      "viewAll": "View all",
+      "recentActivity": "Recent Activity"
     },
     "nav": {
       "dashboard": "Dashboard",
@@ -240,7 +262,9 @@
       "saving": "Saving...",
       "createSuccess": "Item created.",
       "updateSuccess": "Item updated.",
-      "error": "Failed to save item."
+      "error": "Failed to save item.",
+      "showMore": "Show more details",
+      "showLess": "Hide details"
     },
     "itemsImport": {
       "title": "Import Items",
@@ -285,6 +309,7 @@
         "slug": "Slug",
         "public": "Public",
         "items": "Items",
+        "revenue": "Revenue",
         "actions": "Actions"
       }
     },

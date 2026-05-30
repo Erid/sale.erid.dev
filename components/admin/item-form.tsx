@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
-import { Check, ChevronsUpDown, X } from "lucide-react"
+import { Check, ChevronsUpDown, X, ChevronDown, ChevronUp } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { itemSchema, type ItemInput, slugify } from "@/lib/admin/schemas"
 import type { AdminItemRow } from "@/lib/admin/queries"
@@ -66,7 +66,7 @@ const CONDITIONS = [
   "fair",
   "needs_repair",
 ] as const
-const CURRENCIES = ["USD", "CRC"] as const
+const CURRENCIES = ["CRC", "USD"] as const
 
 export function ItemForm({
   mode,
@@ -85,6 +85,19 @@ export function ItemForm({
     initial?.id ?? null
   )
 
+  // In edit mode, show more if any optional fields are filled
+  const hasOptionalData =
+    initial &&
+    (initial.name_en ||
+      initial.description ||
+      initial.description_en ||
+      initial.location_area ||
+      initial.comparison_url ||
+      (initial.tags && initial.tags.length > 0) ||
+      (initial.list_ids && initial.list_ids.length > 0))
+
+  const [detailsOpen, setDetailsOpen] = useState(mode === "edit" && !!hasOptionalData)
+
   const form = useForm<ItemInput>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(itemSchema) as any,
@@ -95,7 +108,7 @@ export function ItemForm({
       description: initial?.description ?? "",
       description_en: initial?.description_en ?? "",
       price: initial?.price ?? 0,
-      currency: initial?.currency ?? "USD",
+      currency: initial?.currency ?? "CRC",
       quantity: initial?.quantity ?? 1,
       condition: initial?.condition ?? "good",
       category_id: initial?.category_id ?? null,
@@ -168,17 +181,15 @@ export function ItemForm({
       }
     }
 
-    // Sync tags: delete existing then insert new
+    // Sync tags
     await supabase.from("item_tags").delete().eq("item_id", itemId)
     if (values.tag_ids.length > 0) {
       await supabase
         .from("item_tags")
-        .insert(
-          values.tag_ids.map((tagId) => ({ item_id: itemId, tag_id: tagId }))
-        )
+        .insert(values.tag_ids.map((tagId) => ({ item_id: itemId, tag_id: tagId })))
     }
 
-    // Sync list memberships: delete existing then insert new
+    // Sync list memberships
     await supabase.from("list_items").delete().eq("item_id", itemId)
     if (values.list_ids.length > 0) {
       await supabase.from("list_items").insert(
@@ -193,7 +204,7 @@ export function ItemForm({
     if (mode === "create") {
       toast.success(t("createSuccess"))
       router.push(
-        `/${locale}/admin/items/${itemId}` as Parameters<typeof router.push>[0]
+        `/admin/items/${itemId}` as Parameters<typeof router.push>[0]
       )
     } else {
       toast.success(t("updateSuccess"))
@@ -205,19 +216,35 @@ export function ItemForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {/* Section: Basics */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">{t("sections.basics")}</h2>
-          <Separator />
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pb-24 lg:pb-0">
+
+        {/* ── REQUIRED FIELDS ─────────────────────────────────────── */}
+
+        {/* Name */}
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-base">{t("fields.name")} *</FormLabel>
+              <FormControl>
+                <Input className="text-base h-11" placeholder="Nombre del artículo" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* Price + Currency inline */}
+        <div className="flex gap-3">
           <FormField
             control={form.control}
-            name="name"
+            name="price"
             render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.name")}</FormLabel>
+              <FormItem className="flex-1">
+                <FormLabel>{t("fields.price")} *</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input type="number" min={0} step="0.01" className="h-11 text-base" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -225,57 +252,52 @@ export function ItemForm({
           />
           <FormField
             control={form.control}
-            name="slug"
+            name="currency"
             render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.slug")}</FormLabel>
-                <FormControl>
-                  <Input {...field} />
-                </FormControl>
-                <FormDescription>{t("fields.slugHint")}</FormDescription>
+              <FormItem className="w-28">
+                <FormLabel>{t("fields.currency")}</FormLabel>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <FormControl>
+                    <SelectTrigger className="h-11">
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {CURRENCIES.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
           />
+        </div>
+
+        {/* Condition + Category */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField
             control={form.control}
-            name="description"
+            name="condition"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("fields.description")}</FormLabel>
-                <FormControl>
-                  <Textarea rows={4} {...field} value={field.value ?? ""} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="name_en"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.nameEn")}</FormLabel>
-                <FormControl>
-                  <Input {...field} value={field.value ?? ""} />
-                </FormControl>
-                <FormDescription>{t("fields.nameEnHint")}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="description_en"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.descriptionEn")}</FormLabel>
-                <FormControl>
-                  <Textarea rows={4} {...field} value={field.value ?? ""} />
-                </FormControl>
-                <FormDescription>
-                  {t("fields.descriptionEnHint")}
-                </FormDescription>
+                <FormLabel>{t("fields.condition")}</FormLabel>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <FormControl>
+                    <SelectTrigger className="h-11">
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {CONDITIONS.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {tItem(`condition.${c}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
@@ -291,19 +313,16 @@ export function ItemForm({
                   onValueChange={(v) => field.onChange(v === "none" ? null : v)}
                 >
                   <FormControl>
-                    <SelectTrigger>
+                    <SelectTrigger className="h-11">
                       <SelectValue placeholder={t("fields.noCategory")}>
                         {field.value === null || field.value === undefined
                           ? t("fields.noCategory")
-                          : (categories.find((c) => c.id === field.value)
-                              ?.name ?? t("fields.noCategory"))}
+                          : (categories.find((c) => c.id === field.value)?.name ?? t("fields.noCategory"))}
                       </SelectValue>
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="none">
-                      {t("fields.noCategory")}
-                    </SelectItem>
+                    <SelectItem value="none">{t("fields.noCategory")}</SelectItem>
                     {categories.map((cat) => (
                       <SelectItem key={cat.id} value={cat.id}>
                         {cat.name}
@@ -315,378 +334,345 @@ export function ItemForm({
               </FormItem>
             )}
           />
-        </section>
+        </div>
 
-        {/* Section: Pricing */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">{t("sections.pricing")}</h2>
-          <Separator />
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            <FormField
-              control={form.control}
-              name="price"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.price")}</FormLabel>
-                  <FormControl>
-                    <Input type="number" min={0} step="0.01" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="currency"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.currency")}</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {CURRENCIES.map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {c}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="quantity"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.quantity")}</FormLabel>
-                  <FormControl>
-                    <Input type="number" min={0} step={1} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        </section>
-
-        {/* Section: Status */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">{t("sections.status")}</h2>
-          <Separator />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="condition"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.condition")}</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {CONDITIONS.map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {tItem(`condition.${c}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        </section>
-
-        {/* Section: Details */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">{t("sections.details")}</h2>
-          <Separator />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="location_area"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Area / Neighborhood</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="e.g. Guachipelín, Escazú, Costa Rica"
-                      {...field}
-                      value={field.value ?? ""}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Physical area where the item is located (neighborhood, city, country).
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="comparison_url"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.comparisonUrl")}</FormLabel>
-                  <FormControl>
-                    <Input type="url" {...field} value={field.value ?? ""} />
-                  </FormControl>
-                  <FormDescription>
-                    {t("fields.comparisonUrlHint")}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="comparison_price"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Comparison Price (optional)</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      min={0}
-                      step="0.01"
-                      placeholder="Price of same item new"
-                      {...field}
-                      value={field.value ?? ""}
-                      onChange={(e) =>
-                        field.onChange(
-                          e.target.value === "" ? null : Number(e.target.value)
-                        )
-                      }
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    If set, a savings badge will appear on the public item page.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        </section>
-
-        {/* Section: Tags */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">{t("sections.tags")}</h2>
-          <Separator />
-          <FormField
-            control={form.control}
-            name="tag_ids"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.tags")}</FormLabel>
-                <FormDescription>{t("fields.tagsHint")}</FormDescription>
-                <div className="flex flex-wrap gap-2 mb-2">
-                  {watchTagIds.map((tagId) => {
-                    const tag = tags.find((t) => t.id === tagId)
-                    if (!tag) return null
-                    return (
-                      <Badge key={tagId} variant="secondary" className="gap-1">
-                        {tag.name}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            field.onChange(
-                              field.value.filter((id) => id !== tagId)
-                            )
-                          }
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </Badge>
-                    )
-                  })}
-                </div>
-                <Popover open={tagsOpen} onOpenChange={setTagsOpen}>
-                  <PopoverTrigger
-                    render={
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1 text-sm font-medium transition-colors hover:bg-muted"
-                      />
-                    }
-                  >
-                    <ChevronsUpDown className="h-4 w-4" />
-                    Select tags
-                  </PopoverTrigger>
-                  <PopoverContent className="w-64 p-0" align="start">
-                    <Command>
-                      <CommandInput placeholder="Search tags..." />
-                      <CommandList>
-                        <CommandEmpty>No tags found.</CommandEmpty>
-                        <CommandGroup>
-                          {tags.map((tag) => {
-                            const selected = field.value.includes(tag.id)
-                            return (
-                              <CommandItem
-                                key={tag.id}
-                                onSelect={() => {
-                                  field.onChange(
-                                    selected
-                                      ? field.value.filter(
-                                          (id) => id !== tag.id
-                                        )
-                                      : [...field.value, tag.id]
-                                  )
-                                }}
-                              >
-                                <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4",
-                                    selected ? "opacity-100" : "opacity-0"
-                                  )}
-                                />
-                                {tag.name}
-                              </CommandItem>
-                            )
-                          })}
-                        </CommandGroup>
-                      </CommandList>
-                    </Command>
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </section>
-
-        {/* Section: Collections */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">{t("sections.lists")}</h2>
-          <Separator />
-          <FormField
-            control={form.control}
-            name="list_ids"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.lists")}</FormLabel>
-                <FormDescription>{t("fields.listsHint")}</FormDescription>
-                <div className="flex flex-wrap gap-2 mb-2">
-                  {watchListIds.map((listId) => {
-                    const list = lists.find((l) => l.id === listId)
-                    if (!list) return null
-                    return (
-                      <Badge key={listId} variant="secondary" className="gap-1">
-                        {list.name}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            field.onChange(
-                              field.value.filter((id) => id !== listId)
-                            )
-                          }
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </Badge>
-                    )
-                  })}
-                </div>
-                <Popover open={listsOpen} onOpenChange={setListsOpen}>
-                  <PopoverTrigger
-                    render={
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1 text-sm font-medium transition-colors hover:bg-muted"
-                      />
-                    }
-                  >
-                    <ChevronsUpDown className="h-4 w-4" />
-                    Select collections
-                  </PopoverTrigger>
-                  <PopoverContent className="w-64 p-0" align="start">
-                    <Command>
-                      <CommandInput placeholder="Search collections..." />
-                      <CommandList>
-                        <CommandEmpty>No collections found.</CommandEmpty>
-                        <CommandGroup>
-                          {lists.map((list) => {
-                            const selected = field.value.includes(list.id)
-                            return (
-                              <CommandItem
-                                key={list.id}
-                                onSelect={() => {
-                                  field.onChange(
-                                    selected
-                                      ? field.value.filter(
-                                          (id) => id !== list.id
-                                        )
-                                      : [...field.value, list.id]
-                                  )
-                                }}
-                              >
-                                <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4",
-                                    selected ? "opacity-100" : "opacity-0"
-                                  )}
-                                />
-                                {list.name}
-                                {!list.is_public && (
-                                  <span className="ml-auto text-xs text-muted-foreground">
-                                    private
-                                  </span>
-                                )}
-                              </CommandItem>
-                            )
-                          })}
-                        </CommandGroup>
-                      </CommandList>
-                    </Command>
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </section>
-
-        {/* Section: Images (only available after item is saved) */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">{t("sections.images")}</h2>
-          <Separator />
-          {savedItemId ? (
-            <ImageUploader
-              itemId={savedItemId}
-              initialImages={initial?.images ?? []}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Save the item first to upload images.
-            </p>
-          )}
-        </section>
-
-        <div className="flex gap-3">
-          <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? t("saving") : t("save")}
-          </Button>
-          <Button
+        {/* ── COLLAPSIBLE OPTIONAL FIELDS ─────────────────────────── */}
+        <div className="rounded-2xl border border-border/50 overflow-hidden">
+          <button
             type="button"
-            variant="outline"
-            onClick={() =>
-              router.push(
-                `/${locale}/admin/items` as Parameters<typeof router.push>[0]
-              )
-            }
+            onClick={() => setDetailsOpen((o) => !o)}
+            className="w-full flex items-center justify-between px-4 py-3 bg-muted/40 hover:bg-muted/70 transition-colors text-left"
           >
-            Cancel
-          </Button>
+            <span className="text-sm font-medium text-muted-foreground">
+              {detailsOpen ? t("showLess") : t("showMore")}
+            </span>
+            {detailsOpen ? (
+              <ChevronUp className="h-4 w-4 text-muted-foreground" />
+            ) : (
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            )}
+          </button>
+
+          {detailsOpen && (
+            <div className="p-4 space-y-6">
+              {/* Slug */}
+              <FormField
+                control={form.control}
+                name="slug"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("fields.slug")}</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormDescription>{t("fields.slugHint")}</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Quantity */}
+              <FormField
+                control={form.control}
+                name="quantity"
+                render={({ field }) => (
+                  <FormItem className="max-w-[120px]">
+                    <FormLabel>{t("fields.quantity")}</FormLabel>
+                    <FormControl>
+                      <Input type="number" min={0} step={1} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <Separator />
+
+              {/* Description (Spanish) */}
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("fields.description")}</FormLabel>
+                    <FormControl>
+                      <Textarea rows={3} {...field} value={field.value ?? ""} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* English names / descriptions */}
+              <FormField
+                control={form.control}
+                name="name_en"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("fields.nameEn")}</FormLabel>
+                    <FormControl>
+                      <Input {...field} value={field.value ?? ""} />
+                    </FormControl>
+                    <FormDescription>{t("fields.nameEnHint")}</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="description_en"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("fields.descriptionEn")}</FormLabel>
+                    <FormControl>
+                      <Textarea rows={3} {...field} value={field.value ?? ""} />
+                    </FormControl>
+                    <FormDescription>{t("fields.descriptionEnHint")}</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <Separator />
+
+              {/* Location, comparison */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="location_area"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Area / Neighborhood</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="e.g. Guachipelín, Escazú"
+                          {...field}
+                          value={field.value ?? ""}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="comparison_price"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Comparison Price (optional)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          placeholder="Price new"
+                          {...field}
+                          value={field.value ?? ""}
+                          onChange={(e) =>
+                            field.onChange(e.target.value === "" ? null : Number(e.target.value))
+                          }
+                        />
+                      </FormControl>
+                      <FormDescription>Shows a savings badge on the public page.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="comparison_url"
+                  render={({ field }) => (
+                    <FormItem className="sm:col-span-2">
+                      <FormLabel>{t("fields.comparisonUrl")}</FormLabel>
+                      <FormControl>
+                        <Input type="url" {...field} value={field.value ?? ""} />
+                      </FormControl>
+                      <FormDescription>{t("fields.comparisonUrlHint")}</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <Separator />
+
+              {/* Tags */}
+              <FormField
+                control={form.control}
+                name="tag_ids"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("fields.tags")}</FormLabel>
+                    <FormDescription>{t("fields.tagsHint")}</FormDescription>
+                    <div className="flex flex-wrap gap-2 mb-2">
+                      {watchTagIds.map((tagId) => {
+                        const tag = tags.find((tg) => tg.id === tagId)
+                        if (!tag) return null
+                        return (
+                          <Badge key={tagId} variant="secondary" className="gap-1">
+                            {tag.name}
+                            <button
+                              type="button"
+                              onClick={() => field.onChange(field.value.filter((id) => id !== tagId))}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </Badge>
+                        )
+                      })}
+                    </div>
+                    <Popover open={tagsOpen} onOpenChange={setTagsOpen}>
+                      <PopoverTrigger
+                        render={
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1 text-sm font-medium transition-colors hover:bg-muted"
+                          />
+                        }
+                      >
+                        <ChevronsUpDown className="h-4 w-4" />
+                        Select tags
+                      </PopoverTrigger>
+                      <PopoverContent className="w-64 p-0" align="start">
+                        <Command>
+                          <CommandInput placeholder="Search tags..." />
+                          <CommandList>
+                            <CommandEmpty>No tags found.</CommandEmpty>
+                            <CommandGroup>
+                              {tags.map((tag) => {
+                                const selected = field.value.includes(tag.id)
+                                return (
+                                  <CommandItem
+                                    key={tag.id}
+                                    onSelect={() => {
+                                      field.onChange(
+                                        selected
+                                          ? field.value.filter((id) => id !== tag.id)
+                                          : [...field.value, tag.id]
+                                      )
+                                    }}
+                                  >
+                                    <Check className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")} />
+                                    {tag.name}
+                                  </CommandItem>
+                                )
+                              })}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Collections */}
+              <FormField
+                control={form.control}
+                name="list_ids"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("fields.lists")}</FormLabel>
+                    <FormDescription>{t("fields.listsHint")}</FormDescription>
+                    <div className="flex flex-wrap gap-2 mb-2">
+                      {watchListIds.map((listId) => {
+                        const list = lists.find((l) => l.id === listId)
+                        if (!list) return null
+                        return (
+                          <Badge key={listId} variant="secondary" className="gap-1">
+                            {list.name}
+                            <button
+                              type="button"
+                              onClick={() => field.onChange(field.value.filter((id) => id !== listId))}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </Badge>
+                        )
+                      })}
+                    </div>
+                    <Popover open={listsOpen} onOpenChange={setListsOpen}>
+                      <PopoverTrigger
+                        render={
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1 text-sm font-medium transition-colors hover:bg-muted"
+                          />
+                        }
+                      >
+                        <ChevronsUpDown className="h-4 w-4" />
+                        Select collections
+                      </PopoverTrigger>
+                      <PopoverContent className="w-64 p-0" align="start">
+                        <Command>
+                          <CommandInput placeholder="Search collections..." />
+                          <CommandList>
+                            <CommandEmpty>No collections found.</CommandEmpty>
+                            <CommandGroup>
+                              {lists.map((list) => {
+                                const selected = field.value.includes(list.id)
+                                return (
+                                  <CommandItem
+                                    key={list.id}
+                                    onSelect={() => {
+                                      field.onChange(
+                                        selected
+                                          ? field.value.filter((id) => id !== list.id)
+                                          : [...field.value, list.id]
+                                      )
+                                    }}
+                                  >
+                                    <Check className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")} />
+                                    {list.name}
+                                    {!list.is_public && (
+                                      <span className="ml-auto text-xs text-muted-foreground">private</span>
+                                    )}
+                                  </CommandItem>
+                                )
+                              })}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Images */}
+        {savedItemId && (
+          <div className="space-y-3">
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{t("sections.images")}</h2>
+            <Separator />
+            <ImageUploader itemId={savedItemId} initialImages={initial?.images ?? []} />
+          </div>
+        )}
+        {!savedItemId && mode === "create" && (
+          <p className="text-sm text-muted-foreground">Save the item first to upload images.</p>
+        )}
+
+        {/* Sticky save bar */}
+        <div className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom,0))] inset-x-0 z-20 lg:static lg:bottom-auto lg:inset-x-auto bg-background/95 backdrop-blur border-t border-border/40 px-4 py-3 lg:bg-transparent lg:backdrop-blur-0 lg:border-0 lg:p-0 lg:pt-2">
+          <div className="flex gap-3 max-w-5xl mx-auto lg:mx-0">
+            <Button type="submit" disabled={form.formState.isSubmitting} className="flex-1 lg:flex-none h-11 lg:h-auto">
+              {form.formState.isSubmitting ? t("saving") : t("save")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1 lg:flex-none h-11 lg:h-auto"
+              onClick={() =>
+                router.push("/admin/items" as Parameters<typeof router.push>[0])
+              }
+            >
+              Cancel
+            </Button>
+          </div>
         </div>
       </form>
     </Form>

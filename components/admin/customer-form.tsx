@@ -70,7 +70,7 @@ export function CustomerForm({ mode, initial, locale }: CustomerFormProps) {
       }
       toast.success(t("createSuccess"))
       router.push(
-        `/${locale}/admin/customers/${data!.id}` as Parameters<
+        `/admin/customers/${data!.id}` as Parameters<
           typeof router.push
         >[0]
       )
@@ -105,7 +105,7 @@ export function CustomerForm({ mode, initial, locale }: CustomerFormProps) {
     }
     toast.success(t("deleteSuccess"))
     router.push(
-      `/${locale}/admin/customers` as Parameters<typeof router.push>[0]
+      `/admin/customers` as Parameters<typeof router.push>[0]
     )
   }
 
@@ -179,7 +179,7 @@ export function CustomerForm({ mode, initial, locale }: CustomerFormProps) {
               variant="outline"
               onClick={() =>
                 router.push(
-                  `/${locale}/admin/customers` as Parameters<
+                  `/admin/customers` as Parameters<
                     typeof router.push
                   >[0]
                 )

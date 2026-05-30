@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import Link from "next/link"
-import { getAdminLists } from "@/lib/admin/queries"
+import { getAdminLists, getListRevenue } from "@/lib/admin/queries"
 import { buttonVariants } from "@/components/ui/button"
 import { Plus } from "lucide-react"
 import { AdminListsTable } from "@/components/admin/lists-table"
@@ -14,8 +14,9 @@ export default async function AdminListsPage({ params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
 
-  const [lists, t] = await Promise.all([
+  const [lists, listRevenue, t] = await Promise.all([
     getAdminLists(),
+    getListRevenue(),
     getTranslations({ locale, namespace: "admin" }),
   ])
 
@@ -34,7 +35,7 @@ export default async function AdminListsPage({ params }: Props) {
         </Link>
       </div>
 
-      <AdminListsTable lists={lists} locale={locale} />
+      <AdminListsTable lists={lists} listRevenue={listRevenue} locale={locale} />
     </div>
   )
 }

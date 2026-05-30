@@ -14,9 +14,10 @@ import {
   Lock,
 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
-import type { AdminListRow } from "@/lib/admin/queries"
+import type { AdminListRow, ListRevenue } from "@/lib/admin/queries"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Price } from "@/components/catalog/price"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,10 +46,11 @@ import {
 
 interface AdminListsTableProps {
   lists: AdminListRow[]
+  listRevenue: ListRevenue[]
   locale: string
 }
 
-export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
+export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableProps) {
   const t = useTranslations("admin")
   const router = useRouter()
   const [deleteTarget, setDeleteTarget] = useState<AdminListRow | null>(null)
@@ -58,6 +60,8 @@ export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
     typeof window !== "undefined"
       ? window.location.origin
       : (process.env.NEXT_PUBLIC_SITE_URL ?? "")
+
+  const revenueByListId = new Map(listRevenue.map((r) => [r.id, r.paidRevenue]))
 
   const handleCopyLink = async (list: AdminListRow) => {
     const url = `${siteUrl}/${locale}/l/${list.slug}`
@@ -104,6 +108,9 @@ export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
                 <TableHead className="hidden sm:table-cell">
                   {t("listsPage.table.items")}
                 </TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {t("listsPage.table.revenue")}
+                </TableHead>
                 <TableHead className="w-12" />
               </TableRow>
             </TableHeader>
@@ -141,6 +148,20 @@ export function AdminListsTable({ lists, locale }: AdminListsTableProps) {
                   </TableCell>
                   <TableCell className="hidden sm:table-cell text-sm">
                     {list.item_count}
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {(() => {
+                      const rev = revenueByListId.get(list.id)
+                      if (!rev || (rev.USD === 0 && rev.CRC === 0)) {
+                        return <span className="text-muted-foreground text-xs">—</span>
+                      }
+                      return (
+                        <div className="space-y-0.5">
+                          {rev.USD > 0 && <Price amount={rev.USD} currency="USD" className="text-sm font-medium block" />}
+                          {rev.CRC > 0 && <Price amount={rev.CRC} currency="CRC" className="text-sm font-medium block" />}
+                        </div>
+                      )
+                    })()}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>

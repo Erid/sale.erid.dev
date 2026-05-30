@@ -30,6 +30,8 @@ export interface CurrencyTotals {
   inventoryValue: number
   paidRevenue: number
   pendingRevenue: number
+  toCollect: number
+  toDeliver: number
   itemCount: number
 }
 
@@ -41,6 +43,35 @@ export interface DashboardStats {
   totalCustomers: number
   needsFollowUp: number
   byCurrency: Record<Currency, CurrencyTotals>
+}
+
+export interface FollowUpRecord {
+  id: string
+  item_id: string
+  customer_id: string
+  state: string
+  payment_status: string
+  fulfillment_status: string
+  notes: string | null
+  requested_at: string
+  sold_at: string | null
+  paid_at: string | null
+  delivered_at: string | null
+  customer: { id: string; name: string; phone: string | null } | null
+  item: { id: string; name: string; slug: string; price: number; currency: string } | null
+}
+
+export interface FollowUpBuckets {
+  deliveredAwaitingPayment: FollowUpRecord[]
+  paidAwaitingDelivery: FollowUpRecord[]
+  requestedNoAction: FollowUpRecord[]
+}
+
+export interface ListRevenue {
+  id: string
+  name: string
+  slug: string
+  paidRevenue: Record<Currency, number>
 }
 
 // ---------------------------------------------------------------------------
@@ -74,6 +105,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     inventoryValue: 0,
     paidRevenue: 0,
     pendingRevenue: 0,
+    toCollect: 0,
+    toDeliver: 0,
     itemCount: 0,
   })
 
@@ -117,6 +150,14 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     }
     if (record.state === "open" && record.payment_status === "unpaid") {
       bucket.pendingRevenue += Number(itemData.price)
+    }
+    // Sold but not yet paid → need to collect
+    if (record.state === "sold" && record.payment_status === "unpaid") {
+      bucket.toCollect += Number(itemData.price)
+    }
+    // Paid but not yet delivered → need to deliver
+    if (record.state === "sold" && record.payment_status === "paid" && record.fulfillment_status === "pending_pickup") {
+      bucket.toDeliver += Number(itemData.price)
     }
 
     // Needs follow-up: open, or sold-but-incomplete payment/fulfillment
@@ -563,4 +604,96 @@ export async function isTagSlugTaken(
   if (excludeId) query = query.neq("id", excludeId)
   const { data } = await query.limit(1)
   return (data?.length ?? 0) > 0
+}
+
+// ---------------------------------------------------------------------------
+// Follow-up buckets for dashboard
+// ---------------------------------------------------------------------------
+
+export async function getFollowUpItems(): Promise<FollowUpBuckets> {
+  const supabase = await createClient()
+
+  const { data, error } = await supabase
+    .from("customer_items")
+    .select(
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, paid_at, delivered_at, customers(id, name, phone), items(id, name, slug, price, currency)"
+    )
+    .in("state", ["open", "sold"])
+    .order("requested_at", { ascending: true })
+
+  if (error) throw error
+
+  const records = ((data ?? []) as unknown[]).map((r) => {
+    const row = r as Record<string, unknown>
+    const { customers, items, ...rest } = row
+    return { ...rest, customer: customers, item: items } as unknown as FollowUpRecord
+  })
+
+  const deliveredAwaitingPayment = records.filter(
+    (r) =>
+      r.state === "sold" &&
+      r.payment_status === "unpaid" &&
+      r.fulfillment_status === "delivered"
+  )
+  const paidAwaitingDelivery = records.filter(
+    (r) =>
+      r.state === "sold" &&
+      r.payment_status === "paid" &&
+      r.fulfillment_status === "pending_pickup"
+  )
+  const requestedNoAction = records.filter((r) => r.state === "open")
+
+  return { deliveredAwaitingPayment, paidAwaitingDelivery, requestedNoAction }
+}
+
+// ---------------------------------------------------------------------------
+// Per-list paid revenue for dashboard and lists page
+// ---------------------------------------------------------------------------
+
+export async function getListRevenue(): Promise<ListRevenue[]> {
+  const supabase = await createClient()
+
+  const { data: lists, error: listsError } = await supabase
+    .from("lists")
+    .select("id, name, slug")
+    .order("created_at", { ascending: false })
+
+  if (listsError) throw listsError
+  if (!lists || lists.length === 0) return []
+
+  const { data: soldItems, error: soldError } = await supabase
+    .from("list_items")
+    .select("list_id, items(id, price, currency, customer_items(state, payment_status))")
+
+  if (soldError) throw soldError
+
+  type SoldRow = {
+    list_id: string
+    items: { id: string; price: number; currency: string; customer_items: { state: string; payment_status: string }[] } | null
+  }
+
+  const revenueByList = new Map<string, Record<Currency, number>>()
+  for (const list of lists) {
+    revenueByList.set(list.id, { USD: 0, CRC: 0 })
+  }
+
+  for (const row of (soldItems ?? []) as unknown as SoldRow[]) {
+    const item = row.items
+    if (!item) continue
+    const currency: Currency = item.currency === "CRC" ? "CRC" : "USD"
+    const hasPaidSale = item.customer_items?.some(
+      (ci) => ci.state === "sold" && ci.payment_status === "paid"
+    )
+    if (hasPaidSale) {
+      const bucket = revenueByList.get(row.list_id)
+      if (bucket) bucket[currency] += Number(item.price)
+    }
+  }
+
+  return lists.map((list) => ({
+    id: list.id,
+    name: list.name,
+    slug: list.slug,
+    paidRevenue: revenueByList.get(list.id) ?? { USD: 0, CRC: 0 },
+  }))
 }

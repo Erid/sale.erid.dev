@@ -268,7 +268,7 @@ export function ListEditor({
     if (mode === "create") {
       toast.success(t("createSuccess"))
       router.push(
-        `/${locale}/admin/lists/${listId}` as Parameters<typeof router.push>[0]
+        `/admin/lists/${listId}` as Parameters<typeof router.push>[0]
       )
     } else {
       toast.success(t("updateSuccess"))
@@ -498,7 +498,7 @@ export function ListEditor({
             variant="outline"
             onClick={() =>
               router.push(
-                `/${locale}/admin/lists` as Parameters<typeof router.push>[0]
+                `/admin/lists` as Parameters<typeof router.push>[0]
               )
             }
           >
