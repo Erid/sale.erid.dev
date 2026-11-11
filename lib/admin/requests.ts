@@ -75,8 +75,8 @@ export async function requestItem(input: {
       p_item_id: input.itemId,
       p_phone: input.customerPhone.trim(),
       p_name: input.customerName.trim(),
-      p_notes: input.customerNotes?.trim() ?? null,
-      p_req_notes: input.notes?.trim() ?? null,
+      p_notes: input.customerNotes?.trim() ?? undefined,
+      p_req_notes: input.notes?.trim() ?? undefined,
     })
 
     if (error) {

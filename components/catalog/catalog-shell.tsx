@@ -10,6 +10,7 @@ import { DEFAULT_FILTERS } from "@/lib/catalog/types"
 import type {
   Category,
   FilterState,
+  Item,
   ItemWithDetails,
   Tag,
 } from "@/lib/catalog/types"
@@ -51,7 +52,7 @@ export function CatalogShell({
       // Optimistic client fetch (faster than waiting for RSC navigation)
       const supabase = createClient()
       let query = supabase.rpc("search_items", {
-        query: nextFilters.q || null,
+        query: nextFilters.q || undefined,
         list_slug: listSlug,
       })
 
@@ -93,7 +94,8 @@ export function CatalogShell({
       if (!rawItems) return
 
       // Batch fetch images for returned items
-      const itemIds = rawItems.map((i: { id: string }) => i.id)
+      const items = rawItems as Item[]
+      const itemIds = items.map((i) => i.id)
       if (itemIds.length === 0) {
         setItems([])
         return
@@ -125,11 +127,12 @@ export function CatalogShell({
         if (r.tags) tagsByItemId.get(r.item_id)!.push(r.tags)
       }
 
-      let enriched = rawItems.map((item: ItemWithDetails) => ({
+      let enriched = items.map((item) => ({
         ...item,
         images: imagesByItemId.get(item.id) ?? [],
         tags: tagsByItemId.get(item.id) ?? [],
         category: null,
+        primaryListSlug: listSlug,
       }))
 
       // Client-side tag filter

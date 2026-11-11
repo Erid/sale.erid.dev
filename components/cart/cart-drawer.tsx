@@ -51,7 +51,6 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
   const { entries, remove, clear } = useCartStore()
 
   const [liveItems, setLiveItems] = useState<Map<string, LiveItem>>(new Map())
-  const [loadingItems, setLoadingItems] = useState(false)
   const [sending, setSending] = useState(false)
   const [reviewDialog, setReviewDialog] = useState<{
     url: string
@@ -60,48 +59,52 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
 
   const fetchLiveItems = useCallback(async () => {
     if (entries.length === 0) return
-    setLoadingItems(true)
-    try {
-      const supabase = createClient()
-      const itemIds = entries.map((e) => e.itemId)
-      const { data: items } = await supabase
-        .from("items")
-        .select("id, name, price, currency, availability_status, slug")
-        .in("id", itemIds)
+    const supabase = createClient()
+    const itemIds = entries.map((e) => e.itemId)
+    const { data: items } = await supabase
+      .from("items")
+      .select("id, name, price, currency, availability_status, slug")
+      .in("id", itemIds)
 
-      const itemMap = new Map<string, LiveItem>()
-      for (const item of items ?? []) {
-        itemMap.set(item.id, item as LiveItem)
-      }
+    const itemMap = new Map<string, LiveItem>()
+    for (const item of items ?? []) {
+      itemMap.set(item.id, item as LiveItem)
+    }
 
-      const { data: images } = await supabase
-        .from("item_images")
-        .select("item_id, storage_path, width, height")
-        .in("item_id", itemIds)
-        .eq("is_primary", true)
+    const { data: images } = await supabase
+      .from("item_images")
+      .select("item_id, storage_path, width, height")
+      .in("item_id", itemIds)
+      .eq("is_primary", true)
 
-      for (const img of images ?? []) {
-        const existing = itemMap.get(img.item_id)
-        if (existing) {
-          existing.primaryImage = {
-            storage_path: img.storage_path,
-            width: img.width,
-            height: img.height,
-          }
+    for (const img of images ?? []) {
+      const existing = itemMap.get(img.item_id)
+      if (existing) {
+        existing.primaryImage = {
+          storage_path: img.storage_path,
+          width: img.width,
+          height: img.height,
         }
       }
-
-      setLiveItems(itemMap)
-    } finally {
-      setLoadingItems(false)
     }
+
+    setLiveItems(itemMap)
   }, [entries])
 
   useEffect(() => {
     if (open) {
+      // fetchLiveItems is async; every setState it makes happens after an
+      // `await`, in a microtask — not synchronously within this effect body.
+      // The lint rule can't see through the extracted callback, hence the
+      // disable (see https://react.dev/learn/you-might-not-need-an-effect).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchLiveItems()
     }
   }, [open, fetchLiveItems])
+
+  // Derived rather than tracked via its own state — avoids a synchronous
+  // setState-before-await in the effect above (react-hooks/set-state-in-effect).
+  const loadingItems = entries.length > 0 && liveItems.size === 0
 
   const unavailableCount = entries.filter((e) => {
     const live = liveItems.get(e.itemId)

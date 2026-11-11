@@ -8,11 +8,13 @@ out/
 # Environment files
 .env.local
 .env.*.local
+.env.local.remote.bak
+.env.local.old-project.bak
+.env.local.local-stack.bak
 
 # Supabase local dev
 supabase/.branches
 supabase/.temp
-supabase/seed.sql
 
 # OS
 .DS_Store

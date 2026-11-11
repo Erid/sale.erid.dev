@@ -53,7 +53,7 @@ One row per customer-item lifecycle interaction. Replaces the old `item_requests
 | `id`                 | uuid        | PK                                           |
 | `item_id`            | uuid        | FK → items (cascade delete)                  |
 | `customer_id`        | uuid        | FK → customers (restrict delete)             |
-| `state`              | text        | `open` / `cancelled` / `sold`                |
+| `state`              | text        | `open` / `cancelled` / `sold` / `refunded`   |
 | `payment_status`     | text        | `unpaid` / `paid`                            |
 | `fulfillment_status` | text        | `pending_pickup` / `delivered`               |
 | `notes`              | text        | Optional per-request notes                   |
@@ -62,6 +62,7 @@ One row per customer-item lifecycle interaction. Replaces the old `item_requests
 | `cancelled_at`       | timestamptz | Set when state → cancelled                   |
 | `paid_at`            | timestamptz | Set when payment_status → paid               |
 | `delivered_at`       | timestamptz | Set when fulfillment_status → delivered      |
+| `refunded_at`        | timestamptz | Set when state → refunded                    |
 
 A partial unique index (`customer_items_one_open_per_item_idx`) prevents more than one `open` row per item at a time.
 
@@ -99,15 +100,20 @@ Many-to-many via `item_tags`. Seeded: Montessori, Toddler, Board Game, Wooden, B
 
 ## RLS Model
 
-| Table         | Anon                               | Authenticated |
-| ------------- | ---------------------------------- | ------------- |
-| `categories`  | SELECT                             | ALL           |
-| `tags`        | SELECT                             | ALL           |
-| `lists`       | SELECT where `is_public=true`      | ALL           |
-| `list_items`  | SELECT where list is public        | ALL           |
-| `items`       | SELECT if in a public list         | ALL           |
-| `item_images` | SELECT if item is in a public list | ALL           |
-| `item_tags`   | SELECT if item is in a public list | ALL           |
+| Table            | Anon                                | Authenticated |
+| ----------------- | ----------------------------------- | ------------- |
+| `categories`      | SELECT                              | ALL           |
+| `tags`            | SELECT                              | ALL           |
+| `lists`           | SELECT where `is_public=true`       | ALL           |
+| `list_items`      | SELECT where list is public         | ALL           |
+| `items`           | SELECT if in a public list          | ALL           |
+| `item_images`     | SELECT if item is in a public list  | ALL           |
+| `item_tags`       | SELECT if item is in a public list  | ALL           |
+| `customers`       | none                                | ALL           |
+| `customer_items`  | none                                | ALL           |
+
+Every grant above is explicit — see the "New tables need explicit GRANTs" gotcha in
+[AGENTS.md](../AGENTS.md); RLS alone doesn't expose a table to the Data API.
 
 Admin model: **any authenticated Supabase user is admin** (no role table, no email allow-list).
 
@@ -115,10 +121,11 @@ Admin model: **any authenticated Supabase user is admin** (no role table, no ema
 
 ## Storage
 
-Bucket: `item-images` (public read, 10 MB max, images only).
+Bucket: `item-images` (public read, 10 MB max, images only), declared in
+`supabase/config.toml` (`[storage.buckets.item-images]`).
 
 - Upload path convention: `{item_id}/{filename}` or `{item_id}/{uuid}.jpg`
-- Public URL: `https://vdodkiqzyhsjxnoiogff.supabase.co/storage/v1/object/public/item-images/{path}`
+- Public URL: `{NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/item-images/{path}`
 
 ---
 

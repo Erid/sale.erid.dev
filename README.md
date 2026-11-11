@@ -11,13 +11,15 @@ A private Pinterest-style garage sale catalog. Friends browse items and send pur
 ### Prerequisites
 
 - Node 24+ (see `.nvmrc`)
-- npm 11+
-- [Supabase CLI](https://supabase.com/docs/guides/cli) (for local migrations)
+- pnpm 11+ (see `packageManager` in `package.json`; run via `corepack`, no global install needed)
+- [Supabase CLI](https://supabase.com/docs/guides/cli) — available as `pnpm exec supabase` via the `supabase` devDependency, no separate install needed
+- [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) — required to run the local Supabase stack
 
 ### 1. Install dependencies
 
 ```bash
-npm install
+corepack enable
+pnpm install
 ```
 
 ### 2. Set up environment variables
@@ -29,17 +31,17 @@ cp .env.local.example .env.local
 Edit `.env.local` and fill in:
 
 | Variable                               | Where to get it                                                                                                           |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Already set (`https://vdodkiqzyhsjxnoiogff.supabase.co`)                                                                  |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Already set                                                                                                               |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`        | Already set (legacy, used by CLI)                                                                                         |
-| `SUPABASE_SERVICE_ROLE_KEY`            | [Supabase Dashboard → Settings → API Keys](https://supabase.com/dashboard/project/vdodkiqzyhsjxnoiogff/settings/api-keys) |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Local: printed by `pnpm supabase start`. Production: your project's API URL.                                              |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Local: printed by `pnpm supabase start`. Production: Dashboard → Settings → API Keys.                                     |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`        | Local: printed by `pnpm supabase start` (legacy JWT, used by some CLI flows). Production: Dashboard → Settings → API Keys. |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Local: printed by `pnpm supabase start`. Production: Dashboard → Settings → API Keys.                                     |
 | `NEXT_PUBLIC_WHATSAPP_PHONE`           | Your WhatsApp number with country code, no `+` (e.g. `50688887777`)                                                       |
 
 ### 3. Run the development server
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) — you'll be redirected to `/en` or `/es` based on your browser language.
@@ -48,26 +50,37 @@ Open [http://localhost:3000](http://localhost:3000) — you'll be redirected to 
 
 ## Database
 
-Migrations are in `supabase/migrations/`. The remote database (`vdodkiqzyhsjxnoiogff`) already has all migrations applied from Phase 1.
+The database schema is declared in `supabase/schemas/` (source of truth) — see [docs/SCHEMA.md](docs/SCHEMA.md) for how to read it. Migrations under `supabase/migrations/` are generated from the schema files; never hand-edit a migration once it has been applied.
 
-To link the CLI to the remote project:
+Start the local stack:
 
 ```bash
-supabase link --project-ref vdodkiqzyhsjxnoiogff
+pnpm supabase start
 ```
 
-To push local migration changes:
+Day-to-day workflow when the schema changes:
 
 ```bash
-npm run db:push
-# or
-supabase db push
+# 1. Edit the relevant file(s) in supabase/schemas/
+# 2. Generate a migration by diffing against the current local database
+pnpm supabase db diff -f <short_description>
+# 3. Apply it locally and confirm it's what you expect
+pnpm supabase db reset
+# 4. Regenerate types
+pnpm db:types
 ```
 
-To regenerate TypeScript types from the live schema:
+To link the CLI to a remote project and push:
 
 ```bash
-npm run db:types
+pnpm supabase link --project-ref <project-ref>
+pnpm db:push
+```
+
+To regenerate TypeScript types from the local schema:
+
+```bash
+pnpm db:types
 ```
 
 ---
@@ -96,7 +109,8 @@ messages/
   en.json             # English translations
   es.json             # Spanish translations
 supabase/
-  migrations/         # SQL migrations (0001–0004 applied)
+  schemas/            # Declarative schema, source of truth (one file per table + its RLS policies)
+  migrations/         # Generated migrations (do not hand-edit once applied)
 docs/
   PROJECT.md          # Canonical spec and data model
   PROGRESS.md         # Phase checklist
@@ -132,9 +146,13 @@ The admin panel is accessible at `/en/admin` (or `/es/admin`). Authentication us
 
 ### Bootstrap the first admin user
 
-1. Open the [Supabase Dashboard → Authentication → Users](https://supabase.com/dashboard/project/vdodkiqzyhsjxnoiogff/auth/users).
-2. Click **Add user** → **Create new user**.
-3. Enter the email and a secure password. Click **Create user**.
-4. Navigate to `/en/admin/login` in the browser, sign in with those credentials.
+**Local:** open the Supabase Studio printed by `pnpm supabase start` (typically `http://127.0.0.1:54323`) → Authentication → Users → **Add user** → **Create new user**.
+
+**Production:** open your project's [Supabase Dashboard](https://supabase.com/dashboard) → Authentication → Users → **Add user** → **Create new user**.
+
+Then:
+
+1. Enter the email and a secure password. Click **Create user**.
+2. Navigate to `/en/admin/login` in the browser, sign in with those credentials.
 
 Only authenticated Supabase users can access the admin (ADR-003). Do not enable public sign-ups in the Supabase Auth settings.

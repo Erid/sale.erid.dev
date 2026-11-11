@@ -130,7 +130,7 @@ function FollowUpRow({ record, locale, onAction }: FollowUpRowProps) {
       const now = new Date().toISOString()
 
       // If already delivered, mark as sold at the same time
-      const updates: Record<string, string> =
+      const updates =
         record.fulfillment_status === "delivered"
           ? { payment_status: "paid", paid_at: now, state: "sold", sold_at: now }
           : { payment_status: "paid", paid_at: now }
@@ -151,7 +151,7 @@ function FollowUpRow({ record, locale, onAction }: FollowUpRowProps) {
       const now = new Date().toISOString()
 
       // If already paid, mark as sold at the same time
-      const updates: Record<string, string> =
+      const updates =
         record.payment_status === "paid"
           ? { fulfillment_status: "delivered", delivered_at: now, state: "sold", sold_at: now }
           : { fulfillment_status: "delivered", delivered_at: now }

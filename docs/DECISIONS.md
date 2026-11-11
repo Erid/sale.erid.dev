@@ -226,3 +226,110 @@ Rationale:
 - CSV import no longer accepts payment/fulfillment columns — all imported items start as `available`.
 - Dashboard revenue stats now derive from `customer_items` joined to `items`.
 - Admin UI gains `/admin/customers`, `/admin/sales`, and a customer-picker in the request dialog.
+
+---
+
+## ADR-011: Declarative schema files replace hand-authored migrations
+
+**Date:** 2026-08-22
+**Status:** Accepted
+**Supersedes:** ADR-010's migration checklist
+
+**Context:** ADR-010 chose hand-authored, numbered SQL migrations over Atlas. In practice, after
+15 migrations, understanding "what does the `items` table actually look like right now, and what
+can `anon` do with it" required mentally replaying every migration in order — including several
+that added a column, then a later one that dropped it again (`item_requests`,
+`payment_status`/`fulfillment_status` on `items`). There was no single file that was the current
+truth; `docs/SCHEMA.md` was a hand-maintained ERD that could drift from the real migrations.
+
+Supabase's declarative schema feature (CLI `db schema declarative sync`, built on `pg-delta`)
+solves this without abandoning Postgres/RLS or adopting a new ORM: you author the *desired end
+state* as plain SQL files, and the CLI diffs that against the target database to generate the
+migration for you.
+
+**Decision:**
+
+- `supabase/schemas/*.sql` is the source of truth. One file per table, columns and RLS policies
+  declared together, ordered by dependency (a table that a later RLS policy references must exist
+  first — see the header comments in `04_items.sql` and `09_item_public_read_policies.sql` for a
+  concrete example of why `items`' anon-read policy is deferred to its own file).
+- The 15 original migrations were squashed into a single baseline migration
+  (`supabase/migrations/<ts>_init_declarative_schema.sql`), generated from the schema files via
+  `supabase db schema declarative sync`. Migration history before the squash is preserved in git,
+  not in a live migration chain.
+- `docs/SCHEMA.md` is now a pointer/index into `supabase/schemas/`, not a parallel description of
+  it — there is exactly one place the schema is described.
+- Two `pg-delta` gaps were worked around, documented at the point they bite:
+  - `storage.objects` RLS policies are not picked up by declarative sync (Supabase CLI issue
+    #3919) — the readable source of truth still lives in `12_storage_policies.sql`, but the
+    version that actually runs is hand-appended to the generated migration.
+  - Storage *buckets* are data rows (`storage.buckets`), and `pg-delta` rejects data statements in
+    schema files — the bucket is declared config-as-code in `supabase/config.toml` instead.
+- Table-level `GRANT`s must be explicit in every schema file, and so must the `REVOKE`s. Local
+  Supabase CLI stacks and this project's hosted org disagree on what new `public` tables get by
+  default: the local stack grants `anon`/`authenticated` nothing until told to (matching the
+  documented new cloud default), while this hosted org — created before the transition — still
+  auto-grants full table access (`select`/`insert`/`update`/`delete`/...) to `anon` and
+  `authenticated` on every new table, the legacy default. Since neither platform can be trusted to
+  match the other, every schema file does `revoke all on <table> from anon` before granting back
+  exactly what's intended, regardless of which default happens to apply. See ADR-012 and
+  `docs/REVIEW.md` for how this was discovered (only by pushing to a real project — the local CLI
+  stack alone could never have surfaced it) and its most serious consequence: `anon` could read
+  `lists.whatsapp_phone` on the live project despite never being granted column-level `SELECT` on
+  it, because a leftover table-level `SELECT` grant silently overrides column-level grants in
+  Postgres.
+
+**Consequences:**
+
+- Reading "what can anon see on `items`" is now one file (`04_items.sql`) plus one cross-reference
+  (`09_item_public_read_policies.sql`), not a mental replay of 15 files.
+- Regenerating the migration after every schema-file edit adds a step (`db schema declarative
+  sync`) that ADR-010's raw hand-authored-SQL workflow didn't need — traded for the schema files
+  always being correct instead of relying on discipline to keep `docs/SCHEMA.md` in sync.
+- The migration checklist in ADR-010 is superseded by the workflow in `docs/SCHEMA.md`.
+- `lib/supabase/types.ts` is now checked in and generated from the schema files via `pnpm
+  db:types`, and all three Supabase clients (`lib/supabase/{client,server,admin}.ts`) are
+  parameterized with the generated `Database` type — queries are typed instead of `any`.
+
+---
+
+## ADR-012: Fresh Supabase project for production, not the resumed original
+
+**Date:** 2026-08-22
+**Status:** Accepted
+
+**Context:** The original `sell-erid-dev` project (ref `vdodkiqzyhsjxnoiogff`) had been paused for
+months and held no real production data — only demo/seed content from development. Its
+`supabase_migrations.schema_migrations` table still reflected the 15 original migrations (per
+ADR-011, now squashed into one baseline), so `supabase link` + `db push` against it would have
+needed either forcing a migration-history mismatch or a `db reset --linked`, both of which are more
+destructive and error-prone than just starting clean.
+
+**Decision:** Created a new project (`sale-erid-dev-2026`, ref `asewfeukfwdvdnjbngdd`) in the same
+organization and region (`us-east-1`), on the free tier ($0/month, confirmed before creating). The
+squashed baseline migration, storage bucket + policies, and seed data (categories/tags) were
+applied directly via `apply_migration` against the new project. The old project's env values are
+preserved in `.env.local.old-project.bak` for reference; production now points at the new project
+via `.env.local` / `.env.local.remote.bak`.
+
+**Consequence discovered while doing this:** applying the baseline to a *real* hosted project (as
+opposed to only the local CLI stack) surfaced two genuine gaps the local stack could never have
+shown, both stemming from the same root cause — this hosted org, created before Supabase's
+auto-expose-new-tables transition, still applies the legacy default of auto-granting `anon` and
+`authenticated` full table access (`select`/`insert`/`update`/`delete`/`truncate`/...) on every new
+table and function, the *opposite* of what the local CLI stack does and what ADR-011 assumed:
+
+1. `request_item` was directly callable by `anon` despite `revoke ... from public` — hosted grants
+   an *explicit* `EXECUTE` to `anon`/`authenticated`, separate from the implicit `PUBLIC` grant that
+   revoke targets.
+2. `anon` could read `lists.whatsapp_phone` — the column-level grants in `07_lists.sql` were correct
+   in isolation, but a leftover *table-level* `SELECT` grant (from the same hosted default) silently
+   overrides column-level grants in Postgres, so the phone leaked through regardless.
+
+Fixed by making every schema file `revoke all ... from anon` (and, for `customers`/`customer_items`,
+a full revoke with no re-grant) before granting back exactly what's intended — see
+`docs/REVIEW.md` for the full writeup and the verification queries now documented next to the fix.
+Lesson for future schema changes: **verify grants against a real pushed project**, not just the
+local stack, before considering a security-sensitive function or policy done — the two platforms'
+defaults can silently disagree in either direction.
+

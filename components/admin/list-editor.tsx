@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
@@ -150,7 +150,7 @@ export function ListEditor({
   initial,
   initialItemIds,
   allItems,
-  locale,
+  locale: _locale,
 }: ListEditorProps) {
   const t = useTranslations("admin.listEditor")
   const router = useRouter()
@@ -191,7 +191,7 @@ export function ListEditor({
   })
 
   // Auto-generate slug from name when creating
-  const watchName = form.watch("name")
+  const watchName = useWatch({ control: form.control, name: "name" })
   useEffect(() => {
     if (mode === "create" && watchName) {
       form.setValue("slug", slugify(watchName), { shouldValidate: false })
@@ -212,9 +212,14 @@ export function ListEditor({
     let listId: string
 
     if (mode === "create") {
+      // whatsapp_phone is NOT NULL on public.lists, so the initial insert
+      // must include it even though the PUT call below (via the
+      // service-role-backed /phone route — the only path that can read it
+      // back, since authenticated's column grant on lists excludes
+      // whatsapp_phone) is what's authoritative for edits going forward.
       const { data, error } = await supabase
         .from("lists")
-        .insert(listData)
+        .insert({ ...listData, whatsapp_phone: values.whatsapp_phone })
         .select("id")
         .single()
       if (error) {

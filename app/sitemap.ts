@@ -15,8 +15,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Fetch items that belong to at least one public list
   const { data: itemRows } = await supabase.rpc("search_items", {
-    query: null,
-    list_slug: null,
+    query: undefined,
+    list_slug: undefined,
   })
 
   const entries: MetadataRoute.Sitemap = []

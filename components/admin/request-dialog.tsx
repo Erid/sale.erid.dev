@@ -56,8 +56,10 @@ export function RequestDialog({
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerSearch, setPickerSearch] = useState("")
   const [options, setOptions] = useState<CustomerOption[]>([])
+  // Tracks which query string `options` was fetched for, so "is searching"
+  // can be derived at render time instead of tracked via its own setState.
+  const [queriedFor, setQueriedFor] = useState<string | null>(null)
   const [selected, setSelected] = useState<CustomerOption | null>(null)
-  const [isSearching, setIsSearching] = useState(false)
 
   // Create new customer mode
   const [createMode, setCreateMode] = useState(false)
@@ -70,21 +72,21 @@ export function RequestDialog({
 
   const [isPending, startTransition] = useTransition()
 
-  // Debounce search
+  // Debounce search. `isSearching` is derived below (not its own setState)
+  // so a query change shows the spinner immediately, and clearing search
+  // doesn't need a synchronous setState in the effect body — both of which
+  // previously tripped react-hooks/set-state-in-effect.
   useEffect(() => {
-    if (!pickerOpen) return
-    if (!pickerSearch.trim()) {
-      setOptions([])
-      return
-    }
-    setIsSearching(true)
+    if (!pickerOpen || !pickerSearch.trim()) return
     const timer = setTimeout(async () => {
       const results = await searchCustomers(pickerSearch)
       setOptions(results)
-      setIsSearching(false)
+      setQueriedFor(pickerSearch)
     }, 300)
     return () => clearTimeout(timer)
   }, [pickerSearch, pickerOpen])
+
+  const isSearching = pickerSearch.trim() !== "" && queriedFor !== pickerSearch
 
   function handleClose() {
     onOpenChange(false)

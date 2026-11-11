@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
@@ -74,7 +74,7 @@ export function ItemForm({
   categories,
   tags,
   lists,
-  locale,
+  locale: _locale,
 }: ItemFormProps) {
   const t = useTranslations("admin.itemForm")
   const tItem = useTranslations("item")
@@ -121,7 +121,7 @@ export function ItemForm({
   })
 
   // Auto-generate slug from name when creating
-  const watchName = form.watch("name")
+  const watchName = useWatch({ control: form.control, name: "name" })
   useEffect(() => {
     if (mode === "create" && watchName) {
       form.setValue("slug", slugify(watchName), { shouldValidate: false })
@@ -211,8 +211,8 @@ export function ItemForm({
     }
   }
 
-  const watchTagIds = form.watch("tag_ids")
-  const watchListIds = form.watch("list_ids")
+  const watchTagIds = useWatch({ control: form.control, name: "tag_ids" })
+  const watchListIds = useWatch({ control: form.control, name: "list_ids" })
 
   return (
     <Form {...form}>

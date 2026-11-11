@@ -81,11 +81,14 @@ function FilterControls({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch])
 
-  // Sync external filter.q resets back to search input
-  useEffect(() => {
-    if (filters.q !== searchInput) setSearchInput(filters.q)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.q])
+  // Sync external filter.q resets back to search input — adjusted during
+  // render (React's documented pattern for "adjusting state when a prop
+  // changes") instead of in an effect, so it doesn't cost an extra render.
+  const [prevFiltersQ, setPrevFiltersQ] = useState(filters.q)
+  if (filters.q !== prevFiltersQ) {
+    setPrevFiltersQ(filters.q)
+    setSearchInput(filters.q)
+  }
 
   const activeCount = countActiveFilters(filters)
 

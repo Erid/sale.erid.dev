@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
@@ -77,7 +77,7 @@ function TagForm({
     },
   })
 
-  const watchName = form.watch("name")
+  const watchName = useWatch({ control: form.control, name: "name" })
 
   if (!initial && watchName) {
     const auto = slugify(watchName)

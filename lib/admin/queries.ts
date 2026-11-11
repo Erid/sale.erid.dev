@@ -281,9 +281,14 @@ export async function getAdminItems(opts: {
     query = query.eq("availability_status", availability)
   }
 
-  const { data: items, count, error } = await query
+  const { data: rawItems, count, error } = await query
   if (error) throw error
-  if (!items || items.length === 0) return { items: [], total: count ?? 0 }
+  if (!rawItems || rawItems.length === 0) return { items: [], total: count ?? 0 }
+
+  // See the matching note in lib/catalog/queries.ts::searchItems — check
+  // constraints keep these columns to their literal unions in Postgres, but
+  // db:types can't see check constraints so it widens them to `string`.
+  const items = rawItems as Item[]
 
   const itemIds = items.map((i: Item) => i.id)
   const supabase2 = await createClient()

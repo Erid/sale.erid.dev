@@ -140,8 +140,8 @@ export async function searchItems(opts: {
   // Call the search_items RPC for full-text search + list scoping
   let query = supabase
     .rpc("search_items", {
-      query: filters.q || null,
-      list_slug: listSlug || null,
+      query: filters.q || undefined,
+      list_slug: listSlug || undefined,
     })
     .range(offset, offset + limit - 1)
 
@@ -196,9 +196,14 @@ export async function searchItems(opts: {
     // The CatalogShell passes showSold=false when list.show_sold_items=false
   }
 
-  const { data: items, error } = await query
+  const { data: rawItems, error } = await query
   if (error) throw error
-  if (!items || items.length === 0) return []
+  if (!rawItems || rawItems.length === 0) return []
+
+  // Check constraints in Postgres guarantee these enum-like text columns only
+  // ever hold the literal values in Condition/AvailabilityStatus/Currency, but
+  // `db:types` can't see check constraints, so it widens them to `string`.
+  const items = rawItems as Item[]
 
   const itemIds = items.map((i: Item) => i.id)
 
@@ -342,13 +347,10 @@ export async function getRelatedItems(
 ): Promise<ItemWithDetails[]> {
   const supabase = await createClient()
 
-  // Items in same category OR sharing any tag, excluding self and sold
-  const tagIds = item.tags.map((t) => t.id)
-
   // Build a query via list membership (anon can only see public list items)
   // Use search_items with no query and filter by category server-side
   const { data: candidateRows, error } = await supabase
-    .rpc("search_items", { query: null, list_slug: null })
+    .rpc("search_items", { query: undefined, list_slug: undefined })
     .neq("id", item.id)
     .neq("availability_status", "sold")
     .limit(50)

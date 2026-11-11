@@ -40,7 +40,7 @@ interface CustomerFormProps {
   locale: string
 }
 
-export function CustomerForm({ mode, initial, locale }: CustomerFormProps) {
+export function CustomerForm({ mode, initial, locale: _locale }: CustomerFormProps) {
   const t = useTranslations("admin.customerForm")
   const router = useRouter()
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
