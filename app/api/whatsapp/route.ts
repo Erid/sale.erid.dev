@@ -1,3 +1,4 @@
+import { pickLocalized } from "@/lib/i18n/localized"
 import { z } from "zod"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { buildWaMeUrl } from "@/lib/whatsapp/message"
@@ -68,7 +69,7 @@ export async function POST(req: Request): Promise<Response> {
   const { data: items } = await admin
     .from("items")
     .select(
-      "id, name, price, currency, availability_status, list_items!inner(list_id)"
+      "id, name, name_en, price, currency, availability_status, list_items!inner(list_id)"
     )
     .in("id", itemIds)
     .eq("list_items.list_id", list.id)
@@ -81,9 +82,9 @@ export async function POST(req: Request): Promise<Response> {
     if (!it) {
       unavailable.push({ id, reason: "missing" })
     } else if (it.availability_status === "sold") {
-      unavailable.push({ id, name: it.name ?? undefined, reason: "sold" })
+      unavailable.push({ id, name: pickLocalized(it, locale), reason: "sold" })
     } else if (it.availability_status === "requested") {
-      unavailable.push({ id, name: it.name ?? undefined, reason: "requested" })
+      unavailable.push({ id, name: pickLocalized(it, locale), reason: "requested" })
     }
   }
 
@@ -101,7 +102,7 @@ export async function POST(req: Request): Promise<Response> {
   const url = buildWaMeUrl({
     phone: (list as typeof list & { whatsapp_phone: string }).whatsapp_phone,
     items: purchasable.map((i) => ({
-      name: i.name,
+      name: pickLocalized(i, locale),
       price: i.price,
       currency: i.currency,
     })),

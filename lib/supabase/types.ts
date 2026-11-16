@@ -398,6 +398,15 @@ export type Database = {
         }
         Returns: string
       }
+      save_item: {
+        Args: {
+          existing_id?: string
+          item_data: Json
+          list_ids: string[]
+          tag_ids: string[]
+        }
+        Returns: string
+      }
       search_items: {
         Args: { list_slug?: string; query?: string }
         Returns: {

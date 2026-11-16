@@ -22,6 +22,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate route types for a fresh checkout
+        run: pnpm exec next typegen
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -38,3 +41,9 @@ jobs:
           # next.config.ts's image remotePatterns parsing.
           NEXT_PUBLIC_SUPABASE_URL: "https://ci-placeholder.supabase.co"
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ci_placeholder"
+
+      - name: Test seller and buyer flows
+        run: |
+          pnpm exec supabase start > /dev/null
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e

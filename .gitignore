@@ -6,11 +6,11 @@ node_modules/
 out/
 
 # Environment files
-.env.local
-.env.*.local
-.env.local.remote.bak
-.env.local.old-project.bak
-.env.local.local-stack.bak
+.env
+.env.*
+!.env.local.example
+playwright-report/
+test-results/
 
 # Supabase local dev
 supabase/.branches

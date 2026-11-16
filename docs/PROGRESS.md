@@ -6,7 +6,7 @@
 - [x] Pin Node version via `.nvmrc` (Node 24)
 - [x] Install runtime dependencies (@supabase/supabase-js, @supabase/ssr, next-intl, zustand, zod, react-hook-form, lucide-react, cva, clsx, tailwind-merge)
 - [x] Initialize shadcn/ui with default theme; pre-add primitives (button, card, badge, dialog, sheet, drawer, input, textarea, select, dropdown-menu, tabs, table, form, sonner, command, skeleton)
-- [x] Create Supabase project via MCP (`sell-erid-dev`, ref: `vdodkiqzyhsjxnoiogff`, region: us-east-1)
+- [x] Create Supabase project via MCP (`sell-erid-dev`, region: us-east-1)
 - [x] Write Supabase clients: `lib/supabase/client.ts`, `server.ts`, `admin.ts`
 - [x] Database schema migration (`0001_init_schema.sql`) — applied to remote
 - [x] RLS policies migration (`0002_rls_policies.sql`) — applied to remote
@@ -20,8 +20,7 @@
 - [x] Write project docs (`docs/PROJECT.md`, `docs/DECISIONS.md`, `docs/PROGRESS.md`)
 - [x] Write `README.md`, `.env.local.example`, `.gitignore`
 - [x] Verify `npm run build` succeeds
-- [x] **ACTION NEEDED:** Fill in `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_WHATSAPP_PHONE` in `.env.local`  
-       Get service role key from: https://supabase.com/dashboard/project/vdodkiqzyhsjxnoiogff/settings/api-keys
+- [x] Documented the server-side key and demo contact settings in the environment example.
 
 ---
 

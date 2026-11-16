@@ -12,33 +12,11 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
-const MAX_BYTES = 10 * 1024 * 1024 // 10 MB
+import { uploadItemPhoto, photoErrorMessage } from "@/lib/admin/item-photo"
 
 interface ImageUploaderProps {
   itemId: string
   initialImages?: ItemImage[]
-}
-
-function measureImage(file: File): Promise<{ width: number; height: number }> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file)
-    const img = new window.Image()
-    img.onload = () => {
-      resolve({ width: img.naturalWidth, height: img.naturalHeight })
-      URL.revokeObjectURL(url)
-    }
-    img.onerror = reject
-    img.src = url
-  })
-}
-
-function getExt(file: File): string {
-  const mime = file.type
-  if (mime === "image/png") return "png"
-  if (mime === "image/webp") return "webp"
-  if (mime === "image/gif") return "gif"
-  return "jpg"
 }
 
 export function ImageUploader({
@@ -53,66 +31,20 @@ export function ImageUploader({
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const uploadFile = useCallback(
-    async (file: File) => {
-      if (!ALLOWED_TYPES.includes(file.type)) {
-        toast.error(t("invalidType"))
-        return
-      }
-      if (file.size > MAX_BYTES) {
-        toast.error(t("maxSize"))
-        return
-      }
-
-      const { width, height } = await measureImage(file)
-      const ext = getExt(file)
-      const storagePath = `${itemId}/${crypto.randomUUID()}.${ext}`
-      const supabase = createClient()
-
-      const { error: uploadError } = await supabase.storage
-        .from("item-images")
-        .upload(storagePath, file, { contentType: file.type, upsert: false })
-
-      if (uploadError) {
-        toast.error(t("uploadError"))
-        return
-      }
-
-      const isPrimary = images.length === 0
-      const { data: inserted, error: insertError } = await supabase
-        .from("item_images")
-        .insert({
-          item_id: itemId,
-          storage_path: storagePath,
-          width,
-          height,
-          sort_order: images.length,
-          is_primary: isPrimary,
-          alt_text: null,
-        })
-        .select("*")
-        .single()
-
-      if (insertError || !inserted) {
-        toast.error(t("uploadError"))
-        return
-      }
-
-      setImages((prev) => [...prev, inserted as ItemImage])
-    },
-    [itemId, images.length, t]
-  )
-
-  const handleFiles = useCallback(
-    async (files: FileList | File[]) => {
-      setUploading(true)
+  const handleFiles = useCallback(async (files: FileList | File[]) => {
+    setUploading(true)
+    let position = Math.max(-1, ...images.map(image => image.sort_order)) + 1
+    try {
       for (const file of Array.from(files)) {
-        await uploadFile(file)
+        const photo = await uploadItemPhoto(itemId, file, position++)
+        setImages(previous => [...previous, photo])
       }
+    } catch (error) {
+      toast.error(t(photoErrorMessage(error)))
+    } finally {
       setUploading(false)
-    },
-    [uploadFile]
-  )
+    }
+  }, [images, itemId, t])
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
@@ -231,7 +163,7 @@ export function ImageUploader({
         <input
           ref={fileInputRef}
           type="file"
-          accept={ALLOWED_TYPES.join(",")}
+          accept="image/jpeg,image/png,image/webp,image/gif"
           multiple
           className="hidden"
           onChange={(e) => e.target.files && handleFiles(e.target.files)}

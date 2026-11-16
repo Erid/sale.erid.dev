@@ -298,19 +298,17 @@ migration for you.
 **Date:** 2026-08-22
 **Status:** Accepted
 
-**Context:** The original `sell-erid-dev` project (ref `vdodkiqzyhsjxnoiogff`) had been paused for
+**Context:** The original `sell-erid-dev` project had been paused for
 months and held no real production data — only demo/seed content from development. Its
 `supabase_migrations.schema_migrations` table still reflected the 15 original migrations (per
 ADR-011, now squashed into one baseline), so `supabase link` + `db push` against it would have
 needed either forcing a migration-history mismatch or a `db reset --linked`, both of which are more
 destructive and error-prone than just starting clean.
 
-**Decision:** Created a new project (`sale-erid-dev-2026`, ref `asewfeukfwdvdnjbngdd`) in the same
+**Decision:** Created a new project (`sale-erid-dev-2026`) in the same
 organization and region (`us-east-1`), on the free tier ($0/month, confirmed before creating). The
 squashed baseline migration, storage bucket + policies, and seed data (categories/tags) were
-applied directly via `apply_migration` against the new project. The old project's env values are
-preserved in `.env.local.old-project.bak` for reference; production now points at the new project
-via `.env.local` / `.env.local.remote.bak`.
+applied directly via `apply_migration` against the new project. The web app has not been deployed.
 
 **Consequence discovered while doing this:** applying the baseline to a *real* hosted project (as
 opposed to only the local CLI stack) surfaced two genuine gaps the local stack could never have

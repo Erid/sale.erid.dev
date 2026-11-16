@@ -223,6 +223,13 @@
       }
     },
     "itemForm": {
+      "searchCollections": "Search collections…",
+      "noCollections": "No collections found.",
+      "privateCollection": "private",
+      "removeCollection": "Remove {name}",
+      "selectCollections": "Select collections",
+      "retryPhotos": "Item saved. Choose replacement photos or save again to retry the remaining uploads.",
+      "translation": "English translation (optional)",
       "createTitle": "New Item",
       "editTitle": "Edit Item",
       "sections": {
@@ -338,6 +345,7 @@
       "error": "Failed to save collection."
     },
     "categoriesPage": {
+      "translation": "English translation (optional)",
       "title": "Categories",
       "new": "New Category",
       "createTitle": "New Category",
@@ -371,6 +379,7 @@
       }
     },
     "tagsPage": {
+      "translation": "English translation (optional)",
       "title": "Tags",
       "new": "New Tag",
       "createTitle": "New Tag",

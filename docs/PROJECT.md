@@ -1,7 +1,6 @@
 # Garage Sale App — Project Reference
 
 **Project:** sell.erid.dev  
-**Supabase project ref:** `vdodkiqzyhsjxnoiogff`  
 **Tech stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui · Supabase
 
 ---
@@ -186,4 +185,4 @@ See `.env.local.example` for the full list. Key variables:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY`        | Legacy key, used by Supabase CLI     |
 | `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, never expose to browser |
 | `NEXT_PUBLIC_SITE_URL`                 | Used in share links                  |
-| `NEXT_PUBLIC_WHATSAPP_PHONE`           | Recipient phone (country code, no +) |
+| `WHATSAPP_PHONE`           | Server-only demo seed contact number |

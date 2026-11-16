@@ -9,10 +9,15 @@
 import { createClient } from "@supabase/supabase-js"
 import probe from "probe-image-size"
 import { Readable } from "stream"
-import * as dotenv from "dotenv"
-import * as path from "path"
+import { loadEnvFile } from "node:process"
+import { existsSync } from "node:fs"
 
-dotenv.config({ path: path.resolve(process.cwd(), ".env.local") })
+if (existsSync(".env.local")) loadEnvFile(".env.local")
+
+const demoPhone = process.env.WHATSAPP_PHONE?.trim()
+if (!demoPhone || !/^\+?\d{7,15}$/.test(demoPhone)) {
+  throw new Error("Set WHATSAPP_PHONE to the demo contact number including country code.")
+}
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -234,7 +239,7 @@ async function seed() {
         "A curated selection of items available for purchase. Contact us via WhatsApp to reserve.",
       is_public: true,
       show_sold_items: true,
-      whatsapp_phone: process.env.WHATSAPP_PHONE ?? "50660010684",
+      whatsapp_phone: demoPhone,
     })
     .select()
     .single()

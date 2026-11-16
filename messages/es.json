@@ -223,6 +223,13 @@
       }
     },
     "itemForm": {
+      "searchCollections": "Buscar colecciones…",
+      "noCollections": "No se encontraron colecciones.",
+      "privateCollection": "privada",
+      "removeCollection": "Quitar {name}",
+      "selectCollections": "Seleccionar colecciones",
+      "retryPhotos": "Artículo guardado. Elige otras fotos o vuelve a guardar para reintentar las cargas pendientes.",
+      "translation": "Traducción al inglés (opcional)",
       "createTitle": "Nuevo artículo",
       "editTitle": "Editar artículo",
       "sections": {
@@ -338,6 +345,7 @@
       "error": "Error al guardar la colección."
     },
     "categoriesPage": {
+      "translation": "Traducción al inglés (opcional)",
       "title": "Categorías",
       "new": "Nueva categoría",
       "createTitle": "Nueva categoría",
@@ -371,6 +379,7 @@
       }
     },
     "tagsPage": {
+      "translation": "Traducción al inglés (opcional)",
       "title": "Etiquetas",
       "new": "Nueva etiqueta",
       "createTitle": "Nueva etiqueta",

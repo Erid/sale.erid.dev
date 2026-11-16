@@ -108,7 +108,7 @@ export type ListInput = z.infer<typeof listSchema>
 
 export const taxonomySchema = z.object({
   name: z.string().min(1, "Spanish name is required.").max(200),
-  name_en: z.string().min(1, "English name is required.").max(200),
+  name_en: z.string().trim().max(200),
   slug: z
     .string()
     .min(1, "Slug is required.")

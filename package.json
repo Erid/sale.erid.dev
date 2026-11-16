@@ -2,20 +2,29 @@
   "name": "sale-erid-dev",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "packageManager": "pnpm@11.22.0",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/local.mjs dev",
+    "dev:configured": "next dev",
+    "dev:local": "node scripts/local.mjs dev",
+    "preview": "node scripts/local.mjs preview",
+    "seed:local": "node scripts/local.mjs seed",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
+    "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "typecheck:ts6": "tsc6 --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "db:start": "supabase start --workdir .",
+    "db:stop": "supabase stop --workdir .",
+    "db:reset": "supabase db reset --local --workdir .",
     "db:push": "supabase db push",
     "db:pull": "supabase db pull",
     "db:diff": "supabase db diff --use-migra",
@@ -52,6 +61,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.9.1",
     "@types/papaparse": "^5.5.2",

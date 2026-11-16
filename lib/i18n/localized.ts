@@ -2,7 +2,7 @@
  * Locale-aware display helpers.
  *
  * Queries always return both `name` (Spanish, required) and `name_en` (English,
- * optional for items, required for categories/tags). These helpers pick the
+ * optional for sellers to fill in). These helpers pick the
  * right value at the render edge without changing the underlying data model.
  */
 

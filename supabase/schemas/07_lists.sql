@@ -32,9 +32,7 @@ create index lists_public_slug_idx
   on public.lists (slug)
   where is_public = true;
 
--- service_role bypasses RLS and column grants by default, so it keeps full
--- access without any explicit grant here.
---
+-- Server-side table access is granted in 14_service_access.sql.
 -- Hosted Supabase auto-grants full table access to anon/authenticated on new
 -- tables by default (see the note in schemas/02_categories.sql) — revoke
 -- everything first, since a bare "revoke select" (the original form of this

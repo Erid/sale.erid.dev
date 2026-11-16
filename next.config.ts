@@ -16,14 +16,16 @@ function supabaseImagePattern(): RemotePattern | null {
   }
 }
 
+const storage = supabaseImagePattern()
+
 const nextConfig: NextConfig = {
   experimental: {
     useTypeScriptCli: false,
   },
   images: {
-    remotePatterns: [supabaseImagePattern()].filter(
-      (pattern): pattern is RemotePattern => pattern !== null,
-    ),
+    // Serve local Storage images directly during development and browser tests.
+    unoptimized: storage?.hostname === "127.0.0.1" || storage?.hostname === "localhost",
+    remotePatterns: storage ? [storage] : [],
   },
 }
 

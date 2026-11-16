@@ -7,7 +7,8 @@ import { useTranslations } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
 import { Check, ChevronsUpDown, X, ChevronDown, ChevronUp } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
+import { saveItem } from "@/lib/admin/save-item"
+import { uploadItemPhoto, photoErrorMessage } from "@/lib/admin/item-photo"
 import { itemSchema, type ItemInput, slugify } from "@/lib/admin/schemas"
 import type { AdminItemRow } from "@/lib/admin/queries"
 import type { AdminListRow } from "@/lib/admin/queries"
@@ -47,6 +48,7 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { Separator } from "@/components/ui/separator"
+import { ItemCollections } from "./item-collections"
 import { ImageUploader } from "./image-uploader"
 
 interface ItemFormProps {
@@ -77,10 +79,12 @@ export function ItemForm({
   locale: _locale,
 }: ItemFormProps) {
   const t = useTranslations("admin.itemForm")
+  const tPhoto = useTranslations("admin.imageUploader")
+  const [pendingPhotos, setPendingPhotos] = useState<File[]>([])
+  const [uploadedCount, setUploadedCount] = useState(0)
   const tItem = useTranslations("item")
   const router = useRouter()
   const [tagsOpen, setTagsOpen] = useState(false)
-  const [listsOpen, setListsOpen] = useState(false)
   const [savedItemId, setSavedItemId] = useState<string | null>(
     initial?.id ?? null
   )
@@ -93,8 +97,7 @@ export function ItemForm({
       initial.description_en ||
       initial.location_area ||
       initial.comparison_url ||
-      (initial.tags && initial.tags.length > 0) ||
-      (initial.list_ids && initial.list_ids.length > 0))
+      (initial.tags && initial.tags.length > 0))
 
   const [detailsOpen, setDetailsOpen] = useState(mode === "edit" && !!hasOptionalData)
 
@@ -129,76 +132,23 @@ export function ItemForm({
   }, [watchName, mode, form])
 
   const onSubmit = async (values: ItemInput) => {
-    const supabase = createClient()
-
-    const itemData = {
-      name: values.name,
-      name_en: values.name_en || null,
-      slug: values.slug,
-      description: values.description || null,
-      description_en: values.description_en || null,
-      price: values.price,
-      currency: values.currency,
-      quantity: values.quantity,
-      condition: values.condition,
-      category_id: values.category_id || null,
-      location_area: values.location_area || null,
-      comparison_url: values.comparison_url || null,
-      comparison_price: values.comparison_price ?? null,
+    const { data: itemId, error } = await saveItem(values, savedItemId ?? undefined)
+    if (error) {
+      if (error.code === "23505") form.setError("slug", { message: t("slugTaken") })
+      else toast.error(t("error"))
+      return
     }
-
-    let itemId: string
-
-    if (mode === "create") {
-      const { data, error } = await supabase
-        .from("items")
-        .insert(itemData)
-        .select("id")
-        .single()
-      if (error) {
-        if (error.code === "23505") {
-          form.setError("slug", { message: t("slugTaken") })
-          return
-        }
-        toast.error(t("error"))
+    setSavedItemId(itemId)
+    let position = uploadedCount
+    for (const file of pendingPhotos) {
+      try {
+        await uploadItemPhoto(itemId, file, position++)
+        setUploadedCount(position)
+        setPendingPhotos(previous => previous.slice(1))
+      } catch (error) {
+        toast.error(tPhoto(photoErrorMessage(error)))
         return
       }
-      itemId = data.id
-      setSavedItemId(itemId)
-    } else {
-      itemId = initial!.id
-      const { error } = await supabase
-        .from("items")
-        .update(itemData)
-        .eq("id", itemId)
-      if (error) {
-        if (error.code === "23505") {
-          form.setError("slug", { message: t("slugTaken") })
-          return
-        }
-        toast.error(t("error"))
-        return
-      }
-    }
-
-    // Sync tags
-    await supabase.from("item_tags").delete().eq("item_id", itemId)
-    if (values.tag_ids.length > 0) {
-      await supabase
-        .from("item_tags")
-        .insert(values.tag_ids.map((tagId) => ({ item_id: itemId, tag_id: tagId })))
-    }
-
-    // Sync list memberships
-    await supabase.from("list_items").delete().eq("item_id", itemId)
-    if (values.list_ids.length > 0) {
-      await supabase.from("list_items").insert(
-        values.list_ids.map((listId, idx) => ({
-          item_id: itemId,
-          list_id: listId,
-          sort_order: idx,
-        }))
-      )
     }
 
     if (mode === "create") {
@@ -212,13 +162,22 @@ export function ItemForm({
   }
 
   const watchTagIds = useWatch({ control: form.control, name: "tag_ids" })
-  const watchListIds = useWatch({ control: form.control, name: "list_ids" })
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pb-24 lg:pb-0">
 
         {/* ── REQUIRED FIELDS ─────────────────────────────────────── */}
+
+        {mode === "create" && (
+          <div className="space-y-2">
+            <label htmlFor="item-photos">{t("sections.images")}</label>
+            <Input id="item-photos" type="file" multiple disabled={form.formState.isSubmitting}
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={event => setPendingPhotos(Array.from(event.target.files ?? []))} />
+            {savedItemId && pendingPhotos.length > 0 && <p role="status">{t("retryPhotos")}</p>}
+          </div>
+        )}
 
         {/* Name */}
         <FormField
@@ -336,6 +295,8 @@ export function ItemForm({
           />
         </div>
 
+        <ItemCollections control={form.control} lists={lists} />
+
         {/* ── COLLAPSIBLE OPTIONAL FIELDS ─────────────────────────── */}
         <div className="rounded-2xl border border-border/50 overflow-hidden">
           <button
@@ -403,35 +364,40 @@ export function ItemForm({
                 )}
               />
 
-              {/* English names / descriptions */}
-              <FormField
-                control={form.control}
-                name="name_en"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("fields.nameEn")}</FormLabel>
-                    <FormControl>
-                      <Input {...field} value={field.value ?? ""} />
-                    </FormControl>
-                    <FormDescription>{t("fields.nameEnHint")}</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="description_en"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("fields.descriptionEn")}</FormLabel>
-                    <FormControl>
-                      <Textarea rows={3} {...field} value={field.value ?? ""} />
-                    </FormControl>
-                    <FormDescription>{t("fields.descriptionEnHint")}</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <details open={initial?.name_en || initial?.description_en ? true : undefined}>
+                <summary className="cursor-pointer">{t("translation")}</summary>
+                <div className="mt-3 space-y-3">
+                  <FormField
+                    control={form.control}
+                    name="name_en"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("fields.nameEn")}</FormLabel>
+                        <FormControl>
+                          <Input {...field} value={field.value ?? ""} />
+                        </FormControl>
+                        <FormDescription>{t("fields.nameEnHint")}</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="description_en"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("fields.descriptionEn")}</FormLabel>
+                        <FormControl>
+                          <Textarea rows={3} {...field} value={field.value ?? ""} />
+                        </FormControl>
+                        <FormDescription>{t("fields.descriptionEnHint")}</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                </div>
+              </details>
 
               <Separator />
 
@@ -567,93 +533,13 @@ export function ItemForm({
                 )}
               />
 
-              {/* Collections */}
-              <FormField
-                control={form.control}
-                name="list_ids"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("fields.lists")}</FormLabel>
-                    <FormDescription>{t("fields.listsHint")}</FormDescription>
-                    <div className="flex flex-wrap gap-2 mb-2">
-                      {watchListIds.map((listId) => {
-                        const list = lists.find((l) => l.id === listId)
-                        if (!list) return null
-                        return (
-                          <Badge key={listId} variant="secondary" className="gap-1">
-                            {list.name}
-                            <button
-                              type="button"
-                              onClick={() => field.onChange(field.value.filter((id) => id !== listId))}
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </Badge>
-                        )
-                      })}
-                    </div>
-                    <Popover open={listsOpen} onOpenChange={setListsOpen}>
-                      <PopoverTrigger
-                        render={
-                          <button
-                            type="button"
-                            className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1 text-sm font-medium transition-colors hover:bg-muted"
-                          />
-                        }
-                      >
-                        <ChevronsUpDown className="h-4 w-4" />
-                        Select collections
-                      </PopoverTrigger>
-                      <PopoverContent className="w-64 p-0" align="start">
-                        <Command>
-                          <CommandInput placeholder="Search collections..." />
-                          <CommandList>
-                            <CommandEmpty>No collections found.</CommandEmpty>
-                            <CommandGroup>
-                              {lists.map((list) => {
-                                const selected = field.value.includes(list.id)
-                                return (
-                                  <CommandItem
-                                    key={list.id}
-                                    onSelect={() => {
-                                      field.onChange(
-                                        selected
-                                          ? field.value.filter((id) => id !== list.id)
-                                          : [...field.value, list.id]
-                                      )
-                                    }}
-                                  >
-                                    <Check className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")} />
-                                    {list.name}
-                                    {!list.is_public && (
-                                      <span className="ml-auto text-xs text-muted-foreground">private</span>
-                                    )}
-                                  </CommandItem>
-                                )
-                              })}
-                            </CommandGroup>
-                          </CommandList>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
             </div>
           )}
         </div>
 
-        {/* Images */}
-        {savedItemId && (
-          <div className="space-y-3">
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{t("sections.images")}</h2>
-            <Separator />
-            <ImageUploader itemId={savedItemId} initialImages={initial?.images ?? []} />
-          </div>
-        )}
-        {!savedItemId && mode === "create" && (
-          <p className="text-sm text-muted-foreground">Save the item first to upload images.</p>
+        {mode === "edit" && savedItemId && (
+          <ImageUploader itemId={savedItemId} initialImages={initial?.images ?? []} />
         )}
 
         {/* Sticky save bar */}

@@ -149,19 +149,22 @@ function TagForm({
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="name_en"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("fields.nameEn")}</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <details open={initial?.name_en ? true : undefined}>
+          <summary className="cursor-pointer">{t("translation")}</summary>
+          <FormField
+            control={form.control}
+            name="name_en"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("fields.nameEn")}</FormLabel>
+                <FormControl>
+                  <Input {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </details>
         <FormField
           control={form.control}
           name="slug"
