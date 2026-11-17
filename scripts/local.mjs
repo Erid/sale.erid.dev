@@ -38,6 +38,9 @@ switch (mode) {
   case "dev":
     run("next", ["dev", "--hostname", "127.0.0.1", ...args])
     break
+  case "build:aws":
+    run("open-next", ["build", ...args])
+    break
   case "preview":
     run("next", ["build"])
     run("next", ["start", "--hostname", "127.0.0.1", ...args])
@@ -47,7 +50,7 @@ switch (mode) {
     run("tsx", ["scripts/seed-demo.ts"])
     break
   default:
-    throw new Error("Expected dev, preview, or seed.")
+    throw new Error("Expected dev, preview, build:aws, or seed.")
 }
 
 function run(command, args) {

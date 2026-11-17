@@ -30,7 +30,13 @@
     "db:diff": "supabase db diff --use-migra",
     "db:types": "supabase gen types typescript --local > lib/supabase/types.ts",
     "prepare": "node scripts/install-hooks.mjs",
-    "seed:demo": "tsx scripts/seed-demo.ts"
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "build:aws": "open-next build",
+    "build:aws:local": "node scripts/local.mjs build:aws",
+    "deploy": "sst deploy",
+    "deploy:diff": "sst diff",
+    "deploy:secret": "sst secret set",
+    "deploy:preview": "node --env-file=.env.deploy node_modules/sst/bin/sst.mjs deploy --stage preview"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -61,6 +67,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@opennextjs/aws": "4.1.16",
     "@playwright/test": "1.65.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.9.1",
@@ -76,6 +83,7 @@
     "prettier": "3.9.6",
     "probe-image-size": "^7.4.0",
     "shadcn": "^4.19.0",
+    "sst": "4.17.2",
     "supabase": "2.115.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.12",

@@ -9,6 +9,7 @@ out/
 .env
 .env.*
 !.env.local.example
+!.env.deploy.example
 playwright-report/
 test-results/
 
@@ -32,3 +33,8 @@ pnpm-debug.log*
 
 # TypeScript
 tsconfig.tsbuildinfo
+
+# SST and OpenNext generated deployment state
+.sst/
+.open-next/
+sst-env.d.ts
