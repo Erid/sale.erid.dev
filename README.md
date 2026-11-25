@@ -1,8 +1,16 @@
-# sell.erid.dev — Garage Sale Marketplace
+# Érid Sale
 
-A private Pinterest-style garage sale catalog. Friends browse items and send purchase requests via WhatsApp. No accounts, no payment processing.
+A bilingual garage-sale catalog and seller dashboard. Buyers browse curated collections and send purchase requests through WhatsApp without creating an account. The seller tracks reservations, payments, and delivery in the dashboard. Payments happen outside the app.
 
 **Tech stack:** Next.js 16 · TypeScript · Tailwind CSS 4 · shadcn/ui · Supabase (Postgres + Auth + Storage)
+
+## Architecture
+
+- **Catalog and checkout.** Buyers can browse in English or Spanish, save items to a cart, and send a WhatsApp request. Prices and totals stay in their original currencies (USD or CRC).
+- **Sales lifecycle.** Postgres keeps customer requests and sales in `customer_items`. A trigger derives the availability shown in the catalog, and an atomic database function saves an item together with its tags and photo metadata.
+- **Data access.** Postgres row-level security governs catalog and seller access. Column grants keep seller contact numbers out of anonymous catalog reads. The checkout endpoint resolves the relevant contact server-side and returns a WhatsApp link.
+
+See the [architecture decisions](docs/DECISIONS.md) and [database schema](docs/SCHEMA.md) for the design trade-offs.
 
 ---
 
@@ -33,6 +41,8 @@ pnpm dev
 ```
 
 Visit the [catalog](http://127.0.0.1:3000/en), [demo collection](http://127.0.0.1:3000/en/l/demo), or [local Supabase Studio](http://127.0.0.1:54323). Create a seller in Studio under **Authentication → Users → Add user**, then [sign in](http://127.0.0.1:3000/en/admin/login).
+
+The optional seed downloads sample photos from [Lorem Picsum](https://picsum.photos/). Demo checkout uses a fictional phone number.
 
 | Task | Package script |
 | --- | --- |
@@ -105,7 +115,7 @@ pnpm db:types
 app/
   [locale]/          # Next.js locale-prefixed routes (en/es)
     layout.tsx        # NextIntlClientProvider + nav header
-    page.tsx          # Placeholder landing
+    page.tsx          # Catalog home
   api/health/         # Supabase connectivity check
 components/
   ui/                 # shadcn/ui primitives
@@ -142,15 +152,13 @@ Once the dev server is running:
 GET http://localhost:3000/api/health
 ```
 
-Should return `{ "ok": true, "hasUser": false }`.
+An anonymous request should return `ok: true` and `hasUser: false`.
 
 ---
 
 ## Progress
 
-See [docs/PROGRESS.md](docs/PROGRESS.md) for the full phase checklist.
-
-Current status: **Phase 4 complete** (admin section with full item/list CRUD).
+See the [implementation history](docs/PROGRESS.md) for the milestones behind the catalog and seller dashboard.
 
 ---
 
@@ -169,7 +177,7 @@ Then:
 1. Enter the email and a secure password. Click **Create user**.
 2. Navigate to `/en/admin/login` in the browser, sign in with those credentials.
 
-Only authenticated Supabase users can access the admin (ADR-003). Do not enable public sign-ups in the Supabase Auth settings.
+Every authenticated Supabase user has seller access (ADR-003). Disable public signup and anonymous sign-ins in the hosted Supabase project before exposing a deployment. Provision only trusted seller accounts.
 
 ### Browser tests
 

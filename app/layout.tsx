@@ -1,26 +1,37 @@
 import type { Metadata } from "next"
-import { Fraunces, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google"
+import localFont from "next/font/local"
 import { ThemeProvider } from "next-themes"
 import "./globals.css"
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+// Checked-in Fontsource 5.3.0 files avoid Google Fonts URL parsing failures in CI.
+const plusJakartaSans = localFont({
+  src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
   variable: "--font-plus-jakarta-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   display: "swap",
 })
 
-const fraunces = Fraunces({
+const fraunces = localFont({
+  src: [
+    {
+      path: "./fonts/fraunces-latin-full-normal.woff2",
+      weight: "300 700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/fraunces-latin-full-italic.woff2",
+      weight: "300 700",
+      style: "italic",
+    },
+  ],
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
   display: "swap",
 })
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
   display: "swap",
 })
 

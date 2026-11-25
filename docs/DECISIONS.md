@@ -80,14 +80,14 @@
 - Be indexed by search crawlers
 - Be trivially scraped by anyone inspecting network traffic
 
-**Decision:** Phone numbers are stored in `lists.whatsapp_phone` (not null, format validated). The `anon` and `authenticated` PostgreSQL roles have table-level SELECT revoked and then re-granted on every column _except_ `whatsapp_phone`. The `service_role` retains full access.
+**Decision:** Phone numbers are stored in `lists.whatsapp_phone` (not null, format validated). The `anon` PostgreSQL role can select catalog columns only. The current schema grants full list access to authenticated sellers and to the server's `service_role`.
 
-A server-side API route (`POST /api/whatsapp`) is the only path that reads the phone:
+For buyer checkout, the app reads the phone through `POST /api/whatsapp`.
 
 1. Client POSTs `{ listSlug, itemIds, locale }` — no phone involved.
 2. Route handler uses `createAdminClient()` (service_role) to read the phone and validate items.
 3. Route handler returns `{ url, unavailable[] }` — the `url` is a `wa.me/<phone>?text=...` string that only ever exists in the HTTP response body, never in a static page, bundle, or metadata.
-4. Client opens `window.open(url)` — the phone lives only in memory at this point.
+4. Client opens the returned WhatsApp link.
 
 Additional hardening:
 
@@ -98,8 +98,8 @@ Additional hardening:
 
 **Consequences:**
 
-- One extra network round-trip when opening WhatsApp (typically < 100 ms).
-- The phone cannot be obtained via the publishable API key or any static analysis tool.
+- Opening WhatsApp requires an extra network round trip.
+- Buyers can see the seller number in the checkout link. Use a number intended for public checkout.
 - A per-list phone model supports multi-seller scenarios in the future without architecture changes.
 - Adding `whatsapp_phone` to a list requires admin access (Phase 4 admin form).
 
