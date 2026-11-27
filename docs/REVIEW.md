@@ -14,18 +14,11 @@ garage-sale app — but it's worth restating as a pre-deploy checklist item, not
 footnote: **do not enable public sign-ups** in Supabase Auth settings, ever. If that toggle is
 flipped (accidentally, or by a future contributor who doesn't know this constraint), any random
 signup gets full read/write access to `customers`, `customer_items`, and every admin mutation.
-There's no role table and no email allow-list to catch it. Before a public deploy, consider adding
-an explicit email allow-list check in `app/[locale]/admin/layout.tsx` as cheap insurance — a few
-lines, no schema change.
+Account creation is internal. Check each hosted project’s [Auth settings](DEPLOYMENT.md#seller-account-access).
 
-### No CI and no tests
+### CI and E2E coverage
 
-Nothing currently gates a bad commit before it reaches `main`. **[Fixed in this pass, see below]**
-— a minimal GitHub Actions workflow running `typecheck`, `lint`, and `build` is being added as part
-of this refresh. There are still zero automated tests (unit, integration, or e2e) anywhere in the
-repo — acceptable for a single-maintainer project at this size, but worth reconsidering if the admin
-surface grows (the sale lifecycle state machine in `customer_items` — `open → sold/cancelled`,
-`sold → refunded` — is exactly the kind of logic that silently breaks without a test).
+CI and the local Playwright suite were added after the initial review. See [chat requests and missing E2E scenarios](CHAT-REQUESTS.md#e2e-coverage-to-add).
 
 ### New tables weren't reachable by `anon`/`authenticated` under current Supabase Postgres defaults **[Fixed]**
 
@@ -48,9 +41,7 @@ below for the fuller story and the fix that accounts for both.
 after the list already existed. Since the column is `NOT NULL` with no default, every "create new
 list" submission would have failed outright with a Postgres constraint violation the moment this
 was exercised for real (it was invisible with an untyped Supabase client — see the next finding).
-Fixed by including `whatsapp_phone` in the initial insert; the follow-up PUT still runs afterward
-and remains the only path that can *read* the phone back (column-level grants still exclude
-`whatsapp_phone` from `authenticated`'s `SELECT`).
+Fixed by including `whatsapp_phone` in the initial insert. The editor uses the authenticated phone endpoint. The current schema also grants authenticated sellers full list access.
 
 ### Hosted Supabase's legacy default granted `anon` far more than intended — including the phone number **[Fixed]**
 

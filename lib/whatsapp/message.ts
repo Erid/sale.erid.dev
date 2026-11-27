@@ -1,7 +1,6 @@
 // ---------------------------------------------------------------------------
 // Server-side only — builds the wa.me URL with a localized message.
-// The phone number flows in from the database (via admin client) and is
-// never returned to the browser; only the full wa.me URL is returned.
+// The checkout response reveals the seller number in the URL path.
 // ---------------------------------------------------------------------------
 
 export interface WaMeItem {

@@ -83,11 +83,11 @@ These are things that look fine but are wrong, or that are easy to break without
   has explicit `grant select ... to anon, authenticated` (or narrower) lines right after
   `enable row level security`. Forgetting this produces a `permission denied for table` error even
   when the RLS policy would have allowed the row.
-- **`lists.whatsapp_phone` is intentionally not selectable by `anon`/`authenticated`** (column-level
-  grant, see `supabase/schemas/07_lists.sql`). Never `select "*"` from `lists` in application code —
-  it will fail for those roles. Use the explicit column list (see `LIST_SAFE_COLUMNS` in
-  `lib/catalog/queries.ts`), or `createAdminClient()` (service-role) when the phone number is
-  actually needed, as in `app/api/admin/lists/[id]/phone/route.ts`.
+- **Anonymous catalog reads cannot select `lists.whatsapp_phone`.** Use the explicit safe
+  columns in `lib/catalog/queries.ts`. Authenticated sellers have full list access. The
+  public checkout resolves the destination server-side after a valid request.
+  See [chat requests](docs/CHAT-REQUESTS.md).
+
 - **`storage.objects` RLS policies don't round-trip through `db schema declarative sync`** — it's a
   known `pg-delta` gap. If you change a policy in `supabase/schemas/12_storage_policies.sql`, you
   must also hand-edit the generated migration to match; the sync command silently won't include it.

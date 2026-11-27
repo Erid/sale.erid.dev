@@ -8,7 +8,7 @@ A bilingual garage-sale catalog and seller dashboard. Buyers browse curated coll
 
 - **Catalog and checkout.** Buyers can browse in English or Spanish, save items to a cart, and send a WhatsApp request. Prices and totals stay in their original currencies (USD or CRC).
 - **Sales lifecycle.** Postgres keeps customer requests and sales in `customer_items`. A trigger derives the availability shown in the catalog, and an atomic database function saves an item together with its tags and photo metadata.
-- **Data access.** Postgres row-level security governs catalog and seller access. Column grants keep seller contact numbers out of anonymous catalog reads. The checkout endpoint resolves the relevant contact server-side and returns a WhatsApp link.
+- **Data access.** Postgres row-level security governs catalog and seller access. Column grants keep seller contact numbers out of anonymous catalog reads. The checkout endpoint resolves the relevant contact server-side and returns a WhatsApp link containing the number after a valid guest request. See [chat requests and planned seller workflows](docs/CHAT-REQUESTS.md).
 
 See the [architecture decisions](docs/DECISIONS.md) and [database schema](docs/SCHEMA.md) for the design trade-offs.
 
@@ -177,7 +177,7 @@ Then:
 1. Enter the email and a secure password. Click **Create user**.
 2. Navigate to `/en/admin/login` in the browser, sign in with those credentials.
 
-Every authenticated Supabase user has seller access (ADR-003). Disable public signup and anonymous sign-ins in the hosted Supabase project before exposing a deployment. Provision only trusted seller accounts.
+Every authenticated Supabase user has seller access (ADR-003). Disable public signup and anonymous sign-ins in the hosted Supabase project before exposing a deployment. Follow the [seller account setup](docs/DEPLOYMENT.md#seller-account-access).
 
 ### Browser tests
 

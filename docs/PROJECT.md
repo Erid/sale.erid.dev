@@ -146,7 +146,6 @@ Bucket: `item-images` (public read, 10 MB max, images only), declared in
 | `/en` or `/es`     | Locale-redirected landing (or list splash) |
 | `/en/l/[listSlug]` | Public list/board page                     |
 | `/en/i/[itemSlug]` | Item detail page                           |
-| `/en/cart`         | Cart page (localStorage, no login)         |
 | `/en/admin`        | Admin dashboard                            |
 | `/en/admin/items`  | Item management                            |
 | `/en/admin/lists`  | List management                            |
@@ -156,10 +155,7 @@ Bucket: `item-images` (public read, 10 MB max, images only), declared in
 
 ## Cart & WhatsApp
 
-- Cart is stored in browser `localStorage` (no login required).
-- At checkout, generate a `wa.me/{PHONE}?text=...` link with item names, links, prices, and total.
-- Single-item request is also supported directly from the item detail page.
-- No payment processing; WhatsApp is the entire checkout flow.
+The buyer opens a prefilled WhatsApp draft from an item or the list-scoped cart drawer. Both drafts currently contain item details only. The single-item page link and the seller’s cart snapshot link are planned. The seller records agreed reservations, payments and deliveries in the admin UI. See [chat requests](CHAT-REQUESTS.md) for the current behavior, planned review links and Telegram support, and missing E2E coverage.
 
 ---
 
@@ -184,5 +180,5 @@ See `.env.local.example` for the full list. Key variables:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe for browser                     |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY`        | Legacy key, used by Supabase CLI     |
 | `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, never expose to browser |
-| `NEXT_PUBLIC_SITE_URL`                 | Used in share links                  |
+| `NEXT_PUBLIC_SITE_URL`                 | Site origin for metadata and sitemap URLs                  |
 | `WHATSAPP_PHONE`           | Server-only demo seed contact number |

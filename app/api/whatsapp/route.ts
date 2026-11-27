@@ -50,7 +50,7 @@ export async function POST(req: Request): Promise<Response> {
   const { listSlug, itemIds, locale } = parsed.data
   const admin = createAdminClient()
 
-  // Read the list including the phone (service_role only column)
+  // Anonymous catalog reads omit the phone. Resolve it only for public lists.
   const { data: list } = await admin
     .from("lists")
     .select("id, slug, name, is_public, whatsapp_phone")

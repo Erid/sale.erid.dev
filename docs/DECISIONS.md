@@ -13,7 +13,7 @@
 
 **Consequences:**
 
-- All shareable URLs are locale-specific. A WhatsApp share link includes the sender's locale (`/en/l/sale`).
+- Catalog URLs shared in chat retain the locale in their path (for example, `/en/l/sale`).
 - No bare `/l/[slug]` route exists — always prefixed.
 - Adding new locales requires only a new messages file and updating `routing.ts`.
 
@@ -46,9 +46,7 @@
 
 **Consequences:**
 
-- If the Supabase project is accidentally made public or OAuth is misconfigured, any user could become an admin.
-- Mitigation: keep the Supabase project private; do not enable public OAuth sign-ups.
-- Can be upgraded to email allow-list by adding a middleware check in Phase 4.
+- Public registration or anonymous Auth sign-in would grant untrusted users seller privileges. Account provisioning is internal. See [hosted Auth setup](DEPLOYMENT.md#seller-account-access).
 
 ---
 
@@ -74,34 +72,9 @@
 **Date:** 2026-05-13  
 **Status:** Accepted
 
-**Context:** The garage sale catalog is public. If a WhatsApp phone number is stored in a `NEXT_PUBLIC_` env var or in a column accessible by anonymous PostgREST queries, it will:
+**Decision:** Store the destination per collection in `lists.whatsapp_phone`. Column grants exclude it from anonymous catalog reads. Authenticated sellers and the server’s service role can read it.
 
-- Appear in the compiled JS bundle
-- Be indexed by search crawlers
-- Be trivially scraped by anyone inspecting network traffic
-
-**Decision:** Phone numbers are stored in `lists.whatsapp_phone` (not null, format validated). The `anon` PostgreSQL role can select catalog columns only. The current schema grants full list access to authenticated sellers and to the server's `service_role`.
-
-For buyer checkout, the app reads the phone through `POST /api/whatsapp`.
-
-1. Client POSTs `{ listSlug, itemIds, locale }` — no phone involved.
-2. Route handler uses `createAdminClient()` (service_role) to read the phone and validate items.
-3. Route handler returns `{ url, unavailable[] }` — the `url` is a `wa.me/<phone>?text=...` string that only ever exists in the HTTP response body, never in a static page, bundle, or metadata.
-4. Client opens the returned WhatsApp link.
-
-Additional hardening:
-
-- `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow` on the route response.
-- `robots.txt` disallows `/api/`.
-- `NEXT_PUBLIC_WHATSAPP_PHONE` env var replaced with server-only `WHATSAPP_PHONE` (seed fallback only).
-- All catalog queries on `lists` use explicit column lists (`LIST_SAFE_COLUMNS`) and never include `whatsapp_phone`.
-
-**Consequences:**
-
-- Opening WhatsApp requires an extra network round trip.
-- Buyers can see the seller number in the checkout link. Use a number intended for public checkout.
-- A per-list phone model supports multi-seller scenarios in the future without architecture changes.
-- Adding `whatsapp_phone` to a list requires admin access (Phase 4 admin form).
+The catalog displays a button. After a valid guest POST for an available item in a public collection, the browser receives the number inside the WhatsApp URL. Ordinary page crawling has no contact link to follow. Automated clients that perform checkout can obtain it. See [the buyer and seller flow](CHAT-REQUESTS.md) for the request checks and indexing controls.
 
 ---
 

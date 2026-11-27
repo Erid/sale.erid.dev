@@ -54,10 +54,10 @@ Phase 2 complete (May 2026). All routes, components, and infrastructure are in p
 
 ## Phase 3 — Cart & WhatsApp ✅
 
-Phase 3 complete (May 2026). WhatsApp phone is fully privacy-protected; cart is persistent and list-scoped.
+Phase 3 complete (May 2026). The cart is persistent and list-scoped. Checkout reveals the seller number on demand. See [chat requests](CHAT-REQUESTS.md).
 
 - [x] Database migration: `lists.whatsapp_phone` NOT NULL column with format check (`0007_list_whatsapp_phone.sql`)
-- [x] Phone hidden via table-level SELECT REVOKE + per-column re-grant (excludes `whatsapp_phone`) for `anon` and `authenticated`
+- [x] Phone hidden via table-level SELECT REVOKE + per-column re-grant (excludes `whatsapp_phone`) for `anon`. Authenticated sellers have full list access.
 - [x] Remove `NEXT_PUBLIC_WHATSAPP_PHONE`; replaced with server-only `WHATSAPP_PHONE` (seed fallback only)
 - [x] Update `scripts/seed-demo.ts` to set `whatsapp_phone` on the demo list
 - [x] `lib/catalog/queries.ts` — explicit `LIST_SAFE_COLUMNS` constant; `getItemBySlug` returns `primaryListSlug`
@@ -72,7 +72,7 @@ Phase 3 complete (May 2026). WhatsApp phone is fully privacy-protected; cart is 
 - [x] `components/cart/cart-drawer.tsx` — Sheet with live item revalidation, total, checkout flow, unavailable review dialog
 - [x] `components/cart/add-to-cart-button.tsx` — add/remove button with different-list confirm dialog
 - [x] `components/cart/cart-header-controls.tsx` — client wrapper for button + drawer state
-- [x] `components/catalog/item-actions.tsx` — item page CTAs: Add to Cart + Request via WhatsApp
+- [x] `components/catalog/item-actions.tsx` — item page CTAs for adding to the cart and asking about the item on WhatsApp
 - [x] `app/[locale]/layout.tsx` — mounts `CartHydrator`, `CartHeaderControls`, `Toaster`
 - [x] `app/[locale]/i/[itemSlug]/page.tsx` — replaces disabled placeholders with `<ItemActions>`
 - [x] Translation keys: `cart.*` expanded, new `whatsapp.*` namespace (en + es)

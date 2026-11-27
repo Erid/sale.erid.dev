@@ -37,10 +37,10 @@ exposes prior GitHub Actions logs.
 ## Share a hosted demo
 
 Use a separate Supabase project with sample listings, photos, and contacts.
-Disable public signup and anonymous sign-ins. Every authenticated account
+Follow the [hosted seller account setup](DEPLOYMENT.md#seller-account-access). Every authenticated account
 has seller access, so provision only trusted seller accounts. Before sharing
 the demo, verify that anonymous buyers can browse and use checkout while
-customer records and direct list phone reads remain restricted.
+customer records and direct guest reads of list phones remain restricted. A successful checkout returns the seller number inside the WhatsApp URL. See [chat requests](CHAT-REQUESTS.md).
 
 The screenshots or a short recording from local demo data can accompany the
 source while the hosted demo is being prepared.

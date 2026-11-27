@@ -47,12 +47,20 @@ Use AWS SSO or your existing local credential configuration. SST provisions bill
 
 Prepare a hosted Supabase project for the preview, then supply its URL, publishable key, and matching service-role key. The local Docker keys work only with the local stack. In the hosted project:
 
-1. Disable public signup and anonymous sign-in. Provision the seller through Auth administration and confirm the account. Every authenticated account has admin access.
+1. Configure [seller account access](#seller-account-access). Every authenticated account has admin access.
 2. Link the CLI to the intended project. Review its migration history with `pnpm exec supabase migration list --linked`, review pending changes with `pnpm exec supabase db push --dry-run`, then apply with `pnpm db:push`.
 3. Create the public `item-images` bucket with a 10 MiB file limit and JPEG, PNG, WebP, and GIF allowed types. The local bucket definition in `supabase/config.toml` is applied by local startup. Verify hosted bucket creation separately. Storage policies are included in the baseline migration.
 4. Add reference categories/tags as needed through the admin or apply the reviewed reference seed. Local users, uploads and demo listings are separate from hosted data.
 
 An access token for the Supabase CLI and its database credentials may be needed for linking and migrations. These belong in your local CLI login or deployment pipeline, separate from the app’s runtime secrets.
+
+## Seller account access
+
+The checked-in local configuration has `[auth].enable_signup = false` and `enable_anonymous_sign_ins = false`. The email provider is enabled for password login. The global signup switch closes self-registration, including email signup. The Playwright suite expects `signup_disabled` when a guest tries to register.
+
+For **each hosted Supabase project**, open **Authentication → Sign In / Providers → User Signups**. Turn off **Allow new users to sign up** and **Allow anonymous sign-ins**, then save. Keep email/password sign-in available for existing sellers. Anonymous Auth would issue an authenticated session with seller privileges in this app. Browsing the catalog uses the publishable key without a user session.
+
+Under **Authentication → Users**, review existing accounts and use **Add user → Create new user** to provision trusted sellers with email and password. Confirm the account for password login. Closing signup preserves existing accounts. Verify an internally provisioned seller can sign in at `/en/admin/login` and a signed-out browser can still browse. Local config and SQL migrations do not establish hosted Auth settings. [Supabase Auth configuration](https://supabase.com/docs/guides/auth/general-configuration) · [Anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous)
 
 ## First hosted preview
 
