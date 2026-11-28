@@ -194,4 +194,4 @@ See [the public release plan](docs/PUBLIC-RELEASE.md) for the publication checkl
 See [the SST deployment guide](docs/DEPLOYMENT.md) for local adapter builds, stage secrets, hosted previews, Cloudflare DNS, and production setup.
 
 `pnpm build:aws:local` checks the AWS adapter against local Supabase.
-`pnpm deploy --stage preview` deploys using the selected AWS profile and the preview stage’s hosted Supabase secrets.
+`pnpm run deploy --stage preview` deploys using the selected AWS profile and the preview stage’s hosted Supabase secrets.

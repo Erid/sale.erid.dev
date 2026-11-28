@@ -70,13 +70,13 @@ Set the three stage secrets through interactive prompts, keeping their values ou
 pnpm deploy:secret SupabaseUrl --stage preview
 pnpm deploy:secret SupabasePublishableKey --stage preview
 pnpm deploy:secret SupabaseServiceRoleKey --stage preview
-pnpm deploy --stage preview
+pnpm run deploy --stage preview
 ```
 
 The first deployment uses the AWS-generated HTTPS address and requires AWS credentials and Supabase secrets. Copy the returned address, then redeploy with it as the public site origin:
 
 ```sh
-SITE_URL=https://your-generated-address.cloudfront.net pnpm deploy --stage preview
+SITE_URL=https://your-generated-address.cloudfront.net pnpm run deploy --stage preview
 ```
 
 Until this second deployment, metadata uses `https://example.invalid` as its origin. Set Supabase Auth’s hosted site URL and allowed redirects to the preview address. Persist `SITE_URL` in the deployment environment for future deployments.
@@ -91,7 +91,7 @@ Set `APP_DOMAIN` when ready to attach a hostname. For example:
 
 ```sh
 export APP_DOMAIN=preview.sale.erid.dev
-pnpm deploy --stage preview
+pnpm run deploy --stage preview
 ```
 
 Supply `CLOUDFLARE_API_TOKEN` through your shell or deployment secret manager. Scope it to the relevant DNS zone with DNS Edit and Zone Read permissions. SST uses it to create the routing and certificate-validation records. No Vercel token is required when Cloudflare is authoritative DNS.
@@ -106,7 +106,7 @@ to `erid.dev` and can be changed for another Cloudflare zone. Confirm ownership 
 Set separate secrets for the `production` stage, confirm the target Supabase project, and deploy:
 
 ```sh
-APP_DOMAIN=sale.erid.dev pnpm deploy --stage production
+APP_DOMAIN=sale.erid.dev pnpm run deploy --stage production
 ```
 
 This stage has removal protection and retained-resource behavior. Back up the database and uploaded photos and check application logs after launch. Preview removal is available through `pnpm exec sst remove --stage preview` and deletes that stage’s AWS resources. Hosted Supabase is managed separately.

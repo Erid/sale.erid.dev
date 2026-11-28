@@ -113,7 +113,7 @@ jobs:
           role-session-name: github-production-${{ github.run_id }}
 
       - name: Deploy selected commit
-        run: pnpm deploy --stage production
+        run: pnpm run deploy --stage production
 
       - name: Check production
         run: |
@@ -125,7 +125,7 @@ jobs:
           RELEASE_SHA: ${{ needs.release.outputs.sha }}
         run: |
           {
-            echo "Deployed commit `$RELEASE_SHA` to https://sale.erid.dev."
+            printf 'Deployed commit `%s` to https://sale.erid.dev.\n' "$RELEASE_SHA"
             echo ""
             echo "To roll back, run **Deploy production** from main and enter a previous successful release SHA."
           } >> "$GITHUB_STEP_SUMMARY"
