@@ -25,7 +25,6 @@ export function ItemCard({ item }: { item: CatalogItem }) {
       className={cn(
         "group block overflow-hidden rounded-2xl bg-card",
         "shadow-card transition-all duration-300 hover:shadow-lift hover:-translate-y-1",
-        !isAvailable && "opacity-85",
       )}
     >
       <div className="relative w-full overflow-hidden bg-muted">
@@ -37,6 +36,7 @@ export function ItemCard({ item }: { item: CatalogItem }) {
             height={photo.height}
             className={cn(
               "w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.04]",
+              !isAvailable && "opacity-85",
               isSold && "grayscale",
             )}
             sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1440px) 25vw, 20vw"
@@ -60,9 +60,9 @@ export function ItemCard({ item }: { item: CatalogItem }) {
       </div>
 
       <div className="px-3.5 py-3 space-y-1">
-        <h3 className="font-serif font-medium text-sm leading-snug line-clamp-2 text-foreground">
+        <h2 className="font-serif font-medium text-sm leading-snug line-clamp-2 text-foreground">
           {name}
-        </h3>
+        </h2>
         <div className="flex items-center justify-between gap-2">
           <Price
             amount={item.price}

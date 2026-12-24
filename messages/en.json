@@ -209,6 +209,7 @@
       "new": "New Item",
       "edit": "Edit Item",
       "searchPlaceholder": "Search items...",
+      "category": "Category",
       "allCategories": "All categories",
       "allStatuses": "All statuses",
       "empty": "No items yet. Create your first item.",

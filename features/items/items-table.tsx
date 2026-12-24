@@ -101,7 +101,9 @@ export function ItemsTable({ items, total, page, pageSize, filters, categories }
                   <TableHead>{t("table.availability")}</TableHead>
                   <TableHead className="hidden lg:table-cell">{t("table.customer")}</TableHead>
                   <TableHead className="hidden lg:table-cell">{t("table.condition")}</TableHead>
-                  <TableHead className="w-12" />
+                  <TableHead className="w-12">
+                    <span className="sr-only">{tCommon("actions")}</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

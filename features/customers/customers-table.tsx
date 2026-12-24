@@ -106,9 +106,9 @@ export function CustomersTable({ customers, search }: CustomersTableProps) {
                         href={`https://wa.me/${customer.phone.replace(/\D/g, "")}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md border border-[#25D366]/40 px-1.5 py-0.5 text-xs text-[#25D366] hover:bg-[#25D366]/10 transition-colors"
+                        className="inline-flex items-center gap-1 rounded-md border border-[#25D366]/40 px-1.5 py-0.5 text-xs hover:bg-[#25D366]/10 transition-colors"
                       >
-                        <MessageCircle className="h-3 w-3" />
+                        <MessageCircle className="h-3 w-3 text-[#25D366]" />
                         WA
                       </a>
                     </div>

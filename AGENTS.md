@@ -16,6 +16,7 @@ Put new code where its kind already lives, so every folder means one thing.
 
 - **Features.** `features/<name>/` holds a feature's screens, `queries.ts` (server reads), `actions.ts` (writes), `schema.ts` (zod schemas and the types inferred from them), stories and tests.
 - **Tests.** A unit test sits beside its file as `<name>.test.ts` and covers rules that need no browser or database. Browser tests are in `tests/e2e/`, one file per area.
+- **Stories.** A component's stories sit beside it as `<name>.stories.tsx`, one for each state worth seeing, not one per prop. They use the sample data in `tests/fixtures.ts` and need no backend: `.storybook/preview.tsx` replaces every `actions.ts` with a fake, and a story sets the answer with `mocked(action).mockResolvedValue(…)`. Add a new `actions.ts` to that list. `components/ui/` needs no stories.
 - **Routes.** `app/` loads data and renders a feature's screen. Keep logic out of it.
 - **Data access.** Components call `queries.ts` and `actions.ts`; they never build Supabase queries. Sign-in and photo uploads are the exceptions, because they must run in the browser. The cart reaches its queries through `app/api`, so a page opened before a deploy keeps working.
 - **Shared UI.** Components used by several features go in `components/`. shadcn/ui primitives in `components/ui/` stay as generated; add one with `pnpm dlx shadcn add <name>`.
@@ -74,6 +75,7 @@ Pushing to `main` deploys production. Never push, deploy, or change hosted Supab
 
 - Run `pnpm fix` when you finish editing. It removes unused imports and applies ESLint and Prettier fixes. Don't fix formatting by hand; if a formatting rule changes, change the config and run `pnpm fix`.
 - Run the smallest relevant checks first, then `pnpm check`. Run `pnpm e2e` for changes that cross the browser, API or database boundary. Cover the failure path as well as success.
+- An accessibility problem fails `pnpm test:stories`. Fix the component; never switch the rule off to pass.
 - In a browser test, create data through the `workspace` fixture, which gives it a unique name and removes it. Never count or change data the test didn't create. Tag a test `@smoke` only if it covers a main journey; `pnpm e2e --grep @smoke` has to stay quick.
 - Update the feature page, and keep README instructions executable.
 - Report what changed, what ran and any remaining gaps. Keep these instructions in AGENTS.md so every assistant receives the same guidance.

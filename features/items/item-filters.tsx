@@ -35,7 +35,7 @@ export function ItemFilters({ filters, categories, onChange }: ItemFiltersProps)
         value={filters.category || "all"}
         onValueChange={(value) => onChange({ category: !value || value === "all" ? "" : value })}
       >
-        <SelectTrigger className="w-48">
+        <SelectTrigger className="w-48" aria-label={t("category")}>
           <SelectValue>{categoryName}</SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -51,7 +51,7 @@ export function ItemFilters({ filters, categories, onChange }: ItemFiltersProps)
         value={filters.availability}
         onValueChange={(value) => onChange({ availability: value ?? "all" })}
       >
-        <SelectTrigger className="w-40">
+        <SelectTrigger className="w-40" aria-label={t("table.availability")}>
           <SelectValue>
             {(value: Filters["availability"]) =>
               value === "all" ? t("allStatuses") : tStatus(value)

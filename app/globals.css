@@ -21,6 +21,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -78,6 +79,17 @@
 }
 
 /* ── Light mode — boutique warm neutral ───────────────────────────────────── */
+/* For people who ask their device for less motion. Not "none", because code waits for the end. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 :root {
   /* Canvas: warm sand off-white */
   --background: oklch(0.975 0.012 75);
@@ -91,7 +103,7 @@
   --popover-foreground: oklch(0.18 0.01 50);
 
   /* Primary: muted terracotta */
-  --primary: oklch(0.58 0.13 32);
+  --primary: oklch(0.52 0.13 32);
   --primary-foreground: oklch(0.99 0 0);
 
   /* Secondary: soft warm gray */
@@ -106,15 +118,16 @@
   --accent: oklch(0.93 0.012 65);
   --accent-foreground: oklch(0.24 0.01 50);
 
-  --destructive: oklch(0.55 0.22 25);
+  --destructive: oklch(0.52 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
 
   /* Borders: soft beige */
   --border: oklch(0.9 0.01 70);
   --input: oklch(0.9 0.01 70);
-  --ring: oklch(0.58 0.13 32);
+  --ring: oklch(0.52 0.13 32);
 
   /* Charts */
-  --chart-1: oklch(0.58 0.13 32);
+  --chart-1: oklch(0.52 0.13 32);
   --chart-2: oklch(0.62 0.12 155);
   --chart-3: oklch(0.58 0.14 250);
   --chart-4: oklch(0.72 0.12 80);
@@ -125,7 +138,7 @@
 
   /* ── Semantic brand tokens ─────────────────────────────────────────── */
   /* Terracotta — primary accent (badges, CTAs) */
-  --terracotta: oklch(0.58 0.13 32);
+  --terracotta: oklch(0.52 0.13 32);
   --terracotta-fg: oklch(0.99 0 0);
 
   /* Sage — category / location chips */
@@ -156,12 +169,12 @@
   /* Sidebar */
   --sidebar: oklch(0.97 0.01 75);
   --sidebar-foreground: oklch(0.18 0.01 50);
-  --sidebar-primary: oklch(0.58 0.13 32);
+  --sidebar-primary: oklch(0.52 0.13 32);
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.92 0.01 68);
   --sidebar-accent-foreground: oklch(0.24 0.01 50);
   --sidebar-border: oklch(0.9 0.01 70);
-  --sidebar-ring: oklch(0.58 0.13 32);
+  --sidebar-ring: oklch(0.52 0.13 32);
 }
 
 /* ── Dark mode — warm charcoal ────────────────────────────────────────────── */
@@ -183,12 +196,13 @@
   --secondary-foreground: oklch(0.9 0.006 80);
 
   --muted: oklch(0.27 0.008 245);
-  --muted-foreground: oklch(0.58 0.01 240);
+  --muted-foreground: oklch(0.68 0.01 240);
 
   --accent: oklch(0.27 0.01 245);
   --accent-foreground: oklch(0.9 0.006 80);
 
   --destructive: oklch(0.7 0.19 22);
+  --destructive-foreground: oklch(0.1 0.01 240);
 
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 12%);
@@ -211,7 +225,7 @@
   --amber-warm-fg: oklch(0.88 0.1 78);
 
   --stone: oklch(0.3 0.004 60);
-  --stone-fg: oklch(0.7 0.006 55);
+  --stone-fg: oklch(0.76 0.006 55);
 
   --ink: oklch(0.95 0.008 80);
   --cream: oklch(0.2 0.01 245);

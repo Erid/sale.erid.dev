@@ -62,7 +62,7 @@ export function SalesTable({ sales, total, filter, page, pageSize }: SalesTableP
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3 items-center">
         <Select value={filter} onValueChange={(value) => show(value as SalesFilter, 1)}>
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-48" aria-label={t("table.state")}>
             <SelectValue>{filterLabels[filter]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -145,11 +145,11 @@ function SaleTableRow({ sale }: { sale: SaleRow }) {
       <TableCell>
         <SaleStateBadge state={sale.state} />
       </TableCell>
-      <TableCell className={cn("hidden sm:table-cell", isCancelled && "opacity-50")}>
-        <PaymentBadge status={sale.payment_status} />
+      <TableCell className="hidden sm:table-cell">
+        {!isCancelled && <PaymentBadge status={sale.payment_status} />}
       </TableCell>
-      <TableCell className={cn("hidden lg:table-cell", isCancelled && "opacity-50")}>
-        <FulfillmentBadge status={sale.fulfillment_status} />
+      <TableCell className="hidden lg:table-cell">
+        {!isCancelled && <FulfillmentBadge status={sale.fulfillment_status} />}
       </TableCell>
       <TableCell className="hidden md:table-cell text-xs text-muted-foreground">
         {formatDate(sale.requested_at, locale)}

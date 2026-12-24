@@ -49,7 +49,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
                 type="button"
                 disabled={disabled}
                 aria-expanded={open}
-                aria-label={t("selectCountry")}
+                aria-label={`${t("selectCountry")} +${country.dialCode}`}
                 className={cn(
                   "flex h-8 shrink-0 items-center gap-1.5 rounded-l-lg rounded-r-none border border-r-0 border-input bg-transparent px-2.5 transition-colors outline-none",
                   "hover:bg-muted",

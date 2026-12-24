@@ -13,7 +13,7 @@ Sellers record who asked for an item and follow it until it is paid and delivere
 - **SALES-5** A seller cancels a request, or a sale that is unpaid or undelivered, after confirming. A completed sale is refunded instead. Either way the item returns to stock and the record stays in its history.
 - **SALES-6** An item's status follows its records: sold if it has a sale, requested if it has an open request, otherwise available. A sold item can't be requested until it returns to stock.
 - **SALES-7** A seller can also mark an available item sold without noting who bought it. It is recorded as a paid and delivered sale with no customer, and counts in revenue.
-- **SALES-8** The sales page lists every request and sale, newest first, 50 per page. It filters by state or by what needs follow-up: open requests, and sales that are unpaid or undelivered. The filter is part of the page's address.
+- **SALES-8** The sales page lists every request and sale, newest first, 50 per page. It filters by state or by what needs follow-up: open requests, and sales that are unpaid or undelivered. The filter is part of the page's address. A cancelled record shows no payment or delivery.
 - **SALES-9** The sales page and the customer's page offer each record's next steps, also on a phone.
 - **SALES-10** If a record changed since the page was opened and the action no longer applies, nothing is saved. The seller is told, and the page shows the current state.
 - **SALES-11** On an item's public page, sellers also see everyone who requested or bought it, with dates and notes, and can call or write to the current customer.
@@ -42,15 +42,15 @@ Sellers record who asked for an item and follow it until it is paid and delivere
 
 ## Tests
 
-| Rule                                          | Covered by                                                       |
-| --------------------------------------------- | ---------------------------------------------------------------- |
-| SALES-1 (existing customer)                   | [customers.spec.ts](../../tests/e2e/customers.spec.ts)           |
-| SALES-1 (new customer), 2, 4 to 7, 9, 10      | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts) |
-| SALES-3                                       | [customers.spec.ts](../../tests/e2e/customers.spec.ts)           |
-| SALES-8                                       | [sales.spec.ts](../../tests/e2e/sales.spec.ts)                   |
-| SALES-6 (which record decides), 8 (follow-up) | [progress.test.ts](../../features/sales/progress.test.ts)        |
-| SALES-11 (link to the customer)               | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts) |
-| SALES-11 (history)                            | Not covered                                                      |
+| Rule                                          | Covered by                                                                |
+| --------------------------------------------- | ------------------------------------------------------------------------- |
+| SALES-1 (existing customer)                   | [customers.spec.ts](../../tests/e2e/customers.spec.ts)                    |
+| SALES-1 (new customer), 2, 4 to 7, 9, 10      | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)          |
+| SALES-3                                       | [customers.spec.ts](../../tests/e2e/customers.spec.ts)                    |
+| SALES-8                                       | [sales.spec.ts](../../tests/e2e/sales.spec.ts)                            |
+| SALES-6 (which record decides), 8 (follow-up) | [progress.test.ts](../../features/sales/progress.test.ts)                 |
+| SALES-11 (link to the customer)               | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)          |
+| SALES-11 (history)                            | [item-history.stories.tsx](../../features/sales/item-history.stories.tsx) |
 
 ## Known gaps
 
@@ -60,6 +60,8 @@ Sellers record who asked for an item and follow it until it is paid and delivere
 
 | Date       | Change                                                                                                           | Reference |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- | --------- |
+| 2026-12-24 | Cancelled records on the sales page no longer show faded payment and delivery badges                             |           |
+| 2026-12-24 | The "Refunded" badge is readable in dark mode                                                                    |           |
 | 2026-12-24 | An outdated page can no longer cancel or change a completed sale                                                 |           |
 | 2026-12-24 | Requesting an item with a registered phone no longer renames that customer                                       |           |
 | 2026-12-24 | A sold item can't be requested; before, that hid the sale and could count it twice                               |           |

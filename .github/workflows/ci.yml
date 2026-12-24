@@ -34,6 +34,12 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+      - name: Install the browser for the tests
+        run: pnpm exec playwright install --only-shell --with-deps chromium
+
+      - name: Component stories and accessibility
+        run: pnpm test:stories
+
       - name: Build
         run: pnpm build
         env:
@@ -48,7 +54,6 @@ jobs:
       - name: Test seller and buyer flows
         run: |
           pnpm db:start > /dev/null
-          pnpm exec playwright install --only-shell --with-deps chromium
           pnpm e2e
 
       - name: Keep the report of failed browser tests

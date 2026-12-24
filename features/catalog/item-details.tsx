@@ -71,7 +71,7 @@ export function ItemDetails({ item }: { item: ItemPage }) {
               {description}
             </p>
           ) : (
-            <p className="text-muted-foreground/60 text-sm italic">{t("noDescription")}</p>
+            <p className="text-muted-foreground text-sm italic">{t("noDescription")}</p>
           )}
         </div>
 

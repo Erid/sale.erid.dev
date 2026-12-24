@@ -1,5 +1,4 @@
 import "server-only"
-import { randomUUID } from "node:crypto"
 import probe from "probe-image-size"
 import type { createClient } from "@/lib/supabase/server"
 
@@ -22,7 +21,7 @@ export async function importPhoto(
   if (!image) return "imageUnreadable"
 
   const bucket = supabase.storage.from("item-images")
-  const path = `${itemId}/${randomUUID()}.${image.type}`
+  const path = `${itemId}/${crypto.randomUUID()}.${image.type}`
   const upload = await bucket.upload(path, file, { contentType: image.mime })
   if (upload.error) {
     console.error("Imported photo upload failed", upload.error)

@@ -56,10 +56,10 @@ All tokens are defined in `app/globals.css` and available as both CSS variables 
 | `--card`             | `oklch(0.995 0.005 80)` | Light cream cards (slightly warmer than canvas) |
 | `--foreground`       | `oklch(0.18 0.01 50)`   | Deep warm charcoal text                         |
 | `--muted-foreground` | `oklch(0.50 0.02 60)`   | Secondary / helper text                         |
-| `--primary`          | `oklch(0.58 0.13 32)`   | Muted terracotta — all primary CTAs, accents    |
+| `--primary`          | `oklch(0.52 0.13 32)`   | Muted terracotta — all primary CTAs, accents    |
 | `--border`           | `oklch(0.90 0.010 70)`  | Soft beige border                               |
 | `--muted`            | `oklch(0.92 0.008 72)`  | Light linen surface                             |
-| `--destructive`      | `oklch(0.55 0.22 25)`   | Warm red                                        |
+| `--destructive`      | `oklch(0.52 0.21 25)`   | Warm red                                        |
 
 ### Semantic brand tokens
 
@@ -346,7 +346,7 @@ All token values have dark mode overrides in `globals.css` under `.dark`. The ge
 - Shadows become stronger (higher opacity) since they're no longer warm-tinted — just dark
 - Card stays noticeably lighter than background: `oklch(0.20)` vs `oklch(0.15)`
 
-Test dark mode whenever adding new components. The semantic tokens handle most cases automatically, but watch out for hardcoded `oklch()` or `rgba()` values.
+`pnpm test:stories` checks the contrast of every story in both themes. Don't fade text with `opacity`: it is the usual reason a contrast check fails. The semantic tokens handle most cases automatically, but watch out for hardcoded `oklch()` or `rgba()` values.
 
 ---
 

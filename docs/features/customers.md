@@ -36,10 +36,10 @@ Sellers keep the people who ask for or buy items: how to reach them, notes, and 
 
 ## Tests
 
-| Rule                     | Covered by                                             |
-| ------------------------ | ------------------------------------------------------ |
-| CUSTOMERS-1 to 4, 6 to 8 | [customers.spec.ts](../../tests/e2e/customers.spec.ts) |
-| CUSTOMERS-5              | Not covered                                            |
+| Rule                     | Covered by                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| CUSTOMERS-1 to 4, 6 to 8 | [customers.spec.ts](../../tests/e2e/customers.spec.ts)                              |
+| CUSTOMERS-5              | [customers-table.stories.tsx](../../features/customers/customers-table.stories.tsx) |
 
 ## Known gaps
 

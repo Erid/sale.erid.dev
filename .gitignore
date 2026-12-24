@@ -6,12 +6,17 @@ node_modules/
 .next-e2e/
 out/
 
+storybook-static/
+debug-storybook.log
+
 # Environment files
 .env
 .env.*
 !.env.deploy.example
 playwright-report/
 test-results/
+.vitest-attachments/
+__screenshots__/
 
 # Supabase local dev
 supabase/.branches

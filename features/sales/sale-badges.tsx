@@ -7,7 +7,11 @@ const TONE = {
   open: { variant: "amber" },
   sold: { variant: "stone" },
   cancelled: { variant: "secondary" },
-  refunded: { variant: "outline", className: "border-purple-300 text-purple-700 bg-purple-50" },
+  refunded: {
+    variant: "outline",
+    className:
+      "border-purple-300 bg-purple-50 text-purple-700 dark:border-purple-800 dark:bg-purple-950 dark:text-purple-300",
+  },
 } as const satisfies Record<CustomerItemState, { variant: string; className?: string }>
 
 export function SaleStateBadge({ state }: { state: CustomerItemState }) {

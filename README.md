@@ -43,6 +43,8 @@ There are no environment files to fill in. `pnpm dev`, the demo data and the bro
 | `pnpm fix`               | Fixes lint problems and formatting                                               |
 | `pnpm check`             | Runs every check except the browser tests                                        |
 | `pnpm test`              | Runs the unit tests; `pnpm test --watch` reruns them as you edit                 |
+| `pnpm storybook`         | Shows the components on their own at port 6006, without a database               |
+| `pnpm test:stories`      | Opens every story in light and dark, and fails on accessibility problems         |
 | `pnpm e2e`               | Runs the browser tests on port 3100, also while `pnpm dev` is open               |
 | `pnpm e2e --grep @smoke` | Runs only the main journeys. `pnpm e2e cart` runs one file.                      |
 | `pnpm preview`           | Builds the app and serves it as in production                                    |

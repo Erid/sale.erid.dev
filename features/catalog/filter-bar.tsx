@@ -49,14 +49,15 @@ export function FilterBar(props: FilterProps) {
         </div>
 
         <Sheet onOpenChange={(open) => !open && finishTyping()}>
-          <SheetTrigger
-            aria-label={t("filters")}
-            className="relative inline-flex items-center justify-center gap-1.5 h-9 w-9 md:w-auto md:px-3.5 rounded-full border border-border bg-card text-sm font-medium hover:bg-muted transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-          >
+          <SheetTrigger className="relative inline-flex items-center justify-center gap-1.5 h-9 w-9 md:w-auto md:px-3.5 rounded-full border border-border bg-card text-sm font-medium hover:bg-muted transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
             <SlidersHorizontal className="h-4 w-4" />
-            <span className="hidden md:inline">{t("filters")}</span>
+            <span className="sr-only md:not-sr-only">{t("filters")}</span>
             {activeCount > 0 && (
-              <Badge className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full p-0 flex items-center justify-center text-[9px] bg-primary text-primary-foreground border-0 leading-none">
+              // The pills below say which ones.
+              <Badge
+                aria-hidden
+                className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full p-0 flex items-center justify-center text-[9px] bg-primary text-primary-foreground border-0 leading-none"
+              >
                 {activeCount}
               </Badge>
             )}

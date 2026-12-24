@@ -64,7 +64,9 @@ The buttons that request an item belong to [Cart and checkout](cart.md). The sel
 | CATALOG-10 (English name)                                | [journey.spec.ts](../../tests/e2e/journey.spec.ts), [localized.test.ts](../../i18n/localized.test.ts) |
 | CATALOG-11, 13 (shared tag), 14 (seller)                 | [item-page.spec.ts](../../tests/e2e/item-page.spec.ts)                                                |
 | CATALOG-13 (public only)                                 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                    |
-| CATALOG-1 (order), 4 (status), 6 (condition), 7, 12      | Not covered                                                                                           |
+| CATALOG-4 (status)                                       | [item-card.stories.tsx](../../features/catalog/item-card.stories.tsx)                                 |
+| CATALOG-12                                               | [item-details.stories.tsx](../../features/catalog/item-details.stories.tsx)                           |
+| CATALOG-1 (order), 6 (condition), 7                      | Not covered                                                                                           |
 
 ## Known gaps
 
@@ -72,12 +74,13 @@ The buttons that request an item belong to [Cart and checkout](cart.md). The sel
 
 ## History
 
-| Date       | Change                                                                                        | Reference |
-| ---------- | --------------------------------------------------------------------------------------------- | --------- |
-| 2026-12-24 | Cards show the name and price; before, cards with a photo cut them off                        |           |
-| 2026-12-24 | Items follow the seller's order; before, the newest came first and those without a photo last |           |
-| 2026-12-24 | Search finds the start of a word and ignores accents                                          |           |
-| 2026-12-24 | The filter panel opens on desktop too, and includes availability                              |           |
-| 2026-12-24 | One invalid filter in the address no longer turns off the others                              |           |
-| 2026-12-24 | Private items no longer appear among related items or in the sitemap for a signed-in seller   |           |
-| 2026-12-24 | The link to a shop no longer loads its icon from Google                                       |           |
+| Date       | Change                                                                                                | Reference |
+| ---------- | ----------------------------------------------------------------------------------------------------- | --------- |
+| 2026-12-24 | The names of requested and sold items are no longer faded, and screen readers name the Filters button |           |
+| 2026-12-24 | Cards show the name and price; before, cards with a photo cut them off                                |           |
+| 2026-12-24 | Items follow the seller's order; before, the newest came first and those without a photo last         |           |
+| 2026-12-24 | Search finds the start of a word and ignores accents                                                  |           |
+| 2026-12-24 | The filter panel opens on desktop too, and includes availability                                      |           |
+| 2026-12-24 | One invalid filter in the address no longer turns off the others                                      |           |
+| 2026-12-24 | Private items no longer appear among related items or in the sitemap for a signed-in seller           |           |
+| 2026-12-24 | The link to a shop no longer loads its icon from Google                                               |           |

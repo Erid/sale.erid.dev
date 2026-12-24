@@ -90,7 +90,9 @@ export function CollectionsTable({ collections, revenue, locale }: CollectionsTa
                 <TableHead className="hidden md:table-cell">
                   {t("listsPage.table.revenue")}
                 </TableHead>
-                <TableHead className="w-12" />
+                <TableHead className="w-12">
+                  <span className="sr-only">{tCommon("actions")}</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

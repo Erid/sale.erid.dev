@@ -55,6 +55,7 @@ const eslintConfig = defineConfig([
     ".open-next/**",
     "sst-env.d.ts",
     "out/**",
+    "storybook-static/**",
     "build/**",
     "next-env.d.ts",
     // CLI-managed local Supabase runtime state, not project source.

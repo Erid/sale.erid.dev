@@ -94,7 +94,9 @@ export function TaxonomyManager({ kind, terms }: TaxonomyManagerProps) {
               <TableHead>{t("table.nameEn")}</TableHead>
               <TableHead>{t("table.slug")}</TableHead>
               <TableHead>{t("table.items")}</TableHead>
-              <TableHead className="w-16" />
+              <TableHead className="w-16">
+                <span className="sr-only">{tCommon("actions")}</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
