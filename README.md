@@ -52,7 +52,7 @@ There are no environment files to fill in. `pnpm dev`, the demo data and the bro
 | `pnpm db:reset`          | **Erases the local database** and starts again with the demo data                    |
 | `pnpm db:stop`           | Stops Supabase and keeps its data                                                    |
 
-When a browser test fails, `pnpm exec playwright show-report tests/e2e/playwright-report` shows each step with screenshots.
+The browser tests start `next dev`; in CI they test a finished build, which `CI=1 pnpm e2e` does on your machine. When a browser test fails, `pnpm exec playwright show-report tests/e2e/playwright-report` shows each step with screenshots.
 
 To change the database, follow [the schema workflow](docs/architecture.md#change-the-schema).
 

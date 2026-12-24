@@ -171,7 +171,7 @@ export const test = base.extend<{ workspace: Workspace; seller: Seller; sellerPa
     await page.locator("input[type=email]").fill(seller.email)
     await page.locator("input[type=password]").fill(seller.password)
     await page.locator("button[type=submit]").click()
-    // The dev server compiles the dashboard on its first visit.
+    // `next dev` compiles the dashboard on its first visit.
     await expect(page).not.toHaveURL(/login$/, { timeout: 30_000 })
     await provide(page)
   },
