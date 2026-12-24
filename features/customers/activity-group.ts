@@ -1,3 +1,4 @@
+import { isComplete } from "@/features/sales/progress"
 import type { CustomerItem } from "@/lib/catalog/types"
 
 export type ActivityGroup = "active" | "completed" | "refunded" | "cancelled"
@@ -7,9 +8,5 @@ export function activityGroup(
   record: Pick<CustomerItem, "state" | "payment_status" | "fulfillment_status">,
 ): ActivityGroup {
   if (record.state === "cancelled" || record.state === "refunded") return record.state
-  const isComplete =
-    record.state === "sold" &&
-    record.payment_status === "paid" &&
-    record.fulfillment_status === "delivered"
-  return isComplete ? "completed" : "active"
+  return isComplete(record) ? "completed" : "active"
 }

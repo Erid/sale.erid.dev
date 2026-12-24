@@ -1,6 +1,7 @@
 import "server-only"
+import { NEEDS_FOLLOW_UP } from "@/features/sales/queries"
 import { createClient } from "@/lib/supabase/server"
-import type { Currency, CustomerItem } from "@/lib/catalog/types"
+import type { Currency } from "@/lib/catalog/types"
 
 // ---------------------------------------------------------------------------
 // Types returned by admin queries
@@ -147,55 +148,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   }
 
   return stats
-}
-
-// ---------------------------------------------------------------------------
-// Sales page query
-// ---------------------------------------------------------------------------
-
-export const SALES_FILTERS = [
-  "all",
-  "needs_follow_up",
-  "open",
-  "sold",
-  "cancelled",
-  "refunded",
-] as const
-export type SalesFilter = (typeof SALES_FILTERS)[number]
-
-export const SALES_PAGE_SIZE = 50
-
-/** A request nobody has closed, or a sale still missing its payment or its delivery. */
-const NEEDS_FOLLOW_UP =
-  "state.eq.open,and(state.eq.sold,or(payment_status.neq.paid,fulfillment_status.neq.delivered))"
-
-export async function getSalesActivity(
-  filter: SalesFilter,
-  page: number,
-): Promise<{ records: CustomerItem[]; total: number; page: number }> {
-  const supabase = await createClient()
-  const offset = (page - 1) * SALES_PAGE_SIZE
-
-  let query = supabase
-    .from("customer_items")
-    .select(
-      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customer:customers(id, name, phone, notes, created_at, updated_at), item:items(id, name, slug, price, currency, availability_status)",
-      { count: "exact" },
-    )
-    .order("requested_at", { ascending: false })
-    // Records requested in the same instant need a fixed order, or paging could skip one.
-    .order("id")
-    .range(offset, offset + SALES_PAGE_SIZE - 1)
-
-  if (filter === "needs_follow_up") query = query.or(NEEDS_FOLLOW_UP)
-  else if (filter !== "all") query = query.eq("state", filter)
-
-  const { data, count, error } = await query
-  // The page no longer exists, for example because its last record was completed.
-  if (error?.code === "PGRST103" && page > 1) return getSalesActivity(filter, 1)
-  if (error) throw error
-
-  return { records: data as unknown as CustomerItem[], total: count ?? 0, page }
 }
 
 // ---------------------------------------------------------------------------

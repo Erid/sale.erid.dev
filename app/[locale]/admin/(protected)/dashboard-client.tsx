@@ -21,10 +21,9 @@ import {
 import { cn } from "@/lib/utils"
 import type { CollectionRevenue } from "@/features/collections/queries"
 import type { DashboardStats, FollowUpBuckets, FollowUpRecord } from "@/lib/admin/queries"
-import { useState, useTransition } from "react"
-import { useRouter } from "@/i18n/navigation"
-import { setFulfillmentStatus, setPaymentStatus } from "@/lib/admin/requests"
-import { toast } from "sonner"
+import { useState } from "react"
+import { setFulfillmentStatus, setPaymentStatus } from "@/features/sales/actions"
+import { useSaleAction } from "@/features/sales/use-sale-action"
 
 // ---------------------------------------------------------------------------
 // Stat card (inventory counters)
@@ -142,24 +141,11 @@ interface FollowUpRowProps {
 
 function FollowUpRow({ record, locale }: FollowUpRowProps) {
   const t = useTranslations("admin.dashboard")
-  const router = useRouter()
-  const [isPending, startTransition] = useTransition()
-
-  function update(action: () => Promise<{ error?: string }>, success: string) {
-    startTransition(async () => {
-      const { error } = await action()
-      if (error) {
-        toast.error(error)
-        return
-      }
-      toast.success(success)
-      router.refresh()
-    })
-  }
+  const { isPending, run } = useSaleAction()
 
   // The action also closes an open request once it is both paid and delivered.
   const handleMarkPaid = () =>
-    update(
+    run(
       () => setPaymentStatus(record.id, "paid"),
       record.state === "open" && record.fulfillment_status === "delivered"
         ? t("markedSold")
@@ -167,7 +153,7 @@ function FollowUpRow({ record, locale }: FollowUpRowProps) {
     )
 
   const handleMarkDelivered = () =>
-    update(
+    run(
       () => setFulfillmentStatus(record.id, "delivered"),
       record.state === "open" && record.payment_status === "paid"
         ? t("markedSold")

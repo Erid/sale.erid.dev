@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
-import type { CustomerItemState } from "@/lib/catalog/types"
+import type { CustomerItemState, FulfillmentStatus, PaymentStatus } from "@/lib/catalog/types"
 import { cn } from "@/lib/utils"
 
 const TONE = {
@@ -18,6 +18,24 @@ export function SaleStateBadge({ state }: { state: CustomerItemState }) {
   return (
     <Badge variant={tone.variant} className={cn("text-xs shrink-0", tone.className)}>
       {t(state)}
+    </Badge>
+  )
+}
+
+export function PaymentBadge({ status }: { status: PaymentStatus }) {
+  const t = useTranslations("item.payment")
+  return (
+    <Badge variant={status === "paid" ? "sage" : "secondary"} className="text-xs">
+      {t(status)}
+    </Badge>
+  )
+}
+
+export function FulfillmentBadge({ status }: { status: FulfillmentStatus }) {
+  const t = useTranslations("item.fulfillment")
+  return (
+    <Badge variant={status === "delivered" ? "sage" : "secondary"} className="text-xs">
+      {t(status)}
     </Badge>
   )
 }

@@ -82,8 +82,8 @@ $$;
 -- Fix vs. the original migration: an explicit REVOKE + GRANT replaces the
 -- implicit PUBLIC execute grant every Postgres function gets by default. Only
 -- `authenticated` may call this — it is invoked exclusively from
--- lib/admin/requests.ts, which already requires an authenticated session
--- before calling supabase.rpc("request_item", ...).
+-- features/sales/actions.ts, which first checks that nobody has the phone,
+-- because this function renames an existing customer.
 --
 -- Revoking from `public` is not enough on a hosted Supabase project: newly
 -- created functions there also get an *explicit* EXECUTE grant to `anon` and

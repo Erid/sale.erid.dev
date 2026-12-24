@@ -133,7 +133,6 @@
     },
     "history": {
       "title": "Historial de solicitudes",
-      "unknownCustomer": "Cliente desconocido",
       "sold": "vendido {date}",
       "cancelled": "cancelado {date}",
       "refunded": "reembolsado {date}"
@@ -475,34 +474,20 @@
     "itemPanel": {
       "title": "Panel Admin",
       "availability": "Disponibilidad",
-      "available": "Disponible",
-      "requested": "Reservado",
-      "sold": "Vendido",
       "refund": "Reembolsar",
       "payment": "Pago",
-      "unpaid": "Sin pagar",
-      "paid": "Pagado",
       "fulfillment": "Entrega",
-      "pendingPickup": "Pendiente de entrega",
-      "delivered": "Entregado",
       "currentCustomer": "Cliente actual",
       "viewCustomer": "Ver perfil del cliente",
       "call": "Llamar",
       "whatsapp": "WhatsApp",
       "statusUpdated": "Estado actualizado.",
       "refundProcessed": "Venta reembolsada. Artículo devuelto al inventario.",
-      "requestSaved": "Solicitud guardada.",
-      "error": "Algo salió mal.",
-      "confirmSoldTitle": "Confirmar venta",
-      "confirmSoldDescription": "¿Marcar este artículo como vendido? Se registrará como pagado y entregado.",
-      "confirmSoldAction": "Marcar vendido",
-      "confirmCancelTitle": "Devolver al inventario",
-      "confirmCancelDescription": "¿Cancelar esta solicitud y devolver el artículo a disponible? El historial se conservará.",
-      "confirmCancelAction": "Devolver al inventario",
-      "confirmRefundTitle": "Procesar reembolso",
-      "confirmRefundDescription": "¿Reembolsar esta venta completada? El artículo volverá al inventario disponible. Esta acción no se puede deshacer.",
-      "confirmRefundAction": "Reembolsar",
-      "confirmCancel": "Cancelar"
+      "returnToStock": "Devolver al inventario",
+      "refundTitle": "Procesar reembolso",
+      "refundDescription": "¿Reembolsar esta venta completada? El artículo volverá al inventario disponible. Esta acción no se puede deshacer.",
+      "soldWithoutCustomer": "¿Marcar este artículo como vendido sin registrar un cliente? No contará en las ventas ni en los ingresos.",
+      "returnWithoutCustomer": "¿Devolver este artículo al inventario disponible?"
     },
     "requestDialog": {
       "title": "Marcar como reservado",
@@ -517,8 +502,6 @@
       "name": "Nombre",
       "namePlaceholder": "ej. María García",
       "phone": "Teléfono",
-      "phonePlaceholder": "ej. +506 8888-1234",
-      "phoneHint": "Se permiten dígitos, espacios, guiones y +.",
       "customerNotes": "Notas del cliente (opcional)",
       "customerNotesPlaceholder": "Notas sobre este cliente...",
       "requestNotes": "Notas de la solicitud (opcional)",
@@ -581,22 +564,7 @@
       "requested": "Solicitado",
       "sold": "Vendido",
       "cancelled_on": "Cancelado",
-      "refunded_on": "Reembolsado",
-      "paid": "Pagado",
-      "unpaid": "Sin pagar",
-      "delivered": "Entregado",
-      "pendingPickup": "Pendiente de entrega",
-      "markSold": "Marcar como vendido",
-      "cancelRequest": "Cancelar solicitud",
-      "markPaid": "Marcar como pagado",
-      "markDelivered": "Marcar como entregado",
-      "confirmSoldTitle": "Confirmar venta",
-      "confirmSoldDescription": "¿Marcar este artículo como vendido? Se registrará como pagado y entregado.",
-      "confirmSoldAction": "Marcar vendido",
-      "confirmCancelTitle": "Cancelar solicitud",
-      "confirmCancelDescription": "¿Cancelar esta solicitud y devolver el artículo al inventario? El historial se conservará.",
-      "confirmCancelAction": "Cancelar solicitud",
-      "confirmCancel": "Volver"
+      "refunded_on": "Reembolsado"
     },
     "salesPage": {
       "title": "Ventas y Actividad",
@@ -616,27 +584,27 @@
         "state": "Estado",
         "payment": "Pago",
         "fulfillment": "Entrega",
-        "date": "Fecha",
-        "actions": "Acciones"
+        "date": "Fecha"
       },
-      "paid": "Pagado",
-      "unpaid": "Sin pagar",
-      "delivered": "Entregado",
-      "pendingPickup": "Pendiente",
-      "markSold": "Marcar vendido",
-      "markPaid": "Marcar pagado",
-      "markDelivered": "Marcar entregado",
-      "cancel": "Cancelar",
       "count": "{count, plural, one {# registro} other {# registros}}"
     },
     "viewPublicSite": "Ver sitio público",
     "saleErrors": {
       "alreadyRequested": "El artículo ya tiene una solicitud activa.",
-      "customerRequired": "El nombre y el teléfono del cliente son obligatorios.",
-      "notFound": "Registro no encontrado.",
-      "refundIncomplete": "Solo se pueden reembolsar ventas completadas (pagadas y entregadas).",
-      "unauthorized": "Tu sesión terminó. Inicia sesión de nuevo.",
-      "failed": "No se pudo actualizar."
+      "alreadySold": "Este artículo ya está vendido. Devuélvelo primero al inventario.",
+      "changed": "Este registro cambió desde que abriste la página. Revísalo e inténtalo de nuevo.",
+      "failed": "No se pudo actualizar.",
+      "phoneTaken": "Este número ya está registrado."
+    },
+    "saleActions": {
+      "markSold": "Marcar vendido",
+      "cancelRequest": "Cancelar solicitud",
+      "markPaid": "Marcar pagado",
+      "markDelivered": "Marcar entregado",
+      "goBack": "Volver",
+      "soldTitle": "Confirmar venta",
+      "soldDescription": "¿Marcar este artículo como vendido? Se registrará como pagado y entregado.",
+      "cancelDescription": "¿Cancelar esta solicitud y devolver el artículo al inventario? El historial se conservará."
     }
   },
   "errors": {

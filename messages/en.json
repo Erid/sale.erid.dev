@@ -133,7 +133,6 @@
     },
     "history": {
       "title": "Request History",
-      "unknownCustomer": "Unknown customer",
       "sold": "sold {date}",
       "cancelled": "cancelled {date}",
       "refunded": "refunded {date}"
@@ -475,34 +474,20 @@
     "itemPanel": {
       "title": "Admin Panel",
       "availability": "Availability",
-      "available": "Available",
-      "requested": "Requested",
-      "sold": "Sold",
       "refund": "Refund",
       "payment": "Payment",
-      "unpaid": "Unpaid",
-      "paid": "Paid",
       "fulfillment": "Fulfillment",
-      "pendingPickup": "Pending Pickup",
-      "delivered": "Delivered",
       "currentCustomer": "Current Customer",
       "viewCustomer": "View customer profile",
       "call": "Call",
       "whatsapp": "WhatsApp",
       "statusUpdated": "Status updated.",
       "refundProcessed": "Sale refunded. Item returned to stock.",
-      "requestSaved": "Request saved.",
-      "error": "Something went wrong.",
-      "confirmSoldTitle": "Confirm Sale",
-      "confirmSoldDescription": "Mark this item as sold? This will record it as paid and delivered.",
-      "confirmSoldAction": "Mark Sold",
-      "confirmCancelTitle": "Return to Stock",
-      "confirmCancelDescription": "Cancel this request and return the item to available? The history will be preserved.",
-      "confirmCancelAction": "Return to Stock",
-      "confirmRefundTitle": "Process Refund",
-      "confirmRefundDescription": "Refund this completed sale? The item will be returned to available stock. This cannot be undone.",
-      "confirmRefundAction": "Refund",
-      "confirmCancel": "Cancel"
+      "returnToStock": "Return to Stock",
+      "refundTitle": "Process Refund",
+      "refundDescription": "Refund this completed sale? The item will be returned to available stock. This cannot be undone.",
+      "soldWithoutCustomer": "Mark this item as sold without recording a customer? It won't count in sales or revenue.",
+      "returnWithoutCustomer": "Return this item to available stock?"
     },
     "requestDialog": {
       "title": "Mark as Requested",
@@ -517,8 +502,6 @@
       "name": "Name",
       "namePlaceholder": "e.g. María García",
       "phone": "Phone",
-      "phonePlaceholder": "e.g. +506 8888-1234",
-      "phoneHint": "Digits, spaces, dashes and + allowed.",
       "customerNotes": "Customer notes (optional)",
       "customerNotesPlaceholder": "Notes about this customer...",
       "requestNotes": "Request notes (optional)",
@@ -581,22 +564,7 @@
       "requested": "Requested",
       "sold": "Sold",
       "cancelled_on": "Cancelled",
-      "refunded_on": "Refunded",
-      "paid": "Paid",
-      "unpaid": "Unpaid",
-      "delivered": "Delivered",
-      "pendingPickup": "Pending Pickup",
-      "markSold": "Mark Sold",
-      "cancelRequest": "Cancel Request",
-      "markPaid": "Mark Paid",
-      "markDelivered": "Mark Delivered",
-      "confirmSoldTitle": "Confirm Sale",
-      "confirmSoldDescription": "Mark this item as sold? This will record it as paid and delivered.",
-      "confirmSoldAction": "Mark Sold",
-      "confirmCancelTitle": "Cancel Request",
-      "confirmCancelDescription": "Cancel this request and return the item to available stock? The history will be preserved.",
-      "confirmCancelAction": "Cancel Request",
-      "confirmCancel": "Go Back"
+      "refunded_on": "Refunded"
     },
     "salesPage": {
       "title": "Sales & Activity",
@@ -616,27 +584,27 @@
         "state": "State",
         "payment": "Payment",
         "fulfillment": "Fulfillment",
-        "date": "Date",
-        "actions": "Actions"
+        "date": "Date"
       },
-      "paid": "Paid",
-      "unpaid": "Unpaid",
-      "delivered": "Delivered",
-      "pendingPickup": "Pending Pickup",
-      "markSold": "Mark Sold",
-      "markPaid": "Mark Paid",
-      "markDelivered": "Mark Delivered",
-      "cancel": "Cancel",
       "count": "{count, plural, one {# record} other {# records}}"
     },
     "viewPublicSite": "View Public Site",
     "saleErrors": {
       "alreadyRequested": "Item already has an active request.",
-      "customerRequired": "Customer name and phone are required.",
-      "notFound": "Record not found.",
-      "refundIncomplete": "Only fully completed sales (paid + delivered) can be refunded.",
-      "unauthorized": "Your session has ended. Sign in again.",
-      "failed": "Failed to update."
+      "alreadySold": "This item is already sold. Return it to stock first.",
+      "changed": "This record changed since you opened the page. Check it and try again.",
+      "failed": "Failed to update.",
+      "phoneTaken": "This phone number is already registered."
+    },
+    "saleActions": {
+      "markSold": "Mark Sold",
+      "cancelRequest": "Cancel Request",
+      "markPaid": "Mark Paid",
+      "markDelivered": "Mark Delivered",
+      "goBack": "Go Back",
+      "soldTitle": "Confirm Sale",
+      "soldDescription": "Mark this item as sold? This will record it as paid and delivered.",
+      "cancelDescription": "Cancel this request and return the item to available stock? The history will be preserved."
     }
   },
   "errors": {

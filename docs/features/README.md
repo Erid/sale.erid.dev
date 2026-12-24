@@ -10,7 +10,7 @@ Pages are written as each feature's code moves into its own folder. Until a name
 | Cart and checkout                  | `CART`        | Buyers collect items and send a WhatsApp request                | Live   |
 | [Items](items.md)                  | `ITEMS`       | Sellers create, edit, import and photograph items               | Live   |
 | [Collections](collections.md)      | `COLLECTIONS` | Sellers group items into shareable public or private lists      | Live   |
-| Sales                              | `SALES`       | Sellers track requests, payment, delivery and refunds           | Live   |
+| [Sales](sales.md)                  | `SALES`       | Sellers track requests, payment, delivery and refunds           | Live   |
 | [Customers](customers.md)          | `CUSTOMERS`   | Sellers keep buyers and their history                           | Live   |
 | [Categories and tags](taxonomy.md) | `TAXONOMY`    | Sellers manage how items are classified                         | Live   |
 | Dashboard                          | `DASHBOARD`   | Sellers see stock, revenue and what needs follow-up             | Live   |

@@ -78,7 +78,7 @@ test("a failed sale update explains itself in Spanish", async ({ sellerPage: pag
   await expect(row).toBeVisible()
   await admin.from("customer_items").delete().eq("id", sale.id).throwOnError()
   await row.getByRole("button", { name: "Marcar pagado" }).click()
-  await expect(page.getByText("Registro no encontrado.")).toBeVisible()
+  await expect(page.getByText(/Este registro cambió/)).toBeVisible()
 })
 
 /** Words from the English interface that no Spanish screen should show. */
