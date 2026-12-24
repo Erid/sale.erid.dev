@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 import { admin, expect, test, uniquePhone } from "./support"
 
 test(
-  "a seller requests, sells and refunds an item on its page",
+  "a seller requests, sells and refunds an item on its page (SALES-1, SALES-4, SALES-5, SALES-6)",
   { tag: "@smoke" },
   async ({ sellerPage: page, workspace }) => {
     const item = await workspace.item("Lamp")
@@ -40,7 +40,7 @@ test(
   },
 )
 
-test("a request can't rename the customer who has that phone", async ({
+test("a request can't rename the customer who has that phone (SALES-2)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -65,7 +65,10 @@ test("a request can't rename the customer who has that phone", async ({
   expect(await salesOf(item.id)).toEqual([])
 })
 
-test("an outdated screen can't undo a completed sale", async ({ sellerPage: page, workspace }) => {
+test("an outdated screen can't undo a completed sale (SALES-10)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const item = await workspace.item("Lamp")
   const customer = await workspace.customer()
   const sale = await workspace.sale({ item_id: item.id, customer_id: customer.id })
@@ -82,7 +85,7 @@ test("an outdated screen can't undo a completed sale", async ({ sellerPage: page
   await expect(page.getByRole("button", { name: "Cancel Request" })).toHaveCount(0)
 })
 
-test("a sale without a customer counts as revenue until it is refunded", async ({
+test("a sale without a customer counts as revenue until it is refunded (SALES-7, DASHBOARD-5)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -111,7 +114,7 @@ test("a sale without a customer counts as revenue until it is refunded", async (
   await expect(page.getByRole("link", { name: list.name })).toHaveCount(0)
 })
 
-test("on a phone, the sales page completes a sale, and a lost connection is explained", async ({
+test("on a phone, the sales page completes a sale, and a lost connection is explained (SALES-9)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -145,7 +148,7 @@ test("on a phone, the sales page completes a sale, and a lost connection is expl
   await expect(page.getByRole("row", { name: item.name })).toHaveCount(0)
 })
 
-test("the item page links to the customer in the same language", async ({
+test("the item page links to the customer in the same language (SALES-11)", async ({
   sellerPage: page,
   workspace,
 }) => {

@@ -6,7 +6,7 @@ One or two sentences: who this is for and what it solves.
 
 ## Behaviour
 
-Numbered rules, each one a statement that can be checked in the running app. Never renumber or reuse a number.
+Numbered rules, each one a statement that can be checked in the running app. Never renumber or reuse a number. A dropped rule stays, as "**NAME-3** Removed." with the reason.
 
 - **NAME-1** A visitor can …
 - **NAME-2** When …, the seller sees …
@@ -27,9 +27,14 @@ Numbered rules, each one a statement that can be checked in the running app. Nev
 
 ## Tests
 
-| Rule   | Covered by  |
-| ------ | ----------- |
-| NAME-1 | Not covered |
+`pnpm fix` writes this table from the rule numbers in test names. List by hand what no test proves; a rule without any test has to be there.
+
+| Rule | Tests |
+| ---- | ----- |
+
+Not covered:
+
+- NAME-1: the part that no test proves.
 
 ## Known gaps
 

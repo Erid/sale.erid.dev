@@ -30,7 +30,7 @@ The issue comment is the plan for reviewers. Include the approach, the feature r
 
 After each review-sized sub-step:
 
-1. Update the feature page if behaviour changed, so it is reviewed with the code.
+1. Update the feature page if behaviour changed, so it is reviewed with the code, and name the rules each new test proves in its title.
 2. Run `pnpm fix` and the smallest relevant tests.
 3. Report what changed, what ran and any gaps.
 4. Stop and wait for the user to review, commit and say continue.

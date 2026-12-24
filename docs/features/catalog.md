@@ -56,17 +56,32 @@ The buttons that request an item belong to [Cart and checkout](cart.md). The sel
 
 ## Tests
 
-| Rule                                                     | Covered by                                                                                            |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| CATALOG-2, 3, 4 (name and price), 14 (not found), 15     | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                    |
-| CATALOG-5, 6 (category, tags, price, availability), 8, 9 | [catalog-filters.spec.ts](../../tests/e2e/catalog-filters.spec.ts)                                    |
-| CATALOG-8 (reading and writing the address)              | [filters.test.ts](../../features/catalog/filters.test.ts)                                             |
-| CATALOG-10 (English name)                                | [journey.spec.ts](../../tests/e2e/journey.spec.ts), [localized.test.ts](../../i18n/localized.test.ts) |
-| CATALOG-11, 13 (shared tag), 14 (seller)                 | [item-page.spec.ts](../../tests/e2e/item-page.spec.ts)                                                |
-| CATALOG-13 (public only)                                 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                    |
-| CATALOG-4 (status)                                       | [item-card.stories.tsx](../../features/catalog/item-card.stories.tsx)                                 |
-| CATALOG-12                                               | [item-details.stories.tsx](../../features/catalog/item-details.stories.tsx)                           |
-| CATALOG-1 (order), 6 (condition), 7                      | Not covered                                                                                           |
+| Rule       | Tests                                                                                                                                                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CATALOG-1  | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                                                                                                                               |
+| CATALOG-2  | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                                                                                                                               |
+| CATALOG-3  | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                                                                                                                               |
+| CATALOG-4  | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts), [item-card.stories.tsx](../../features/catalog/item-card.stories.tsx)                                                                                        |
+| CATALOG-5  | [catalog-filters.spec.ts](../../tests/e2e/catalog-filters.spec.ts)                                                                                                                                               |
+| CATALOG-6  | [catalog-filters.spec.ts](../../tests/e2e/catalog-filters.spec.ts), [collection-page.stories.tsx](../../features/catalog/collection-page.stories.tsx)                                                            |
+| CATALOG-7  | [catalog-filters.spec.ts](../../tests/e2e/catalog-filters.spec.ts)                                                                                                                                               |
+| CATALOG-8  | [catalog-filters.spec.ts](../../tests/e2e/catalog-filters.spec.ts), [filters.test.ts](../../features/catalog/filters.test.ts), [collection-page.stories.tsx](../../features/catalog/collection-page.stories.tsx) |
+| CATALOG-9  | [catalog-filters.spec.ts](../../tests/e2e/catalog-filters.spec.ts)                                                                                                                                               |
+| CATALOG-10 | [journey.spec.ts](../../tests/e2e/journey.spec.ts), [localized.test.ts](../../i18n/localized.test.ts), [item-details.stories.tsx](../../features/catalog/item-details.stories.tsx)                               |
+| CATALOG-11 | [item-page.spec.ts](../../tests/e2e/item-page.spec.ts)                                                                                                                                                           |
+| CATALOG-12 | [item-details.stories.tsx](../../features/catalog/item-details.stories.tsx)                                                                                                                                      |
+| CATALOG-13 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts), [item-page.spec.ts](../../tests/e2e/item-page.spec.ts)                                                                                                       |
+| CATALOG-14 | [item-page.spec.ts](../../tests/e2e/item-page.spec.ts), [item-details.stories.tsx](../../features/catalog/item-details.stories.tsx)                                                                              |
+| CATALOG-15 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                                                                                                                               |
+
+Not covered:
+
+- CATALOG-1: the order of the collections, and their descriptions.
+- CATALOG-5: searching descriptions, and the best matches first.
+- CATALOG-6: filtering by condition.
+- CATALOG-10: the area and the quantity.
+- CATALOG-13: at most six related items, without sold ones, the most alike first.
+- CATALOG-14: a visitor who opens the page of an item outside public collections.
 
 ## Known gaps
 

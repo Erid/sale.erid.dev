@@ -12,7 +12,7 @@ const cart = () => useCart.getState()
 
 beforeEach(() => cart().clear())
 
-test("the first item decides the collection, and others have to be in it", () => {
+test("the first item decides the collection, and others have to be in it (CART-3)", () => {
   expect(cart().add("lamp", ["house", "garage"])).toBe("added")
   expect(cart().add("desk", ["garage"])).toBe("different-collection")
   expect(cart().add("rug", ["garage", "house"])).toBe("added")

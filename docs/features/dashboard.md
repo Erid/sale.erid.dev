@@ -32,14 +32,22 @@ The page sellers land on after signing in: what is in stock, what money came in 
 
 ## Tests
 
-| Rule                                   | Covered by                                                              |
-| -------------------------------------- | ----------------------------------------------------------------------- |
-| DASHBOARD-1 (by currency)              | [dashboard.stories.tsx](../../features/dashboard/dashboard.stories.tsx) |
-| DASHBOARD-1 (by status, and customers) | Not covered                                                             |
-| DASHBOARD-2 (colones), 3               | [dashboard.spec.ts](../../tests/e2e/dashboard.spec.ts)                  |
-| DASHBOARD-4                            | [sales.spec.ts](../../tests/e2e/sales.spec.ts)                          |
-| DASHBOARD-5                            | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)        |
-| Anonymous access                       | [access.spec.ts](../../tests/e2e/access.spec.ts)                        |
+| Rule        | Tests                                                                                                             |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| DASHBOARD-1 | [dashboard.stories.tsx](../../features/dashboard/dashboard.stories.tsx)                                           |
+| DASHBOARD-2 | [dashboard.spec.ts](../../tests/e2e/dashboard.spec.ts)                                                            |
+| DASHBOARD-3 | [dashboard.spec.ts](../../tests/e2e/dashboard.spec.ts), [progress.test.ts](../../features/sales/progress.test.ts) |
+| DASHBOARD-4 | [dashboard.spec.ts](../../tests/e2e/dashboard.spec.ts), [sales.spec.ts](../../tests/e2e/sales.spec.ts)            |
+| DASHBOARD-5 | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)                                                  |
+
+Also tested: signed-out visitors can't read the totals ([access.spec.ts](../../tests/e2e/access.spec.ts)).
+
+Not covered:
+
+- DASHBOARD-1: the counts by status, and of customers.
+- DASHBOARD-2: amounts in dollars.
+- DASHBOARD-3: the longest waiting first.
+- DASHBOARD-5: an item in two collections.
 
 ## Known gaps
 

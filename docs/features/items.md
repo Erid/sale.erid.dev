@@ -46,15 +46,31 @@ Sellers keep the inventory: what is for sale, in what condition and at what pric
 
 ## Tests
 
-| Rule                            | Covered by                                             |
-| ------------------------------- | ------------------------------------------------------ |
-| ITEMS-1 to 6                    | [items.spec.ts](../../tests/e2e/items.spec.ts)         |
-| ITEMS-7 (stopping)              | [items.spec.ts](../../tests/e2e/items.spec.ts)         |
-| ITEMS-8 to 10, 12 to 14         | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts) |
-| ITEMS-11                        | [journey.spec.ts](../../tests/e2e/journey.spec.ts)     |
-| ITEMS-15 (deleting)             | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts) |
-| ITEMS-4 (defaults), 5 (reasons) | [schema.test.ts](../../features/items/schema.test.ts)  |
-| Sorting photos by touch         | Not covered                                            |
+| Rule     | Tests                                                                                                                                                                            |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ITEMS-1  | [items.spec.ts](../../tests/e2e/items.spec.ts)                                                                                                                                   |
+| ITEMS-2  | [items.spec.ts](../../tests/e2e/items.spec.ts)                                                                                                                                   |
+| ITEMS-3  | [items.spec.ts](../../tests/e2e/items.spec.ts), [items-table.stories.tsx](../../features/items/items-table.stories.tsx)                                                          |
+| ITEMS-4  | [items.spec.ts](../../tests/e2e/items.spec.ts), [schema.test.ts](../../features/items/schema.test.ts)                                                                            |
+| ITEMS-5  | [items.spec.ts](../../tests/e2e/items.spec.ts), [schema.test.ts](../../features/items/schema.test.ts), [items-import.stories.tsx](../../features/items/items-import.stories.tsx) |
+| ITEMS-6  | [items.spec.ts](../../tests/e2e/items.spec.ts)                                                                                                                                   |
+| ITEMS-7  | [items.spec.ts](../../tests/e2e/items.spec.ts)                                                                                                                                   |
+| ITEMS-8  | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts), [journey.spec.ts](../../tests/e2e/journey.spec.ts)                                                                       |
+| ITEMS-9  | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts)                                                                                                                           |
+| ITEMS-10 | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts), [item-form.stories.tsx](../../features/items/item-form.stories.tsx)                                                      |
+| ITEMS-11 | [journey.spec.ts](../../tests/e2e/journey.spec.ts)                                                                                                                               |
+| ITEMS-12 | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts)                                                                                                                           |
+| ITEMS-13 | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts)                                                                                                                           |
+| ITEMS-14 | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts), [photos.test.ts](../../lib/photos.test.ts)                                                                               |
+| ITEMS-15 | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts), [photo-editor.stories.tsx](../../features/items/photo-editor.stories.tsx)                                                |
+
+Not covered:
+
+- ITEMS-1: the order, and 50 items per page.
+- ITEMS-4: downloading the template.
+- ITEMS-6: several photos for one item.
+- ITEMS-9: the address stays when an existing item gets another name.
+- ITEMS-13: sorting by touch.
 
 ## Known gaps
 

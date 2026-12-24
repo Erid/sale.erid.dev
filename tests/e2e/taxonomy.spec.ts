@@ -6,7 +6,7 @@ const KINDS = [
 ] as const
 
 for (const { kind, one } of KINDS) {
-  test(`a seller creates and renames one of the ${kind}`, async ({
+  test(`a seller creates and renames one of the ${kind} (TAXONOMY-1, TAXONOMY-2)`, async ({
     sellerPage: page,
     workspace,
   }) => {
@@ -38,7 +38,7 @@ for (const { kind, one } of KINDS) {
     ])
   })
 
-  test(`an address already used by ${kind} is reported and can be corrected`, async ({
+  test(`an address already used by ${kind} is reported and can be corrected (TAXONOMY-2, TAXONOMY-3)`, async ({
     sellerPage: page,
     workspace,
   }) => {
@@ -59,7 +59,7 @@ for (const { kind, one } of KINDS) {
     await expect(page.getByRole("row", { name: `${slug}-2` })).toBeVisible()
   })
 
-  test(`deleting from ${kind} warns about its items and keeps them`, async ({
+  test(`deleting from ${kind} warns about its items and keeps them (TAXONOMY-4, TAXONOMY-5)`, async ({
     sellerPage: page,
     workspace,
   }) => {

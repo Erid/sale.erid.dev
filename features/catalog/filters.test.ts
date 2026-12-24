@@ -1,7 +1,7 @@
 import { expect, test } from "vitest"
 import { countActiveFilters, filtersToSearchParams, NO_FILTERS, parseFilters } from "./filters"
 
-test("filters survive a trip through the address", () => {
+test("filters survive a trip through the address (CATALOG-8)", () => {
   const filters = {
     ...NO_FILTERS,
     q: "lámpara & mesa",
@@ -16,12 +16,12 @@ test("filters survive a trip through the address", () => {
   expect(filtersToSearchParams(NO_FILTERS).toString()).toBe("")
 })
 
-test("a value that makes no sense turns off only its own filter", () => {
+test("a value that makes no sense turns off only its own filter (CATALOG-8)", () => {
   const params = { condition: "broken", minUsd: "-5", maxUsd: "50", minCrc: "1e3", q: ["a", "b"] }
   expect(parseFilters(params)).toEqual({ ...NO_FILTERS, maxUsd: 50 })
 })
 
-test("one tag in the address is a list of one", () => {
+test("one tag in the address is a list of one (CATALOG-8)", () => {
   expect(parseFilters({ tags: "wooden" }).tags).toEqual(["wooden"])
 })
 

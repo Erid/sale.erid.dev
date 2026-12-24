@@ -29,7 +29,7 @@ export const Editing: Story = {
   },
 }
 
-/** Reported next to the field (COLLECTIONS-2). */
+/** Reported next to the field (COLLECTIONS-7). */
 export const AddressTaken: Story = {
   args: { collection: { ...collection, whatsapp_phone: "+12025550100", item_ids: [] } },
   beforeEach: () => {

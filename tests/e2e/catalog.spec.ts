@@ -1,7 +1,7 @@
 import { admin, card, cards, expect, tagId, test, type Workspace } from "./support"
 
 test(
-  "a collection keeps the seller's order, with or without photos",
+  "a collection keeps the seller's order, with or without photos (CATALOG-3, COLLECTIONS-4)",
   { tag: "@smoke" },
   async ({ page, workspace }) => {
     const list = await workspace.list()
@@ -31,7 +31,10 @@ test(
   },
 )
 
-test("a card shows its whole name and price under the photo", async ({ page, workspace }) => {
+test("a card shows its whole name and price under the photo (CATALOG-4)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   const item = await workspace.item("Lamp", { price: 25 }, list.id)
   await workspace.photo(item.id)
@@ -51,7 +54,7 @@ test("a card shows its whole name and price under the photo", async ({ page, wor
   expect(cutOff).toBe(false)
 })
 
-test("a collection that hides sold items never shows or counts them", async ({
+test("a collection that hides sold items never shows or counts them (COLLECTIONS-6)", async ({
   page,
   workspace,
 }) => {
@@ -68,7 +71,10 @@ test("a collection that hides sold items never shows or counts them", async ({
   await expect(page.getByText("No items match your filters.")).toBeVisible()
 })
 
-test("a collection that shows sold items includes them", async ({ page, workspace }) => {
+test("a collection that shows sold items includes them (COLLECTIONS-6)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list({ show_sold_items: true })
   await workspace.item("Lamp", {}, list.id)
   await sell(workspace, "Chair", list.id)
@@ -79,7 +85,10 @@ test("a collection that shows sold items includes them", async ({ page, workspac
   await expect(page.getByText("2 items", { exact: true })).toBeVisible()
 })
 
-test("a home page cover skips items without a photo", async ({ page, workspace }) => {
+test("a home page cover skips items without a photo (CATALOG-1, CATALOG-2)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   for (const [position, label] of ["Lamp", "Desk", "Rug", "Chair"].entries()) {
     const item = await workspace.item(label)
@@ -96,7 +105,10 @@ test("a home page cover skips items without a photo", async ({ page, workspace }
   await expect(collection.getByText("4 items")).toBeVisible()
 })
 
-test("filtering doesn't change the cover photos at the top", async ({ page, workspace }) => {
+test("filtering doesn't change the cover photos at the top (CATALOG-2)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   await workspace.photo((await workspace.item("Lamp", { price: 20 }, list.id)).id)
 
@@ -115,7 +127,7 @@ test("shared links have a preview image", async ({ request }) => {
   }
 })
 
-test("private items stay out of related items and the sitemap, even for a seller", async ({
+test("private items stay out of related items and the sitemap, even for a seller (CATALOG-13, CATALOG-15)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -138,7 +150,10 @@ test("private items stay out of related items and the sitemap, even for a seller
   expect(sitemap).not.toContain(hidden.slug)
 })
 
-test("an unknown item or a private collection is not found", async ({ page, workspace }) => {
+test("an unknown item or a private collection is not found (COLLECTIONS-3)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list({ is_public: false })
   await page.goto(`/en/l/${list.slug}`)
   await expect(page.getByText("Collection not found")).toBeVisible()

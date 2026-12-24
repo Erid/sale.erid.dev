@@ -1,7 +1,7 @@
 import { expect, test } from "./support"
 
 test(
-  "the dashboard groups what needs follow-up by what is missing",
+  "the dashboard groups what needs follow-up by what is missing (DASHBOARD-2, DASHBOARD-3, DASHBOARD-4)",
   { tag: "@smoke" },
   async ({ sellerPage: page, workspace }) => {
     const customer = await workspace.customer()

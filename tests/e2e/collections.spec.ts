@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 import { admin, expect, test } from "./support"
 
 test(
-  "a seller creates a collection, then edits its phone, items and order",
+  "a seller creates a collection, then edits its phone, items and order (COLLECTIONS-1, COLLECTIONS-3)",
   { tag: "@smoke" },
   async ({ sellerPage: page, workspace }) => {
     const lamp = await workspace.item("Lamp")
@@ -37,7 +37,10 @@ test(
   },
 )
 
-test("a save that fails changes nothing", async ({ sellerPage: page, workspace }) => {
+test("a save that fails changes nothing (COLLECTIONS-5)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const list = await workspace.list()
   const lamp = await workspace.item("Lamp", {}, list.id)
   const chair = await workspace.item("Chair")
@@ -52,7 +55,7 @@ test("a save that fails changes nothing", async ({ sellerPage: page, workspace }
   expect(await savedList(list.id)).toMatchObject({ description: null, items: [lamp.id] })
 })
 
-test("an address already in use is reported next to the field", async ({
+test("an address already in use is reported next to the field (COLLECTIONS-7)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -67,7 +70,7 @@ test("an address already in use is reported next to the field", async ({
   await expect(page).toHaveURL(/\/lists\/new$/)
 })
 
-test("the address follows the name only until the collection exists", async ({
+test("the address follows the name only until the collection exists (COLLECTIONS-2)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -83,7 +86,7 @@ test("the address follows the name only until the collection exists", async ({
   expect(await savedList(list.id)).toMatchObject({ name: "Another name", slug: list.slug })
 })
 
-test("a seller copies a collection's link, then deletes it and keeps its items", async ({
+test("a seller copies a collection's link, then deletes it and keeps its items (COLLECTIONS-8, COLLECTIONS-9)", async ({
   sellerPage: page,
   context,
   workspace,
@@ -112,7 +115,7 @@ test("a seller copies a collection's link, then deletes it and keeps its items",
   expect(count).toBe(1)
 })
 
-test("dragging an item changes the order that is saved", async ({
+test("dragging an item changes the order that is saved (COLLECTIONS-4)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -138,7 +141,10 @@ test("dragging an item changes the order that is saved", async ({
   expect((await savedList(list.id)).items).toEqual([chair.id, lamp.id])
 })
 
-test("a shared collection link has a preview image", async ({ request, workspace }) => {
+test("a shared collection link has a preview image (COLLECTIONS-9)", async ({
+  request,
+  workspace,
+}) => {
   const list = await workspace.list()
   const html = await (await request.get(`/en/l/${list.slug}`)).text()
   expect(html).toMatch(/property="og:image" content="https?:\/\/[^"]+\/opengraph-image/)

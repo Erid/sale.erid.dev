@@ -31,10 +31,18 @@ Sellers classify items so buyers can filter a collection and find similar items.
 
 ## Tests
 
-| Rule            | Covered by                                           |
-| --------------- | ---------------------------------------------------- |
-| TAXONOMY-1 to 5 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts) |
-| TAXONOMY-6      | Not covered                                          |
+| Rule       | Tests                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| TAXONOMY-1 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts)                                                                                 |
+| TAXONOMY-2 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts)                                                                                 |
+| TAXONOMY-3 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts)                                                                                 |
+| TAXONOMY-4 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts)                                                                                 |
+| TAXONOMY-5 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts)                                                                                 |
+| TAXONOMY-6 | [localized.test.ts](../../i18n/localized.test.ts), [collection-page.stories.tsx](../../features/catalog/collection-page.stories.tsx) |
+
+Not covered:
+
+- TAXONOMY-3: a category and a tag with the same address.
 
 ## Known gaps
 

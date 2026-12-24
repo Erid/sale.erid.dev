@@ -35,14 +35,24 @@ Sellers group items into collections and share each one as a link. Buyers see pu
 
 ## Tests
 
-| Rule                                             | Covered by                                                 |
-| ------------------------------------------------ | ---------------------------------------------------------- |
-| COLLECTIONS-1, 2, 4, 5, 7, 8, 9                  | [collections.spec.ts](../../tests/e2e/collections.spec.ts) |
-| COLLECTIONS-3 (starts private)                   | [collections.spec.ts](../../tests/e2e/collections.spec.ts) |
-| COLLECTIONS-6 (list and count)                   | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)         |
-| Anonymous access to the number and `save_list`   | [access.spec.ts](../../tests/e2e/access.spec.ts)           |
-| COLLECTIONS-3 (private address), 4 (public page) | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)         |
-| COLLECTIONS-3 (home page hides private ones)     | Not covered                                                |
+| Rule          | Tests                                                                                                                                                 |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| COLLECTIONS-1 | [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                                                                            |
+| COLLECTIONS-2 | [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                                                                            |
+| COLLECTIONS-3 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts), [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                        |
+| COLLECTIONS-4 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts), [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                        |
+| COLLECTIONS-5 | [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                                                                            |
+| COLLECTIONS-6 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                                                                    |
+| COLLECTIONS-7 | [collections.spec.ts](../../tests/e2e/collections.spec.ts), [collection-editor.stories.tsx](../../features/collections/collection-editor.stories.tsx) |
+| COLLECTIONS-8 | [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                                                                            |
+| COLLECTIONS-9 | [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                                                                            |
+
+Also tested: signed-out visitors can't read the WhatsApp number or call `save_list` ([access.spec.ts](../../tests/e2e/access.spec.ts)).
+
+Not covered:
+
+- COLLECTIONS-3: the home page leaves out private collections.
+- COLLECTIONS-6: cover photos without sold items.
 
 ## Known gaps
 

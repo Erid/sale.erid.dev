@@ -32,12 +32,20 @@ The whole site works in English and Spanish, for buyers and sellers.
 
 ## Tests
 
-| Rule                                                   | Covered by                                                                                                                                          |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LOCALE-1, 2, 3, 4 (seller screens and their errors), 6 | [localization.spec.ts](../../tests/e2e/localization.spec.ts)                                                                                        |
-| LOCALE-4 (same values in both languages)               | [messages.test.ts](../../messages/messages.test.ts)                                                                                                 |
-| LOCALE-5                                               | [localized.test.ts](../../i18n/localized.test.ts), [journey.spec.ts](../../tests/e2e/journey.spec.ts), [cart.spec.ts](../../tests/e2e/cart.spec.ts) |
-| Prices and dates                                       | [format-price.test.ts](../../lib/format-price.test.ts), [format-date.test.ts](../../lib/format-date.test.ts)                                        |
+| Rule     | Tests                                                                                                             |
+| -------- | ----------------------------------------------------------------------------------------------------------------- |
+| LOCALE-1 | [localization.spec.ts](../../tests/e2e/localization.spec.ts)                                                      |
+| LOCALE-2 | [localization.spec.ts](../../tests/e2e/localization.spec.ts)                                                      |
+| LOCALE-3 | [localization.spec.ts](../../tests/e2e/localization.spec.ts)                                                      |
+| LOCALE-4 | [localization.spec.ts](../../tests/e2e/localization.spec.ts), [messages.test.ts](../../messages/messages.test.ts) |
+| LOCALE-5 | [journey.spec.ts](../../tests/e2e/journey.spec.ts), [localized.test.ts](../../i18n/localized.test.ts)             |
+| LOCALE-6 | [localization.spec.ts](../../tests/e2e/localization.spec.ts)                                                      |
+
+Also tested: how prices and dates are written ([format-price.test.ts](../../lib/format-price.test.ts), [format-date.test.ts](../../lib/format-date.test.ts)).
+
+Not covered:
+
+- LOCALE-2: a browser in any other language gets English.
 
 ## Known gaps
 

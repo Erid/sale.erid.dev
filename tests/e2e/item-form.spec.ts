@@ -5,7 +5,7 @@ import { admin, expect, test } from "./support"
 const bucket = admin.storage.from("item-images")
 const picture = readFileSync("public/logo.png")
 
-test("an address already in use is reported where the seller can see it", async ({
+test("an address already in use is reported where the seller can see it (ITEMS-9, ITEMS-10)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -17,7 +17,9 @@ test("an address already in use is reported where the seller can see it", async 
   await expect(page.getByLabel("Slug")).toBeFocused()
 })
 
-test("a name without letters or numbers asks for an address", async ({ sellerPage: page }) => {
+test("a name without letters or numbers asks for an address (ITEMS-10)", async ({
+  sellerPage: page,
+}) => {
   await page.goto("/en/admin/items/new")
   await fillName(page, "!!!")
   await page.getByRole("button", { name: "Save Item" }).click()
@@ -25,7 +27,7 @@ test("a name without letters or numbers asks for an address", async ({ sellerPag
 })
 
 test(
-  "every field is saved, and emptied optional fields are cleared",
+  "every field is saved, and emptied optional fields are cleared (ITEMS-8)",
   { tag: "@smoke" },
   async ({ sellerPage: page, workspace }) => {
     const { data: tag } = await admin
@@ -84,7 +86,7 @@ test(
   },
 )
 
-test("a photo that fails is named, and the item keeps the others", async ({
+test("a photo that fails is named, and the item keeps the others (ITEMS-12, ITEMS-14)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -102,7 +104,10 @@ test("a photo that fails is named, and the item keeps the others", async ({
   await removeFiles(id)
 })
 
-test("a seller orders, describes and deletes photos", async ({ sellerPage: page, workspace }) => {
+test("a seller orders, describes and deletes photos (ITEMS-13, ITEMS-14)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const item = await workspace.item("Lamp")
   await page.goto(`/en/admin/items/${item.id}`)
   const upload = page.locator("input[type=file]")
@@ -157,7 +162,10 @@ test("a seller orders, describes and deletes photos", async ({ sellerPage: page,
   await removeFiles(item.id)
 })
 
-test("a photo or item that can't be saved says so", async ({ sellerPage: page, workspace }) => {
+test("a photo or item that can't be saved says so (ITEMS-15)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const item = await workspace.item("Lamp")
   await admin
     .from("item_images")

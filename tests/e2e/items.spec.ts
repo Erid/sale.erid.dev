@@ -4,7 +4,10 @@ import { admin, expect, test } from "./support"
 
 const bucket = admin.storage.from("item-images")
 
-test("a seller deletes an item with its photos", async ({ sellerPage: page, workspace }) => {
+test("a seller deletes an item with its photos (ITEMS-3)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const item = await workspace.item("Lamp")
   const path = `${item.id}/photo.png`
   await bucket.upload(path, readFileSync("public/logo.png"), { contentType: "image/png" })
@@ -29,7 +32,10 @@ test("a seller deletes an item with its photos", async ({ sellerPage: page, work
   expect(files).toEqual([])
 })
 
-test("deleting an item warns that its sales go too", async ({ sellerPage: page, workspace }) => {
+test("deleting an item warns that its sales go too (ITEMS-1, ITEMS-3)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const item = await workspace.item("Sofa")
   const customer = await workspace.customer()
   await workspace.sale({ item_id: item.id, customer_id: customer.id, state: "sold" })
@@ -42,7 +48,10 @@ test("deleting an item warns that its sales go too", async ({ sellerPage: page, 
   await expect(page.getByRole("alertdialog")).toContainText("1 request or sale")
 })
 
-test("items are found by name, category and status", async ({ sellerPage: page, workspace }) => {
+test("items are found by name, category and status (ITEMS-2)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const { data: category } = await admin
     .from("categories")
     .insert({ name: workspace.tag, name_en: "", slug: workspace.tag })
@@ -94,7 +103,7 @@ test("a page of items that no longer exists shows the first one", async ({
 })
 
 test(
-  "a CSV file creates items and explains the rows it skips",
+  "a CSV file creates items and explains the rows it skips (ITEMS-4, ITEMS-5, ITEMS-6)",
   { tag: "@smoke" },
   async ({ sellerPage: page, workspace, baseURL }) => {
     const name = `${workspace.tag} Mesa`
@@ -140,7 +149,10 @@ test(
   },
 )
 
-test("a long CSV file is imported completely", async ({ sellerPage: page, workspace }) => {
+test("a long CSV file is imported completely (ITEMS-5)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const rows = Array.from({ length: 510 }, (_, index) => `${workspace.tag} ${index},5`)
   await importCsv(page, ["name,price", ...rows])
 
@@ -168,7 +180,7 @@ async function importCsv(page: Page, lines: string[]) {
   await upload.click()
 }
 
-test("an import that loses the connection says where it stopped", async ({
+test("an import that loses the connection says where it stopped (ITEMS-7)", async ({
   sellerPage: page,
   workspace,
 }) => {

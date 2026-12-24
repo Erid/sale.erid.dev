@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest"
 import { csvRowSchema, itemSchema } from "./schema"
 
 describe("a row of a CSV file", () => {
-  test("empty cells take the defaults", () => {
+  test("empty cells take the defaults (ITEMS-4)", () => {
     const row = {
       name: "Lamp",
       price: "",
@@ -36,7 +36,7 @@ describe("a row of a CSV file", () => {
     [{ name: "Lamp", currency: "EUR" }, "currencyInvalid"],
     [{ name: "Lamp", condition: "broken" }, "conditionInvalid"],
     [{ name: "Lamp", comparison_url: "example" }, "urlInvalid"],
-  ])("%j is refused with %s", (row, message) => {
+  ])("%j is refused with %s (ITEMS-5)", (row, message) => {
     expect(csvRowSchema.safeParse(row).error?.issues.map((issue) => issue.message)).toEqual([
       message,
     ])

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 import { expect, test } from "./support"
 
-test("seller screens send a visitor to sign in", async ({ page, request }) => {
+test("seller screens send a visitor to sign in (ACCOUNTS-3)", async ({ page, request }) => {
   for (const path of ["", "/items", "/customers/new", "/lists"]) {
     await page.goto("/es/admin" + path)
     await expect(page).toHaveURL(/\/es\/admin\/login$/)
@@ -10,7 +10,10 @@ test("seller screens send a visitor to sign in", async ({ page, request }) => {
   expect(html).toContain('content="noindex"')
 })
 
-test("a wrong password and a lost connection are different problems", async ({ page, context }) => {
+test("a wrong password and a lost connection are different problems (ACCOUNTS-2)", async ({
+  page,
+  context,
+}) => {
   await page.goto("/en/admin/login")
   await signIn(page, "nobody@example.com", "wrong-password")
   await expect(page.getByText("Invalid email or password.")).toBeVisible()
@@ -33,14 +36,20 @@ test("a password never ends up in the address, even before the page is ready", a
   await context.close()
 })
 
-test("signing out ends the session", { tag: "@smoke" }, async ({ sellerPage: page }) => {
-  await page.getByRole("button", { name: "Sign Out" }).click()
-  await expect(page).toHaveURL(/\/en\/admin\/login$/)
-  await page.goto("/en/admin/customers")
-  await expect(page).toHaveURL(/\/en\/admin\/login$/)
-})
+test(
+  "signing out ends the session (ACCOUNTS-5)",
+  { tag: "@smoke" },
+  async ({ sellerPage: page }) => {
+    await page.getByRole("button", { name: "Sign Out" }).click()
+    await expect(page).toHaveURL(/\/en\/admin\/login$/)
+    await page.goto("/en/admin/customers")
+    await expect(page).toHaveURL(/\/en\/admin\/login$/)
+  },
+)
 
-test("a sign-out that fails says so and stays signed in", async ({ sellerPage: page }) => {
+test("a sign-out that fails says so and stays signed in (ACCOUNTS-5)", async ({
+  sellerPage: page,
+}) => {
   await page.route("**/auth/v1/logout*", (route) => route.abort())
   await page.getByRole("button", { name: "Sign Out" }).click()
   await expect(page.getByText("Couldn't sign out. Please try again.")).toBeVisible()
@@ -48,7 +57,7 @@ test("a sign-out that fails says so and stays signed in", async ({ sellerPage: p
   await expect(page).toHaveURL(/\/en\/admin$/)
 })
 
-test("signing out on one device leaves another signed in", async ({
+test("signing out on one device leaves another signed in (ACCOUNTS-1, ACCOUNTS-5)", async ({
   sellerPage: page,
   seller,
   browser,
@@ -68,7 +77,7 @@ test("signing out on one device leaves another signed in", async ({
   await phone.close()
 })
 
-test("moving between screens after the session ended goes to sign-in", async ({
+test("moving between screens after the session ended goes to sign-in (ACCOUNTS-3)", async ({
   sellerPage: page,
 }) => {
   await expect(page.getByRole("link", { name: "Customers" }).first()).toBeVisible()
@@ -77,7 +86,9 @@ test("moving between screens after the session ended goes to sign-in", async ({
   await expect(page).toHaveURL(/\/en\/admin\/login$/)
 })
 
-test("a session older than an hour is renewed without signing in", async ({ sellerPage: page }) => {
+test("a session older than an hour is renewed without signing in (ACCOUNTS-4)", async ({
+  sellerPage: page,
+}) => {
   const before = await expireSession(page)
   await page.goto("/en/admin/customers")
   await expect(page.getByRole("heading", { name: "Customers" })).toBeVisible()
@@ -86,7 +97,9 @@ test("a session older than an hour is renewed without signing in", async ({ sell
   expect(after.refresh_token).not.toBe(before.refresh_token)
 })
 
-test("on a phone, every seller screen is reachable and marked", async ({ sellerPage: page }) => {
+test("on a phone, every seller screen is reachable and marked (ACCOUNTS-7)", async ({
+  sellerPage: page,
+}) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto("/en/admin/items")
   await expect(page.getByRole("link", { name: "Items", exact: true })).toHaveAttribute(

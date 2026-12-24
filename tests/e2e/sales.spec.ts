@@ -2,7 +2,7 @@ import { admin, expect, test } from "./support"
 
 const COMPLETED = { state: "sold", payment_status: "paid", fulfillment_status: "delivered" }
 
-test("needs follow-up finds an old request behind a page of completed sales", async ({
+test("needs follow-up finds an old request behind a page of completed sales (SALES-8)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -42,7 +42,10 @@ test("needs follow-up finds an old request behind a page of completed sales", as
   await expect(page.getByRole("link", { name: waiting.name })).toBeVisible()
 })
 
-test("a refunded sale is labelled and can be filtered", async ({ sellerPage: page, workspace }) => {
+test("a refunded sale is labelled and can be filtered (SALES-8)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const customer = await workspace.customer()
   const item = await workspace.item("Returned")
   await workspace.sale({
@@ -60,7 +63,7 @@ test("a refunded sale is labelled and can be filtered", async ({ sellerPage: pag
   await expect(page.getByRole("link", { name: item.name })).toBeVisible()
 })
 
-test("the dashboard completes a sale without changing when it was sold", async ({
+test("the dashboard completes a sale without changing when it was sold (DASHBOARD-4, SALES-4)", async ({
   sellerPage: page,
   workspace,
 }) => {

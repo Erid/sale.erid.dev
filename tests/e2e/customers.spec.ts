@@ -1,7 +1,7 @@
 import { admin, expect, test, uniquePhone } from "./support"
 
 test(
-  "a seller creates and edits a customer",
+  "a seller creates and edits a customer (CUSTOMERS-1)",
   { tag: "@smoke" },
   async ({ sellerPage: page, workspace }) => {
     const phone = uniquePhone()
@@ -33,7 +33,7 @@ test(
   },
 )
 
-test("a phone number already registered is reported and can be corrected", async ({
+test("a phone number already registered is reported and can be corrected (CUSTOMERS-2)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -51,7 +51,7 @@ test("a phone number already registered is reported and can be corrected", async
   await expect(page.getByText("Customer created.")).toBeVisible()
 })
 
-test("customers are found by name or by phone as it is shown", async ({
+test("customers are found by name or by phone as it is shown (CUSTOMERS-3)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -74,7 +74,10 @@ test("customers are found by name or by phone as it is shown", async ({
   await expect(page.getByText("No customers match your search.")).toBeVisible()
 })
 
-test("typing a search asks the server once", async ({ sellerPage: page, workspace }) => {
+test("typing a search asks the server once (CUSTOMERS-3)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   await workspace.customer()
   await page.goto("/en/admin/customers")
   const search = page.getByPlaceholder("Search by name or phone...")
@@ -97,7 +100,10 @@ test("typing a search asks the server once", async ({ sellerPage: page, workspac
   expect([...searches]).toEqual([workspace.tag])
 })
 
-test("only a customer without history can be deleted", async ({ sellerPage: page, workspace }) => {
+test("only a customer without history can be deleted (CUSTOMERS-8)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const known = await workspace.customer({ name: `${workspace.tag} Known` })
   const unused = await workspace.customer({ name: `${workspace.tag} Unused` })
   const item = await workspace.item("Lamp")
@@ -122,7 +128,7 @@ test("only a customer without history can be deleted", async ({ sellerPage: page
   expect(data).toEqual([{ id: known.id }])
 })
 
-test("a customer's page groups their items and completes a sale", async ({
+test("a customer's page groups their items and completes a sale (CUSTOMERS-4, CUSTOMERS-6, CUSTOMERS-7, SALES-5, SALES-9)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -164,7 +170,7 @@ test("a customer's page groups their items and completes a sale", async ({
   await expect(page.getByText("No active items.")).toBeVisible()
 })
 
-test("a requested item is marked sold from the customer's page", async ({
+test("a requested item is marked sold from the customer's page (CUSTOMERS-7, SALES-3)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -179,7 +185,7 @@ test("a requested item is marked sold from the customer's page", async ({
   await expect(page.getByText("No active items.")).toBeVisible()
 })
 
-test("a seller finds an existing customer while requesting an item", async ({
+test("a seller finds an existing customer while requesting an item (SALES-1)", async ({
   sellerPage: page,
   workspace,
 }) => {

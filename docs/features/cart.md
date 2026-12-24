@@ -43,13 +43,26 @@ Buyers collect items from one collection and send the seller a WhatsApp message 
 
 ## Tests
 
-| Rule                                          | Covered by                                             |
-| --------------------------------------------- | ------------------------------------------------------ |
-| CART-1 to 8, 10 (sending), 11                 | [cart.spec.ts](../../tests/e2e/cart.spec.ts)           |
-| CART-3 (one collection), the 50-item limit    | [store.test.ts](../../features/cart/store.test.ts)     |
-| CART-6, 7 (the draft)                         | [message.test.ts](../../features/cart/message.test.ts) |
-| CART-9, 12                                    | [journey.spec.ts](../../tests/e2e/journey.spec.ts)     |
-| The number stays hidden, and invalid requests | [cart.spec.ts](../../tests/e2e/cart.spec.ts)           |
+| Rule    | Tests                                                                                                                                                                                  |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CART-1  | [cart.spec.ts](../../tests/e2e/cart.spec.ts)                                                                                                                                           |
+| CART-2  | [cart.spec.ts](../../tests/e2e/cart.spec.ts)                                                                                                                                           |
+| CART-3  | [cart.spec.ts](../../tests/e2e/cart.spec.ts), [store.test.ts](../../features/cart/store.test.ts), [add-to-cart-button.stories.tsx](../../features/cart/add-to-cart-button.stories.tsx) |
+| CART-4  | [cart.spec.ts](../../tests/e2e/cart.spec.ts)                                                                                                                                           |
+| CART-5  | [cart.spec.ts](../../tests/e2e/cart.spec.ts), [cart-contents.stories.tsx](../../features/cart/cart-contents.stories.tsx)                                                               |
+| CART-6  | [cart.spec.ts](../../tests/e2e/cart.spec.ts), [message.test.ts](../../features/cart/message.test.ts), [cart-contents.stories.tsx](../../features/cart/cart-contents.stories.tsx)       |
+| CART-7  | [cart.spec.ts](../../tests/e2e/cart.spec.ts), [message.test.ts](../../features/cart/message.test.ts)                                                                                   |
+| CART-8  | [cart.spec.ts](../../tests/e2e/cart.spec.ts), [cart-contents.stories.tsx](../../features/cart/cart-contents.stories.tsx)                                                               |
+| CART-9  | [journey.spec.ts](../../tests/e2e/journey.spec.ts)                                                                                                                                     |
+| CART-10 | [cart.spec.ts](../../tests/e2e/cart.spec.ts)                                                                                                                                           |
+| CART-11 | [cart.spec.ts](../../tests/e2e/cart.spec.ts)                                                                                                                                           |
+| CART-12 | [journey.spec.ts](../../tests/e2e/journey.spec.ts)                                                                                                                                     |
+
+Also tested: the seller's number stays hidden, invalid requests are refused ([cart.spec.ts](../../tests/e2e/cart.spec.ts)), and a cart holds at most 50 items ([store.test.ts](../../features/cart/store.test.ts)).
+
+Not covered:
+
+- CART-10: the cart stays as it is after asking about one item.
 
 ## Known gaps
 

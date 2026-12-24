@@ -1,7 +1,9 @@
 import type { Page } from "@playwright/test"
 import { admin, expect, test } from "./support"
 
-test("each language sets the page language, and switching updates it", async ({ page }) => {
+test("each language sets the page language, and switching updates it (LOCALE-1, LOCALE-3, LOCALE-6)", async ({
+  page,
+}) => {
   await page.goto("/es")
   await expect(page.locator("html")).toHaveAttribute("lang", "es")
   await expect(page).toHaveTitle("Venta de Garaje")
@@ -17,18 +19,22 @@ test("each language sets the page language, and switching updates it", async ({ 
   await expect(page.locator("html")).toHaveClass(/dark/)
 })
 
-test("switching language keeps the filters", { tag: "@smoke" }, async ({ page, workspace }) => {
-  const list = await workspace.list()
-  await workspace.item("Lamp", { price: 20 }, list.id)
-  await workspace.item("Desk", { price: 90 }, list.id)
+test(
+  "switching language keeps the filters (LOCALE-3)",
+  { tag: "@smoke" },
+  async ({ page, workspace }) => {
+    const list = await workspace.list()
+    await workspace.item("Lamp", { price: 20 }, list.id)
+    await workspace.item("Desk", { price: 90 }, list.id)
 
-  await page.goto(`/en/l/${list.slug}?maxUsd=50&condition=good`)
-  await page.getByRole("button", { name: "Español" }).click()
-  await expect(page).toHaveURL(`/es/l/${list.slug}?maxUsd=50&condition=good`)
-  await expect(page.locator('main a[href*="/i/e2e-"]')).toHaveCount(1)
-})
+    await page.goto(`/en/l/${list.slug}?maxUsd=50&condition=good`)
+    await page.getByRole("button", { name: "Español" }).click()
+    await expect(page).toHaveURL(`/es/l/${list.slug}?maxUsd=50&condition=good`)
+    await expect(page.locator('main a[href*="/i/e2e-"]')).toHaveCount(1)
+  },
+)
 
-test("the first visit follows the browser's language, and later ones the last choice", async ({
+test("the first visit follows the browser's language, and later ones the last choice (LOCALE-2)", async ({
   browser,
   baseURL,
 }) => {
@@ -43,14 +49,18 @@ test("the first visit follows the browser's language, and later ones the last ch
   await context.close()
 })
 
-test("a seller switches language without leaving the screen", async ({ sellerPage: page }) => {
+test("a seller switches language without leaving the screen (LOCALE-3)", async ({
+  sellerPage: page,
+}) => {
   await page.goto("/en/admin/items?q=lamp")
   await page.getByRole("button", { name: "Español" }).click()
   await expect(page).toHaveURL("/es/admin/items?q=lamp")
   await expect(page.getByRole("heading", { name: "Artículos" })).toBeVisible()
 })
 
-test("unknown addresses are not found, in the visitor's language", async ({ page }) => {
+test("unknown addresses are not found, in the visitor's language (LOCALE-4, LOCALE-6)", async ({
+  page,
+}) => {
   for (const [path, text] of [
     ["/es/no-existe/nada", "Página no encontrada"],
     ["/es/l/no-existe", "Colección no encontrada"],
@@ -64,7 +74,10 @@ test("unknown addresses are not found, in the visitor's language", async ({ page
   expect((await page.request.get("/missing.png")).status()).toBe(404)
 })
 
-test("seller screens and their errors are in Spanish", async ({ sellerPage: page, workspace }) => {
+test("seller screens and their errors are in Spanish (LOCALE-4)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const list = await workspace.list()
   const item = await workspace.item("Mesa", {}, list.id)
   const customer = await workspace.customer()
@@ -101,7 +114,10 @@ test("seller screens and their errors are in Spanish", async ({ sellerPage: page
   await expect(page.getByText("La moneda debe ser USD o CRC.")).toBeVisible()
 })
 
-test("a failed sale update explains itself in Spanish", async ({ sellerPage: page, workspace }) => {
+test("a failed sale update explains itself in Spanish (LOCALE-4, SALES-10)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
   const item = await workspace.item("Mesa")
   const customer = await workspace.customer()
   const sale = await workspace.sale({ item_id: item.id, customer_id: customer.id, state: "sold" })

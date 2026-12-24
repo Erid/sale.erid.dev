@@ -23,7 +23,11 @@ export const Requested: Story = {
 /** A sale that is paid and delivered can only be refunded (SALES-5). */
 export const Completed: Story = {
   args: { availability: "sold", sale: sales.complete },
-  play: open,
+  play: async (context) => {
+    await open(context)
+    await expect(context.canvas.getByRole("button", { name: "Refund" })).toBeEnabled()
+    await expect(context.canvas.getByRole("button", { name: "Requested" })).toBeDisabled()
+  },
 }
 
 export const RequestForExistingCustomer: Story = {

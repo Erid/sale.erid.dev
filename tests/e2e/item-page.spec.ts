@@ -1,7 +1,10 @@
 import type { Locator } from "@playwright/test"
 import { card, expect, test } from "./support"
 
-test("photos open in a dialog that works from the keyboard", async ({ page, workspace }) => {
+test("photos open in a dialog that works from the keyboard (CATALOG-11)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   const item = await workspace.item("Lamp", {}, list.id)
   await workspace.photo(item.id, 0)
@@ -24,7 +27,10 @@ test("photos open in a dialog that works from the keyboard", async ({ page, work
   await expect(open).toBeFocused()
 })
 
-test("swiping sideways changes the photo and scrolling doesn't", async ({ page, workspace }) => {
+test("swiping sideways changes the photo and scrolling doesn't (CATALOG-11)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   const item = await workspace.item("Lamp", {}, list.id)
   await workspace.photo(item.id, 0)
@@ -44,7 +50,10 @@ test("swiping sideways changes the photo and scrolling doesn't", async ({ page, 
   await expect(page.getByText("Image 1 of 2")).toBeVisible()
 })
 
-test("related items include ones that only share a tag", async ({ page, workspace }) => {
+test("related items include ones that only share a tag (CATALOG-13)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   const item = await workspace.item("Blocks", {}, list.id)
   const related = await workspace.item("Puzzle", {}, list.id)
@@ -57,7 +66,7 @@ test("related items include ones that only share a tag", async ({ page, workspac
   await expect(card(page, "Drill")).toHaveCount(0)
 })
 
-test("a seller sees why an item outside public collections can't be requested", async ({
+test("a seller sees why an item outside public collections can't be requested (CATALOG-14)", async ({
   sellerPage: page,
   workspace,
 }) => {

@@ -3,7 +3,7 @@ import en from "./en.json"
 import es from "./es.json"
 
 // `pnpm typecheck` already fails when a message is missing from one language.
-test("both languages fill in the same values", () => {
+test("both languages fill in the same values (LOCALE-4)", () => {
   const spanish = new Map(messages(es))
   for (const [key, text] of messages(en)) {
     expect({ key, values: values(spanish.get(key)!) }).toEqual({ key, values: values(text) })

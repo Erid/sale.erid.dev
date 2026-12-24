@@ -27,7 +27,7 @@ export const WrongPassword: Story = {
   },
 }
 
-/** A lost connection isn't blamed on the password (ACCOUNTS-1). */
+/** A lost connection isn't blamed on the password (ACCOUNTS-2). */
 export const Unreachable: Story = {
   beforeEach: () => refuseWith(new AuthRetryableFetchError("Failed to fetch", 0)),
   play: async (context) => {

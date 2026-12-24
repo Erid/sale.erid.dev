@@ -3,7 +3,7 @@ import { currentSale, isComplete, nextStep } from "./progress"
 
 type Sale = Parameters<typeof nextStep>[0]
 
-describe("what a sale is waiting for", () => {
+describe("what a sale is waiting for (DASHBOARD-3, SALES-8)", () => {
   test.each<[...Row, ReturnType<typeof nextStep>]>([
     ["open", "unpaid", "pending_pickup", "answer"],
     ["open", "paid", "pending_pickup", "delivery"],
@@ -19,13 +19,13 @@ describe("what a sale is waiting for", () => {
   })
 })
 
-test("only a sale that is paid and delivered is complete", () => {
+test("only a sale that is paid and delivered is complete (SALES-5)", () => {
   expect(isComplete(sale("sold", "paid", "delivered"))).toBe(true)
   expect(isComplete(sale("sold", "paid", "pending_pickup"))).toBe(false)
   expect(isComplete(sale("open", "paid", "delivered"))).toBe(false)
 })
 
-test("a sale decides an item's status before a request does, and past ones don't", () => {
+test("a sale decides an item's status before a request does, and past ones don't (SALES-6)", () => {
   const request = sale("open", "unpaid", "pending_pickup")
   const sold = sale("sold", "unpaid", "pending_pickup")
   const refunded = sale("refunded", "paid", "delivered")

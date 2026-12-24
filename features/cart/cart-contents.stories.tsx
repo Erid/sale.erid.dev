@@ -35,6 +35,9 @@ export const TwoCurrencies: Story = {
   play: async ({ args, canvas, userEvent }) => {
     mocked(requestCheckout).mockResolvedValue({ url: "https://wa.me/", unavailable: [] })
     await canvas.findByText("Floor lamp")
+    // Each amount appears beside its item and again as a total.
+    await expect(canvas.getAllByText("$45")).toHaveLength(2)
+    await expect(canvas.getAllByText(/₡/)).toHaveLength(2)
     await userEvent.click(canvas.getByRole("button", { name: "Send WhatsApp Request" }))
     await expect(openChat).toHaveBeenCalledWith("https://wa.me/")
     await expect(args.onDone).toHaveBeenCalledOnce()
@@ -47,6 +50,9 @@ export const SomeUnavailable: Story = {
   play: async ({ canvas }) => {
     const warning = await canvas.findByText("Some items in your cart are no longer available.")
     await expect(warning).toBeVisible()
+    await expect(canvas.getByText("No longer available")).toBeVisible()
+    // The lamp and the total.
+    await expect(canvas.getAllByText("$45")).toHaveLength(2)
   },
 }
 

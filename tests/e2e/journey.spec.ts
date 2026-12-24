@@ -1,7 +1,7 @@
 import { admin, buyer, connect, expect, test } from "./support"
 
 test(
-  "a seller publishes an item with a photo, and a buyer asks for it",
+  "a seller publishes an item with a photo, and a buyer asks for it (ITEMS-8, ITEMS-11, CATALOG-10, CART-9, CART-12, LOCALE-5)",
   { tag: "@smoke" },
   async ({ sellerPage: page, browser, workspace }) => {
     const list = await workspace.list()
@@ -61,7 +61,7 @@ test(
   },
 )
 
-test("an item that can't be saved completely isn't changed at all", async ({
+test("an item that can't be saved completely isn't changed at all (ITEMS-11)", async ({
   seller,
   workspace,
 }) => {

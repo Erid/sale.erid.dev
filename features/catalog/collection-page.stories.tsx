@@ -26,7 +26,8 @@ export const Filtered: Story = {
 
 export const NoMatches: Story = { args: { items: [], filters: { ...NO_FILTERS, q: "piano" } } }
 
-/** The panel holds every filter, and choosing one changes the address (CATALOG-6, CATALOG-8). */
+/** The panel holds every filter, and choosing one changes the address (CATALOG-6, CATALOG-8). Tags have
+ * their English names (TAXONOMY-6). */
 export const FilterPanel: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Filters" }))

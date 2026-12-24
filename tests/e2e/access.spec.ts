@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { buyer, expect, test } from "./support"
 
-test("public registration is closed", { tag: "@smoke" }, async () => {
+test("public registration is closed (ACCOUNTS-6)", { tag: "@smoke" }, async () => {
   const result = await buyer.auth.signUp({
     email: randomUUID() + "@example.com",
     password: randomUUID(),

@@ -6,7 +6,10 @@ test.beforeEach(async ({ context }) => {
   await context.route("https://wa.me/**", (route) => route.fulfill({ body: "chat" }))
 })
 
-test("the cart shows English names and survives a reload", async ({ page, workspace }) => {
+test("the cart shows English names and survives a reload (CART-1, CART-2, CART-4)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   const lamp = await workspace.item("Lamp", { price: 20, name_en: "English lamp" }, list.id)
 
@@ -18,7 +21,7 @@ test("the cart shows English names and survives a reload", async ({ page, worksp
 })
 
 test(
-  "checkout keeps the cart's order and each currency apart",
+  "checkout keeps the cart's order and each currency apart (CART-6, CART-7)",
   { tag: "@smoke" },
   async ({ page, context, workspace }) => {
     const list = await workspace.list()
@@ -54,7 +57,10 @@ test(
   },
 )
 
-test("a blocked new tab opens the chat in the same one", async ({ page, workspace }) => {
+test("a blocked new tab opens the chat in the same one (CART-10, CART-11)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   const lamp = await workspace.item("Lamp", {}, list.id)
   await page.addInitScript(() => {
@@ -66,7 +72,10 @@ test("a blocked new tab opens the chat in the same one", async ({ page, workspac
   await page.waitForURL(/wa\.me/)
 })
 
-test("an item that is gone is named as such and can be removed", async ({ page, workspace }) => {
+test("an item that is gone is named as such and can be removed (CART-1, CART-5)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   const lamp = await workspace.item("Lamp", {}, list.id)
   await addToCart(page, lamp.slug)
@@ -81,7 +90,7 @@ test("an item that is gone is named as such and can be removed", async ({ page, 
   await expect(cart.getByText("Your cart is empty.")).toBeVisible()
 })
 
-test("an item sold after the cart opened is reviewed before sending", async ({
+test("an item sold after the cart opened is reviewed before sending (CART-8)", async ({
   page,
   context,
   workspace,
@@ -144,7 +153,7 @@ test("a cart that can't load can be tried again", async ({ page, context, worksp
   await expect(cart.getByText(lamp.name)).toBeVisible()
 })
 
-test("two tabs share one cart", async ({ page, context, workspace }) => {
+test("two tabs share one cart (CART-2)", async ({ page, context, workspace }) => {
   const list = await workspace.list()
   const lamp = await workspace.item("Lamp", {}, list.id)
   const desk = await workspace.item("Desk", {}, list.id)
@@ -160,7 +169,7 @@ test("two tabs share one cart", async ({ page, context, workspace }) => {
   await expect(cart.getByText(desk.name)).toBeVisible()
 })
 
-test("a cart holds one collection, and an item in several fits any of them", async ({
+test("a cart holds one collection, and an item in several fits any of them (CART-3)", async ({
   page,
   workspace,
 }) => {
@@ -193,7 +202,7 @@ test("a cart holds one collection, and an item in several fits any of them", asy
   await expect(cart.getByText(lamp.name)).toHaveCount(0)
 })
 
-test("only available items can be requested, and any can leave the cart", async ({
+test("only available items can be requested, and any can leave the cart (CART-1)", async ({
   page,
   workspace,
 }) => {

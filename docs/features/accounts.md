@@ -32,11 +32,20 @@ Sellers sign in to manage the sale; everyone else stays out. Buyers never need a
 
 ## Tests
 
-| Rule                                           | Covered by                                           |
-| ---------------------------------------------- | ---------------------------------------------------- |
-| ACCOUNTS-1 (signing in), 2, 3, 4, 5, 7 (phone) | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts) |
-| ACCOUNTS-6 (sign-up)                           | [access.spec.ts](../../tests/e2e/access.spec.ts)     |
-| ACCOUNTS-1 (already signed in), 6 (anonymous)  | Not covered                                          |
+| Rule       | Tests                                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| ACCOUNTS-1 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
+| ACCOUNTS-2 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts), [login-form.stories.tsx](../../features/accounts/login-form.stories.tsx) |
+| ACCOUNTS-3 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
+| ACCOUNTS-4 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
+| ACCOUNTS-5 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
+| ACCOUNTS-6 | [access.spec.ts](../../tests/e2e/access.spec.ts)                                                                               |
+| ACCOUNTS-7 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
+
+Not covered:
+
+- ACCOUNTS-1: someone already signed in skips the sign-in page.
+- ACCOUNTS-6: anonymous sign-in is off.
 
 ## Known gaps
 

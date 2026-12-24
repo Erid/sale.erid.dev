@@ -1,6 +1,9 @@
 import { admin, card, cards, expect, test } from "./support"
 
-test("search finds the start of a word and ignores accents", async ({ page, workspace }) => {
+test("search finds the start of a word and ignores accents (CATALOG-5)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   await workspace.item("Lamp", { name: "Lámpara de pie" }, list.id)
   await workspace.item("Desk", { name: "Escritorio" }, list.id)
@@ -14,7 +17,11 @@ test("search finds the start of a word and ignores accents", async ({ page, work
   await expect(page.getByText("No items match your filters.")).toBeVisible()
 })
 
-test("switching category shows only that category", async ({ page, isMobile, workspace }) => {
+test("switching category shows only that category (CATALOG-6)", async ({
+  page,
+  isMobile,
+  workspace,
+}) => {
   const list = await workspace.list()
   await workspace.item("Robot", { category_id: await categoryId("toys") }, list.id)
   await workspace.item("Novel", { category_id: await categoryId("books") }, list.id)
@@ -34,7 +41,7 @@ test("switching category shows only that category", async ({ page, isMobile, wor
 })
 
 test(
-  "tags, price and search combine, and typing keeps the cursor in the box",
+  "tags, price and search combine, and typing keeps the cursor in the box (CATALOG-6, CATALOG-8, CATALOG-9)",
   { tag: "@smoke" },
   async ({ page, workspace }) => {
     const list = await workspace.list()
@@ -71,7 +78,7 @@ test(
   },
 )
 
-test("a filter that makes no sense is ignored and the rest still apply", async ({
+test("a filter that makes no sense is ignored and the rest still apply (CATALOG-8)", async ({
   page,
   workspace,
 }) => {
@@ -84,7 +91,7 @@ test("a filter that makes no sense is ignored and the rest still apply", async (
   await expect(cards(page)).toHaveAttribute("href", /-lamp$/)
 })
 
-test("every filter is reachable", async ({ page, workspace }) => {
+test("every filter is reachable (CATALOG-6)", async ({ page, workspace }) => {
   const list = await workspace.list()
   const lamp = await workspace.item("Lamp", { price: 20 }, list.id)
   await workspace.item("Desk", { price: 90, availability_status: "requested" }, list.id)
@@ -115,7 +122,10 @@ test("every filter is reachable", async ({ page, workspace }) => {
   expect(loads.filter((url) => !url.includes("minUsd=50.5"))).toEqual([])
 })
 
-test("a price typed just before closing the panel still applies", async ({ page, workspace }) => {
+test("a price typed just before closing the panel still applies (CATALOG-6, CATALOG-9)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   await workspace.item("Lamp", { price: 20 }, list.id)
   await workspace.item("Desk", { price: 90 }, list.id)
@@ -128,6 +138,18 @@ test("a price typed just before closing the panel still applies", async ({ page,
   await expect(cards(page)).toHaveCount(1)
   await page.getByRole("button", { name: "Remove Price range filter" }).click()
   await expect(cards(page)).toHaveCount(2)
+})
+
+test("a price range leaves the other currency alone (CATALOG-7)", async ({ page, workspace }) => {
+  const list = await workspace.list()
+  await workspace.item("Lamp", { price: 20 }, list.id)
+  await workspace.item("Desk", { price: 90 }, list.id)
+  await workspace.item("Rug", { price: 45_000, currency: "CRC" }, list.id)
+
+  await page.goto(`/en/l/${list.slug}?maxUsd=50`)
+  await expect(card(page, "Lamp")).toBeVisible()
+  await expect(card(page, "Rug")).toBeVisible()
+  await expect(card(page, "Desk")).toHaveCount(0)
 })
 
 async function categoryId(slug: string) {

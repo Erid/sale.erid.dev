@@ -42,15 +42,25 @@ Sellers record who asked for an item and follow it until it is paid and delivere
 
 ## Tests
 
-| Rule                                          | Covered by                                                                |
-| --------------------------------------------- | ------------------------------------------------------------------------- |
-| SALES-1 (existing customer)                   | [customers.spec.ts](../../tests/e2e/customers.spec.ts)                    |
-| SALES-1 (new customer), 2, 4 to 7, 9, 10      | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)          |
-| SALES-3                                       | [customers.spec.ts](../../tests/e2e/customers.spec.ts)                    |
-| SALES-8                                       | [sales.spec.ts](../../tests/e2e/sales.spec.ts)                            |
-| SALES-6 (which record decides), 8 (follow-up) | [progress.test.ts](../../features/sales/progress.test.ts)                 |
-| SALES-11 (link to the customer)               | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)          |
-| SALES-11 (history)                            | [item-history.stories.tsx](../../features/sales/item-history.stories.tsx) |
+| Rule     | Tests                                                                                                                                                                                                                                                      |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SALES-1  | [customers.spec.ts](../../tests/e2e/customers.spec.ts), [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)                                                                                                                                   |
+| SALES-2  | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)                                                                                                                                                                                           |
+| SALES-3  | [customers.spec.ts](../../tests/e2e/customers.spec.ts)                                                                                                                                                                                                     |
+| SALES-4  | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts), [sales.spec.ts](../../tests/e2e/sales.spec.ts)                                                                                                                                           |
+| SALES-5  | [customers.spec.ts](../../tests/e2e/customers.spec.ts), [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts), [progress.test.ts](../../features/sales/progress.test.ts), [item-panel.stories.tsx](../../features/sales/item-panel.stories.tsx) |
+| SALES-6  | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts), [progress.test.ts](../../features/sales/progress.test.ts)                                                                                                                                |
+| SALES-7  | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)                                                                                                                                                                                           |
+| SALES-8  | [sales.spec.ts](../../tests/e2e/sales.spec.ts), [progress.test.ts](../../features/sales/progress.test.ts)                                                                                                                                                  |
+| SALES-9  | [customers.spec.ts](../../tests/e2e/customers.spec.ts), [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)                                                                                                                                   |
+| SALES-10 | [localization.spec.ts](../../tests/e2e/localization.spec.ts), [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts), [sales-table.stories.tsx](../../features/sales/sales-table.stories.tsx)                                                    |
+| SALES-11 | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts), [item-history.stories.tsx](../../features/sales/item-history.stories.tsx)                                                                                                                |
+
+Not covered:
+
+- SALES-1: a second request for the same item is refused.
+- SALES-5: cancelling a sale that is unpaid or undelivered.
+- SALES-8: newest first, and no payment or delivery on a cancelled record.
 
 ## Known gaps
 

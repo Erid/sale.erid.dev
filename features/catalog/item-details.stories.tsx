@@ -31,10 +31,17 @@ export const Requested: Story = { args: { item: { ...table, listSlugs: ["casa-es
 /** Without an English name, the Spanish one is shown (CATALOG-10). */
 export const SoldWithoutTranslation: Story = {
   args: { item: { ...plant, listSlugs: ["casa-escazu"] } },
+  play: ({ canvas }) => expect(canvas.getByRole("heading", { name: "Monstera" })).toBeVisible(),
 }
 
 /** Only a seller sees an item that is in no public collection (CATALOG-14). */
-export const NotPublic: Story = { args: { item: { ...lamp, images: [], listSlugs: [] } } }
+export const NotPublic: Story = {
+  args: { item: { ...lamp, images: [], listSlugs: [] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/Buyers can't see this item/)).toBeVisible()
+    await expect(canvas.queryByRole("button", { name: "Add to Cart" })).toBeNull()
+  },
+}
 
 export const EnlargedPhoto: Story = {
   play: async ({ canvas, userEvent }) => {
