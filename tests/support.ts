@@ -1,6 +1,6 @@
 import { expect, test as base, type Page } from "@playwright/test"
 import { createClient } from "@supabase/supabase-js"
-import { randomUUID } from "node:crypto"
+import { randomInt, randomUUID } from "node:crypto"
 import type { Database } from "../lib/supabase/types"
 
 /** Bypasses row-level security, to arrange data and read it back. Local Supabase only. */
@@ -39,10 +39,10 @@ class Workspace {
     return data
   }
 
-  async customer() {
+  async customer(values: Partial<Tables["customers"]["Insert"]> = {}) {
     const { data } = await admin
       .from("customers")
-      .insert({ name: this.tag, phone: "+" + Date.now() + Math.floor(Math.random() * 10) })
+      .insert({ name: this.tag, phone: uniquePhone(), ...values })
       .select()
       .single()
       .throwOnError()
@@ -61,11 +61,16 @@ class Workspace {
 
   async clean() {
     await admin.from("items").delete().like("slug", `${this.tag}%`).throwOnError()
-    await admin.from("customers").delete().eq("name", this.tag).throwOnError()
+    await admin.from("customers").delete().like("name", `${this.tag}%`).throwOnError()
     await admin.from("lists").delete().eq("slug", this.tag).throwOnError()
     await admin.from("categories").delete().like("slug", `${this.tag}%`).throwOnError()
     await admin.from("tags").delete().like("slug", `${this.tag}%`).throwOnError()
   }
+}
+
+/** A Costa Rican number, stored as "+506" and eight digits. */
+export function uniquePhone() {
+  return "+506" + randomInt(20_000_000, 90_000_000)
 }
 
 export const test = base.extend<{ workspace: Workspace; sellerPage: Page }>({

@@ -27,9 +27,9 @@ import {
 } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
-import { searchCustomers } from "@/lib/admin/customers"
+import { searchCustomers } from "@/features/customers/actions"
+import type { CustomerOption } from "@/features/customers/queries"
 import { requestItem } from "@/lib/admin/requests"
-import type { Customer } from "@/lib/catalog/types"
 
 interface RequestDialogProps {
   open: boolean
@@ -37,8 +37,6 @@ interface RequestDialogProps {
   itemId: string
   onSuccess: () => void
 }
-
-type CustomerOption = Pick<Customer, "id" | "name" | "phone">
 
 export function RequestDialog({ open, onOpenChange, itemId, onSuccess }: RequestDialogProps) {
   const t = useTranslations("admin.requestDialog")

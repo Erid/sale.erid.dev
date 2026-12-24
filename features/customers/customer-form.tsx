@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useState } from "react"
 import { useRouter } from "@/i18n/navigation"
 import { useTranslations } from "next-intl"
 import { useForm } from "react-hook-form"
@@ -30,77 +30,56 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Separator } from "@/components/ui/separator"
-import { customerSchema, type CustomerInput } from "@/lib/admin/schemas"
-import { createCustomer, updateCustomer, deleteCustomer } from "@/lib/admin/customers"
+import { customerSchema, type CustomerInput } from "./schema"
+import { deleteCustomer, saveCustomer } from "./actions"
 import type { Customer } from "@/lib/catalog/types"
 
 interface CustomerFormProps {
-  mode: "create" | "edit"
-  initial?: Customer
-  locale: string
+  /** The customer to edit. Without one, the form creates it. */
+  customer?: Customer
 }
 
-export function CustomerForm({ mode, initial, locale: _locale }: CustomerFormProps) {
+export function CustomerForm({ customer }: CustomerFormProps) {
   const t = useTranslations("admin.customerForm")
   const router = useRouter()
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
-  const [, startTransition] = useTransition()
 
   const form = useForm<CustomerInput>({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(customerSchema) as any,
+    resolver: zodResolver(customerSchema),
     defaultValues: {
-      name: initial?.name ?? "",
-      phone: initial?.phone ?? "",
-      notes: initial?.notes ?? "",
+      name: customer?.name ?? "",
+      phone: customer?.phone ?? "",
+      notes: customer?.notes ?? "",
     },
   })
 
   const onSubmit = async (values: CustomerInput) => {
-    if (mode === "create") {
-      const { data, error } = await createCustomer(values)
-      if (error === "phone_taken") {
-        form.setError("phone", { message: t("phoneTaken") })
-        return
-      }
-      if (error) {
-        toast.error(t("error"))
-        return
-      }
-      toast.success(t("createSuccess"))
-      router.push(`/admin/customers/${data!.id}` as Parameters<typeof router.push>[0])
-    } else {
-      const { error } = await updateCustomer(initial!.id, values)
-      if (error === "phone_taken") {
-        form.setError("phone", { message: t("phoneTaken") })
-        return
-      }
-      if (error) {
-        toast.error(t("error"))
-        return
-      }
+    const result = await saveCustomer(values, customer?.id)
+    if (result.error === "phoneTaken") {
+      form.setError("phone", { message: t("phoneTaken") })
+    } else if (result.error) {
+      toast.error(t("error"))
+    } else if (customer) {
       toast.success(t("updateSuccess"))
-      startTransition(() => router.refresh())
+    } else {
+      toast.success(t("createSuccess"))
+      router.push(`/admin/customers/${result.id}`)
     }
   }
 
   const handleDelete = async () => {
+    if (!customer) return
     setIsDeleting(true)
-    const { error } = await deleteCustomer(initial!.id)
+    const { error } = await deleteCustomer(customer.id)
     setIsDeleting(false)
-    if (error === "has_history") {
-      toast.error(t("hasHistory"))
-      setShowDeleteConfirm(false)
-      return
-    }
+    setShowDeleteConfirm(false)
     if (error) {
-      toast.error(t("error"))
-      setShowDeleteConfirm(false)
+      toast.error(error === "hasHistory" ? t("hasHistory") : t("error"))
       return
     }
     toast.success(t("deleteSuccess"))
-    router.push(`/admin/customers` as Parameters<typeof router.push>[0])
+    router.push("/admin/customers")
   }
 
   return (
@@ -146,12 +125,7 @@ export function CustomerForm({ mode, initial, locale: _locale }: CustomerFormPro
               <FormItem>
                 <FormLabel>{t("fields.notes")}</FormLabel>
                 <FormControl>
-                  <Textarea
-                    rows={3}
-                    placeholder={t("fields.notesPlaceholder")}
-                    {...field}
-                    value={field.value ?? ""}
-                  />
+                  <Textarea rows={3} placeholder={t("fields.notesPlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -168,19 +142,16 @@ export function CustomerForm({ mode, initial, locale: _locale }: CustomerFormPro
                 t("save")
               )}
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push(`/admin/customers` as Parameters<typeof router.push>[0])}
-            >
+            <Button type="button" variant="outline" onClick={() => router.push("/admin/customers")}>
               {t("cancel")}
             </Button>
-            {mode === "edit" && (
+            {customer && (
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 className="ml-auto text-muted-foreground hover:text-destructive"
+                aria-label={t("delete")}
                 onClick={() => setShowDeleteConfirm(true)}
               >
                 <Trash2 className="h-4 w-4" />
@@ -195,7 +166,7 @@ export function CustomerForm({ mode, initial, locale: _locale }: CustomerFormPro
           <AlertDialogHeader>
             <AlertDialogTitle>{t("deleteConfirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("deleteConfirmDescription", { name: initial?.name ?? "" })}
+              {t("deleteConfirmDescription", { name: customer?.name ?? "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

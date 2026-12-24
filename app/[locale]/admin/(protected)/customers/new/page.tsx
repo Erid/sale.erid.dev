@@ -1,6 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server"
-import Link from "next/link"
-import { CustomerForm } from "@/components/admin/customer-form"
+import { CustomerForm } from "@/features/customers/customer-form"
+import { Link } from "@/i18n/navigation"
 import { ArrowLeft } from "lucide-react"
 
 type Props = {
@@ -16,7 +16,7 @@ export default async function NewCustomerPage({ params }: Props) {
   return (
     <div className="space-y-6 max-w-xl">
       <Link
-        href={`/${locale}/admin/customers`}
+        href="/admin/customers"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
@@ -25,7 +25,7 @@ export default async function NewCustomerPage({ params }: Props) {
       <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
         {t("newTitle")}
       </h1>
-      <CustomerForm mode="create" locale={locale} />
+      <CustomerForm />
     </div>
   )
 }

@@ -7,7 +7,7 @@ import { Chip } from "@/components/ui/chip"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { SearchBox } from "./search-box"
+import { SearchBox } from "@/components/search-box"
 import { countActiveFilters } from "@/lib/catalog/filters"
 import { pickLocalized } from "@/lib/i18n/localized"
 import type { Category, Tag, FilterState, Condition } from "@/lib/catalog/types"
@@ -358,7 +358,11 @@ export function FilterPills(props: FilterPillsProps) {
     <div className="space-y-2.5">
       {/* Top bar: search + quick chips + mobile sheet trigger */}
       <div className="flex items-center gap-2">
-        <SearchBox value={props.filters.q} onSearch={(q) => props.onChange({ q })} />
+        <SearchBox
+          placeholder={t("search")}
+          value={props.filters.q}
+          onSearch={(q) => props.onChange({ q })}
+        />
 
         {/* Desktop: horizontal chip pills — scrollable rail */}
         <div className="hidden md:flex items-center gap-2 overflow-x-auto no-scrollbar">

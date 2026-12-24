@@ -75,15 +75,3 @@ export const csvItemSchema = z.object({
 })
 
 export type CsvItemInput = z.infer<typeof csvItemSchema>
-
-// ---------------------------------------------------------------------------
-// Customer
-// ---------------------------------------------------------------------------
-
-export const customerSchema = z.object({
-  name: z.string().min(1, "nameRequired").max(200, "nameTooLong"),
-  phone: z.string().regex(/^\+[0-9]{7,15}$/, "phoneInvalid"),
-  notes: z.string().max(1000, "notesTooLong").nullable().optional(),
-})
-
-export type CustomerInput = z.infer<typeof customerSchema>

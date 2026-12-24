@@ -24,6 +24,7 @@
     "next": "Siguiente",
     "close": "Cerrar",
     "actions": "Acciones",
+    "clearSearch": "Limpiar búsqueda",
     "deleting": "Eliminando…",
     "pageRange": "{from}–{to} de {total}",
     "backToCollections": "Volver a las colecciones",
@@ -67,7 +68,6 @@
     "noResultsHint": "Intenta ajustar tu búsqueda o limpiar los filtros.",
     "activeFilters": "{count} {count, plural, one {filtro activo} other {filtros activos}}",
     "clearPrices": "Limpiar precios",
-    "clearSearch": "Limpiar búsqueda",
     "removeFilter": "Quitar filtro {name}",
     "notFound": "Colección no encontrada",
     "notFoundHint": "Esta colección puede ser privada o ya no estar disponible."
@@ -540,9 +540,10 @@
     "customersPage": {
       "title": "Clientes",
       "new": "Nuevo cliente",
-      "count": "clientes",
+      "count": "{count, plural, one {# cliente} other {# clientes}}",
       "searchPlaceholder": "Buscar por nombre o teléfono...",
       "empty": "No hay clientes aún.",
+      "noResults": "Ningún cliente coincide con la búsqueda.",
       "table": {
         "name": "Nombre",
         "phone": "Teléfono",
@@ -604,8 +605,7 @@
       "confirmCancelTitle": "Cancelar solicitud",
       "confirmCancelDescription": "¿Cancelar esta solicitud y devolver el artículo al inventario? El historial se conservará.",
       "confirmCancelAction": "Cancelar solicitud",
-      "confirmCancel": "Volver",
-      "unnamedItem": "Artículo"
+      "confirmCancel": "Volver"
     },
     "salesPage": {
       "title": "Ventas y Actividad",

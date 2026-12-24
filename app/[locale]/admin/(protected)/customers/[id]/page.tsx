@@ -1,9 +1,9 @@
 import { setRequestLocale, getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
-import Link from "next/link"
-import { getCustomer } from "@/lib/admin/customers"
-import { CustomerForm } from "@/components/admin/customer-form"
-import { CustomerActivity } from "@/components/admin/customer-activity"
+import { CustomerActivity } from "@/features/customers/customer-activity"
+import { CustomerForm } from "@/features/customers/customer-form"
+import { getCustomer } from "@/features/customers/queries"
+import { Link } from "@/i18n/navigation"
 import { PhoneDisplay } from "@/components/ui/phone-display"
 import { ArrowLeft } from "lucide-react"
 
@@ -24,16 +24,14 @@ export default async function AdminCustomerDetailPage({ params }: Props) {
 
   return (
     <div className="space-y-8 max-w-3xl">
-      {/* Back */}
       <Link
-        href={`/${locale}/admin/customers`}
+        href="/admin/customers"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         {t("back")}
       </Link>
 
-      {/* Header */}
       <div>
         <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
           {customer.name}
@@ -43,16 +41,14 @@ export default async function AdminCustomerDetailPage({ params }: Props) {
         </p>
       </div>
 
-      {/* Edit form */}
       <section>
         <h2 className="text-sm font-semibold mb-3">{t("details")}</h2>
-        <CustomerForm mode="edit" initial={customer} locale={locale} />
+        <CustomerForm customer={customer} />
       </section>
 
-      {/* Activity */}
       <section>
         <h2 className="text-sm font-semibold mb-3">{t("activity")}</h2>
-        <CustomerActivity records={customer.records} locale={locale} />
+        <CustomerActivity records={customer.records} />
       </section>
     </div>
   )

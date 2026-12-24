@@ -24,6 +24,7 @@
     "next": "Next",
     "close": "Close",
     "actions": "Actions",
+    "clearSearch": "Clear search",
     "deleting": "Deleting…",
     "pageRange": "{from}–{to} of {total}",
     "backToCollections": "Back to collections",
@@ -67,7 +68,6 @@
     "noResultsHint": "Try adjusting your search or clearing filters.",
     "activeFilters": "{count} active {count, plural, one {filter} other {filters}}",
     "clearPrices": "Clear prices",
-    "clearSearch": "Clear search",
     "removeFilter": "Remove {name} filter",
     "notFound": "Collection not found",
     "notFoundHint": "This collection may be private or no longer available."
@@ -540,9 +540,10 @@
     "customersPage": {
       "title": "Customers",
       "new": "New Customer",
-      "count": "customers",
+      "count": "{count, plural, one {# customer} other {# customers}}",
       "searchPlaceholder": "Search by name or phone...",
       "empty": "No customers yet.",
+      "noResults": "No customers match your search.",
       "table": {
         "name": "Name",
         "phone": "Phone",
@@ -604,8 +605,7 @@
       "confirmCancelTitle": "Cancel Request",
       "confirmCancelDescription": "Cancel this request and return the item to available stock? The history will be preserved.",
       "confirmCancelAction": "Cancel Request",
-      "confirmCancel": "Go Back",
-      "unnamedItem": "Item"
+      "confirmCancel": "Go Back"
     },
     "salesPage": {
       "title": "Sales & Activity",

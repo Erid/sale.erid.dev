@@ -5,13 +5,14 @@ import { useTranslations } from "next-intl"
 import { Search, X } from "lucide-react"
 
 interface SearchBoxProps {
+  placeholder: string
   value: string
   onSearch: (query: string) => void
 }
 
 /** Searches shortly after typing stops. "/" moves the cursor here from anywhere on the page. */
-export function SearchBox({ value, onSearch }: SearchBoxProps) {
-  const t = useTranslations("catalog")
+export function SearchBox({ placeholder, value, onSearch }: SearchBoxProps) {
+  const t = useTranslations("common")
   const inputRef = useRef<HTMLInputElement>(null)
   const [input, setInput] = useState(value)
   const [sent, setSent] = useState(value)
@@ -59,13 +60,15 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
       <input
         ref={inputRef}
         type="text"
-        placeholder={t("search")}
+        placeholder={placeholder}
+        aria-label={placeholder}
         value={input}
         onChange={(event) => setInput(event.target.value)}
         className="w-full h-9 rounded-full border border-border bg-card pl-8.5 pr-8 text-sm outline-none focus:ring-2 focus:ring-ring/50 focus:border-ring transition-all placeholder:text-muted-foreground/70"
       />
       {input ? (
         <button
+          type="button"
           onClick={() => {
             setInput("")
             search("")

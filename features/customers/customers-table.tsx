@@ -1,11 +1,9 @@
 "use client"
 
-import { useRouter, usePathname } from "@/i18n/navigation"
-import { useTranslations } from "next-intl"
-import { useState, useTransition, useCallback } from "react"
-import Link from "next/link"
-import { User, ChevronRight, Phone, MessageCircle } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { useLocale, useTranslations } from "next-intl"
+import { Link, useRouter } from "@/i18n/navigation"
+import { User, Phone, MessageCircle } from "lucide-react"
+import { SearchBox } from "@/components/search-box"
 import { Badge } from "@/components/ui/badge"
 import { PhoneDisplay } from "@/components/ui/phone-display"
 import {
@@ -16,58 +14,33 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import type { CustomerRow } from "@/lib/admin/customers"
+import { formatDate } from "@/lib/format-date"
+import type { CustomerRow } from "./queries"
 
 interface CustomersTableProps {
   customers: CustomerRow[]
-  locale: string
-  currentQ: string
+  search: string
 }
 
-export function CustomersTable({ customers, locale, currentQ }: CustomersTableProps) {
+export function CustomersTable({ customers, search }: CustomersTableProps) {
   const t = useTranslations("admin.customersPage")
+  const locale = useLocale()
   const router = useRouter()
-  const pathname = usePathname()
-  const [, startTransition] = useTransition()
-  const [q, setQ] = useState(currentQ)
 
-  const updateSearch = useCallback(
-    (val: string) => {
-      const sp = new URLSearchParams()
-      if (val) sp.set("q", val)
-      startTransition(() => {
-        router.replace(`${pathname}?${sp.toString()}` as Parameters<typeof router.replace>[0])
-      })
-    },
-    [pathname, router],
-  )
-
-  function formatDate(iso: string | null) {
-    if (!iso) return "—"
-    return new Date(iso).toLocaleDateString(locale === "es" ? "es-CR" : "en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    })
+  function handleSearch(q: string) {
+    router.replace(q ? `/admin/customers?${new URLSearchParams({ q })}` : "/admin/customers")
   }
 
   return (
     <div className="space-y-4">
-      <Input
-        placeholder={t("searchPlaceholder")}
-        defaultValue={currentQ}
-        className="w-full sm:w-72"
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value)
-          const val = e.target.value
-          const timer = setTimeout(() => updateSearch(val), 400)
-          return () => clearTimeout(timer)
-        }}
-      />
+      <div className="flex w-full sm:w-80">
+        <SearchBox placeholder={t("searchPlaceholder")} value={search} onSearch={handleSearch} />
+      </div>
 
       {customers.length === 0 ? (
-        <p className="text-sm text-muted-foreground py-12 text-center">{t("empty")}</p>
+        <p className="text-sm text-muted-foreground py-12 text-center">
+          {search ? t("noResults") : t("empty")}
+        </p>
       ) : (
         <div className="rounded-2xl border border-border/50 overflow-hidden shadow-soft">
           <Table>
@@ -77,7 +50,6 @@ export function CustomersTable({ customers, locale, currentQ }: CustomersTablePr
                 <TableHead className="hidden md:table-cell">{t("table.phone")}</TableHead>
                 <TableHead className="hidden sm:table-cell">{t("table.activity")}</TableHead>
                 <TableHead className="hidden lg:table-cell">{t("table.lastActivity")}</TableHead>
-                <TableHead className="w-8" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -89,7 +61,12 @@ export function CustomersTable({ customers, locale, currentQ }: CustomersTablePr
                         <User className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <div>
-                        <p className="font-medium text-sm">{customer.name}</p>
+                        <Link
+                          href={`/admin/customers/${customer.id}`}
+                          className="font-medium text-sm hover:underline"
+                        >
+                          {customer.name}
+                        </Link>
                         {/* Mobile: show phone + inline action links */}
                         <div className="flex items-center gap-2 md:hidden">
                           <span className="text-xs text-muted-foreground">
@@ -143,9 +120,9 @@ export function CustomersTable({ customers, locale, currentQ }: CustomersTablePr
                           {t("activeCount", { count: customer.active_count })}
                         </Badge>
                       )}
-                      {customer.completed_count > 0 && (
+                      {customer.sold_count > 0 && (
                         <Badge variant="sage" className="text-xs hidden md:inline-flex">
-                          {t("soldCount", { count: customer.completed_count })}
+                          {t("soldCount", { count: customer.sold_count })}
                         </Badge>
                       )}
                       {customer.cancelled_count > 0 && (
@@ -153,18 +130,15 @@ export function CustomersTable({ customers, locale, currentQ }: CustomersTablePr
                           {t("cancelledCount", { count: customer.cancelled_count })}
                         </Badge>
                       )}
-                      {customer.total_count === 0 && (
+                      {!customer.last_activity_at && (
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
                     </div>
                   </TableCell>
                   <TableCell className="hidden lg:table-cell text-xs text-muted-foreground">
-                    {formatDate(customer.last_activity_at)}
-                  </TableCell>
-                  <TableCell>
-                    <Link href={`/${locale}/admin/customers/${customer.id}`}>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                    </Link>
+                    {customer.last_activity_at
+                      ? formatDate(customer.last_activity_at, locale)
+                      : "—"}
                   </TableCell>
                 </TableRow>
               ))}

@@ -1,10 +1,9 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { useRouter } from "@/i18n/navigation"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
+import { Link, useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
-import Link from "next/link"
 import { Loader2, Package } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,43 +25,23 @@ import {
   setPaymentStatus,
   setFulfillmentStatus,
 } from "@/lib/admin/requests"
-import type { CustomerItem, PaymentStatus, FulfillmentStatus } from "@/lib/catalog/types"
+import { formatDate } from "@/lib/format-date"
+import type { CustomerRecord } from "./queries"
 
-interface CustomerActivityProps {
-  records: CustomerItem[]
-  locale: string
-}
-
-function formatDate(iso: string | null, loc: string) {
-  if (!iso) return null
-  return new Date(iso).toLocaleDateString(loc === "es" ? "es-CR" : "en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  })
-}
-
-function RecordRow({
-  record,
-  locale,
-  onRefresh,
-}: {
-  record: CustomerItem
-  locale: string
-  onRefresh: () => void
-}) {
+/** One requested or bought item, with the next steps the seller can take. */
+export function ActivityRecord({ record }: { record: CustomerRecord }) {
   const t = useTranslations("admin.customerDetail")
+  const locale = useLocale()
+  const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [confirmAction, setConfirmAction] = useState<"sold" | "cancel" | null>(null)
-  const item = record.item as
-    | (CustomerItem["item"] & { name?: string; slug?: string; price?: number; currency?: string })
-    | undefined
+  const { item } = record
 
   function handleAction(fn: () => Promise<{ error?: string }>) {
     startTransition(async () => {
       const { error } = await fn()
       if (error) toast.error(error)
-      else onRefresh()
+      else router.refresh()
     })
   }
 
@@ -73,23 +52,17 @@ function RecordRow({
           <div className="flex items-center gap-2 min-w-0">
             <Package className="h-4 w-4 text-muted-foreground shrink-0" />
             <div className="min-w-0">
-              {item?.slug ? (
-                <Link
-                  href={`/${locale}/i/${item.slug}`}
-                  className="font-medium text-sm hover:text-primary transition-colors truncate block"
-                >
-                  {item.name ?? t("unnamedItem")}
-                </Link>
-              ) : (
-                <span className="font-medium text-sm">{item?.name ?? t("unnamedItem")}</span>
-              )}
-              {item?.price != null && item?.currency && (
-                <Price
-                  amount={item.price}
-                  currency={item.currency as "USD" | "CRC"}
-                  className="text-xs text-muted-foreground"
-                />
-              )}
+              <Link
+                href={`/i/${item.slug}`}
+                className="font-medium text-sm hover:text-primary transition-colors truncate block"
+              >
+                {item.name}
+              </Link>
+              <Price
+                amount={item.price}
+                currency={item.currency}
+                className="text-xs text-muted-foreground"
+              />
             </div>
           </div>
           <div className="flex gap-1.5 shrink-0">
@@ -158,9 +131,7 @@ function RecordRow({
                 size="sm"
                 variant="outline"
                 disabled={isPending}
-                onClick={() =>
-                  handleAction(() => setPaymentStatus(record.id, "paid" as PaymentStatus))
-                }
+                onClick={() => handleAction(() => setPaymentStatus(record.id, "paid"))}
               >
                 {isPending && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
                 {t("markPaid")}
@@ -171,11 +142,7 @@ function RecordRow({
                 size="sm"
                 variant="outline"
                 disabled={isPending}
-                onClick={() =>
-                  handleAction(() =>
-                    setFulfillmentStatus(record.id, "delivered" as FulfillmentStatus),
-                  )
-                }
+                onClick={() => handleAction(() => setFulfillmentStatus(record.id, "delivered"))}
               >
                 {isPending && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
                 {t("markDelivered")}
@@ -233,97 +200,5 @@ function RecordRow({
         </AlertDialogContent>
       </AlertDialog>
     </>
-  )
-}
-
-export function CustomerActivity({ records, locale }: CustomerActivityProps) {
-  const t = useTranslations("admin.customerDetail")
-  const router = useRouter()
-
-  // Active: open OR sold-but-not-fully-complete (needs follow-up)
-  const activeRecords = records.filter(
-    (r) =>
-      r.state === "open" ||
-      (r.state === "sold" &&
-        !(r.payment_status === "paid" && r.fulfillment_status === "delivered")),
-  )
-
-  // Completed: sold + fully paid + delivered
-  const completedRecords = records.filter(
-    (r) =>
-      r.state === "sold" && r.payment_status === "paid" && r.fulfillment_status === "delivered",
-  )
-
-  const cancelledRecords = records.filter((r) => r.state === "cancelled")
-  const refundedRecords = records.filter((r) => r.state === "refunded")
-
-  const refresh = () => router.refresh()
-
-  return (
-    <div className="space-y-8">
-      {/* Active / needs follow-up */}
-      <section>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-          {t("active")}
-          {activeRecords.length > 0 && (
-            <span className="ml-2 text-foreground">({activeRecords.length})</span>
-          )}
-        </h3>
-        {activeRecords.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("noActive")}</p>
-        ) : (
-          <div className="space-y-3">
-            {activeRecords.map((r) => (
-              <RecordRow key={r.id} record={r} locale={locale} onRefresh={refresh} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Completed sales */}
-      {completedRecords.length > 0 && (
-        <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-            {t("completed")}
-            <span className="ml-2 text-foreground">({completedRecords.length})</span>
-          </h3>
-          <div className="space-y-3">
-            {completedRecords.map((r) => (
-              <RecordRow key={r.id} record={r} locale={locale} onRefresh={refresh} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Refunded */}
-      {refundedRecords.length > 0 && (
-        <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-            {t("refunded")}
-            <span className="ml-2 text-foreground">({refundedRecords.length})</span>
-          </h3>
-          <div className="space-y-3 opacity-75">
-            {refundedRecords.map((r) => (
-              <RecordRow key={r.id} record={r} locale={locale} onRefresh={refresh} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Cancelled history */}
-      {cancelledRecords.length > 0 && (
-        <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-            {t("cancelled")}
-            <span className="ml-2 text-foreground">({cancelledRecords.length})</span>
-          </h3>
-          <div className="space-y-3 opacity-60">
-            {cancelledRecords.map((r) => (
-              <RecordRow key={r.id} record={r} locale={locale} onRefresh={refresh} />
-            ))}
-          </div>
-        </section>
-      )}
-    </div>
   )
 }
