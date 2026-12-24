@@ -46,7 +46,8 @@ create policy "customers_admin_all" on public.customers
 create table public.customer_items (
   id                  uuid        primary key default gen_random_uuid(),
   item_id             uuid        not null references public.items(id) on delete cascade,
-  customer_id         uuid        not null references public.customers(id) on delete restrict,
+  -- Empty when the seller sold the item without noting who bought it.
+  customer_id         uuid        references public.customers(id) on delete restrict,
 
   state               text        not null default 'open'
                         constraint customer_items_state_check
@@ -67,7 +68,10 @@ create table public.customer_items (
   cancelled_at        timestamptz,
   paid_at             timestamptz,
   delivered_at        timestamptz,
-  refunded_at         timestamptz
+  refunded_at         timestamptz,
+
+  constraint customer_items_request_has_customer_check
+    check (customer_id is not null or state <> 'open')
 );
 
 -- Prevent more than one open request per item at a time

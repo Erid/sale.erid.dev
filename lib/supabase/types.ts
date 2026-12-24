@@ -61,7 +61,7 @@ export type Database = {
       customer_items: {
         Row: {
           cancelled_at: string | null
-          customer_id: string
+          customer_id: string | null
           delivered_at: string | null
           fulfillment_status: string
           id: string
@@ -76,7 +76,7 @@ export type Database = {
         }
         Insert: {
           cancelled_at?: string | null
-          customer_id: string
+          customer_id?: string | null
           delivered_at?: string | null
           fulfillment_status?: string
           id?: string
@@ -91,7 +91,7 @@ export type Database = {
         }
         Update: {
           cancelled_at?: string | null
-          customer_id?: string
+          customer_id?: string | null
           delivered_at?: string | null
           fulfillment_status?: string
           id?: string
@@ -388,6 +388,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      dashboard_totals: {
+        Args: never
+        Returns: {
+          available: number
+          collected: number
+          currency: string
+          items: number
+          requested: number
+          sold: number
+          to_collect: number
+          to_deliver: number
+        }[]
+      }
       request_item: {
         Args: {
           p_item_id: string

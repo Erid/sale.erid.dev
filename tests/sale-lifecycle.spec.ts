@@ -81,28 +81,33 @@ test("an outdated screen can't undo a completed sale", async ({ sellerPage: page
   await expect(page.getByRole("button", { name: "Cancel Request" })).toHaveCount(0)
 })
 
-test("an item can be sold without a customer and returned", async ({
+test("a sale without a customer counts as revenue until it is refunded", async ({
   sellerPage: page,
   workspace,
 }) => {
-  const item = await workspace.item("Lamp")
-  const status = async () => {
-    const { data } = await admin
-      .from("items")
-      .select("availability_status")
-      .eq("id", item.id)
-      .single()
-      .throwOnError()
-    return data.availability_status
-  }
+  const list = await workspace.list()
+  const item = await workspace.item("Lamp", { price: 45 }, list.id)
   await openPanel(page, "en", item.slug)
   await page.getByRole("button", { name: "Sold", exact: true }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Mark Sold" }).click()
-  await expect.poll(status).toBe("sold")
-  await page.getByRole("button", { name: "Available", exact: true }).click()
-  await page.getByRole("alertdialog").getByRole("button", { name: "Return to Stock" }).click()
-  await expect.poll(status).toBe("available")
-  expect(await salesOf(item.id)).toEqual([])
+  await expect(page.getByText("No customer recorded")).toBeVisible()
+  expect(await salesOf(item.id)).toMatchObject([
+    { state: "sold", payment_status: "paid", fulfillment_status: "delivered", customer: null },
+  ])
+
+  await page.goto("/en/admin/sales")
+  await expect(page.getByRole("row", { name: item.name })).toContainText("No customer recorded")
+  const earnings = page.locator("div", { hasText: /^e2e-.*\$45$/ })
+  await page.goto("/en/admin")
+  await expect(earnings.filter({ hasText: list.name }).last()).toBeVisible()
+
+  await openPanel(page, "en", item.slug)
+  await page.getByRole("button", { name: "Refund", exact: true }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Refund" }).click()
+  await expect(page.getByText("Sale refunded. Item returned to stock.")).toBeVisible()
+  await page.goto("/en/admin")
+  await expect(page.getByRole("heading", { name: "Revenue by List" })).toBeVisible()
+  await expect(page.getByRole("link", { name: list.name })).toHaveCount(0)
 })
 
 test("on a phone, the sales page completes a sale, and a lost connection is explained", async ({

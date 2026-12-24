@@ -21,12 +21,12 @@ export const NEEDS_FOLLOW_UP =
 type Sale = Omit<CustomerItem, "item" | "customer">
 
 export interface SaleRow extends Sale {
-  customer: Pick<Customer, "id" | "name">
+  customer: Pick<Customer, "id" | "name"> | null
   item: Pick<Item, "name" | "slug" | "price" | "currency">
 }
 
 export interface ItemSale extends Sale {
-  customer: Pick<Customer, "id" | "name" | "phone">
+  customer: Pick<Customer, "id" | "name" | "phone"> | null
 }
 
 /** One page of requests and sales, newest request first. */

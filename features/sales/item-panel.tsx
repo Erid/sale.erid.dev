@@ -10,9 +10,9 @@ import {
   cancelRequest,
   markSold,
   refundSale,
+  sellWithoutCustomer,
   setFulfillmentStatus,
   setPaymentStatus,
-  setSoldWithoutCustomer,
 } from "./actions"
 import { ItemPanelCustomer } from "./item-panel-customer"
 import { isComplete } from "./progress"
@@ -23,7 +23,7 @@ import { useSaleAction } from "./use-sale-action"
 interface ItemPanelProps {
   itemId: string
   availability: AvailabilityStatus
-  /** The request or sale behind the status. A sold item has none if no customer was recorded. */
+  /** The request or sale behind the status. An available item has none. */
   sale?: ItemSale
 }
 
@@ -67,7 +67,7 @@ export function ItemPanel({ itemId, availability, sale }: ItemPanelProps) {
                     label: canRefund ? t("refund") : tItem("availability.available"),
                     active: availability === "available",
                     tone: "sage",
-                    disabled: isPending || availability === "available",
+                    disabled: isPending || !sale,
                     onChoose: () => setAsking(canRefund ? "refund" : "return"),
                   },
                   {
@@ -110,7 +110,9 @@ export function ItemPanel({ itemId, availability, sale }: ItemPanelProps) {
                         run(() => setFulfillmentStatus(sale.id, status), t("statusUpdated")),
                     }))}
                   />
-                  <ItemPanelCustomer customer={sale.customer} notes={sale.notes} />
+                  {sale.customer && (
+                    <ItemPanelCustomer customer={sale.customer} notes={sale.notes} />
+                  )}
                 </>
               )}
             </div>
@@ -126,37 +128,31 @@ export function ItemPanel({ itemId, availability, sale }: ItemPanelProps) {
         confirmLabel={tActions("markSold")}
         cancelLabel={tActions("goBack")}
         onConfirm={() =>
-          run(
-            () => (sale ? markSold(sale.id) : setSoldWithoutCustomer(itemId, true)),
-            t("statusUpdated"),
-          )
-        }
-        onClose={close}
-      />
-      <ConfirmDialog
-        open={asking === "return"}
-        title={t("returnToStock")}
-        description={sale ? tActions("cancelDescription") : t("returnWithoutCustomer")}
-        confirmLabel={t("returnToStock")}
-        cancelLabel={tActions("goBack")}
-        onConfirm={() =>
-          run(
-            () => (sale ? cancelRequest(sale.id) : setSoldWithoutCustomer(itemId, false)),
-            t("statusUpdated"),
-          )
+          run(() => (sale ? markSold(sale.id) : sellWithoutCustomer(itemId)), t("statusUpdated"))
         }
         onClose={close}
       />
       {sale && (
-        <ConfirmDialog
-          open={asking === "refund"}
-          title={t("refundTitle")}
-          description={t("refundDescription")}
-          confirmLabel={t("refund")}
-          cancelLabel={tActions("goBack")}
-          onConfirm={() => run(() => refundSale(sale.id), t("refundProcessed"))}
-          onClose={close}
-        />
+        <>
+          <ConfirmDialog
+            open={asking === "return"}
+            title={t("returnToStock")}
+            description={tActions("cancelDescription")}
+            confirmLabel={t("returnToStock")}
+            cancelLabel={tActions("goBack")}
+            onConfirm={() => run(() => cancelRequest(sale.id), t("statusUpdated"))}
+            onClose={close}
+          />
+          <ConfirmDialog
+            open={asking === "refund"}
+            title={t("refundTitle")}
+            description={t("refundDescription")}
+            confirmLabel={t("refund")}
+            cancelLabel={tActions("goBack")}
+            onConfirm={() => run(() => refundSale(sale.id), t("refundProcessed"))}
+            onClose={close}
+          />
+        </>
       )}
     </>
   )

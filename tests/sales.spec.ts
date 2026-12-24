@@ -82,7 +82,7 @@ test("the dashboard completes a sale without changing when it was sold", async (
 
   await page.goto("/en/admin")
   for (const item of [unpaid, requested]) {
-    const row = page.locator("div.divide-y > div", { hasText: item.name })
+    const row = page.getByRole("listitem").filter({ hasText: item.name })
     await row.getByRole("button", { name: "Mark Paid" }).click()
     await expect(page.getByRole("link", { name: item.name })).toHaveCount(0)
   }

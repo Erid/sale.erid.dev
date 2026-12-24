@@ -13,6 +13,6 @@ Pages are written as each feature's code moves into its own folder. Until a name
 | [Sales](sales.md)                  | `SALES`       | Sellers track requests, payment, delivery and refunds           | Live   |
 | [Customers](customers.md)          | `CUSTOMERS`   | Sellers keep buyers and their history                           | Live   |
 | [Categories and tags](taxonomy.md) | `TAXONOMY`    | Sellers manage how items are classified                         | Live   |
-| Dashboard                          | `DASHBOARD`   | Sellers see stock, revenue and what needs follow-up             | Live   |
+| [Dashboard](dashboard.md)          | `DASHBOARD`   | Sellers see stock, revenue and what needs follow-up             | Live   |
 | Accounts                           | `ACCOUNTS`    | Sellers sign in; everyone else stays out                        | Live   |
 | Localization                       | `LOCALE`      | The site works in English and Spanish                           | Live   |

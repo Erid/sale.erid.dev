@@ -12,7 +12,7 @@ Sellers record who asked for an item and follow it until it is paid and delivere
 - **SALES-4** Payment and delivery can be recorded separately, in any order. An open request becomes a sale once it has both.
 - **SALES-5** A seller cancels a request, or a sale that is unpaid or undelivered, after confirming. A completed sale is refunded instead. Either way the item returns to stock and the record stays in its history.
 - **SALES-6** An item's status follows its records: sold if it has a sale, requested if it has an open request, otherwise available. A sold item can't be requested until it returns to stock.
-- **SALES-7** A seller can also mark an item sold without recording a customer, and return it to stock. There is no record of it, so it doesn't count in sales or revenue.
+- **SALES-7** A seller can also mark an available item sold without noting who bought it. It is recorded as a paid and delivered sale with no customer, and counts in revenue.
 - **SALES-8** The sales page lists every request and sale, newest first, 50 per page. It filters by state or by what needs follow-up: open requests, and sales that are unpaid or undelivered. The filter is part of the page's address.
 - **SALES-9** The sales page and the customer's page offer each record's next steps, also on a phone.
 - **SALES-10** If a record changed since the page was opened and the action no longer applies, nothing is saved. The seller is told, and the page shows the current state.
@@ -53,13 +53,14 @@ Sellers record who asked for an item and follow it until it is paid and delivere
 
 ## Known gaps
 
-- A sale without a customer leaves no record (SALES-7), so its revenue is missing everywhere.
+- None recorded.
 
 ## History
 
-| Date       | Change                                                                             | Reference |
-| ---------- | ---------------------------------------------------------------------------------- | --------- |
-| 2026-12-24 | An outdated page can no longer cancel or change a completed sale                   |           |
-| 2026-12-24 | Requesting an item with a registered phone no longer renames that customer         |           |
-| 2026-12-24 | A sold item can't be requested; before, that hid the sale and could count it twice |           |
-| 2026-12-24 | The sales page has its actions on phones and asks before selling or cancelling     |           |
+| Date       | Change                                                                                                           | Reference |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- | --------- |
+| 2026-12-24 | An outdated page can no longer cancel or change a completed sale                                                 |           |
+| 2026-12-24 | Requesting an item with a registered phone no longer renames that customer                                       |           |
+| 2026-12-24 | A sold item can't be requested; before, that hid the sale and could count it twice                               |           |
+| 2026-12-24 | The sales page has its actions on phones and asks before selling or cancelling                                   |           |
+| 2026-12-24 | A sale without a customer is recorded. Items marked sold that way before got a record dated at their last change |           |

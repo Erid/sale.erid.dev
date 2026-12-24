@@ -181,14 +181,9 @@
       "requestedNoActionDesc": "New requests without payment or delivery yet. Don't let these sit too long.",
       "listRevenue": "Revenue by List",
       "listRevenueEmpty": "No paid sales recorded yet.",
-      "markPaid": "Mark Paid",
-      "markDelivered": "Mark Delivered",
-      "markSold": "Mark Sold",
-      "cancel": "Cancel",
       "viewAll": "View all",
-      "recentActivity": "Recent Activity",
-      "awaitingPayment": "Sold, awaiting payment",
-      "awaitingPaymentDesc": "These items are sold but payment has not been confirmed yet.",
+      "awaitingPayment": "Awaiting payment",
+      "awaitingPaymentDesc": "Sold or delivered, but not paid yet.",
       "allClear": "All clear",
       "markedPaid": "Marked as paid",
       "markedDelivered": "Marked as delivered",
@@ -212,15 +207,13 @@
       "sold": "Sold",
       "totalCustomers": "Customers",
       "needsFollowUp": "Needs Follow-up",
-      "inventoryValue": "Inventory Value",
       "paidRevenue": "Collected",
       "toCollect": "To Collect",
       "toDeliver": "To Deliver",
-      "pendingRevenue": "Pending Revenue",
       "byCurrencyCount": "{usd} USD · {crc} CRC",
       "itemSummary": "{count, plural, one {# item} other {# items}}",
       "paidRevenueHint": "Sold items with payment confirmed",
-      "toCollectHint": "Sold but payment not yet received",
+      "toCollectHint": "Sold or delivered, but not paid yet",
       "toDeliverHint": "Paid but not yet handed over"
     },
     "nav": {
@@ -486,8 +479,7 @@
       "returnToStock": "Return to Stock",
       "refundTitle": "Process Refund",
       "refundDescription": "Refund this completed sale? The item will be returned to available stock. This cannot be undone.",
-      "soldWithoutCustomer": "Mark this item as sold without recording a customer? It won't count in sales or revenue.",
-      "returnWithoutCustomer": "Return this item to available stock?"
+      "soldWithoutCustomer": "Mark this item as sold without recording who bought it? It will be recorded as paid and delivered."
     },
     "requestDialog": {
       "title": "Mark as Requested",
@@ -604,7 +596,8 @@
       "goBack": "Go Back",
       "soldTitle": "Confirm Sale",
       "soldDescription": "Mark this item as sold? This will record it as paid and delivered.",
-      "cancelDescription": "Cancel this request and return the item to available stock? The history will be preserved."
+      "cancelDescription": "Cancel this request and return the item to available stock? The history will be preserved.",
+      "noCustomer": "No customer recorded"
     }
   },
   "errors": {

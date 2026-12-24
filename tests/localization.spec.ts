@@ -74,7 +74,7 @@ test("a failed sale update explains itself in Spanish", async ({ sellerPage: pag
   const sale = await workspace.sale({ item_id: item.id, customer_id: customer.id, state: "sold" })
 
   await page.goto("/es/admin")
-  const row = page.locator("div.divide-y > div", { hasText: item.name })
+  const row = page.getByRole("listitem").filter({ hasText: item.name })
   await expect(row).toBeVisible()
   await admin.from("customer_items").delete().eq("id", sale.id).throwOnError()
   await row.getByRole("button", { name: "Marcar pagado" }).click()
@@ -86,7 +86,7 @@ async function expectNoEnglish(page: Page, tag: string) {
   await expect(page.locator("main h1, main form").first()).toBeVisible()
   // Demo data and other tests' rows are written in English.
   const text = await page.evaluate((tag) => {
-    const rows = document.querySelectorAll<HTMLElement>("tbody tr, main .divide-y > div")
+    const rows = document.querySelectorAll<HTMLElement>("tbody tr, main .divide-y > *")
     return Array.from(rows)
       .map((row) => row.innerText)
       .filter((row) => row && !row.includes(tag))

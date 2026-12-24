@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation"
 import type { ItemSale } from "./queries"
 
 interface ItemPanelCustomerProps {
-  customer: ItemSale["customer"]
+  customer: NonNullable<ItemSale["customer"]>
   /** Notes of the request, not of the customer. */
   notes: string | null
 }

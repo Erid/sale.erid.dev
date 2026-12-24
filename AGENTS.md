@@ -47,7 +47,7 @@ Put new code where its kind already lives, so every folder means one thing.
 
 **Domain**
 
-- A sale's state, payment and delivery live on `customer_items`, because an item can be requested, cancelled and sold again. `items.availability_status` is maintained by a trigger. Never write it, except through `setSoldWithoutCustomer` in `features/sales/actions.ts`.
+- A sale's state, payment and delivery live on `customer_items`, because an item can be requested, cancelled and sold again. `items.availability_status` is maintained by a trigger. Never write it; record a sale instead, which can go without a customer.
 - Prices are USD or CRC and never converted. Filters, totals and statistics keep the currencies apart.
 - Every route starts with a locale. Use `Link`, `useRouter` and `usePathname` from `i18n/navigation.ts`, not Next.js's own.
 - Text shown to people comes from `messages/en.json` and `messages/es.json`. Add both.

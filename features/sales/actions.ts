@@ -113,25 +113,28 @@ export async function setFulfillmentStatus(id: string, status: FulfillmentStatus
   })
 }
 
-/**
- * Marks an item sold, or available again, without recording a customer. This is the only code that
- * writes the status itself: with no request or sale, the trigger has nothing to derive it from.
- */
-export async function setSoldWithoutCustomer(itemId: string, sold: boolean): Promise<Result> {
+/** Records a sale, paid and delivered, without noting who bought the item. */
+export async function sellWithoutCustomer(itemId: string): Promise<Result> {
   const supabase = await createClient()
-  const { count, error: readError } = await supabase
-    .from("customer_items")
-    .select("id", { count: "exact", head: true })
-    .eq("item_id", itemId)
-    .in("state", ["open", "sold"])
-  if (readError) return failed("Reading an item's sales failed", readError)
-  if (count) return outdated("changed")
-
-  const { error } = await supabase
+  const { data: item, error: itemError } = await supabase
     .from("items")
-    .update({ availability_status: sold ? "sold" : "available" })
+    .select("availability_status")
     .eq("id", itemId)
-  if (error) return failed("Changing an item's status failed", error)
+    .single()
+  if (itemError) return failed("Reading the sold item failed", itemError)
+  if (item.availability_status !== "available") return outdated("changed")
+
+  const now = new Date().toISOString()
+  const { error } = await supabase.from("customer_items").insert({
+    item_id: itemId,
+    state: "sold",
+    sold_at: now,
+    payment_status: "paid",
+    paid_at: now,
+    fulfillment_status: "delivered",
+    delivered_at: now,
+  })
+  if (error) return failed("Selling an item without a customer failed", error)
 
   revalidatePath("/[locale]", "layout")
   return {}

@@ -181,14 +181,9 @@
       "requestedNoActionDesc": "Nuevas solicitudes sin pago ni entrega. No las dejes esperando demasiado.",
       "listRevenue": "Ingresos por colección",
       "listRevenueEmpty": "Aún no hay ventas pagadas registradas.",
-      "markPaid": "Marcar pagado",
-      "markDelivered": "Marcar entregado",
-      "markSold": "Marcar vendido",
-      "cancel": "Cancelar",
       "viewAll": "Ver todo",
-      "recentActivity": "Actividad reciente",
-      "awaitingPayment": "Vendido, esperando pago",
-      "awaitingPaymentDesc": "Estos artículos ya se vendieron pero aún no se confirma el pago.",
+      "awaitingPayment": "Esperando pago",
+      "awaitingPaymentDesc": "Vendidos o entregados, pero aún sin pagar.",
       "allClear": "Todo al día",
       "markedPaid": "Marcado como pagado",
       "markedDelivered": "Marcado como entregado",
@@ -212,15 +207,13 @@
       "sold": "Vendidos",
       "totalCustomers": "Clientes",
       "needsFollowUp": "Requiere atención",
-      "inventoryValue": "Valor del inventario",
       "paidRevenue": "Cobrado",
       "toCollect": "Por cobrar",
       "toDeliver": "Por entregar",
-      "pendingRevenue": "Ingresos pendientes",
       "byCurrencyCount": "{usd} USD · {crc} CRC",
       "itemSummary": "{count, plural, one {# artículo} other {# artículos}}",
       "paidRevenueHint": "Artículos vendidos con pago confirmado",
-      "toCollectHint": "Vendidos con el pago aún pendiente",
+      "toCollectHint": "Vendidos o entregados, pero aún sin pagar",
       "toDeliverHint": "Pagados pero aún sin entregar"
     },
     "nav": {
@@ -486,8 +479,7 @@
       "returnToStock": "Devolver al inventario",
       "refundTitle": "Procesar reembolso",
       "refundDescription": "¿Reembolsar esta venta completada? El artículo volverá al inventario disponible. Esta acción no se puede deshacer.",
-      "soldWithoutCustomer": "¿Marcar este artículo como vendido sin registrar un cliente? No contará en las ventas ni en los ingresos.",
-      "returnWithoutCustomer": "¿Devolver este artículo al inventario disponible?"
+      "soldWithoutCustomer": "¿Marcar este artículo como vendido sin registrar quién lo compró? Se registrará como pagado y entregado."
     },
     "requestDialog": {
       "title": "Marcar como reservado",
@@ -604,7 +596,8 @@
       "goBack": "Volver",
       "soldTitle": "Confirmar venta",
       "soldDescription": "¿Marcar este artículo como vendido? Se registrará como pagado y entregado.",
-      "cancelDescription": "¿Cancelar esta solicitud y devolver el artículo al inventario? El historial se conservará."
+      "cancelDescription": "¿Cancelar esta solicitud y devolver el artículo al inventario? El historial se conservará.",
+      "noCustomer": "Sin cliente registrado"
     }
   },
   "errors": {

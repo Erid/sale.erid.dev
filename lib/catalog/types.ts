@@ -67,7 +67,8 @@ export interface Customer {
 export interface CustomerItem {
   id: string
   item_id: string
-  customer_id: string
+  /** Null for a sale without a customer. A request always has one. */
+  customer_id: string | null
   state: CustomerItemState
   payment_status: PaymentStatus
   fulfillment_status: FulfillmentStatus

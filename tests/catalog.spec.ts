@@ -37,6 +37,7 @@ test("anonymous buyers cannot read customers, read list phones, or save items or
     await buyer.from("lists").select("whatsapp_phone"),
     await buyer.rpc("save_item", { item_data: {}, list_ids: [], tag_ids: [] }),
     await buyer.rpc("save_list", { list_data: {}, item_ids: [] }),
+    await buyer.rpc("dashboard_totals"),
   ])
     expect(result.error?.code).toBe("42501")
 })

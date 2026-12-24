@@ -15,3 +15,14 @@ export function isComplete(sale: Progress): boolean {
 export function currentSale<T extends Progress>(sales: T[]): T | undefined {
   return sales.find((sale) => sale.state === "sold") ?? sales.find((sale) => sale.state === "open")
 }
+
+/**
+ * What an open request or an incomplete sale is waiting for. Someone who has the item has to pay
+ * first; "answer" is a request nobody has acted on. dashboard_totals in the database adds up the
+ * same groups.
+ */
+export function nextStep(sale: Progress): "payment" | "delivery" | "answer" | null {
+  if ((sale.state !== "open" && sale.state !== "sold") || isComplete(sale)) return null
+  if (sale.payment_status === "paid") return "delivery"
+  return sale.state === "sold" || sale.fulfillment_status === "delivered" ? "payment" : "answer"
+}

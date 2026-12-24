@@ -159,6 +159,10 @@ function SaleTableRow({ sale }: { sale: SaleRow }) {
 }
 
 function CustomerLink({ sale, className }: { sale: SaleRow; className?: string }) {
+  const t = useTranslations("admin.saleActions")
+  if (!sale.customer)
+    return <p className={cn("text-sm text-muted-foreground", className)}>{t("noCustomer")}</p>
+
   return (
     <Link
       href={`/admin/customers/${sale.customer.id}`}
