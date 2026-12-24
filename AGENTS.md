@@ -34,10 +34,10 @@ Put new code where its kind already lives, so every folder means one thing.
 
 **Database**
 
-- `supabase/schemas/*.sql` is the source of truth. Edit it, then generate a migration as `docs/SCHEMA.md` describes. Never edit an applied migration.
-- A new table needs explicit grants as well as RLS policies. RLS only filters rows a role can already reach. Start with `revoke all on <table> from anon`, because the hosted project grants `anon` everything by default and the local one grants nothing. After changing a grant, check the privileges on the hosted project too (ADR-012).
+- `supabase/schemas/*.sql` is the source of truth. Edit it, then run `pnpm db:generate <name>`, read the migration and run `pnpm db:migrate`, as `docs/SCHEMA.md` describes. Never edit an applied migration. `pnpm db:reset` erases the user's local data, so ask first.
+- A new table needs explicit grants as well as RLS policies. RLS only filters rows a role can already reach. Start with `revoke all on <table> from anon`, because the hosted project grants `anon` everything by default and the local one grants nothing. `supabase/checks/anon-access.sql` lists what signed-out visitors may reach; update it with the grants and run `pnpm db:check`. Only `pnpm db:check --remote`, after a push, proves the hosted project is right (ADR-012).
 - `storage.objects` policies are not picked up when a migration is generated. After changing `12_storage_policies.sql`, add the same change to the new migration by hand.
-- Run `pnpm db:types` after a schema change and fix the errors it reveals. Check constraints come back as plain `string`, so cast rows to the domain types from `lib/domain.ts` at the query, not further in.
+- `pnpm db:migrate` also updates the generated types; fix the errors that reveals. Check constraints come back as plain `string`, so cast rows to the domain types from `lib/domain.ts` at the query, not further in.
 
 **Access**
 
@@ -54,7 +54,8 @@ Put new code where its kind already lives, so every folder means one thing.
 
 **Environment**
 
-- `pnpm dev` and the tests use local Supabase only. Never put production credentials in `.env.local`; Next.js loads that file by itself.
+- `pnpm run setup` prepares a clone. `scripts/local-env.mts` gives `pnpm dev`, the demo data and the tests their local keys, so none of them needs an environment file. Never put production credentials in `.env.local`; Next.js loads that file by itself.
+- Since version 3 the Supabase CLI targets the local database unless a command has `--remote`. Never add `--remote` or `--yes` without the user's go-ahead.
 - `typescript` is an alias for TypeScript 6, which ESLint and Next.js need. `tsc` is TypeScript 7 and `tsc6` is TypeScript 6. `pnpm typecheck` runs both; don't loosen a type to satisfy only one.
 
 ## Work on a GitHub issue

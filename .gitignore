@@ -8,7 +8,6 @@ out/
 # Environment files
 .env
 .env.*
-!.env.local.example
 !.env.deploy.example
 playwright-report/
 test-results/

@@ -35,9 +35,9 @@ After each review-sized sub-step:
 3. Report what changed, what ran and any gaps.
 4. Stop and wait for the user to review, commit and say continue.
 
-Before the last sub-step ends, run `pnpm check`. Run `pnpm e2e` when the change crosses the browser, API or database boundary. It needs local Supabase (`pnpm db:start`).
+Before the last sub-step ends, run `pnpm check`. Run `pnpm e2e` when the change crosses the browser, API or database boundary. It starts local Supabase if needed. If anything is missing, run `pnpm run setup`.
 
-If the change includes a migration, tell the user it must reach the hosted database before the pull request is merged, because merging deploys. Never push it yourself without their go-ahead.
+If the change includes a migration, tell the user it must reach the hosted database before the pull request is merged, because merging deploys. They run `pnpm db:push` and then `pnpm db:check --remote`. Never push it yourself without their go-ahead.
 
 ## 4. Screenshots for visible changes
 

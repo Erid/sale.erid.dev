@@ -172,13 +172,11 @@ Items support `USD` and `CRC` (Costa Rican Colón). The `currency` field is enfo
 
 ## Environment Variables
 
-See `.env.local.example` for the full list. Key variables:
+Local commands set these by themselves (`scripts/local-env.mts`); deployments get them from SST.
 
 | Variable                               | Notes                                     |
 | -------------------------------------- | ----------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`             | Project URL                               |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe for browser                          |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`        | Legacy key, used by Supabase CLI          |
 | `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, never expose to browser      |
 | `NEXT_PUBLIC_SITE_URL`                 | Site origin for metadata and sitemap URLs |
-| `WHATSAPP_PHONE`                       | Server-only demo seed contact number      |

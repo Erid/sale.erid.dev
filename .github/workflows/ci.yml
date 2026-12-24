@@ -44,6 +44,6 @@ jobs:
 
       - name: Test seller and buyer flows
         run: |
-          pnpm exec supabase start > /dev/null
+          pnpm db:start > /dev/null
           pnpm exec playwright install --only-shell --with-deps chromium
           pnpm e2e

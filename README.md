@@ -14,87 +14,41 @@ See [what each feature does](docs/features/README.md), the [architecture decisio
 
 ---
 
-## Getting Started
+## Getting started
 
-### Prerequisites
-
-- Node 24+ (see `.nvmrc`)
-- pnpm 11+ (see `packageManager` in `package.json`; run via `corepack`, no global install needed)
-- [Supabase CLI](https://supabase.com/docs/guides/cli) — available as `pnpm exec supabase` via the `supabase` devDependency, no separate install needed
-- [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) — required to run the local Supabase stack
-
-### 1. Install dependencies
-
-```bash
-corepack enable
-pnpm install
-```
-
-### 2. Run locally
-
-With Docker or OrbStack running, use these commands from the repository root.
+You need Node 24 (see `.nvmrc`), pnpm through `corepack enable`, and [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) running. Everything else, including the Supabase CLI, comes with the dependencies.
 
 ```sh
-pnpm db:start
-pnpm db:seed  # optional, creates the eight-item demo collection
+pnpm install
+pnpm run setup
 pnpm dev
 ```
 
-Visit the [catalog](http://127.0.0.1:3000/en), [demo collection](http://127.0.0.1:3000/en/l/demo), or [local Supabase Studio](http://127.0.0.1:54323). Create a seller in Studio under **Authentication → Users → Add user**, then [sign in](http://127.0.0.1:3000/en/admin/login).
+`pnpm run setup` starts local Supabase, applies the migrations, adds a demo collection with a few sales, creates a seller and installs the browser for the tests. Run it again whenever something seems missing; it never erases data. The `run` matters, because `pnpm setup` is a command of pnpm itself.
 
-The optional seed downloads sample photos from [Lorem Picsum](https://picsum.photos/). Demo checkout uses a fictional phone number.
+| Open                                                   | To                                                               |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| [The demo collection](http://127.0.0.1:3000/en/l/demo) | Browse as a buyer                                                |
+| [The seller dashboard](http://127.0.0.1:3000/en/admin) | Sign in as `seller@example.com` with the password `local-seller` |
+| [Supabase Studio](http://127.0.0.1:54323)              | Look at the local database                                       |
+| [The health check](http://127.0.0.1:3000/api/health)   | See whether the app reaches the database                         |
 
-| Task                                                                | Package script  |
-| ------------------------------------------------------------------- | --------------- |
-| Develop with hot reload                                             | `pnpm dev`      |
-| Build and serve a production preview                                | `pnpm preview`  |
-| Recreate the local database from migrations and reference seed data | `pnpm db:reset` |
-| Restore demo listings after a reset                                 | `pnpm db:seed`  |
-| Stop Supabase and retain its data                                   | `pnpm db:stop`  |
-| Fix lint problems and formatting                                    | `pnpm fix`      |
-| Run every check except the browser tests                            | `pnpm check`    |
-| Run the browser tests                                               | `pnpm e2e`      |
+There are no environment files to fill in. `pnpm dev`, the demo data and the browser tests read their keys from the running local Supabase, so they can't reach the hosted project.
 
-Use Ctrl+C in the app terminal to stop dev or preview. Both default to port 3000. To use a second port, run `PORT=3001 pnpm dev`. Stop a running production preview before rebuilding it.
+### Commands
 
-All local commands use this repository’s Supabase configuration. Older `SUPABASE_WORKDIR` exports are ignored. The Docker project identifier retains its original preview name to preserve existing local data. The local app commands read keys from the running local stack. They never use hosted credentials, and the demo seed refuses any database that isn't local. The local demo seed uses a fictional contact number unless you explicitly supply `WHATSAPP_PHONE` in the shell.
+| Command         | What it does                                                                     |
+| --------------- | -------------------------------------------------------------------------------- |
+| `pnpm dev`      | Starts the app, and Supabase if it isn't running. `PORT=3001 pnpm dev` moves it. |
+| `pnpm fix`      | Fixes lint problems and formatting                                               |
+| `pnpm check`    | Runs every check except the browser tests                                        |
+| `pnpm e2e`      | Runs the browser tests on port 3100                                              |
+| `pnpm preview`  | Builds the app and serves it as in production                                    |
+| `pnpm db:seed`  | Replaces the demo collection with a fresh one                                    |
+| `pnpm db:reset` | **Erases the local database** and starts again with the demo data                |
+| `pnpm db:stop`  | Stops Supabase and keeps its data                                                |
 
-**Resetting erases local accounts, listings, and sales.** Run `pnpm db:reset` with the stack running, then optionally run `pnpm db:seed` and recreate your seller in Studio.
-
-## Database
-
-The database schema is declared in `supabase/schemas/` (source of truth) — see [docs/SCHEMA.md](docs/SCHEMA.md) for how to read it. Migrations under `supabase/migrations/` are generated from the schema files; never hand-edit a migration once it has been applied.
-
-Start the local stack:
-
-```bash
-pnpm supabase start
-```
-
-Day-to-day workflow when the schema changes:
-
-```bash
-# 1. Edit the relevant file(s) in supabase/schemas/
-# 2. Generate a migration by diffing against the current local database
-pnpm exec supabase db schema declarative sync --schema public,storage
-# 3. Apply it locally and confirm it's what you expect
-pnpm supabase db reset
-# 4. Regenerate types
-pnpm db:types
-```
-
-To link the CLI to a remote project and push:
-
-```bash
-pnpm supabase link --project-ref <project-ref>
-pnpm db:push
-```
-
-To regenerate TypeScript types from the local schema:
-
-```bash
-pnpm db:types
-```
+To change the database, follow [the schema workflow](docs/SCHEMA.md#change-the-schema).
 
 ---
 
@@ -134,46 +88,15 @@ proxy.ts              # next-intl + Supabase auth proxy (Next.js 16)
 
 ---
 
-## Health Check
-
-Once the dev server is running:
-
-```
-GET http://127.0.0.1:3000/api/health
-```
-
-It reads one row from the database and returns `{"ok":true}`, or `{"ok":false}` with status 503 when the database can't be reached.
-
----
-
 ## Progress
 
 See the [implementation history](docs/PROGRESS.md) for the milestones behind the catalog and seller dashboard.
 
 ---
 
-## Admin Setup
+## Seller accounts
 
-The admin panel is accessible at `/en/admin` (or `/es/admin`). Authentication uses Supabase Auth email + password.
-
-### Bootstrap the first admin user
-
-**Local:** open the Supabase Studio printed by `pnpm supabase start` (typically `http://127.0.0.1:54323`) → Authentication → Users → **Add user** → **Create new user**.
-
-**Production:** open your project's [Supabase Dashboard](https://supabase.com/dashboard) → Authentication → Users → **Add user** → **Create new user**.
-
-Then:
-
-1. Enter the email and a secure password. Click **Create user**.
-2. Navigate to `/en/admin/login` in the browser, sign in with those credentials.
-
-Every authenticated Supabase user has seller access (ADR-003). Disable public signup and anonymous sign-ins in the hosted Supabase project before exposing a deployment. Follow the [seller account setup](docs/DEPLOYMENT.md#seller-account-access).
-
-### Browser tests
-
-Start local Supabase, run `pnpm e2e:install` once, then `pnpm e2e`.
-The suite uses temporary local accounts and listings and starts Next.js on port 3100.
-See [the public release plan](docs/PUBLIC-RELEASE.md) for the publication checklist.
+Every signed-in Supabase user is a seller with full access (ADR-003), so nobody can sign up. Setup creates one for local use. For the hosted project, follow [seller account access](docs/DEPLOYMENT.md#seller-account-access).
 
 ## License
 

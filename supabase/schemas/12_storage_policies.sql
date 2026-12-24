@@ -11,9 +11,8 @@
 -- even with `--schema public,storage` — storage.objects policies are a
 -- documented pg-delta/migra gap (see supabase/cli#3919). This file is the
 -- readable source of truth for what the policies should be, but the version
--- that actually runs is hand-appended to the bottom of the squashed baseline
--- migration (supabase/migrations/*_init_declarative_schema.sql). If you
--- change a policy here, update it there too.
+-- that actually runs is hand-appended to the migrations. If you change a policy
+-- here, add the same change to the new migration by hand.
 -- =============================================================================
 
 -- Public read for anonymous users (folder-scoped to avoid bucket listing)

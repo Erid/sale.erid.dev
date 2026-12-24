@@ -88,10 +88,8 @@ $$;
 -- Revoking from `public` is not enough on a hosted Supabase project: newly
 -- created functions there also get an *explicit* EXECUTE grant to `anon` and
 -- `authenticated` directly (separate from the implicit PUBLIC grant), which a
--- local CLI stack doesn't reproduce. Verify with:
---   select has_function_privilege('anon', 'public.request_item(uuid, text, text, text, text)', 'EXECUTE');
--- after every `db schema declarative sync` + push, since this is exactly the
--- kind of gap that's invisible until tested against a real project.
+-- local CLI stack doesn't reproduce. `pnpm db:check --remote` catches it
+-- after a push.
 -- -----------------------------------------------------------------------------
 create or replace function public.request_item(
   p_item_id    uuid,

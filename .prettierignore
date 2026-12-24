@@ -5,7 +5,6 @@ build/
 
 # Generated files
 next-env.d.ts
-lib/supabase/types.ts
 pnpm-lock.yaml
 
 # Dependencies

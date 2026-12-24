@@ -12,7 +12,7 @@ The app uses the separate server key stored in SST.
 
 ## Local verification
 
-With local Supabase running, run:
+Run:
 
 ```sh
 pnpm exec sst install
@@ -48,7 +48,7 @@ Use AWS SSO or your existing local credential configuration. SST provisions bill
 Prepare a hosted Supabase project for the preview, then supply its URL, publishable key, and matching service-role key. The local Docker keys work only with the local stack. In the hosted project:
 
 1. Configure [seller account access](#seller-account-access). Every authenticated account has admin access.
-2. Link the CLI to the intended project. Review its migration history with `pnpm exec supabase migration list --linked`, review pending changes with `pnpm exec supabase db push --dry-run`, then apply with `pnpm db:push`.
+2. Link the CLI to the intended project. Then [update the hosted database](SCHEMA.md#update-the-hosted-database).
 3. Create the public `item-images` bucket with a 10 MiB file limit and JPEG, PNG, WebP, and GIF allowed types. The local bucket definition in `supabase/config.toml` is applied by local startup. Verify hosted bucket creation separately. Storage policies are included in the baseline migration.
 4. Add reference categories/tags as needed through the admin or apply the reviewed reference seed. Local users, uploads and demo listings are separate from hosted data.
 
