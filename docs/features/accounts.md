@@ -16,7 +16,7 @@ Sellers sign in to manage the sale; everyone else stays out. Buyers never need a
 
 ## Rules and limits
 
-- **Access:** every account is a seller with full access; there are no roles ([ADR-003](../DECISIONS.md)). Row-level security enforces it in the database. The redirect only decides what to show.
+- **Access:** every account is a seller with full access; there are no roles ([ADR-003](../architecture.md#adr-003-every-signed-in-account-is-a-seller)). Row-level security enforces it in the database. The redirect only decides what to show.
 - **Passwords** go from the browser straight to Supabase. They never appear in an address, even if the form is sent before the page is ready.
 - **Search engines:** the sign-in page asks not to be indexed, and `robots.txt` excludes `/admin/`.
 

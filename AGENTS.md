@@ -2,7 +2,7 @@
 
 A bilingual garage-sale catalog with a seller dashboard: Next.js 16, Supabase, next-intl, deployed to AWS with SST.
 
-Start with README.md for setup, `docs/features/README.md` for what each feature does and `docs/DECISIONS.md` for why. Check the working tree before editing.
+Start with README.md for setup, `docs/features/README.md` for what each feature does and `docs/architecture.md` for how it fits together and why. Check the working tree before editing.
 
 ## Write files in reading order
 
@@ -32,13 +32,13 @@ Put new code where its kind already lives, so every folder means one thing.
 - A test names the rules it proves at the end of its title: `"a seller cancels a request (SALES-5)"`. A story does so in its comment, and counts only if its `play` checks something. Name a rule only if the test would fail when the rule breaks.
 - `pnpm fix` writes the table of tests on each page from those names. Keep the "Not covered" list below it by hand, also for the untested part of a rule that has tests.
 - Describe what the code does today. Planned work belongs in a GitHub issue linked under Known gaps.
-- A new folder in `features/` needs a page made from `docs/features/_template.md` and a row in the index. `pnpm docs:check` catches a missing page, a broken file link, an outdated table and a rule with neither a test nor an entry under "Not covered", but not text that is wrong.
+- A new folder in `features/` needs a page made from `docs/features/_template.md` and a row in the index. `pnpm docs:check` catches a missing page, a broken link in any document, an outdated table and a rule with neither a test nor an entry under "Not covered", but not text that is wrong.
 
 ## Rules that are easy to break
 
 **Database**
 
-- `supabase/schemas/*.sql` is the source of truth. Edit it, then run `pnpm db:generate <name>`, read the migration and run `pnpm db:migrate`, as `docs/SCHEMA.md` describes. Never edit an applied migration. `pnpm db:reset` erases the user's local data, so ask first.
+- `supabase/schemas/*.sql` is the source of truth. Edit it, then run `pnpm db:generate <name>`, read the migration and run `pnpm db:migrate`, as `docs/architecture.md` describes. Never edit an applied migration. `pnpm db:reset` erases the user's local data, so ask first.
 - A new table needs explicit grants as well as RLS policies. RLS only filters rows a role can already reach. Start with `revoke all on <table> from anon`, because the hosted project grants `anon` everything by default and the local one grants nothing. `supabase/checks/anon-access.sql` lists what signed-out visitors may reach; update it with the grants and run `pnpm db:check`. Only `pnpm db:check --remote`, after a push, proves the hosted project is right (ADR-012).
 - `storage.objects` policies are not picked up when a migration is generated. After changing `12_storage_policies.sql`, add the same change to the new migration by hand.
 - `pnpm db:migrate` also updates the generated types; fix the errors that reveals. Check constraints come back as plain `string`, so cast rows to the domain types from `lib/domain.ts` at the query, not further in.

@@ -14,7 +14,7 @@ Every push to `main` deploys once its checks pass. **Database changes don't go w
 
 ### 1. Update the database, if it changed
 
-Follow [Update the hosted database](SCHEMA.md#update-the-hosted-database) before pushing code that needs a new migration. The version that is still running has to work with the new schema too, so add first and remove in a later release.
+Follow [Update the hosted database](#update-the-hosted-database) before pushing code that needs a new migration. The version that is still running has to work with the new schema too, so add first and remove in a later release.
 
 ### 2. Push to `main`
 
@@ -27,6 +27,18 @@ The last step proves only that the site is up. After a larger change, sign in, o
 ### If GitHub Actions can't deploy
 
 `pnpm release` does the same from your machine. It refuses uncommitted changes, runs `pnpm check` and `pnpm e2e`, and then the same deploy script. It needs the [local settings](#deploy-from-your-machine). Push the commit afterwards, or the next push to `main` replaces it with a version that lacks it.
+
+## Update the hosted database
+
+Link this computer once with `pnpm supabase link --project-ref <project-ref>`. Then:
+
+```sh
+pnpm db:push --dry-run   # lists the pending migrations
+pnpm db:push             # asks before applying them; the default answer is no
+pnpm db:check --remote   # reads only; fails if visitors can reach too much or too little
+```
+
+Run the last command even when the local check passes, because the hosted project [opens new tables and functions by default](architecture.md#who-can-read-what).
 
 ## Roll back
 
@@ -42,14 +54,14 @@ All of this exists already. It is here in case something has to be recreated.
 
 ### Supabase
 
-1. Create a project and [apply the migrations](SCHEMA.md#update-the-hosted-database).
+1. Create a project and [apply the migrations](#update-the-hosted-database). Run `supabase/seed.sql` in its SQL editor for the first categories and tags.
 2. Create a public bucket `item-images` with a 10 MiB limit that accepts JPEG, PNG, WebP and GIF. The migrations add its policies.
 3. Set the site URL under **Authentication → URL Configuration** to `https://sale.erid.dev`.
 4. Close sign-up and create the sellers, as described next.
 
 #### Seller account access
 
-Every signed-in account is a seller with full access (ADR-003), and `supabase/config.toml` only covers local use. In the hosted project:
+Every signed-in account is a seller with full access ([ADR-003](architecture.md#adr-003-every-signed-in-account-is-a-seller)), and `supabase/config.toml` only covers local use. In the hosted project:
 
 1. Under **Authentication → Sign In / Providers → User Signups**, turn off **Allow new users to sign up** and **Allow anonymous sign-ins**. Keep the email provider on.
 2. Under **Authentication → Users**, use **Add user → Create new user** for each seller, and confirm the account. Remove any account you don't recognise.

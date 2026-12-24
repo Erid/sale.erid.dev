@@ -171,7 +171,7 @@ Primary CTAs on public-facing pages should always use `variant="pill"`. The `def
 />
 ```
 
-Use it anywhere a page or section needs a heading. Do not hand-roll `<h2 className="text-xl font-semibold ...">` blocks.
+Use it for the sections of a public page. Seller screens have a plain serif `h1`.
 
 ---
 
@@ -225,7 +225,7 @@ Breathable and premium. When in doubt, add more space.
 - Between form fields: `space-y-4` to `space-y-6`
 - Page container: `container mx-auto px-4` — always, no exceptions
 
-Do not use `p-2` or `p-3` for card content. The bare minimum for a card body is `p-4`.
+Do not use `p-2` or `p-3` for card content. The bare minimum for a card body is `p-4`, except the item card, which is narrow on a phone.
 
 ---
 
@@ -258,7 +258,7 @@ Every item card follows this structure:
     [status badge, absolute bottom-left — always visible if sold/requested]
     [condition badge, absolute bottom-left — hover-reveal if available]
   <footer> px-3.5 py-3
-    <h3> font-serif font-medium text-sm
+    <h2> font-serif font-medium text-sm
     <Price> font-bold text-sm text-primary
 ```
 
@@ -341,7 +341,7 @@ Always use `<EmptyState>` from `components/empty-state.tsx`. Pass at minimum `ti
 All token values have dark mode overrides in `globals.css` under `.dark`. The general rules:
 
 - Background shifts to `oklch(0.15 0.010 240)` — warm navy-charcoal, not pure black
-- Primary terracotta gets brighter (`0.70 chroma`) to remain readable on dark backgrounds
+- Primary terracotta gets lighter (`0.70` lightness) to remain readable on dark backgrounds
 - Sage/amber/stone flip to darker backgrounds with lighter foreground text
 - Shadows become stronger (higher opacity) since they're no longer warm-tinted — just dark
 - Card stays noticeably lighter than background: `oklch(0.20)` vs `oklch(0.15)`
@@ -375,7 +375,7 @@ All token values have dark mode overrides in `globals.css` under `.dark`. The ge
 | What               | Where                               |
 | ------------------ | ----------------------------------- |
 | All CSS tokens     | `app/globals.css`                   |
-| Font setup         | `app/[locale]/layout.tsx`           |
+| Font setup         | `app/fonts/index.ts`                |
 | Badge              | `components/ui/badge.tsx`           |
 | Button             | `components/ui/button.tsx`          |
 | Chip toggle        | `components/ui/chip.tsx`            |

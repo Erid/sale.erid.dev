@@ -3,7 +3,7 @@
 -- =============================================================================
 -- Only reference/demo data belongs here. DML is not captured by `db diff`, so
 -- anything here must be applied by hand if it needs to exist on a remote
--- project too (see docs/SCHEMA.md).
+-- project too (see docs/architecture.md).
 --
 -- name_en currently duplicates name for every row below — migration 0008
 -- backfilled it that way and nobody has translated these to Spanish since.

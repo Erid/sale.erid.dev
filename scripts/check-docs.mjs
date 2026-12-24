@@ -1,8 +1,8 @@
-// Fails when docs/features/ no longer matches the code: a feature folder without a page, a page
-// missing from the index, a link to a file that doesn't exist, or a rule whose tests aren't the
-// ones its page lists. `--fix` writes those lists. Whether the text is still true is for the
-// reviewer to judge.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+// Fails when the docs no longer match the code: a feature folder without a page, a page missing from
+// the index, a rule whose tests aren't the ones its page lists, or, in any document, a link to a
+// file or section that doesn't exist. `--fix` writes the lists of tests. Whether the text is still
+// true is for the reviewer to judge.
+import { existsSync, globSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 import { findRuleTests } from "./rule-tests.mjs"
 
@@ -10,6 +10,7 @@ const root = join(import.meta.dirname, "..")
 const docsDir = join(root, "docs/features")
 const featuresDir = join(root, "features")
 const NOT_FEATURES = ["README.md", "_template.md"]
+const DOCUMENTS = ["*.md", "docs/**/*.md", ".claude/skills/**/*.md"]
 
 const pages = readdirSync(docsDir).filter((name) => name.endsWith(".md"))
 const featurePages = pages.filter((page) => !NOT_FEATURES.includes(page))
@@ -24,17 +25,17 @@ if (process.argv.includes("--fix")) {
 const problems = [
   ...foldersWithoutPage(),
   ...pagesOutsideIndex(),
-  ...pages.flatMap(brokenLinks),
+  ...globSync(DOCUMENTS, { cwd: root }).flatMap(brokenLinks),
   ...repeatedRules(),
   ...testsOfUnknownRules(),
   ...featurePages.flatMap(wrongTestSection),
 ]
 
 if (problems.length > 0) {
-  console.error(`Feature docs need attention:\n${problems.map((p) => `  - ${p}`).join("\n")}`)
+  console.error(`The docs need attention:\n${problems.map((p) => `  - ${p}`).join("\n")}`)
   process.exit(1)
 }
-console.log("Feature docs match the code.")
+console.log("The docs match the code.")
 
 /** The rules a page defines. One that was dropped stays on the page, as "Removed". */
 function rulesOf(page) {
@@ -91,14 +92,31 @@ function pagesOutsideIndex() {
     .map((page) => `docs/features/${page} is not linked from docs/features/README.md.`)
 }
 
-function brokenLinks(page) {
-  // [text](target), without the #section part; web links are not checked.
-  const targets = [...read(page).matchAll(/\]\(([^)#\s]+)[^)]*\)/g)].map((m) => m[1])
+function brokenLinks(document) {
+  const text = readFileSync(join(root, document), "utf8")
+  // [text](file#section); web links are not checked, nor are examples in code.
+  const targets = [...text.replace(/^```[\s\S]*?^```/gm, "").matchAll(/\]\(([^)\s]+)\)/g)]
   return targets
-    .filter((target) => !/^[a-z]+:/i.test(target))
-    .map((target) => join(dirname(join(docsDir, page)), decodeURI(target)))
-    .filter((path) => !existsSync(path))
-    .map((path) => `docs/features/${page} links to ${relative(root, path)}, which doesn't exist.`)
+    .map((match) => match[1])
+    .filter((target) => !/^[a-z]+:/i.test(target) && !leadsSomewhere(document, target))
+    .map((target) => `${document} links to ${target}, which doesn't exist.`)
+}
+
+function leadsSomewhere(document, target) {
+  const [path, section] = decodeURI(target).split("#")
+  const file = path ? join(root, dirname(document), path) : join(root, document)
+  if (!existsSync(file)) return false
+  return !section || !file.endsWith(".md") || sectionsOf(file).includes(section)
+}
+
+/** The names GitHub gives the headings of a document. */
+function sectionsOf(file) {
+  return [...readFileSync(file, "utf8").matchAll(/^#+ (.+)$/gm)].map(([, heading]) =>
+    heading
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}_ -]/gu, "")
+      .replaceAll(" ", "-"),
+  )
 }
 
 function repeatedRules() {

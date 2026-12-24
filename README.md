@@ -4,15 +4,15 @@ A bilingual garage-sale catalog and seller dashboard. Buyers browse curated coll
 
 **Tech stack:** Next.js 16 · TypeScript · Tailwind CSS 4 · shadcn/ui · Supabase (Postgres + Auth + Storage)
 
-## Architecture
+## Documentation
 
-- **Catalog and checkout.** Buyers can browse in English or Spanish, save items to a cart, and send a WhatsApp request. Prices and totals stay in their original currencies (USD or CRC).
-- **Sales lifecycle.** Postgres keeps customer requests and sales in `customer_items`. A trigger derives the availability shown in the catalog, and an atomic database function saves an item together with its tags and photo metadata.
-- **Data access.** Postgres row-level security governs catalog and seller access. Column grants keep seller contact numbers out of anonymous catalog reads. The checkout endpoint resolves the relevant contact server-side and returns a WhatsApp link containing the number after a valid guest request. See [chat requests and planned seller workflows](docs/CHAT-REQUESTS.md).
-
-See [what each feature does](docs/features/README.md), the [architecture decisions](docs/DECISIONS.md) and [database schema](docs/SCHEMA.md) for the design trade-offs.
-
----
+| Read                                 | To learn                                                              |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| [Features](docs/features/README.md)  | What each feature does, rule by rule, and which tests cover it        |
+| [Architecture](docs/architecture.md) | How the app, its data and its access rules fit together, and why      |
+| [Deploy](docs/deploy.md)             | How to release, roll back and set up production                       |
+| [Design](docs/DESIGN.md)             | Colours, type, spacing and which component to use                     |
+| [AGENTS.md](AGENTS.md)               | Where new code goes and how to work on an issue, for people and tools |
 
 ## Getting started
 
@@ -54,55 +54,11 @@ There are no environment files to fill in. `pnpm dev`, the demo data and the bro
 
 When a browser test fails, `pnpm exec playwright show-report tests/e2e/playwright-report` shows each step with screenshots.
 
-To change the database, follow [the schema workflow](docs/SCHEMA.md#change-the-schema).
-
----
-
-## Project Structure
-
-```
-app/
-  [locale]/          # Next.js locale-prefixed routes (en/es)
-    layout.tsx        # NextIntlClientProvider + nav header
-    page.tsx          # Catalog home
-  api/health/         # Supabase connectivity check
-components/
-  ui/                 # shadcn/ui primitives
-  locale-switcher.tsx # EN/ES toggle
-i18n/
-  routing.ts          # next-intl routing config
-  request.ts          # next-intl server config
-  navigation.ts       # typed navigation helpers
-lib/
-  supabase/
-    client.ts         # Browser Supabase client
-    server.ts         # Server Supabase client (cookies)
-    admin.ts          # Service-role client (server-only)
-messages/
-  en.json             # English translations
-  es.json             # Spanish translations
-supabase/
-  schemas/            # Declarative schema, source of truth (one file per table + its RLS policies)
-  migrations/         # Generated migrations (do not hand-edit once applied)
-docs/
-  features/           # What each feature does: rules, code, tests, history
-  PROJECT.md          # Data model reference
-  PROGRESS.md         # Phase checklist
-  DECISIONS.md        # Architecture decision records
-proxy.ts              # next-intl + Supabase auth proxy (Next.js 16)
-```
-
----
-
-## Progress
-
-See the [implementation history](docs/PROGRESS.md) for the milestones behind the catalog and seller dashboard.
-
----
+To change the database, follow [the schema workflow](docs/architecture.md#change-the-schema).
 
 ## Seller accounts
 
-Every signed-in Supabase user is a seller with full access (ADR-003), so nobody can sign up. Setup creates one for local use. For the hosted project, follow [seller account access](docs/deploy.md#seller-account-access).
+Every signed-in Supabase user is a seller with full access, so nobody can sign up. Setup creates one for local use. For the hosted project, follow [seller account access](docs/deploy.md#seller-account-access).
 
 ## Deploy
 
