@@ -6,7 +6,7 @@ Pages are written as each feature's code moves into its own folder. Until a name
 
 | Feature                            | Rule prefix   | Purpose                                                         | Status |
 | ---------------------------------- | ------------- | --------------------------------------------------------------- | ------ |
-| Catalog                            | `CATALOG`     | Buyers browse public collections, search, filter and open items | Live   |
+| [Catalog](catalog.md)              | `CATALOG`     | Buyers browse public collections, search, filter and open items | Live   |
 | Cart and checkout                  | `CART`        | Buyers collect items and send a WhatsApp request                | Live   |
 | [Items](items.md)                  | `ITEMS`       | Sellers create, edit, import and photograph items               | Live   |
 | [Collections](collections.md)      | `COLLECTIONS` | Sellers group items into shareable public or private lists      | Live   |

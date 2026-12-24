@@ -1,5 +1,5 @@
 import "server-only"
-import type { Customer, CustomerItem, Item } from "@/lib/catalog/types"
+import type { Customer, CustomerItem, Item } from "@/lib/domain"
 import { createClient } from "@/lib/supabase/server"
 
 export const SALES_FILTERS = [

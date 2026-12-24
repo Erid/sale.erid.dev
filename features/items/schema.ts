@@ -1,10 +1,8 @@
 import { z } from "zod"
+import { CONDITIONS, CURRENCIES } from "@/lib/domain"
 import { slugSchema } from "@/lib/slug"
 
 // Messages are keys of `validation` in messages/*.json. FormMessage translates them.
-
-export const CONDITIONS = ["new", "like_new", "excellent", "good", "fair", "needs_repair"] as const
-export const CURRENCIES = ["CRC", "USD"] as const
 
 const name = z.string("nameRequired").min(1, "nameRequired").max(200, "nameTooLong")
 // Inputs hold text, so numbers may arrive as text. An empty one counts as 0.

@@ -1,4 +1,4 @@
-import type { ItemImage } from "@/lib/catalog/types"
+import type { ItemImage } from "@/lib/domain"
 import { orFailed } from "@/lib/or-failed"
 import { createClient } from "@/lib/supabase/client"
 import { addPhoto } from "./photo-actions"

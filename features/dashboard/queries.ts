@@ -1,6 +1,6 @@
 import "server-only"
 import { NEEDS_FOLLOW_UP, type SaleRow } from "@/features/sales/queries"
-import type { Currency } from "@/lib/catalog/types"
+import type { Currency } from "@/lib/domain"
 import { createClient } from "@/lib/supabase/server"
 
 export interface DashboardTotals {

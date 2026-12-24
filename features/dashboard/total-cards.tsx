@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react"
-import { Price } from "@/components/catalog/price"
-import type { Currency } from "@/lib/catalog/types"
+import { Price } from "@/components/price"
+import type { Currency } from "@/lib/domain"
 import { cn } from "@/lib/utils"
 
 const TONES = {

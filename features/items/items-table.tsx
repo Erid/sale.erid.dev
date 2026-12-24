@@ -5,9 +5,9 @@ import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { User } from "lucide-react"
 import { orFailed } from "@/lib/or-failed"
-import { ConditionBadge } from "@/components/catalog/condition-badge"
-import { ItemStatusBadge } from "@/components/catalog/item-status-badge"
-import { Price } from "@/components/catalog/price"
+import { ConditionBadge } from "@/components/condition-badge"
+import { ItemStatusBadge } from "@/components/item-status-badge"
+import { Price } from "@/components/price"
 import { Pagination } from "@/components/pagination"
 import {
   AlertDialog,
@@ -29,7 +29,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Link, useRouter } from "@/i18n/navigation"
-import type { Category } from "@/lib/catalog/types"
+import type { Category } from "@/lib/domain"
 import { deleteItem } from "./actions"
 import { ItemFilters } from "./item-filters"
 import { ItemMenu } from "./item-menu"

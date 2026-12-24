@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
-import type { CustomerItem } from "@/lib/catalog/types"
+import type { CustomerItem } from "@/lib/domain"
 import { cancelRequest, markSold, setFulfillmentStatus, setPaymentStatus } from "./actions"
 import { useSaleAction } from "./use-sale-action"
 

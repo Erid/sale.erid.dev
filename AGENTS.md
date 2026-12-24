@@ -14,7 +14,7 @@ Prefer function declarations for helpers called before their definition. Keep a 
 
 Put new code where its kind already lives, so every folder means one thing.
 
-- **Features.** `features/<name>/` holds a feature's screens, `queries.ts` (server reads), `actions.ts` (writes), `schema.ts` (zod schemas and the types inferred from them), stories and tests. Existing code is moving there one feature at a time from `components/{admin,cart,catalog}` and `lib/{admin,cart,catalog}`. Put new code in `features/`, and don't grow the old folders.
+- **Features.** `features/<name>/` holds a feature's screens, `queries.ts` (server reads), `actions.ts` (writes), `schema.ts` (zod schemas and the types inferred from them), stories and tests. Existing code is moving there one feature at a time from `components/{admin,cart}` and `lib/{admin,cart}`. Put new code in `features/`, and don't grow the old folders.
 - **Routes.** `app/` loads data and renders a feature's screen. Keep logic out of it.
 - **Data access.** Components call `queries.ts` and `actions.ts`; they never build Supabase queries. Sign-in and photo uploads are the exceptions, because they must run in the browser.
 - **Shared UI.** Components used by several features go in `components/`. shadcn/ui primitives in `components/ui/` stay as generated; add one with `pnpm dlx shadcn add <name>`.
@@ -37,7 +37,7 @@ Put new code where its kind already lives, so every folder means one thing.
 - `supabase/schemas/*.sql` is the source of truth. Edit it, then generate a migration as `docs/SCHEMA.md` describes. Never edit an applied migration.
 - A new table needs explicit grants as well as RLS policies. RLS only filters rows a role can already reach. Start with `revoke all on <table> from anon`, because the hosted project grants `anon` everything by default and the local one grants nothing. After changing a grant, check the privileges on the hosted project too (ADR-012).
 - `storage.objects` policies are not picked up when a migration is generated. After changing `12_storage_policies.sql`, add the same change to the new migration by hand.
-- Run `pnpm db:types` after a schema change and fix the errors it reveals. Check constraints come back as plain `string`, so cast rows to the domain types from `lib/catalog/types.ts` at the query, not further in.
+- Run `pnpm db:types` after a schema change and fix the errors it reveals. Check constraints come back as plain `string`, so cast rows to the domain types from `lib/domain.ts` at the query, not further in.
 
 **Access**
 

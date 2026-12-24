@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useEffectEvent, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 import { Search, X } from "lucide-react"
+import { useDelayedInput } from "@/lib/use-delayed-input"
 
 interface SearchBoxProps {
   placeholder: string
@@ -14,33 +15,7 @@ interface SearchBoxProps {
 export function SearchBox({ placeholder, value, onSearch }: SearchBoxProps) {
   const t = useTranslations("common")
   const inputRef = useRef<HTMLInputElement>(null)
-  const [input, setInput] = useState(value)
-  const [sent, setSent] = useState(value)
-  const [lastValue, setLastValue] = useState(value)
-
-  // Follow a change made elsewhere, such as "Clear filters", but never replace what is being
-  // typed with the late answer to an earlier search.
-  if (value !== lastValue) {
-    setLastValue(value)
-    if (value !== sent) {
-      setSent(value)
-      setInput(value)
-    }
-  }
-
-  function search(query: string) {
-    setSent(query)
-    onSearch(query)
-  }
-
-  const searchIfChanged = useEffectEvent((query: string) => {
-    if (query !== sent) search(query)
-  })
-
-  useEffect(() => {
-    const timer = setTimeout(() => searchIfChanged(input), 250)
-    return () => clearTimeout(timer)
-  }, [input])
+  const { input, setInput, send } = useDelayedInput(value, onSearch)
 
   useEffect(() => {
     const focusOnSlash = (event: KeyboardEvent) => {
@@ -69,10 +44,7 @@ export function SearchBox({ placeholder, value, onSearch }: SearchBoxProps) {
       {input ? (
         <button
           type="button"
-          onClick={() => {
-            setInput("")
-            search("")
-          }}
+          onClick={() => send("")}
           className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
           aria-label={t("clearSearch")}
         >

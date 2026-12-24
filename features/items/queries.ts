@@ -1,5 +1,5 @@
 import "server-only"
-import type { AvailabilityStatus, Customer, Item, ItemImage, Tag } from "@/lib/catalog/types"
+import type { AvailabilityStatus, Customer, Item, ItemImage, Tag } from "@/lib/domain"
 import { containsPattern } from "@/lib/supabase/search"
 import { createClient } from "@/lib/supabase/server"
 

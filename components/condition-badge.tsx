@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import type { Condition } from "@/lib/catalog/types"
+import type { Condition } from "@/lib/domain"
 
 const CONDITION_TONE: Record<Condition, "sage" | "terracotta" | "amber" | "stone" | "outline"> = {
   new: "sage",

@@ -33,7 +33,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { customerSchema, type CustomerInput } from "./schema"
 import { deleteCustomer, saveCustomer } from "./actions"
-import type { Customer } from "@/lib/catalog/types"
+import type { Customer } from "@/lib/domain"
 
 interface CustomerFormProps {
   /** The customer to edit. Without one, the form creates it. */

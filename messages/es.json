@@ -39,10 +39,7 @@
   "home": {
     "title": "Venta de Garaje",
     "subtitle": "Explora los artículos disponibles y envíanos un mensaje de WhatsApp para comprar.",
-    "underConstruction": "Próximamente — ¡vuelve pronto!",
-    "noItems": "No se encontraron artículos.",
     "publicLists": "Explorar colecciones",
-    "viewList": "Ver colección",
     "listsEmpty": "Aún no hay colecciones disponibles. ¡Vuelve pronto!",
     "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
     "eyebrow": "Venta de garaje abierta",
@@ -66,11 +63,10 @@
     "clearFilters": "Limpiar filtros",
     "noResults": "Ningún artículo coincide con los filtros.",
     "noResultsHint": "Intenta ajustar tu búsqueda o limpiar los filtros.",
-    "activeFilters": "{count} {count, plural, one {filtro activo} other {filtros activos}}",
-    "clearPrices": "Limpiar precios",
     "removeFilter": "Quitar filtro {name}",
     "notFound": "Colección no encontrada",
-    "notFoundHint": "Esta colección puede ser privada o ya no estar disponible."
+    "notFoundHint": "Esta colección puede ser privada o ya no estar disponible.",
+    "allStatuses": "Cualquier estado"
   },
   "item": {
     "condition": {
@@ -97,7 +93,6 @@
     "addToCart": "Agregar al carrito",
     "removeFromCart": "Eliminar",
     "requestViaWhatsApp": "Consultar por WhatsApp sobre este artículo",
-    "comparisonLink": "Ver artículo similar",
     "quantity": "Cantidad",
     "location": "Ubicación",
     "area": "Zona / Barrio",
@@ -111,10 +106,9 @@
       "next": "Imagen siguiente",
       "prev": "Imagen anterior",
       "close": "Cerrar galería",
-      "imageOf": "Imagen {current} de {total}"
+      "imageOf": "Imagen {current} de {total}",
+      "enlarge": "Ampliar foto"
     },
-    "cartComingSoon": "Carrito próximamente",
-    "viewComparison": "Ver artículo similar en línea",
     "noDescription": "Sin descripción disponible.",
     "notFound": "Artículo no encontrado",
     "notFoundHint": "Este artículo puede haber sido eliminado o el enlace es incorrecto.",
@@ -136,7 +130,8 @@
       "sold": "vendido {date}",
       "cancelled": "cancelado {date}",
       "refunded": "reembolsado {date}"
-    }
+    },
+    "notPublic": "Los compradores no ven este artículo. Agrégalo a una colección pública para que puedan pedirlo."
   },
   "cart": {
     "title": "Tu Carrito",

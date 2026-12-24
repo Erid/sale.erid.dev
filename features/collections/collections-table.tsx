@@ -10,7 +10,7 @@ import { deleteCollection } from "./actions"
 import type { CollectionRevenue, CollectionRow } from "./queries"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Price } from "@/components/catalog/price"
+import { Price } from "@/components/price"
 import {
   DropdownMenu,
   DropdownMenuContent,

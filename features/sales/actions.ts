@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import type { CustomerItem, FulfillmentStatus, PaymentStatus } from "@/lib/catalog/types"
+import type { CustomerItem, FulfillmentStatus, PaymentStatus } from "@/lib/domain"
 import { createClient } from "@/lib/supabase/server"
 import { isComplete } from "./progress"
 import { requestSchema, type RequestInput, type SaleError } from "./schema"

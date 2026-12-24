@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import type { AvailabilityStatus } from "@/lib/catalog/types"
+import type { AvailabilityStatus } from "@/lib/domain"
 
 const STATUS_TONE: Record<AvailabilityStatus, "sage" | "amber" | "stone"> = {
   available: "sage",

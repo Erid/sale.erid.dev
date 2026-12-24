@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl"
 import { Package } from "lucide-react"
-import { Price } from "@/components/catalog/price"
+import { Price } from "@/components/price"
 import { SaleActions } from "@/features/sales/sale-actions"
 import { FulfillmentBadge, PaymentBadge, SaleStateBadge } from "@/features/sales/sale-badges"
 import { Link } from "@/i18n/navigation"

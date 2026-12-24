@@ -21,7 +21,7 @@ Both buttons currently send the same request shape. A one-item cart and an inqui
 | Open chat          | Review, edit and send the draft in WhatsApp.                                                           | The successful response contains the destination and a localized draft with names, prices and, for multiple available items, totals per currency. Today the draft contains neither an item link nor a cart link. Opening it creates no customer, reservation or sale. |
 | Confirm            | The seller agrees on items and exceptions in chat.                                                     | The seller selects or creates the customer and records each accepted item in the admin UI. An open customer-item record makes the item requested. Cancellation releases it and retains the history.                                                                   |
 
-Implementation references are the [item button](../components/catalog/item-actions.tsx), [cart drawer](../components/cart/cart-drawer.tsx), [checkout handler](../app/api/whatsapp/route.ts), [message builder](../lib/whatsapp/message.ts) and [seller actions](../features/sales/actions.ts).
+Implementation references are the [item button](../features/catalog/item-actions.tsx), [cart drawer](../components/cart/cart-drawer.tsx), [checkout handler](../app/api/whatsapp/route.ts), [message builder](../lib/whatsapp/message.ts) and [seller actions](../features/sales/actions.ts).
 
 ### Who can see the destination?
 

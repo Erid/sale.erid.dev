@@ -1,40 +1,30 @@
-import { notFound } from "next/navigation"
-import { setRequestLocale, getTranslations } from "next-intl/server"
-import Image from "next/image"
-import { getCategories, getTags } from "@/features/taxonomy/queries"
-import { getPublicListBySlug, searchItems } from "@/lib/catalog/queries"
-import { parseFilters } from "@/lib/catalog/filters"
-import { CatalogShell } from "@/components/catalog/catalog-shell"
-import { getImagePublicUrl } from "@/lib/catalog/image"
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+import { getTranslations, setRequestLocale } from "next-intl/server"
+import { CollectionPage } from "@/features/catalog/collection-page"
+import { parseFilters, type RawSearchParams } from "@/features/catalog/filters"
+import { getPublicCollection, searchItems } from "@/features/catalog/queries"
+import { getCategories, getTags } from "@/features/taxonomy/queries"
 
 type Props = {
   params: Promise<{ locale: string; listSlug: string }>
-  searchParams: Promise<Record<string, string | string[] | undefined>>
+  searchParams: Promise<RawSearchParams>
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { listSlug, locale } = await params
-  const list = await getPublicListBySlug(listSlug)
-  if (!list) return {}
+  const collection = await getPublicCollection(listSlug)
+  if (!collection) return {}
 
   const t = await getTranslations({ locale, namespace: "home" })
+  const title = collection.name
+  const description = collection.description ?? undefined
 
   return {
-    title: list.name,
-    description: list.description ?? t("subtitle"),
-    openGraph: {
-      title: list.name,
-      description: list.description ?? undefined,
-      type: "website",
-      images: "/opengraph-image",
-    },
-    twitter: {
-      card: "summary_large_image",
-      images: "/twitter-image",
-      title: list.name,
-      description: list.description ?? undefined,
-    },
+    title,
+    description: description ?? t("subtitle"),
+    openGraph: { title, description, type: "website", images: "/opengraph-image" },
+    twitter: { card: "summary_large_image", title, description, images: "/twitter-image" },
   }
 }
 
@@ -42,74 +32,23 @@ export default async function ListPage({ params, searchParams }: Props) {
   const { locale, listSlug } = await params
   setRequestLocale(locale)
 
-  const sp = await searchParams
-  const list = await getPublicListBySlug(listSlug)
-  if (!list) notFound()
+  const collection = await getPublicCollection(listSlug)
+  if (!collection) notFound()
 
-  const filters = parseFilters(sp)
-
-  const [items, categories, tags, t] = await Promise.all([
-    searchItems({ list, filters }),
+  const filters = parseFilters(await searchParams)
+  const [items, categories, tags] = await Promise.all([
+    searchItems(collection, filters),
     getCategories(),
     getTags(),
-    getTranslations("home"),
   ])
 
-  // Derive cover images from the first few items already fetched
-  const coverImages = items
-    .slice(0, 4)
-    .flatMap((item) => {
-      const img = item.images.find((i) => i.is_primary) ?? item.images[0]
-      return img ? [img] : []
-    })
-    .slice(0, 3)
-
   return (
-    <div>
-      {/* List hero header */}
-      <div className="relative overflow-hidden bg-linear-to-b from-linen to-background border-b border-border/40">
-        <div className="container mx-auto px-4 py-8 sm:py-10">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
-            {/* Text */}
-            <div className="space-y-2 max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-                {t("itemCount", { count: list.item_count })}
-              </p>
-              <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-foreground">
-                {list.name}
-              </h1>
-              {list.description && (
-                <p className="text-base text-muted-foreground leading-relaxed">
-                  {list.description}
-                </p>
-              )}
-            </div>
-
-            {/* Cover image strip */}
-            {coverImages.length > 0 && (
-              <div className="flex gap-1.5 shrink-0">
-                {coverImages.slice(0, 3).map((img, i) => (
-                  <div
-                    key={img.id}
-                    className="relative w-16 h-16 sm:w-20 sm:h-20 overflow-hidden rounded-xl shadow-soft"
-                    style={{ opacity: 1 - i * 0.15 }}
-                  >
-                    <Image
-                      src={getImagePublicUrl(img.storage_path)}
-                      alt={img.alt_text ?? list.name}
-                      fill
-                      className="object-cover"
-                      sizes="80px"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <CatalogShell items={items} filters={filters} categories={categories} tags={tags} />
-    </div>
+    <CollectionPage
+      collection={collection}
+      items={items}
+      filters={filters}
+      categories={categories}
+      tags={tags}
+    />
   )
 }

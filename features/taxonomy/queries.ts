@@ -1,5 +1,5 @@
 import "server-only"
-import type { Category, Tag } from "@/lib/catalog/types"
+import type { Category, Tag } from "@/lib/domain"
 import { createClient } from "@/lib/supabase/server"
 import type { TaxonomyKind } from "./schema"
 

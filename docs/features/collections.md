@@ -9,7 +9,7 @@ Sellers group items into collections and share each one as a link. Buyers see pu
 - **COLLECTIONS-1** A seller creates a collection with a name, an address (slug), an optional description, a WhatsApp number and any number of items.
 - **COLLECTIONS-2** While creating, the address follows the name. When editing, it changes only if the seller changes it.
 - **COLLECTIONS-3** A new collection is private. Buyers can open a collection, and see it on the home page, only while it is public.
-- **COLLECTIONS-4** Items keep the order the seller drags them into.
+- **COLLECTIONS-4** Items keep the order the seller drags them into, and buyers see them in that order.
 - **COLLECTIONS-5** Saving stores the details, the number, the items and their order together. If any part fails, nothing changes.
 - **COLLECTIONS-6** When "Show sold items" is off, buyers don't see sold items in the collection, its item count or its cover photos.
 - **COLLECTIONS-7** An address already in use is reported next to the field, and nothing is saved.
@@ -35,13 +35,14 @@ Sellers group items into collections and share each one as a link. Buyers see pu
 
 ## Tests
 
-| Rule                                           | Covered by                                                     |
-| ---------------------------------------------- | -------------------------------------------------------------- |
-| COLLECTIONS-1, 2, 4, 5, 7, 8, 9                | [collections.spec.ts](../../tests/collections.spec.ts)         |
-| COLLECTIONS-3 (starts private)                 | [collections.spec.ts](../../tests/collections.spec.ts)         |
-| COLLECTIONS-6 (list and count)                 | [catalog-filters.spec.ts](../../tests/catalog-filters.spec.ts) |
-| Anonymous access to the number and `save_list` | [catalog.spec.ts](../../tests/catalog.spec.ts)                 |
-| COLLECTIONS-3 (home page)                      | Not covered                                                    |
+| Rule                                             | Covered by                                                     |
+| ------------------------------------------------ | -------------------------------------------------------------- |
+| COLLECTIONS-1, 2, 4, 5, 7, 8, 9                  | [collections.spec.ts](../../tests/collections.spec.ts)         |
+| COLLECTIONS-3 (starts private)                   | [collections.spec.ts](../../tests/collections.spec.ts)         |
+| COLLECTIONS-6 (list and count)                   | [catalog-filters.spec.ts](../../tests/catalog-filters.spec.ts) |
+| Anonymous access to the number and `save_list`   | [catalog.spec.ts](../../tests/catalog.spec.ts)                 |
+| COLLECTIONS-3 (private address), 4 (public page) | [browse.spec.ts](../../tests/browse.spec.ts)                   |
+| COLLECTIONS-3 (home page hides private ones)     | Not covered                                                    |
 
 ## Known gaps
 
@@ -51,6 +52,7 @@ Sellers group items into collections and share each one as a link. Buyers see pu
 
 | Date       | Change                                                                   | Reference |
 | ---------- | ------------------------------------------------------------------------ | --------- |
+| 2026-12-24 | Buyers see the seller's order; before, the public page ignored it        |           |
 | 2026-12-24 | A save is all or nothing; before, a failed save could empty a collection |           |
 | 2026-12-24 | Shared links show a preview image                                        |           |
 | 2026-12-24 | "Copy public link" and "Delete" in the table menu work again             |           |

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { useLocale, useTranslations } from "next-intl"
-import { Price } from "@/components/catalog/price"
+import { Price } from "@/components/price"
 import { Button } from "@/components/ui/button"
 import { setFulfillmentStatus, setPaymentStatus } from "@/features/sales/actions"
 import type { SaleRow } from "@/features/sales/queries"

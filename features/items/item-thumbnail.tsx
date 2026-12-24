@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { getImagePublicUrl } from "@/lib/catalog/image"
+import { getImagePublicUrl, mainPhoto } from "@/lib/photos"
 import { cn } from "@/lib/utils"
 import type { ItemOption } from "./queries"
 
@@ -12,7 +12,7 @@ interface ItemThumbnailProps {
 
 /** An item's main photo in a small square, or a dash when it has none. */
 export function ItemThumbnail({ item, size, className }: ItemThumbnailProps) {
-  const photo = item.images.find((image) => image.is_primary) ?? item.images[0]
+  const photo = mainPhoto(item.images)
 
   return (
     <div

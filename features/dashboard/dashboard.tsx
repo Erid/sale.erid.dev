@@ -13,7 +13,7 @@ import {
   Truck,
   Users,
 } from "lucide-react"
-import { Price } from "@/components/catalog/price"
+import { Price } from "@/components/price"
 import { buttonVariants } from "@/components/ui/button"
 import type { CollectionRevenue } from "@/features/collections/queries"
 import { nextStep } from "@/features/sales/progress"

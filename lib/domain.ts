@@ -1,14 +1,15 @@
-// ---------------------------------------------------------------------------
-// Shared domain types for the public catalog
-// ---------------------------------------------------------------------------
+// The words the business uses. Check constraints in supabase/schemas allow the same values.
 
-export type Condition = "new" | "like_new" | "excellent" | "good" | "fair" | "needs_repair"
+export const CONDITIONS = ["new", "like_new", "excellent", "good", "fair", "needs_repair"] as const
+export const CURRENCIES = ["CRC", "USD"] as const
+export const AVAILABILITY_STATUSES = ["available", "requested", "sold"] as const
 
-export type AvailabilityStatus = "available" | "requested" | "sold"
+export type Condition = (typeof CONDITIONS)[number]
+export type Currency = (typeof CURRENCIES)[number]
+export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number]
 export type CustomerItemState = "open" | "cancelled" | "sold" | "refunded"
 export type PaymentStatus = "unpaid" | "paid"
 export type FulfillmentStatus = "pending_pickup" | "delivered"
-export type Currency = "USD" | "CRC"
 
 export interface Category {
   id: string
@@ -84,14 +85,6 @@ export interface CustomerItem {
   item?: Item
 }
 
-export interface ItemWithDetails extends Item {
-  images: ItemImage[]
-  tags: Tag[]
-  category: Category | null
-  /** Slug of the first public list this item belongs to; null if none. */
-  primaryListSlug: string | null
-}
-
 export interface List {
   id: string
   name: string
@@ -101,40 +94,4 @@ export interface List {
   show_sold_items: boolean
   created_at: string
   updated_at: string
-}
-
-export interface ListWithCount extends List {
-  /** How many of its items a buyer can see. */
-  item_count: number
-}
-
-export interface ListWithCover extends ListWithCount {
-  cover_images: ItemImage[]
-}
-
-// ---------------------------------------------------------------------------
-// Filter state (mirrors the URL search params schema)
-// ---------------------------------------------------------------------------
-export interface FilterState {
-  q: string
-  category: string
-  tags: string[]
-  condition: Condition | ""
-  availability: "available" | "requested" | "sold" | "all"
-  minPriceUsd: number | ""
-  maxPriceUsd: number | ""
-  minPriceCrc: number | ""
-  maxPriceCrc: number | ""
-}
-
-export const DEFAULT_FILTERS: FilterState = {
-  q: "",
-  category: "",
-  tags: [],
-  condition: "",
-  availability: "all",
-  minPriceUsd: "",
-  maxPriceUsd: "",
-  minPriceCrc: "",
-  maxPriceCrc: "",
 }

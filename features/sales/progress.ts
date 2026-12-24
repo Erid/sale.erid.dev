@@ -1,4 +1,4 @@
-import type { CustomerItem } from "@/lib/catalog/types"
+import type { CustomerItem } from "@/lib/domain"
 
 type Progress = Pick<CustomerItem, "state" | "payment_status" | "fulfillment_status">
 

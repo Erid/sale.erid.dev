@@ -1,4 +1,4 @@
-import type { Currency } from "@/lib/catalog/types"
+import type { Currency } from "@/lib/domain"
 
 interface PriceProps {
   amount: number

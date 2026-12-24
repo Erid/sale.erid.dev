@@ -18,10 +18,10 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useCartStore } from "@/lib/cart/store"
 import { createClient } from "@/lib/supabase/client"
-import { getImagePublicUrl } from "@/lib/catalog/image"
-import { Price } from "@/components/catalog/price"
+import { getImagePublicUrl } from "@/lib/photos"
+import { Price } from "@/components/price"
 import { requestWhatsAppCheckout } from "@/lib/cart/checkout"
-import type { Currency } from "@/lib/catalog/types"
+import type { Currency } from "@/lib/domain"
 import type { WhatsAppUnavailableItem } from "@/app/api/whatsapp/route"
 
 interface LiveItem {

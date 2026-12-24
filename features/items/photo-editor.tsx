@@ -29,7 +29,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import type { ItemImage } from "@/lib/catalog/types"
+import type { ItemImage } from "@/lib/domain"
 import { orFailed } from "@/lib/or-failed"
 import { cn } from "@/lib/utils"
 import { deletePhoto, describePhoto, setMainPhoto, sortPhotos } from "./photo-actions"

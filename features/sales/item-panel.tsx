@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { ChevronDown, Loader2, Settings2 } from "lucide-react"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import type { AvailabilityStatus } from "@/lib/catalog/types"
+import type { AvailabilityStatus } from "@/lib/domain"
 import { cn } from "@/lib/utils"
 import {
   cancelRequest,

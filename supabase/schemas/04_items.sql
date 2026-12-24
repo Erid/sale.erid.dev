@@ -38,18 +38,6 @@ create trigger items_set_updated_at
   before update on public.items
   for each row execute function public.set_updated_at();
 
--- Bilingual full-text search index — 'simple' config avoids destroying
--- Spanish stems while still indexing English tokens in name_en/description_en.
-create index items_search_idx
-  on public.items
-  using gin (
-    to_tsvector('simple',
-      coalesce(name, '') || ' ' ||
-      coalesce(description, '') || ' ' ||
-      coalesce(name_en, '') || ' ' ||
-      coalesce(description_en, ''))
-  );
-
 create index items_slug_idx          on public.items (slug);
 create index items_category_idx      on public.items (category_id);
 create index items_availability_idx  on public.items (availability_status);

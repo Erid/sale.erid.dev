@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
-import type { CustomerItemState, FulfillmentStatus, PaymentStatus } from "@/lib/catalog/types"
+import type { CustomerItemState, FulfillmentStatus, PaymentStatus } from "@/lib/domain"
 import { cn } from "@/lib/utils"
 
 const TONE = {

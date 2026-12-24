@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select"
 import type { CollectionRow } from "@/features/collections/queries"
 import { useRouter } from "@/i18n/navigation"
-import type { Category, Tag } from "@/lib/catalog/types"
+import { CONDITIONS, CURRENCIES, type Category, type Tag } from "@/lib/domain"
 import { orFailed } from "@/lib/or-failed"
 import { slugify } from "@/lib/slug"
 import { saveItem } from "./actions"
@@ -35,7 +35,7 @@ import { ItemFormDetails, isDetail } from "./item-form-details"
 import { OptionPicker } from "./option-picker"
 import { PhotoEditor } from "./photo-editor"
 import type { ItemDetails } from "./queries"
-import { CONDITIONS, CURRENCIES, itemSchema, type ItemInput } from "./schema"
+import { itemSchema, type ItemInput } from "./schema"
 import { PHOTO_TYPES, uploadPhoto } from "./upload-photo"
 
 interface ItemFormProps {

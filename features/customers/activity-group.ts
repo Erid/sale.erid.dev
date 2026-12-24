@@ -1,5 +1,5 @@
 import { isComplete } from "@/features/sales/progress"
-import type { CustomerItem } from "@/lib/catalog/types"
+import type { CustomerItem } from "@/lib/domain"
 
 export type ActivityGroup = "active" | "completed" | "refunded" | "cancelled"
 

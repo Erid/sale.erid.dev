@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { Category } from "@/lib/catalog/types"
+import type { Category } from "@/lib/domain"
 import type { ItemFilters as Filters } from "./queries"
 
 interface ItemFiltersProps {

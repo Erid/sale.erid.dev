@@ -1,58 +1,34 @@
 import type { MetadataRoute } from "next"
-import { createClient } from "@/lib/supabase/server"
+import { getPublicPages } from "@/features/catalog/queries"
 import { routing } from "@/i18n/routing"
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sale.erid.dev"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = await createClient()
+  const { collections, items } = await getPublicPages()
 
-  // Fetch public lists
-  const { data: lists } = await supabase
-    .from("lists")
-    .select("slug, updated_at")
-    .eq("is_public", true)
-
-  // Fetch items that belong to at least one public list
-  const { data: itemRows } = await supabase.rpc("search_items", {
-    query: undefined,
-    list_slug: undefined,
-  })
-
-  const entries: MetadataRoute.Sitemap = []
-
-  // Root locale pages
-  for (const locale of routing.locales) {
-    entries.push({
-      url: `${BASE_URL}/${locale}`,
-      changeFrequency: "daily",
-      priority: 1.0,
-    })
-  }
-
-  // List pages
-  for (const list of lists ?? []) {
-    for (const locale of routing.locales) {
-      entries.push({
-        url: `${BASE_URL}/${locale}/l/${list.slug}`,
-        lastModified: list.updated_at,
+  return [
+    ...inEveryLocale("", { changeFrequency: "daily", priority: 1 }),
+    ...collections.flatMap(({ slug, updated_at }) =>
+      inEveryLocale(`/l/${slug}`, {
+        lastModified: updated_at,
         changeFrequency: "daily",
         priority: 0.8,
-      })
-    }
-  }
-
-  // Item pages
-  for (const item of (itemRows as { slug: string; updated_at: string }[]) ?? []) {
-    for (const locale of routing.locales) {
-      entries.push({
-        url: `${BASE_URL}/${locale}/i/${item.slug}`,
-        lastModified: item.updated_at,
+      }),
+    ),
+    ...items.flatMap(({ slug, updated_at }) =>
+      inEveryLocale(`/i/${slug}`, {
+        lastModified: updated_at,
         changeFrequency: "weekly",
         priority: 0.6,
-      })
-    }
-  }
+      }),
+    ),
+  ]
+}
 
-  return entries
+function inEveryLocale(
+  path: string,
+  entry: Omit<MetadataRoute.Sitemap[number], "url">,
+): MetadataRoute.Sitemap {
+  return routing.locales.map((locale) => ({ url: `${BASE_URL}/${locale}${path}`, ...entry }))
 }

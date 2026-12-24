@@ -3,7 +3,7 @@
 import { useTransition } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { Loader2, Package, User } from "lucide-react"
-import { Price } from "@/components/catalog/price"
+import { Price } from "@/components/price"
 import { Pagination } from "@/components/pagination"
 import {
   Select,

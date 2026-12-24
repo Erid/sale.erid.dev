@@ -128,14 +128,14 @@ Badges live in `components/ui/badge.tsx`. Use the `variant` prop — never manua
 
 Buttons live in `components/ui/button.tsx`.
 
-| Variant        | When to use                                                                          |
-| -------------- | ------------------------------------------------------------------------------------ |
-| `pill`         | Primary CTA (Add to Cart, Checkout). Full-radius, filled terracotta, `shadow-soft`.  |
-| `pill-outline` | Secondary CTA alongside a `pill` button (WhatsApp request, back actions).            |
-| `default`      | Standard square-ish primary button.                                                  |
-| `outline`      | Standard secondary.                                                                  |
-| `ghost`        | Toolbar actions, destructive text links.                                             |
-| `chip`         | Small toggleable pill (used in FilterPills — prefer the `<Chip>` component instead). |
+| Variant        | When to use                                                                         |
+| -------------- | ----------------------------------------------------------------------------------- |
+| `pill`         | Primary CTA (Add to Cart, Checkout). Full-radius, filled terracotta, `shadow-soft`. |
+| `pill-outline` | Secondary CTA alongside a `pill` button (WhatsApp request, back actions).           |
+| `default`      | Standard square-ish primary button.                                                 |
+| `outline`      | Standard secondary.                                                                 |
+| `ghost`        | Toolbar actions, destructive text links.                                            |
+| `chip`         | Small toggleable pill (used in filters — prefer the `<Chip>` component instead).    |
 
 Primary CTAs on public-facing pages should always use `variant="pill"`. The `default` variant is acceptable inside admin forms.
 
@@ -266,7 +266,7 @@ Do not add borders to cards. The `shadow-card` provides all the visual separatio
 
 ### Price Display
 
-Always use the `<Price>` component from `components/catalog/price.tsx`. Never format currency manually. Pass `amount` and `currency` — the component handles `USD` vs `CRC` formatting.
+Always use the `<Price>` component from `components/price.tsx`. Never format currency manually. Pass `amount` and `currency` — the component handles `USD` vs `CRC` formatting.
 
 ### Status Badges in Context
 
@@ -276,7 +276,7 @@ In admin tables: inline using the `<ItemStatusBadge>` component.
 
 ### Empty States
 
-Always use `<EmptyState>` from `components/catalog/empty-state.tsx`. Pass at minimum `title`; optionally `description`, `action`, and `icon`. Do not use raw `<p>` tags or anonymous icons for empty states.
+Always use `<EmptyState>` from `components/empty-state.tsx`. Pass at minimum `title`; optionally `description`, `action`, and `icon`. Do not use raw `<p>` tags or anonymous icons for empty states.
 
 ---
 
@@ -372,19 +372,19 @@ Test dark mode whenever adding new components. The semantic tokens handle most c
 
 ## File Locations
 
-| What               | Where                                      |
-| ------------------ | ------------------------------------------ |
-| All CSS tokens     | `app/globals.css`                          |
-| Font setup         | `app/[locale]/layout.tsx`                  |
-| Badge              | `components/ui/badge.tsx`                  |
-| Button             | `components/ui/button.tsx`                 |
-| Chip toggle        | `components/ui/chip.tsx`                   |
-| Section header     | `components/ui/section-header.tsx`         |
-| Empty state        | `components/catalog/empty-state.tsx`       |
-| Condition badge    | `components/catalog/condition-badge.tsx`   |
-| Availability badge | `components/catalog/item-status-badge.tsx` |
-| Price display      | `components/catalog/price.tsx`             |
-| Item card          | `components/catalog/item-card.tsx`         |
-| Masonry grid       | `components/catalog/item-masonry.tsx`      |
-| Filter bar         | `components/catalog/filter-pills.tsx`      |
-| Item gallery       | `components/catalog/item-gallery.tsx`      |
+| What               | Where                               |
+| ------------------ | ----------------------------------- |
+| All CSS tokens     | `app/globals.css`                   |
+| Font setup         | `app/[locale]/layout.tsx`           |
+| Badge              | `components/ui/badge.tsx`           |
+| Button             | `components/ui/button.tsx`          |
+| Chip toggle        | `components/ui/chip.tsx`            |
+| Section header     | `components/ui/section-header.tsx`  |
+| Empty state        | `components/empty-state.tsx`        |
+| Condition badge    | `components/condition-badge.tsx`    |
+| Availability badge | `components/item-status-badge.tsx`  |
+| Price display      | `components/price.tsx`              |
+| Item card          | `features/catalog/item-card.tsx`    |
+| Masonry grid       | `features/catalog/item-masonry.tsx` |
+| Filter bar         | `features/catalog/filter-bar.tsx`   |
+| Item gallery       | `features/catalog/item-gallery.tsx` |

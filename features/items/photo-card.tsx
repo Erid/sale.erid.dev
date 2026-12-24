@@ -5,8 +5,8 @@ import { CSS } from "@dnd-kit/utilities"
 import { GripVertical, Star, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { getImagePublicUrl } from "@/lib/catalog/image"
-import type { ItemImage } from "@/lib/catalog/types"
+import { getImagePublicUrl } from "@/lib/photos"
+import type { ItemImage } from "@/lib/domain"
 import { cn } from "@/lib/utils"
 
 interface PhotoCardProps {

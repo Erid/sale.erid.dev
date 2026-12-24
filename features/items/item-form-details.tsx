@@ -12,7 +12,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
-import type { Tag } from "@/lib/catalog/types"
+import type { Tag } from "@/lib/domain"
 import { OptionPicker } from "./option-picker"
 import type { ItemInput } from "./schema"
 

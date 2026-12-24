@@ -1,5 +1,5 @@
 import "server-only"
-import type { Currency, List } from "@/lib/catalog/types"
+import type { Currency, List } from "@/lib/domain"
 import { createClient } from "@/lib/supabase/server"
 
 export interface CollectionRow extends List {

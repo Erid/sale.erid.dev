@@ -39,10 +39,7 @@
   "home": {
     "title": "Garage Sale",
     "subtitle": "Browse available items and send us a WhatsApp message to purchase.",
-    "underConstruction": "Coming soon — check back shortly!",
-    "noItems": "No items found.",
     "publicLists": "Browse Collections",
-    "viewList": "View collection",
     "listsEmpty": "No collections available yet. Check back soon!",
     "itemCount": "{count, plural, one {# item} other {# items}}",
     "eyebrow": "Open Garage Sale",
@@ -66,11 +63,10 @@
     "clearFilters": "Clear filters",
     "noResults": "No items match your filters.",
     "noResultsHint": "Try adjusting your search or clearing filters.",
-    "activeFilters": "{count} active {count, plural, one {filter} other {filters}}",
-    "clearPrices": "Clear prices",
     "removeFilter": "Remove {name} filter",
     "notFound": "Collection not found",
-    "notFoundHint": "This collection may be private or no longer available."
+    "notFoundHint": "This collection may be private or no longer available.",
+    "allStatuses": "Any status"
   },
   "item": {
     "condition": {
@@ -97,7 +93,6 @@
     "addToCart": "Add to Cart",
     "removeFromCart": "Remove",
     "requestViaWhatsApp": "Ask about this item on WhatsApp",
-    "comparisonLink": "See similar item",
     "quantity": "Quantity",
     "location": "Location",
     "area": "Area / Neighborhood",
@@ -111,10 +106,9 @@
       "next": "Next image",
       "prev": "Previous image",
       "close": "Close gallery",
-      "imageOf": "Image {current} of {total}"
+      "imageOf": "Image {current} of {total}",
+      "enlarge": "Enlarge photo"
     },
-    "cartComingSoon": "Cart coming soon",
-    "viewComparison": "See similar item online",
     "noDescription": "No description available.",
     "notFound": "Item not found",
     "notFoundHint": "This item may have been removed or the link is incorrect.",
@@ -136,7 +130,8 @@
       "sold": "sold {date}",
       "cancelled": "cancelled {date}",
       "refunded": "refunded {date}"
-    }
+    },
+    "notPublic": "Buyers can't see this item. Add it to a public collection so they can ask for it."
   },
   "cart": {
     "title": "Your Cart",

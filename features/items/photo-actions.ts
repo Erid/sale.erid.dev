@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import type { ItemImage } from "@/lib/catalog/types"
+import type { ItemImage } from "@/lib/domain"
 import { createClient } from "@/lib/supabase/server"
 import { photoSchema, type PhotoInput } from "./schema"
 
