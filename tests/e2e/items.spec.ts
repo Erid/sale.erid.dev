@@ -91,6 +91,31 @@ test("items are found by name, category and status (ITEMS-2)", async ({
   await expect(page.getByText("No items match these filters.")).toBeVisible()
 })
 
+test("filters chosen in quick succession all apply (ITEMS-2)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
+  await workspace.item("Table")
+  await workspace.item("Chair", { availability_status: "sold" })
+  await page.goto(`/en/admin/items?q=${workspace.tag}`)
+  await expect(page.getByRole("row", { name: "Table" })).toBeVisible()
+
+  // The first choice is still loading when the second one is made.
+  const secondChoice = Promise.withResolvers<void>()
+  await page.route(/admin\/items\?.*availability=sold/, async (route) => {
+    await secondChoice.promise
+    await route.continue()
+  })
+  await page.getByRole("combobox", { name: "Availability" }).click()
+  await page.getByRole("option", { name: "Sold" }).click()
+  await page.getByPlaceholder("Search items...").fill(`chair ${workspace.tag}`)
+  await page.waitForRequest(/admin\/items\?.*q=chair/)
+  secondChoice.resolve()
+
+  await expect(page).toHaveURL(/q=chair.*availability=sold/)
+  await expect(page.getByRole("row", { name: "Chair" })).toBeVisible()
+})
+
 test("a page of items that no longer exists shows the first one", async ({
   sellerPage: page,
   workspace,

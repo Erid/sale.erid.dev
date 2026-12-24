@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useOptimistic, useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { User } from "lucide-react"
@@ -51,19 +51,24 @@ export function ItemsTable({ items, total, page, pageSize, filters, categories }
   const tCommon = useTranslations("common")
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
+  // Shows a choice at once, and keeps it when another one follows before the server answers.
+  const [shownFilters, showFilters] = useOptimistic(filters)
   const [deleteTarget, setDeleteTarget] = useState<ItemRow | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const isFiltered = filters.q || filters.category || filters.availability !== "all"
 
   // Every filter lives in the address, so a filtered table can be reloaded or shared.
   function show(changed: Partial<Filters & { page: number }>) {
-    const next = { ...filters, page: 1, ...changed }
+    const next = { ...shownFilters, page: 1, ...changed }
     const params = new URLSearchParams()
     if (next.q) params.set("q", next.q)
     if (next.category) params.set("category", next.category)
     if (next.availability !== "all") params.set("availability", next.availability)
     if (next.page > 1) params.set("page", String(next.page))
-    startTransition(() => router.replace(`/admin/items?${params}`))
+    startTransition(() => {
+      showFilters(next)
+      router.replace(`/admin/items?${params}`)
+    })
   }
 
   async function handleDelete() {
@@ -78,7 +83,7 @@ export function ItemsTable({ items, total, page, pageSize, filters, categories }
 
   return (
     <div className="space-y-4">
-      <ItemFilters filters={filters} categories={categories} onChange={show} />
+      <ItemFilters filters={shownFilters} categories={categories} onChange={show} />
 
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground py-12 text-center">
