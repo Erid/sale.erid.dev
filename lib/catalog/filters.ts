@@ -1,5 +1,5 @@
 import { z } from "zod"
-import type { FilterState, Condition } from "./types"
+import { DEFAULT_FILTERS, type Condition, type FilterState } from "./types"
 
 // ---------------------------------------------------------------------------
 // Zod schema for URL-driven filter state
@@ -28,11 +28,6 @@ export const filterSchema = z.object({
   maxUsd: z.coerce.number().optional(),
   minCrc: z.coerce.number().optional(),
   maxCrc: z.coerce.number().optional(),
-  showSold: z
-    .union([z.literal("true"), z.literal("false"), z.boolean()])
-    .optional()
-    .transform((v) => v === true || v === "true")
-    .default(false),
 })
 
 // ---------------------------------------------------------------------------
@@ -44,18 +39,7 @@ type RawSearchParams = Record<string, string | string[] | undefined>
 export function parseFilters(raw: RawSearchParams): FilterState {
   const result = filterSchema.safeParse(raw)
   if (!result.success) {
-    return {
-      q: "",
-      category: "",
-      tags: [],
-      condition: "",
-      availability: "all",
-      minPriceUsd: "",
-      maxPriceUsd: "",
-      minPriceCrc: "",
-      maxPriceCrc: "",
-      showSold: false,
-    }
+    return DEFAULT_FILTERS
   }
   return {
     q: result.data.q ?? "",
@@ -67,7 +51,6 @@ export function parseFilters(raw: RawSearchParams): FilterState {
     maxPriceUsd: result.data.maxUsd ?? "",
     minPriceCrc: result.data.minCrc ?? "",
     maxPriceCrc: result.data.maxCrc ?? "",
-    showSold: result.data.showSold ?? false,
   }
 }
 
@@ -86,27 +69,7 @@ export function filtersToSearchParams(filters: FilterState): URLSearchParams {
   if (filters.maxPriceUsd !== "") params.set("maxUsd", String(filters.maxPriceUsd))
   if (filters.minPriceCrc !== "") params.set("minCrc", String(filters.minPriceCrc))
   if (filters.maxPriceCrc !== "") params.set("maxCrc", String(filters.maxPriceCrc))
-  if (filters.showSold) params.set("showSold", "true")
   return params
-}
-
-// ---------------------------------------------------------------------------
-// Check if any non-default filter is active
-// ---------------------------------------------------------------------------
-
-export function hasActiveFilters(filters: FilterState): boolean {
-  return (
-    !!filters.q ||
-    !!filters.category ||
-    filters.tags.length > 0 ||
-    !!filters.condition ||
-    filters.availability !== "all" ||
-    filters.minPriceUsd !== "" ||
-    filters.maxPriceUsd !== "" ||
-    filters.minPriceCrc !== "" ||
-    filters.maxPriceCrc !== "" ||
-    filters.showSold
-  )
 }
 
 export function countActiveFilters(filters: FilterState): number {
@@ -118,6 +81,5 @@ export function countActiveFilters(filters: FilterState): number {
   if (filters.availability !== "all") count++
   if (filters.minPriceUsd !== "" || filters.maxPriceUsd !== "") count++
   if (filters.minPriceCrc !== "" || filters.maxPriceCrc !== "") count++
-  if (filters.showSold) count++
   return count
 }

@@ -19,7 +19,15 @@
     "currency": {
       "USD": "USD",
       "CRC": "CRC"
-    }
+    },
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "close": "Cerrar",
+    "actions": "Acciones",
+    "deleting": "Eliminando…",
+    "pageRange": "{from}–{to} de {total}",
+    "backToCollections": "Volver a las colecciones",
+    "notFoundHint": "El enlace puede ser incorrecto o la página pudo haber cambiado de lugar."
   },
   "nav": {
     "home": "Inicio",
@@ -32,12 +40,13 @@
     "subtitle": "Explora los artículos disponibles y envíanos un mensaje de WhatsApp para comprar.",
     "underConstruction": "Próximamente — ¡vuelve pronto!",
     "noItems": "No se encontraron artículos.",
-    "showSoldItems": "Mostrar vendidos",
-    "hideSoldItems": "Ocultar vendidos",
     "publicLists": "Explorar colecciones",
     "viewList": "Ver colección",
     "listsEmpty": "Aún no hay colecciones disponibles. ¡Vuelve pronto!",
-    "itemCount": "{count, plural, one {# artículo} other {# artículos}}"
+    "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
+    "eyebrow": "Venta de garaje abierta",
+    "listsEmptyHint": "Las colecciones aparecerán aquí cuando estén disponibles.",
+    "featured": "Destacada"
   },
   "catalog": {
     "search": "Buscar artículos...",
@@ -53,12 +62,15 @@
     "minPrice": "Mín",
     "maxPrice": "Máx",
     "availability": "Disponibilidad",
-    "showSold": "Mostrar vendidos",
-    "hideSold": "Ocultar vendidos",
     "clearFilters": "Limpiar filtros",
     "noResults": "Ningún artículo coincide con los filtros.",
     "noResultsHint": "Intenta ajustar tu búsqueda o limpiar los filtros.",
-    "activeFilters": "{count} {count, plural, one {filtro activo} other {filtros activos}}"
+    "activeFilters": "{count} {count, plural, one {filtro activo} other {filtros activos}}",
+    "clearPrices": "Limpiar precios",
+    "clearSearch": "Limpiar búsqueda",
+    "removeFilter": "Quitar filtro {name}",
+    "notFound": "Colección no encontrada",
+    "notFoundHint": "Esta colección puede ser privada o ya no estar disponible."
   },
   "item": {
     "condition": {
@@ -112,6 +124,19 @@
       "save": "Ahorra {percent}%",
       "ourPrice": "Nuestro precio",
       "newPrice": "Precio nuevo"
+    },
+    "state": {
+      "open": "Reservado",
+      "sold": "Vendido",
+      "cancelled": "Cancelado",
+      "refunded": "Reembolsado"
+    },
+    "history": {
+      "title": "Historial de solicitudes",
+      "unknownCustomer": "Cliente desconocido",
+      "sold": "vendido {date}",
+      "cancelled": "cancelado {date}",
+      "refunded": "reembolsado {date}"
     }
   },
   "cart": {
@@ -135,7 +160,8 @@
     "soldSuffix": "(vendido)",
     "requestedSuffix": "(reservado)",
     "added": "Agregado al carrito.",
-    "removed": "Eliminado del carrito."
+    "removed": "Eliminado del carrito.",
+    "remove": "Eliminar"
   },
   "whatsapp": {
     "greeting": "¡Hola! Me interesan los siguientes artículos de tu venta de garaje:",
@@ -145,7 +171,30 @@
   },
   "admin": {
     "title": "Admin",
-    "dashboard": "Panel",
+    "dashboard": {
+      "inventory": "Inventario",
+      "financial": "Resumen financiero",
+      "followUp": "Requiere atención",
+      "followUpEmpty": "¡Todo al día!",
+      "paidAwaitingDelivery": "Pagado, esperando entrega",
+      "paidAwaitingDeliveryDesc": "Pago confirmado — estos artículos aún deben entregarse.",
+      "requestedNoAction": "Reservado, sin acción",
+      "requestedNoActionDesc": "Nuevas solicitudes sin pago ni entrega. No las dejes esperando demasiado.",
+      "listRevenue": "Ingresos por colección",
+      "listRevenueEmpty": "Aún no hay ventas pagadas registradas.",
+      "markPaid": "Marcar pagado",
+      "markDelivered": "Marcar entregado",
+      "markSold": "Marcar vendido",
+      "cancel": "Cancelar",
+      "viewAll": "Ver todo",
+      "recentActivity": "Actividad reciente",
+      "awaitingPayment": "Vendido, esperando pago",
+      "awaitingPaymentDesc": "Estos artículos ya se vendieron pero aún no se confirma el pago.",
+      "allClear": "Todo al día",
+      "markedPaid": "Marcado como pagado",
+      "markedDelivered": "Marcado como entregado",
+      "markedSold": "Marcado como vendido"
+    },
     "items": "Artículos",
     "lists": "Listas",
     "signIn": {
@@ -169,27 +218,11 @@
       "toCollect": "Por cobrar",
       "toDeliver": "Por entregar",
       "pendingRevenue": "Ingresos pendientes",
-      "byCurrencyCount": "{usd} USD · {crc} CRC"
-    },
-    "dashboard": {
-      "inventory": "Inventario",
-      "financial": "Resumen financiero",
-      "followUp": "Requiere atención",
-      "followUpEmpty": "¡Todo al día!",
-      "deliveredAwaitingPayment": "Entregado, esperando pago",
-      "deliveredAwaitingPaymentDesc": "Estos artículos ya fueron entregados pero aún no se confirma el pago.",
-      "paidAwaitingDelivery": "Pagado, esperando entrega",
-      "paidAwaitingDeliveryDesc": "Pago confirmado — estos artículos aún deben entregarse.",
-      "requestedNoAction": "Reservado, sin acción",
-      "requestedNoActionDesc": "Nuevas solicitudes sin pago ni entrega. No las dejes esperando demasiado.",
-      "listRevenue": "Ingresos por colección",
-      "listRevenueEmpty": "Aún no hay ventas pagadas registradas.",
-      "markPaid": "Marcar pagado",
-      "markDelivered": "Marcar entregado",
-      "markSold": "Marcar vendido",
-      "cancel": "Cancelar",
-      "viewAll": "Ver todo",
-      "recentActivity": "Actividad reciente"
+      "byCurrencyCount": "{usd} USD · {crc} CRC",
+      "itemSummary": "{count, plural, one {# artículo} other {# artículos}}",
+      "paidRevenueHint": "Artículos vendidos con pago confirmado",
+      "toCollectHint": "Vendidos con el pago aún pendiente",
+      "toDeliverHint": "Pagados pero aún sin entregar"
     },
     "nav": {
       "dashboard": "Panel",
@@ -198,7 +231,8 @@
       "categories": "Categorías",
       "tags": "Etiquetas",
       "customers": "Clientes",
-      "sales": "Ventas"
+      "sales": "Ventas",
+      "more": "Más"
     },
     "itemsPage": {
       "title": "Artículos",
@@ -220,7 +254,10 @@
         "condition": "Condición",
         "lists": "Colecciones",
         "actions": "Acciones"
-      }
+      },
+      "viewCustomer": "Ver cliente",
+      "deleteTitle": "Eliminar artículo",
+      "deleteError": "Error al eliminar el artículo."
     },
     "itemForm": {
       "searchCollections": "Buscar colecciones…",
@@ -262,7 +299,12 @@
         "tags": "Etiquetas",
         "tagsHint": "Selecciona etiquetas para categorizar este artículo.",
         "lists": "Colecciones",
-        "listsHint": "Asigna este artículo a una o más colecciones."
+        "listsHint": "Asigna este artículo a una o más colecciones.",
+        "namePlaceholder": "Nombre del artículo",
+        "locationAreaPlaceholder": "ej. Guachipelín, Escazú",
+        "comparisonPrice": "Precio de comparación (opcional)",
+        "comparisonPricePlaceholder": "Precio nuevo",
+        "comparisonPriceHint": "Muestra el ahorro en la página pública."
       },
       "slugTaken": "Este slug ya está en uso.",
       "save": "Guardar artículo",
@@ -271,7 +313,10 @@
       "updateSuccess": "Artículo actualizado.",
       "error": "Error al guardar el artículo.",
       "showMore": "Mostrar más detalles",
-      "showLess": "Ocultar detalles"
+      "showLess": "Ocultar detalles",
+      "selectTags": "Seleccionar etiquetas",
+      "searchTags": "Buscar etiquetas...",
+      "noTags": "No se encontraron etiquetas."
     },
     "itemsImport": {
       "title": "Importar artículos",
@@ -288,7 +333,21 @@
       "noErrors": "Todas las filas se importaron correctamente.",
       "success": "Importación completa.",
       "failed": "Error en la importación.",
-      "invalidFile": "Por favor selecciona un archivo CSV."
+      "invalidFile": "Por favor selecciona un archivo CSV.",
+      "errors": {
+        "unauthorized": "Tu sesión terminó. Inicia sesión de nuevo.",
+        "noFile": "No se recibió ningún archivo.",
+        "unreadableFile": "No se pudo leer el archivo.",
+        "invalidCsv": "El archivo no es un CSV válido.",
+        "invalidRow": "Algunos valores de esta fila no son válidos.",
+        "slugEmpty": "No se pudo generar un slug válido a partir del nombre.",
+        "slugTaken": "El slug \"{slug}\" ya está en uso y no quedan variantes libres.",
+        "insertFailed": "No se pudo guardar el artículo.",
+        "image": "Imagen {number}: {reason}",
+        "imageDownload": "no se pudo descargar.",
+        "imageUnreadable": "no se pudo leer como imagen.",
+        "imageSave": "no se pudo guardar."
+      }
     },
     "imageUploader": {
       "drop": "Arrastra imágenes aquí o haz clic para subir",
@@ -318,7 +377,11 @@
         "items": "Artículos",
         "revenue": "Ingresos",
         "actions": "Acciones"
-      }
+      },
+      "deleteTitle": "Eliminar colección",
+      "deleteError": "Error al eliminar la colección.",
+      "public": "Pública",
+      "private": "Privada"
     },
     "listEditor": {
       "createTitle": "Nueva colección",
@@ -342,7 +405,13 @@
       "saving": "Guardando...",
       "createSuccess": "Colección creada.",
       "updateSuccess": "Colección actualizada.",
-      "error": "Error al guardar la colección."
+      "error": "Error al guardar la colección.",
+      "details": "Detalles",
+      "visibility": "Visibilidad",
+      "dragToReorder": "Arrastra para reordenar",
+      "removeItem": "Quitar {name}",
+      "searchItems": "Buscar artículos...",
+      "noItems": "No se encontraron artículos."
     },
     "categoriesPage": {
       "translation": "Traducción al inglés (opcional)",
@@ -479,7 +548,11 @@
         "phone": "Teléfono",
         "activity": "Actividad",
         "lastActivity": "Última actividad"
-      }
+      },
+      "call": "Llamar",
+      "activeCount": "{count, plural, one {# activo} other {# activos}}",
+      "soldCount": "{count, plural, one {# vendido} other {# vendidos}}",
+      "cancelledCount": "{count, plural, one {# cancelado} other {# cancelados}}"
     },
     "customerForm": {
       "fields": {
@@ -531,7 +604,8 @@
       "confirmCancelTitle": "Cancelar solicitud",
       "confirmCancelDescription": "¿Cancelar esta solicitud y devolver el artículo al inventario? El historial se conservará.",
       "confirmCancelAction": "Cancelar solicitud",
-      "confirmCancel": "Volver"
+      "confirmCancel": "Volver",
+      "unnamedItem": "Artículo"
     },
     "salesPage": {
       "title": "Ventas y Actividad",
@@ -561,7 +635,17 @@
       "markSold": "Marcar vendido",
       "markPaid": "Marcar pagado",
       "markDelivered": "Marcar entregado",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "count": "{count, plural, one {# registro} other {# registros}}"
+    },
+    "viewPublicSite": "Ver sitio público",
+    "saleErrors": {
+      "alreadyRequested": "El artículo ya tiene una solicitud activa.",
+      "customerRequired": "El nombre y el teléfono del cliente son obligatorios.",
+      "notFound": "Registro no encontrado.",
+      "refundIncomplete": "Solo se pueden reembolsar ventas completadas (pagadas y entregadas).",
+      "unauthorized": "Tu sesión terminó. Inicia sesión de nuevo.",
+      "failed": "No se pudo actualizar."
     }
   },
   "errors": {
@@ -572,6 +656,30 @@
   "theme": {
     "light": "Claro",
     "dark": "Oscuro",
-    "system": "Sistema"
+    "system": "Sistema",
+    "toggle": "Cambiar tema",
+    "switchToLight": "Cambiar a modo claro",
+    "switchToDark": "Cambiar a modo oscuro"
+  },
+  "validation": {
+    "emailInvalid": "Ingresa un correo electrónico válido.",
+    "passwordRequired": "La contraseña es obligatoria.",
+    "nameRequired": "El nombre es obligatorio.",
+    "spanishNameRequired": "El nombre en español es obligatorio.",
+    "nameTooLong": "Usa 200 caracteres o menos.",
+    "notesTooLong": "Usa 1000 caracteres o menos.",
+    "slugRequired": "El slug es obligatorio.",
+    "slugInvalid": "El slug solo puede contener letras minúsculas, números y guiones.",
+    "priceInvalid": "El precio debe ser 0 o más.",
+    "quantityInvalid": "La cantidad debe ser un número entero, 0 o más.",
+    "currencyInvalid": "La moneda debe ser USD o CRC.",
+    "conditionInvalid": "La condición no es válida.",
+    "urlInvalid": "Ingresa una URL válida.",
+    "phoneInvalid": "Ingresa un teléfono válido con código de país (ej. +50688887777)."
+  },
+  "phoneInput": {
+    "selectCountry": "Seleccionar país",
+    "searchCountry": "Buscar país…",
+    "noCountry": "No se encontró ningún país."
   }
 }

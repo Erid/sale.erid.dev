@@ -1,16 +1,15 @@
 import { createClient } from "@/lib/supabase/server"
 import type {
   Category,
+  Currency,
   Tag,
-  Item,
   ItemWithDetails,
   ItemImage,
   List,
   ListWithCover,
-  ListWithItems,
+  ListWithCount,
+  FilterState,
 } from "./types"
-import type { FilterState } from "./types"
-import { getImagePublicUrl } from "./image"
 
 // ---------------------------------------------------------------------------
 // Categories and Tags
@@ -55,23 +54,9 @@ export async function getPublicLists(): Promise<ListWithCover[]> {
   if (error) throw error
   if (!lists || lists.length === 0) return []
 
-  // For each list, fetch item count and up to 3 cover images
-  const enriched = await Promise.all(
+  return Promise.all(
     lists.map(async (list: List) => {
-      const { count } = await supabase
-        .from("list_items")
-        .select("*", { count: "exact", head: true })
-        .eq("list_id", list.id)
-
-      // Grab the first 3 items' primary images
-      const { data: listItemRows } = await supabase
-        .from("list_items")
-        .select("item_id")
-        .eq("list_id", list.id)
-        .order("sort_order")
-        .limit(3)
-
-      const itemIds = (listItemRows ?? []).map((r: { item_id: string }) => r.item_id)
+      const { count, itemIds } = await getVisibleItemIds(list)
 
       let coverImages: ItemImage[] = []
       if (itemIds.length > 0) {
@@ -85,18 +70,12 @@ export async function getPublicLists(): Promise<ListWithCover[]> {
         coverImages = imgs ?? []
       }
 
-      return {
-        ...list,
-        item_count: count ?? 0,
-        cover_images: coverImages,
-      } as ListWithCover
+      return { ...list, item_count: count, cover_images: coverImages }
     }),
   )
-
-  return enriched
 }
 
-export async function getPublicListBySlug(slug: string): Promise<ListWithItems | null> {
+export async function getPublicListBySlug(slug: string): Promise<ListWithCount | null> {
   const supabase = await createClient()
 
   const { data: list, error } = await supabase
@@ -108,294 +87,139 @@ export async function getPublicListBySlug(slug: string): Promise<ListWithItems |
 
   if (error || !list) return null
 
-  const { count } = await supabase
-    .from("list_items")
-    .select("*", { count: "exact", head: true })
-    .eq("list_id", list.id)
+  const { count } = await getVisibleItemIds(list)
+  return { ...list, item_count: count }
+}
 
-  return {
-    ...(list as List),
-    item_count: count ?? 0,
-    items: [], // items fetched separately via searchItems
-  }
+/** The first three items a buyer can see in a collection, and how many there are in all. */
+async function getVisibleItemIds(list: List): Promise<{ count: number; itemIds: string[] }> {
+  const supabase = await createClient()
+  let query = supabase
+    .from("list_items")
+    .select("item_id, items!inner(availability_status)", { count: "exact" })
+    .eq("list_id", list.id)
+    .order("sort_order")
+    .limit(3)
+  if (!list.show_sold_items) query = query.neq("items.availability_status", "sold")
+
+  const { data, count, error } = await query
+  if (error) throw error
+  return { count: count ?? 0, itemIds: data.map((row) => row.item_id) }
 }
 
 // ---------------------------------------------------------------------------
 // Items
 // ---------------------------------------------------------------------------
 
+const ITEM_DETAILS =
+  "*, images:item_images(*), tags(id, name, name_en, slug), category:categories(id, name, name_en, slug)"
+
 export async function searchItems(opts: {
-  listSlug?: string
+  list: Pick<List, "slug" | "show_sold_items">
   filters: FilterState
-  limit?: number
-  offset?: number
 }): Promise<ItemWithDetails[]> {
+  const { list, filters } = opts
   const supabase = await createClient()
-  const { listSlug, filters, limit = 100, offset = 0 } = opts
 
-  // Call the search_items RPC for full-text search + list scoping
   let query = supabase
-    .rpc("search_items", {
-      query: filters.q || undefined,
-      list_slug: listSlug || undefined,
-    })
-    .range(offset, offset + limit - 1)
+    .rpc("search_items", { query: filters.q || undefined, list_slug: list.slug })
+    .select(ITEM_DETAILS)
+    .order("sort_order", { referencedTable: "images" })
 
-  // Apply additional filters
-  if (filters.category) {
-    const supabase2 = await createClient()
-    const { data: cat } = await supabase2
-      .from("categories")
-      .select("id")
-      .eq("slug", filters.category)
-      .single()
-    if (cat) query = query.eq("category_id", cat.id)
-  }
-
-  if (filters.condition) {
-    query = query.eq("condition", filters.condition)
-  }
-
+  if (!list.show_sold_items) query = query.neq("availability_status", "sold")
   if (filters.availability !== "all") {
     query = query.eq("availability_status", filters.availability)
   }
+  if (filters.condition) query = query.eq("condition", filters.condition)
+  const price = priceCondition(filters)
+  if (price) query = query.or(price)
 
-  if (
-    filters.minPriceUsd !== "" ||
-    filters.maxPriceUsd !== "" ||
-    filters.minPriceCrc !== "" ||
-    filters.maxPriceCrc !== ""
-  ) {
-    const usdActive = filters.minPriceUsd !== "" || filters.maxPriceUsd !== ""
-    const crcActive = filters.minPriceCrc !== "" || filters.maxPriceCrc !== ""
-
-    const usdMin = usdActive && filters.minPriceUsd !== "" ? Number(filters.minPriceUsd) : null
-    const usdMax = usdActive && filters.maxPriceUsd !== "" ? Number(filters.maxPriceUsd) : null
-    const crcMin = crcActive && filters.minPriceCrc !== "" ? Number(filters.minPriceCrc) : null
-    const crcMax = crcActive && filters.maxPriceCrc !== "" ? Number(filters.maxPriceCrc) : null
-
-    const usdParts: string[] = ["currency.eq.USD"]
-    if (usdMin !== null) usdParts.push(`price.gte.${usdMin}`)
-    if (usdMax !== null) usdParts.push(`price.lte.${usdMax}`)
-
-    const crcParts: string[] = ["currency.eq.CRC"]
-    if (crcMin !== null) crcParts.push(`price.gte.${crcMin}`)
-    if (crcMax !== null) crcParts.push(`price.lte.${crcMax}`)
-
-    if (usdActive && crcActive) {
-      query = query.or(`and(${usdParts.join(",")}),and(${crcParts.join(",")})`)
-    } else if (usdActive) {
-      query = query.or(`and(${usdParts.join(",")}),currency.eq.CRC`)
-    } else {
-      query = query.or(`and(${crcParts.join(",")}),currency.eq.USD`)
-    }
-  }
-
-  // If list is configured to show sold items, showSold toggle overrides
-  if (!filters.showSold && filters.availability === "all") {
-    // Don't hide sold by default — let the list's show_sold_items config handle it
-    // The CatalogShell passes showSold=false when list.show_sold_items=false
-  }
-
-  const { data: rawItems, error } = await query
+  const { data, error } = await query
   if (error) throw error
-  if (!rawItems || rawItems.length === 0) return []
 
-  // Check constraints in Postgres guarantee these enum-like text columns only
-  // ever hold the literal values in Condition/AvailabilityStatus/Currency, but
-  // `db:types` can't see check constraints, so it widens them to `string`.
-  const items = rawItems as Item[]
-
-  const itemIds = items.map((i: Item) => i.id)
-
-  // Batch fetch images, tags, categories
-  const supabase2 = await createClient()
-  const [imagesResult, itemTagsResult] = await Promise.all([
-    supabase2.from("item_images").select("*").in("item_id", itemIds).order("sort_order"),
-    supabase2
-      .from("item_tags")
-      .select("item_id, tags(id, name, name_en, slug)")
-      .in("item_id", itemIds),
-  ])
-
-  const imagesByItemId = new Map<string, ItemImage[]>()
-  for (const img of imagesResult.data ?? []) {
-    if (!imagesByItemId.has(img.item_id)) imagesByItemId.set(img.item_id, [])
-    imagesByItemId.get(img.item_id)!.push(img as ItemImage)
-  }
-
-  const tagsByItemId = new Map<string, Tag[]>()
-  for (const row of itemTagsResult.data ?? []) {
-    const r = row as { item_id: string; tags: Tag | Tag[] }
-    if (!tagsByItemId.has(r.item_id)) tagsByItemId.set(r.item_id, [])
-    const tag = Array.isArray(r.tags) ? r.tags[0] : r.tags
-    if (tag) tagsByItemId.get(r.item_id)!.push(tag)
-  }
-
-  // Fetch category names for all unique category_ids
-  const categoryIds = [
-    ...new Set(items.map((i: Item) => i.category_id).filter(Boolean) as string[]),
-  ]
-  const categoriesById = new Map<string, Category>()
-  if (categoryIds.length > 0) {
-    const supabase3 = await createClient()
-    const { data: cats } = await supabase3
-      .from("categories")
-      .select("id, name, name_en, slug")
-      .in("id", categoryIds)
-    for (const c of cats ?? []) categoriesById.set(c.id, c as Category)
-  }
-
-  // Filter by tags if requested
-  let enriched: ItemWithDetails[] = items.map((item: Item) => ({
-    ...item,
-    images: imagesByItemId.get(item.id) ?? [],
-    tags: tagsByItemId.get(item.id) ?? [],
-    category: item.category_id ? (categoriesById.get(item.category_id) ?? null) : null,
-    primaryListSlug: null,
-  }))
-
-  if (filters.tags.length > 0) {
-    enriched = enriched.filter((item) =>
-      filters.tags.every((tagSlug) => item.tags.some((t) => t.slug === tagSlug)),
-    )
-  }
-
-  return enriched
+  return toItemsWithDetails(data).filter(
+    (item) =>
+      (!filters.category || item.category?.slug === filters.category) &&
+      filters.tags.every((slug) => item.tags.some((tag) => tag.slug === slug)),
+  )
 }
 
 export async function getItemBySlug(slug: string): Promise<ItemWithDetails | null> {
   const supabase = await createClient()
 
-  const { data: item, error } = await supabase.from("items").select("*").eq("slug", slug).single()
+  const { data: item, error } = await supabase
+    .from("items")
+    .select(ITEM_DETAILS)
+    .eq("slug", slug)
+    .order("sort_order", { referencedTable: "images" })
+    .single()
 
   if (error || !item) return null
 
-  const supabase2 = await createClient()
-  const [imagesResult, itemTagsResult, categoryResult, listResult] = await Promise.all([
-    supabase2.from("item_images").select("*").eq("item_id", item.id).order("sort_order"),
-    supabase2.from("item_tags").select("tags(id, name, name_en, slug)").eq("item_id", item.id),
-    item.category_id
-      ? supabase2
-          .from("categories")
-          .select("id, name, name_en, slug")
-          .eq("id", item.category_id)
-          .single()
-      : Promise.resolve({ data: null }),
-    supabase2
-      .from("list_items")
-      .select("lists!inner(slug, is_public)")
-      .eq("item_id", item.id)
-      .eq("lists.is_public", true)
-      .order("sort_order")
-      .limit(1),
-  ])
+  const { data: listRows } = await supabase
+    .from("list_items")
+    .select("lists!inner(slug, is_public)")
+    .eq("item_id", item.id)
+    .eq("lists.is_public", true)
+    .order("sort_order")
+    .limit(1)
 
-  const tags = (itemTagsResult.data ?? [])
-    .map((r: { tags: Tag | Tag[] }) => {
-      const t = Array.isArray(r.tags) ? r.tags[0] : r.tags
-      return t
-    })
-    .filter(Boolean) as Tag[]
-
-  const firstListRow = (listResult.data ?? [])[0] as
-    | {
-        lists: { slug: string; is_public: boolean } | { slug: string; is_public: boolean }[]
-      }
-    | undefined
-  const primaryListSlug = firstListRow
-    ? Array.isArray(firstListRow.lists)
-      ? (firstListRow.lists[0]?.slug ?? null)
-      : firstListRow.lists.slug
-    : null
-
-  return {
-    ...(item as Item),
-    images: (imagesResult.data ?? []) as ItemImage[],
-    tags,
-    category: (categoryResult.data as Category | null) ?? null,
-    primaryListSlug,
-  }
+  const [details] = toItemsWithDetails([item])
+  return { ...details, primaryListSlug: listRows?.[0]?.lists.slug ?? null }
 }
 
+/** Unsold items ranked by likeness: two points for the same category, one per shared tag. */
 export async function getRelatedItems(
   item: ItemWithDetails,
   limit = 6,
 ): Promise<ItemWithDetails[]> {
   const supabase = await createClient()
 
-  // Build a query via list membership (anon can only see public list items)
-  // Use search_items with no query and filter by category server-side
-  const { data: candidateRows, error } = await supabase
-    .rpc("search_items", { query: undefined, list_slug: undefined })
+  const { data, error } = await supabase
+    .rpc("search_items", {})
+    .select(ITEM_DETAILS)
     .neq("id", item.id)
     .neq("availability_status", "sold")
-    .limit(50)
+    .order("sort_order", { referencedTable: "images" })
 
-  if (error || !candidateRows) return []
+  if (error) return []
 
-  // Score: 2 pts for same category, 1 pt per shared tag
-  const candidates = (candidateRows as Item[])
-    .map((c) => {
-      let score = 0
-      if (item.category_id && c.category_id === item.category_id) score += 2
-      return { item: c, score }
+  const tagIds = new Set(item.tags.map((tag) => tag.id))
+  return toItemsWithDetails(data)
+    .map((candidate) => {
+      const sameCategory = item.category_id && candidate.category_id === item.category_id
+      const sharedTags = candidate.tags.filter((tag) => tagIds.has(tag.id)).length
+      return { candidate, score: (sameCategory ? 2 : 0) + sharedTags }
     })
-    .filter((c) => c.score > 0)
+    .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
-    .map((c) => c.item)
-
-  if (candidates.length === 0) return []
-
-  const candidateIds = candidates.map((c) => c.id)
-  const supabase2 = await createClient()
-  const [imagesResult, itemTagsResult] = await Promise.all([
-    supabase2
-      .from("item_images")
-      .select("*")
-      .in("item_id", candidateIds)
-      .eq("is_primary", true)
-      .order("sort_order"),
-    supabase2
-      .from("item_tags")
-      .select("item_id, tags(id, name, name_en, slug)")
-      .in("item_id", candidateIds),
-  ])
-
-  const imagesByItemId = new Map<string, ItemImage[]>()
-  for (const img of imagesResult.data ?? []) {
-    if (!imagesByItemId.has(img.item_id)) imagesByItemId.set(img.item_id, [])
-    imagesByItemId.get(img.item_id)!.push(img as ItemImage)
-  }
-
-  const tagsByItemId = new Map<string, Tag[]>()
-  for (const row of itemTagsResult.data ?? []) {
-    const r = row as { item_id: string; tags: Tag | Tag[] }
-    if (!tagsByItemId.has(r.item_id)) tagsByItemId.set(r.item_id, [])
-    const tag = Array.isArray(r.tags) ? r.tags[0] : r.tags
-    if (tag) tagsByItemId.get(r.item_id)!.push(tag)
-  }
-
-  // Re-score with tags now available
-  return candidates
-    .map((c) => {
-      const cTags = tagsByItemId.get(c.id) ?? []
-      const sharedTags = cTags.filter((t) => item.tags.some((it) => it.id === t.id)).length
-      const catScore = item.category_id && c.category_id === item.category_id ? 2 : 0
-      return { item: c, score: catScore + sharedTags, tags: cTags }
-    })
-    .sort((a, b) => b.score - a.score)
-    .map(({ item: c, tags }) => ({
-      ...c,
-      images: imagesByItemId.get(c.id) ?? [],
-      tags,
-      category: null,
-      primaryListSlug: null,
-    }))
+    .map(({ candidate }) => candidate)
 }
 
-// ---------------------------------------------------------------------------
-// Utility: get public image URL (re-export for convenience)
-// ---------------------------------------------------------------------------
-export { getImagePublicUrl }
+/** A price range applies to its own currency only; items in the other currency stay visible. */
+function priceCondition(filters: FilterState): string | null {
+  const usd = priceRange("USD", filters.minPriceUsd, filters.maxPriceUsd)
+  const crc = priceRange("CRC", filters.minPriceCrc, filters.maxPriceCrc)
+  if (!usd && !crc) return null
+  return `${usd ?? "currency.eq.USD"},${crc ?? "currency.eq.CRC"}`
+}
+
+function priceRange(currency: Currency, min: number | "", max: number | ""): string | null {
+  if (min === "" && max === "") return null
+  const parts = [`currency.eq.${currency}`]
+  if (min !== "") parts.push(`price.gte.${min}`)
+  if (max !== "") parts.push(`price.lte.${max}`)
+  return `and(${parts.join(",")})`
+}
+
+/**
+ * Check constraints keep condition, status and currency to the values in Condition,
+ * AvailabilityStatus and Currency, but the generated types widen them to `string`.
+ */
+function toItemsWithDetails(rows: unknown[]): ItemWithDetails[] {
+  return (rows as Omit<ItemWithDetails, "primaryListSlug">[]).map((row) => ({
+    ...row,
+    primaryListSlug: null,
+  }))
+}

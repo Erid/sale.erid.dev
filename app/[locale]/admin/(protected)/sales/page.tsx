@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server"
-import { getSalesActivity, type SalesFilter } from "@/lib/admin/queries"
+import { getSalesActivity, SALES_FILTERS, SALES_PAGE_SIZE } from "@/lib/admin/queries"
 import { SalesTable } from "@/components/admin/sales-table"
 
 type Props = {
@@ -12,11 +12,11 @@ export default async function AdminSalesPage({ params, searchParams }: Props) {
   const { filter, page } = await searchParams
   setRequestLocale(locale)
 
-  const currentFilter = (filter ?? "all") as SalesFilter
-  const currentPage = Math.max(1, Number(page ?? "1") || 1)
+  const currentFilter = SALES_FILTERS.find((known) => known === filter) ?? "all"
+  const requestedPage = Math.max(1, Math.floor(Number(page)) || 1)
 
-  const [{ records, total }, t] = await Promise.all([
-    getSalesActivity({ filter: currentFilter, page: currentPage }),
+  const [{ records, total, page: currentPage }, t] = await Promise.all([
+    getSalesActivity(currentFilter, requestedPage),
     getTranslations({ locale, namespace: "admin.salesPage" }),
   ])
 
@@ -35,6 +35,7 @@ export default async function AdminSalesPage({ params, searchParams }: Props) {
         locale={locale}
         currentFilter={currentFilter}
         currentPage={currentPage}
+        pageSize={SALES_PAGE_SIZE}
       />
     </div>
   )

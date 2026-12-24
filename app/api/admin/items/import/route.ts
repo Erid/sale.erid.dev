@@ -1,7 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { Readable } from "stream"
+import { hasLocale } from "next-intl"
+import { getTranslations } from "next-intl/server"
 import Papa from "papaparse"
 import probe from "probe-image-size"
+import { routing } from "@/i18n/routing"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { csvItemSchema, slugify } from "@/lib/admin/schemas"
@@ -55,23 +58,19 @@ function guessExtension(url: string, contentType: string): string {
   return "jpg"
 }
 
-interface ImageUploadError {
-  message: string
-}
+type ImageError = "imageDownload" | "imageUnreadable" | "imageSave"
 
 async function uploadItemImage(
   admin: ReturnType<typeof createAdminClient>,
   itemId: string,
   imageUrl: string,
   sortOrder: number,
-): Promise<ImageUploadError | null> {
+): Promise<ImageError | null> {
   let buffer: Buffer
   try {
     buffer = await fetchImageBuffer(imageUrl)
-  } catch (err) {
-    return {
-      message: `Could not fetch image: ${err instanceof Error ? err.message : String(err)}`,
-    }
+  } catch {
+    return "imageDownload"
   }
 
   let width: number
@@ -79,7 +78,7 @@ async function uploadItemImage(
   try {
     ;({ width, height } = await probeBuffer(buffer))
   } catch {
-    return { message: "Could not read image dimensions." }
+    return "imageUnreadable"
   }
 
   const contentType = guessContentType(imageUrl)
@@ -91,7 +90,8 @@ async function uploadItemImage(
     .upload(storagePath, buffer, { contentType, upsert: true })
 
   if (uploadError) {
-    return { message: `Storage upload failed: ${uploadError.message}` }
+    console.error("Imported photo upload failed", uploadError)
+    return "imageSave"
   }
 
   const { error: dbError } = await admin.from("item_images").insert({
@@ -104,7 +104,8 @@ async function uploadItemImage(
   })
 
   if (dbError) {
-    return { message: `Image record insert failed: ${dbError.message}` }
+    console.error("Imported photo record failed", dbError)
+    return "imageSave"
   }
 
   return null
@@ -115,11 +116,20 @@ async function uploadItemImage(
 // ---------------------------------------------------------------------------
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  // API routes have no locale in their path, so the page sends the one in use.
+  const requested = request.nextUrl.searchParams.get("locale")
+  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale
+  const t = await getTranslations({ locale, namespace: "admin.itemsImport.errors" })
+  const tValidation = await getTranslations({ locale, namespace: "validation" })
+
   // Auth check
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
   if (!data?.claims) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NOINDEX_HEADERS })
+    return NextResponse.json(
+      { error: t("unauthorized") },
+      { status: 401, headers: NOINDEX_HEADERS },
+    )
   }
 
   // Parse multipart form
@@ -128,15 +138,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const formData = await request.formData()
     const file = formData.get("file")
     if (!file || typeof file === "string") {
-      return NextResponse.json(
-        { error: "No file provided." },
-        { status: 400, headers: NOINDEX_HEADERS },
-      )
+      return NextResponse.json({ error: t("noFile") }, { status: 400, headers: NOINDEX_HEADERS })
     }
     csvText = await (file as File).text()
   } catch {
     return NextResponse.json(
-      { error: "Failed to read uploaded file." },
+      { error: t("unreadableFile") },
       { status: 400, headers: NOINDEX_HEADERS },
     )
   }
@@ -149,10 +156,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   })
 
   if (parsed.errors.length > 0 && parsed.data.length === 0) {
-    return NextResponse.json(
-      { error: "CSV parse error: " + parsed.errors[0]?.message },
-      { status: 400, headers: NOINDEX_HEADERS },
-    )
+    return NextResponse.json({ error: t("invalidCsv") }, { status: 400, headers: NOINDEX_HEADERS })
   }
 
   const rows = parsed.data.slice(0, MAX_ROWS)
@@ -177,9 +181,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     })
 
     if (!validated.success) {
+      const problem = validated.error.issues[0]?.message
       result.errors.push({
         row: rowNum,
-        reason: validated.error.issues[0]?.message ?? "Validation error.",
+        reason: problem && tValidation.has(problem) ? tValidation(problem) : t("invalidRow"),
       })
       continue
     }
@@ -191,7 +196,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (!slug) {
       result.errors.push({
         row: rowNum,
-        reason: "Could not generate a valid slug from the name.",
+        reason: t("slugEmpty"),
       })
       continue
     }
@@ -219,7 +224,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       if (!unique) {
         result.errors.push({
           row: rowNum,
-          reason: `Slug "${slug}" is taken and no suffix was free.`,
+          reason: t("slugTaken", { slug }),
         })
         continue
       }
@@ -243,9 +248,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       .single()
 
     if (insertError || !inserted) {
+      console.error("Imported item insert failed", insertError)
       result.errors.push({
         row: rowNum,
-        reason: insertError?.message ?? "Insert failed.",
+        reason: t("insertFailed"),
       })
       continue
     }
@@ -264,7 +270,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         if (imgErr) {
           result.errors.push({
             row: rowNum,
-            reason: `Image ${imgIdx + 1}: ${imgErr.message}`,
+            reason: t("image", { number: imgIdx + 1, reason: t(imgErr) }),
           })
         }
       }

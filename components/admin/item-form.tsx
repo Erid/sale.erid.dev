@@ -72,6 +72,7 @@ export function ItemForm({
   const [pendingPhotos, setPendingPhotos] = useState<File[]>([])
   const [uploadedCount, setUploadedCount] = useState(0)
   const tItem = useTranslations("item")
+  const tCommon = useTranslations("common")
   const router = useRouter()
   const [tagsOpen, setTagsOpen] = useState(false)
   const [savedItemId, setSavedItemId] = useState<string | null>(initial?.id ?? null)
@@ -176,7 +177,11 @@ export function ItemForm({
             <FormItem>
               <FormLabel className="text-base">{t("fields.name")} *</FormLabel>
               <FormControl>
-                <Input className="text-base h-11" placeholder="Nombre del artículo" {...field} />
+                <Input
+                  className="text-base h-11"
+                  placeholder={t("fields.namePlaceholder")}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -235,7 +240,7 @@ export function ItemForm({
                 <Select value={field.value} onValueChange={field.onChange}>
                   <FormControl>
                     <SelectTrigger className="h-11">
-                      <SelectValue />
+                      <SelectValue>{tItem(`condition.${field.value}`)}</SelectValue>
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -397,10 +402,10 @@ export function ItemForm({
                   name="location_area"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Area / Neighborhood</FormLabel>
+                      <FormLabel>{tItem("area")}</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="e.g. Guachipelín, Escazú"
+                          placeholder={t("fields.locationAreaPlaceholder")}
                           {...field}
                           value={field.value ?? ""}
                         />
@@ -414,13 +419,13 @@ export function ItemForm({
                   name="comparison_price"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Comparison Price (optional)</FormLabel>
+                      <FormLabel>{t("fields.comparisonPrice")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           min={0}
                           step="0.01"
-                          placeholder="Price new"
+                          placeholder={t("fields.comparisonPricePlaceholder")}
                           {...field}
                           value={field.value ?? ""}
                           onChange={(e) =>
@@ -428,7 +433,7 @@ export function ItemForm({
                           }
                         />
                       </FormControl>
-                      <FormDescription>Shows a savings badge on the public page.</FormDescription>
+                      <FormDescription>{t("fields.comparisonPriceHint")}</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -488,13 +493,13 @@ export function ItemForm({
                         }
                       >
                         <ChevronsUpDown className="h-4 w-4" />
-                        Select tags
+                        {t("selectTags")}
                       </PopoverTrigger>
                       <PopoverContent className="w-64 p-0" align="start">
                         <Command>
-                          <CommandInput placeholder="Search tags..." />
+                          <CommandInput placeholder={t("searchTags")} />
                           <CommandList>
-                            <CommandEmpty>No tags found.</CommandEmpty>
+                            <CommandEmpty>{t("noTags")}</CommandEmpty>
                             <CommandGroup>
                               {tags.map((tag) => {
                                 const selected = field.value.includes(tag.id)
@@ -552,7 +557,7 @@ export function ItemForm({
               className="flex-1 lg:flex-none h-11 lg:h-auto"
               onClick={() => router.push("/admin/items" as Parameters<typeof router.push>[0])}
             >
-              Cancel
+              {tCommon("cancel")}
             </Button>
           </div>
         </div>

@@ -102,14 +102,13 @@ export interface List {
   updated_at: string
 }
 
-export interface ListWithCover extends List {
+export interface ListWithCount extends List {
+  /** How many of its items a buyer can see. */
   item_count: number
-  cover_images: ItemImage[]
 }
 
-export interface ListWithItems extends List {
-  item_count: number
-  items: ItemWithDetails[]
+export interface ListWithCover extends ListWithCount {
+  cover_images: ItemImage[]
 }
 
 // ---------------------------------------------------------------------------
@@ -125,7 +124,6 @@ export interface FilterState {
   maxPriceUsd: number | ""
   minPriceCrc: number | ""
   maxPriceCrc: number | ""
-  showSold: boolean
 }
 
 export const DEFAULT_FILTERS: FilterState = {
@@ -138,5 +136,4 @@ export const DEFAULT_FILTERS: FilterState = {
   maxPriceUsd: "",
   minPriceCrc: "",
   maxPriceCrc: "",
-  showSold: false,
 }

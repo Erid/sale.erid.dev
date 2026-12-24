@@ -375,7 +375,7 @@ Test dark mode whenever adding new components. The semantic tokens handle most c
 | What               | Where                                      |
 | ------------------ | ------------------------------------------ |
 | All CSS tokens     | `app/globals.css`                          |
-| Font setup         | `app/layout.tsx`                           |
+| Font setup         | `app/[locale]/layout.tsx`                  |
 | Badge              | `components/ui/badge.tsx`                  |
 | Button             | `components/ui/button.tsx`                 |
 | Chip toggle        | `components/ui/chip.tsx`                   |

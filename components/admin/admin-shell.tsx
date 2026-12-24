@@ -89,7 +89,7 @@ export function AdminShell({ children }: AdminShellProps) {
   const sidebarHeader = (
     <div className="flex h-14 items-center px-5 border-b border-border/40">
       <div className="flex items-center gap-2">
-        <Image src="/logo.png" alt="Garage Sale" width={28} height={28} className="rounded-lg" />
+        <Image src="/logo.png" alt="" width={28} height={28} className="rounded-lg" />
         <span className="font-serif font-semibold text-sm tracking-tight text-foreground">
           {tAdmin("title")}
         </span>
@@ -105,7 +105,7 @@ export function AdminShell({ children }: AdminShellProps) {
         className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
       >
         <ExternalLink className="h-4 w-4 shrink-0" />
-        View Public Site
+        {tAdmin("viewPublicSite")}
       </Link>
       <Button
         variant="ghost"
@@ -178,7 +178,7 @@ export function AdminShell({ children }: AdminShellProps) {
             className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
           >
             <ExternalLink className="h-5 w-5 shrink-0" />
-            View Public Site
+            {tAdmin("viewPublicSite")}
           </Link>
           <button
             onClick={() => {
@@ -198,13 +198,7 @@ export function AdminShell({ children }: AdminShellProps) {
         {/* Compact top bar — only logo on mobile, nothing on desktop (sidebar handles it) */}
         <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-border/40 bg-background/95 backdrop-blur px-4 lg:hidden">
           <div className="flex items-center gap-2">
-            <Image
-              src="/logo.png"
-              alt="Garage Sale"
-              width={22}
-              height={22}
-              className="rounded-md"
-            />
+            <Image src="/logo.png" alt="" width={22} height={22} className="rounded-md" />
             <span className="font-serif font-semibold text-sm tracking-tight text-foreground">
               {tAdmin("title")}
             </span>
@@ -242,7 +236,7 @@ export function AdminShell({ children }: AdminShellProps) {
           )}
         >
           <MoreHorizontal className="h-5 w-5" />
-          <span className="leading-none">More</span>
+          <span className="leading-none">{t("more")}</span>
         </button>
       </nav>
     </div>

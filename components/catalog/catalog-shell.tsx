@@ -1,183 +1,46 @@
 "use client"
 
-import { useState, useTransition, useCallback } from "react"
+import { useOptimistic, useTransition } from "react"
 import { useRouter, usePathname } from "@/i18n/navigation"
-import { createClient } from "@/lib/supabase/client"
 import { FilterPills } from "./filter-pills"
 import { ItemMasonry } from "./item-masonry"
 import { filtersToSearchParams } from "@/lib/catalog/filters"
 import { DEFAULT_FILTERS } from "@/lib/catalog/types"
-import type { Category, FilterState, Item, ItemWithDetails, Tag } from "@/lib/catalog/types"
+import type { Category, FilterState, ItemWithDetails, Tag } from "@/lib/catalog/types"
 
 interface CatalogShellProps {
-  listSlug: string
-  listShowSoldItems: boolean
-  initialItems: ItemWithDetails[]
-  initialFilters: FilterState
+  items: ItemWithDetails[]
+  filters: FilterState
   categories: Category[]
   tags: Tag[]
 }
 
-export function CatalogShell({
-  listSlug,
-  listShowSoldItems,
-  initialItems,
-  initialFilters,
-  categories,
-  tags,
-}: CatalogShellProps) {
+/** The URL holds the filters and the server applies them; this only sends the buyer's changes. */
+export function CatalogShell({ items, filters, categories, tags }: CatalogShellProps) {
   const router = useRouter()
   const pathname = usePathname()
-  const [filters, setFilters] = useState<FilterState>(initialFilters)
-  const [items, setItems] = useState<ItemWithDetails[]>(initialItems)
   const [isPending, startTransition] = useTransition()
+  // Shows the choice at once while the server works on the results.
+  const [shownFilters, showFilters] = useOptimistic(filters)
 
-  const applyFilters = useCallback(
-    async (nextFilters: FilterState) => {
-      // Update URL for shareability
-      const params = filtersToSearchParams(nextFilters)
-      startTransition(() => {
-        router.replace(params.toString() ? `${pathname}?${params.toString()}` : pathname, {
-          scroll: false,
-        })
-      })
-
-      // Optimistic client fetch (faster than waiting for RSC navigation)
-      const supabase = createClient()
-      let query = supabase.rpc("search_items", {
-        query: nextFilters.q || undefined,
-        list_slug: listSlug,
-      })
-
-      if (nextFilters.condition) {
-        query = query.eq("condition", nextFilters.condition)
-      }
-      if (nextFilters.availability !== "all") {
-        query = query.eq("availability_status", nextFilters.availability)
-      } else if (!nextFilters.showSold && !listShowSoldItems) {
-        query = query.neq("availability_status", "sold")
-      }
-      if (
-        nextFilters.minPriceUsd !== "" ||
-        nextFilters.maxPriceUsd !== "" ||
-        nextFilters.minPriceCrc !== "" ||
-        nextFilters.maxPriceCrc !== ""
-      ) {
-        const usdActive = nextFilters.minPriceUsd !== "" || nextFilters.maxPriceUsd !== ""
-        const crcActive = nextFilters.minPriceCrc !== "" || nextFilters.maxPriceCrc !== ""
-
-        const usdMin =
-          usdActive && nextFilters.minPriceUsd !== "" ? Number(nextFilters.minPriceUsd) : null
-        const usdMax =
-          usdActive && nextFilters.maxPriceUsd !== "" ? Number(nextFilters.maxPriceUsd) : null
-        const crcMin =
-          crcActive && nextFilters.minPriceCrc !== "" ? Number(nextFilters.minPriceCrc) : null
-        const crcMax =
-          crcActive && nextFilters.maxPriceCrc !== "" ? Number(nextFilters.maxPriceCrc) : null
-
-        const usdParts: string[] = ["currency.eq.USD"]
-        if (usdMin !== null) usdParts.push(`price.gte.${usdMin}`)
-        if (usdMax !== null) usdParts.push(`price.lte.${usdMax}`)
-
-        const crcParts: string[] = ["currency.eq.CRC"]
-        if (crcMin !== null) crcParts.push(`price.gte.${crcMin}`)
-        if (crcMax !== null) crcParts.push(`price.lte.${crcMax}`)
-
-        if (usdActive && crcActive) {
-          query = query.or(`and(${usdParts.join(",")}),and(${crcParts.join(",")})`)
-        } else if (usdActive) {
-          query = query.or(`and(${usdParts.join(",")}),currency.eq.CRC`)
-        } else {
-          query = query.or(`and(${crcParts.join(",")}),currency.eq.USD`)
-        }
-      }
-
-      const { data: rawItems } = await query
-      if (!rawItems) return
-
-      // Batch fetch images for returned items
-      const items = rawItems as Item[]
-      const itemIds = items.map((i) => i.id)
-      if (itemIds.length === 0) {
-        setItems([])
-        return
-      }
-
-      const [imagesRes, tagsRes] = await Promise.all([
-        supabase.from("item_images").select("*").in("item_id", itemIds).order("sort_order"),
-        supabase.from("item_tags").select("item_id, tags(id, name, slug)").in("item_id", itemIds),
-      ])
-
-      const imagesByItemId = new Map<string, ItemWithDetails["images"]>()
-      for (const img of imagesRes.data ?? []) {
-        if (!imagesByItemId.has(img.item_id)) imagesByItemId.set(img.item_id, [])
-        imagesByItemId.get(img.item_id)!.push(img)
-      }
-
-      const tagsByItemId = new Map<string, Tag[]>()
-      for (const row of tagsRes.data ?? []) {
-        const r = row as unknown as { item_id: string; tags: Tag | null }
-        if (!tagsByItemId.has(r.item_id)) tagsByItemId.set(r.item_id, [])
-        if (r.tags) tagsByItemId.get(r.item_id)!.push(r.tags)
-      }
-
-      let enriched = items.map((item) => ({
-        ...item,
-        images: imagesByItemId.get(item.id) ?? [],
-        tags: tagsByItemId.get(item.id) ?? [],
-        category: null,
-        primaryListSlug: listSlug,
-      }))
-
-      // Client-side tag filter
-      if (nextFilters.tags.length > 0) {
-        enriched = enriched.filter((item: ItemWithDetails) =>
-          nextFilters.tags.every((tagSlug) => item.tags.some((tt) => tt.slug === tagSlug)),
-        )
-      }
-
-      // Client-side category filter
-      if (nextFilters.category) {
-        enriched = enriched.filter((item: ItemWithDetails) => {
-          const found = initialItems.find((ii) => ii.id === item.id)
-          return found ? found.category?.slug === nextFilters.category : true
-        })
-      }
-
-      setItems(enriched)
-    },
-    [listSlug, listShowSoldItems, pathname, router, initialItems],
-  )
-
-  const handleFilterChange = useCallback(
-    (patch: Partial<FilterState>) => {
-      const next = { ...filters, ...patch }
-      setFilters(next)
-      applyFilters(next)
-    },
-    [filters, applyFilters],
-  )
-
-  const handleClear = useCallback(() => {
-    const cleared: FilterState = {
-      ...DEFAULT_FILTERS,
-      showSold: !listShowSoldItems ? false : DEFAULT_FILTERS.showSold,
-    }
-    setFilters(cleared)
-    applyFilters(cleared)
-  }, [listShowSoldItems, applyFilters])
+  function applyFilters(next: FilterState) {
+    const params = filtersToSearchParams(next).toString()
+    startTransition(() => {
+      showFilters(next)
+      router.replace(params ? `${pathname}?${params}` : pathname, { scroll: false })
+    })
+  }
 
   return (
     <div className="container mx-auto px-4 py-6">
       {/* Sticky filter bar */}
       <div className="sticky top-16 z-30 -mx-4 px-4 py-2.5 mb-5 bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75 border-b border-border/30">
         <FilterPills
-          filters={filters}
+          filters={shownFilters}
           categories={categories}
           tags={tags}
-          showSoldToggle={listShowSoldItems}
-          onChange={handleFilterChange}
-          onClear={handleClear}
+          onChange={(patch) => applyFilters({ ...shownFilters, ...patch })}
+          onClear={() => applyFilters(DEFAULT_FILTERS)}
         />
       </div>
 
@@ -189,7 +52,7 @@ export function CatalogShell({
             : "transition-opacity duration-200"
         }
       >
-        <ItemMasonry items={items} onClearFilters={handleClear} />
+        <ItemMasonry items={items} onClearFilters={() => applyFilters(DEFAULT_FILTERS)} />
       </div>
     </div>
   )

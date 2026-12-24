@@ -23,6 +23,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Pagination } from "@/components/pagination"
+import { SaleStateBadge } from "@/components/sale-state-badge"
 import { Price } from "@/components/catalog/price"
 import {
   cancelRequest,
@@ -40,6 +42,7 @@ interface SalesTableProps {
   locale: string
   currentFilter: SalesFilter
   currentPage: number
+  pageSize: number
 }
 
 function formatDate(iso: string | null, loc: string) {
@@ -57,11 +60,21 @@ export function SalesTable({
   locale,
   currentFilter,
   currentPage,
+  pageSize,
 }: SalesTableProps) {
   const t = useTranslations("admin.salesPage")
   const router = useRouter()
   const pathname = usePathname()
   const [isPending, startTransition] = useTransition()
+
+  const filterLabels: Record<SalesFilter, string> = {
+    all: t("filter.all"),
+    needs_follow_up: t("filter.needsFollowUp"),
+    open: t("filter.open"),
+    sold: t("filter.sold"),
+    cancelled: t("filter.cancelled"),
+    refunded: t("filter.refunded"),
+  }
 
   const updateParams = useCallback(
     (params: Record<string, string>) => {
@@ -98,17 +111,17 @@ export function SalesTable({
           onValueChange={(v) => updateParams({ filter: v as SalesFilter, page: "1" })}
         >
           <SelectTrigger className="w-48">
-            <SelectValue />
+            <SelectValue>{filterLabels[currentFilter]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{t("filter.all")}</SelectItem>
-            <SelectItem value="needs_follow_up">{t("filter.needsFollowUp")}</SelectItem>
-            <SelectItem value="open">{t("filter.open")}</SelectItem>
-            <SelectItem value="sold">{t("filter.sold")}</SelectItem>
-            <SelectItem value="cancelled">{t("filter.cancelled")}</SelectItem>
+            {Object.entries(filterLabels).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
-        <span className="text-sm text-muted-foreground">{total} records</span>
+        <span className="text-sm text-muted-foreground">{t("count", { count: total })}</span>
         {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
       </div>
 
@@ -181,7 +194,7 @@ export function SalesTable({
                       )}
                     </TableCell>
                     <TableCell>
-                      <StateBadge state={record.state} />
+                      <SaleStateBadge state={record.state} />
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">
                       <Badge
@@ -271,53 +284,13 @@ export function SalesTable({
         </div>
       )}
 
-      {/* Pagination */}
-      {total > 50 && (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            {Math.min((currentPage - 1) * 50 + 1, total)}–{Math.min(currentPage * 50, total)} of{" "}
-            {total}
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={currentPage <= 1 || isPending}
-              onClick={() => updateParams({ page: String(currentPage - 1) })}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={currentPage * 50 >= total || isPending}
-              onClick={() => updateParams({ page: String(currentPage + 1) })}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <Pagination
+        page={currentPage}
+        pageSize={pageSize}
+        total={total}
+        disabled={isPending}
+        onPageChange={(page) => updateParams({ page: String(page) })}
+      />
     </div>
-  )
-}
-
-function StateBadge({ state }: { state: string }) {
-  if (state === "open")
-    return (
-      <Badge variant="amber" className="text-xs">
-        Requested
-      </Badge>
-    )
-  if (state === "sold")
-    return (
-      <Badge variant="stone" className="text-xs">
-        Sold
-      </Badge>
-    )
-  return (
-    <Badge variant="secondary" className="text-xs">
-      Cancelled
-    </Badge>
   )
 }

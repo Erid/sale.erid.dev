@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/table"
 import { ItemStatusBadge } from "@/components/catalog/item-status-badge"
 import { ConditionBadge } from "@/components/catalog/condition-badge"
+import { Pagination } from "@/components/pagination"
 import { Price } from "@/components/catalog/price"
 
 interface AdminItemsTableProps {
@@ -72,6 +73,8 @@ export function AdminItemsTable({
   currentPage,
 }: AdminItemsTableProps) {
   const t = useTranslations("admin")
+  const tCommon = useTranslations("common")
+  const tStatus = useTranslations("item.availability")
   const router = useRouter()
   const pathname = usePathname()
   const [isPending, startTransition] = useTransition()
@@ -110,7 +113,7 @@ export function AdminItemsTable({
 
     const { error } = await supabase.from("items").delete().eq("id", deleteTarget.id)
     if (error) {
-      toast.error(t("common.error"))
+      toast.error(t("itemsPage.deleteError"))
     } else {
       toast.success(t("itemsPage.deleted"))
       router.refresh()
@@ -161,13 +164,15 @@ export function AdminItemsTable({
           onValueChange={(v) => updateSearch({ availability: (v as string) || "all", page: "1" })}
         >
           <SelectTrigger className="w-40">
-            <SelectValue />
+            <SelectValue>
+              {(value: string) => (value === "all" ? t("itemsPage.allStatuses") : tStatus(value))}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("itemsPage.allStatuses")}</SelectItem>
-            <SelectItem value="available">Available</SelectItem>
-            <SelectItem value="requested">Requested</SelectItem>
-            <SelectItem value="sold">Sold</SelectItem>
+            <SelectItem value="available">{tStatus("available")}</SelectItem>
+            <SelectItem value="requested">{tStatus("requested")}</SelectItem>
+            <SelectItem value="sold">{tStatus("sold")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -232,7 +237,7 @@ export function AdminItemsTable({
                       render={
                         <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0">
                           <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Actions</span>
+                          <span className="sr-only">{tCommon("actions")}</span>
                         </Button>
                       }
                     />
@@ -244,7 +249,7 @@ export function AdminItemsTable({
                       {customer && (
                         <DropdownMenuLinkItem href={`/${locale}/admin/customers/${customer.id}`}>
                           <User className="h-4 w-4 mr-2" />
-                          View customer
+                          {t("itemsPage.viewCustomer")}
                         </DropdownMenuLinkItem>
                       )}
                       <DropdownMenuItem
@@ -252,7 +257,7 @@ export function AdminItemsTable({
                         onSelect={() => setDeleteTarget(item)}
                       >
                         <Trash2 className="h-4 w-4 mr-2" />
-                        Delete
+                        {tCommon("delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -346,7 +351,7 @@ export function AdminItemsTable({
                             render={
                               <Button variant="ghost" size="icon" className="h-8 w-8">
                                 <MoreHorizontal className="h-4 w-4" />
-                                <span className="sr-only">Actions</span>
+                                <span className="sr-only">{tCommon("actions")}</span>
                               </Button>
                             }
                           />
@@ -360,7 +365,7 @@ export function AdminItemsTable({
                                 href={`/${locale}/admin/customers/${customer.id}`}
                               >
                                 <User className="h-4 w-4 mr-2" />
-                                View customer
+                                {t("itemsPage.viewCustomer")}
                               </DropdownMenuLinkItem>
                             )}
                             <DropdownMenuItem
@@ -368,7 +373,7 @@ export function AdminItemsTable({
                               onSelect={() => setDeleteTarget(item)}
                             >
                               <Trash2 className="h-4 w-4 mr-2" />
-                              Delete
+                              {tCommon("delete")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -382,51 +387,31 @@ export function AdminItemsTable({
         </>
       )}
 
-      {/* Pagination */}
-      {total > 50 && (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            Showing {Math.min((currentPage - 1) * 50 + 1, total)}–
-            {Math.min(currentPage * 50, total)} of {total}
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={currentPage <= 1 || isPending}
-              onClick={() => updateSearch({ page: String(currentPage - 1) })}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={currentPage * 50 >= total || isPending}
-              onClick={() => updateSearch({ page: String(currentPage + 1) })}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <Pagination
+        page={currentPage}
+        pageSize={50}
+        total={total}
+        disabled={isPending}
+        onPageChange={(page) => updateSearch({ page: String(page) })}
+      />
 
       {/* Delete confirm dialog */}
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete item</AlertDialogTitle>
+            <AlertDialogTitle>{t("itemsPage.deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
               {deleteTarget ? t("itemsPage.deleteConfirm", { name: deleteTarget.name }) : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{tCommon("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? "Deleting…" : "Delete"}
+              {isDeleting ? tCommon("deleting") : tCommon("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

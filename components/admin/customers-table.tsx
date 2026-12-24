@@ -98,7 +98,7 @@ export function CustomersTable({ customers, locale, currentQ }: CustomersTablePr
                           <a
                             href={`tel:${customer.phone}`}
                             className="text-muted-foreground hover:text-foreground transition-colors"
-                            aria-label="Call"
+                            aria-label={t("call")}
                           >
                             <Phone className="h-3 w-3" />
                           </a>
@@ -123,7 +123,7 @@ export function CustomersTable({ customers, locale, currentQ }: CustomersTablePr
                         className="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                       >
                         <Phone className="h-3 w-3" />
-                        Call
+                        {t("call")}
                       </a>
                       <a
                         href={`https://wa.me/${customer.phone.replace(/\D/g, "")}`}
@@ -140,17 +140,17 @@ export function CustomersTable({ customers, locale, currentQ }: CustomersTablePr
                     <div className="flex gap-1.5">
                       {customer.active_count > 0 && (
                         <Badge variant="amber" className="text-xs">
-                          {customer.active_count} active
+                          {t("activeCount", { count: customer.active_count })}
                         </Badge>
                       )}
                       {customer.completed_count > 0 && (
                         <Badge variant="sage" className="text-xs hidden md:inline-flex">
-                          {customer.completed_count} sold
+                          {t("soldCount", { count: customer.completed_count })}
                         </Badge>
                       )}
                       {customer.cancelled_count > 0 && (
                         <Badge variant="secondary" className="text-xs hidden lg:inline-flex">
-                          {customer.cancelled_count} cancelled
+                          {t("cancelledCount", { count: customer.cancelled_count })}
                         </Badge>
                       )}
                       {customer.total_count === 0 && (

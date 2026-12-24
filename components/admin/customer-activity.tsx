@@ -18,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { SaleStateBadge } from "@/components/sale-state-badge"
 import { Price } from "@/components/catalog/price"
 import {
   cancelRequest,
@@ -77,10 +78,10 @@ function RecordRow({
                   href={`/${locale}/i/${item.slug}`}
                   className="font-medium text-sm hover:text-primary transition-colors truncate block"
                 >
-                  {item.name ?? "Item"}
+                  {item.name ?? t("unnamedItem")}
                 </Link>
               ) : (
-                <span className="font-medium text-sm">{item?.name ?? "Item"}</span>
+                <span className="font-medium text-sm">{item?.name ?? t("unnamedItem")}</span>
               )}
               {item?.price != null && item?.currency && (
                 <Price
@@ -92,7 +93,7 @@ function RecordRow({
             </div>
           </div>
           <div className="flex gap-1.5 shrink-0">
-            <StateBadge state={record.state} />
+            <SaleStateBadge state={record.state} />
           </div>
         </div>
 
@@ -123,7 +124,7 @@ function RecordRow({
           {record.sold_at && ` · ${t("sold")} ${formatDate(record.sold_at, locale)}`}
           {record.cancelled_at &&
             ` · ${t("cancelled_on")} ${formatDate(record.cancelled_at, locale)}`}
-          {record.refunded_at && ` · ${t("refunded")} ${formatDate(record.refunded_at, locale)}`}
+          {record.refunded_at && ` · ${t("refunded_on")} ${formatDate(record.refunded_at, locale)}`}
         </p>
 
         {/* Actions */}
@@ -232,32 +233,6 @@ function RecordRow({
         </AlertDialogContent>
       </AlertDialog>
     </>
-  )
-}
-
-function StateBadge({ state }: { state: string }) {
-  if (state === "open")
-    return (
-      <Badge variant="amber" className="text-xs">
-        Requested
-      </Badge>
-    )
-  if (state === "sold")
-    return (
-      <Badge variant="stone" className="text-xs">
-        Sold
-      </Badge>
-    )
-  if (state === "refunded")
-    return (
-      <Badge variant="outline" className="text-xs border-purple-300 text-purple-700 bg-purple-50">
-        Refunded
-      </Badge>
-    )
-  return (
-    <Badge variant="secondary" className="text-xs">
-      Cancelled
-    </Badge>
   )
 }
 

@@ -45,21 +45,15 @@ export default async function ListPage({ params, searchParams }: Props) {
 
   const filters = parseFilters(sp)
 
-  // Apply show_sold_items list setting: if list hides sold, force showSold off
-  const effectiveFilters = {
-    ...filters,
-    showSold: list.show_sold_items ? filters.showSold : false,
-  }
-
-  const [initialItems, categories, tags, t] = await Promise.all([
-    searchItems({ listSlug, filters: effectiveFilters }),
+  const [items, categories, tags, t] = await Promise.all([
+    searchItems({ list, filters }),
     getCategories(),
     getTags(),
     getTranslations("home"),
   ])
 
   // Derive cover images from the first few items already fetched
-  const coverImages = initialItems
+  const coverImages = items
     .slice(0, 4)
     .flatMap((item) => {
       const img = item.images.find((i) => i.is_primary) ?? item.images[0]
@@ -112,14 +106,7 @@ export default async function ListPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      <CatalogShell
-        listSlug={listSlug}
-        listShowSoldItems={list.show_sold_items}
-        initialItems={initialItems}
-        initialFilters={effectiveFilters}
-        categories={categories}
-        tags={tags}
-      />
+      <CatalogShell items={items} filters={filters} categories={categories} tags={tags} />
     </div>
   )
 }

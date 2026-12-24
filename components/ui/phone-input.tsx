@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { usePhoneInput, defaultCountries, parseCountry } from "react-international-phone"
 import type { CountryIso2 } from "react-international-phone"
 import { Check, ChevronsUpDown } from "lucide-react"
@@ -26,6 +27,7 @@ interface PhoneInputProps extends Omit<React.ComponentProps<"input">, "value" | 
 
 const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
   ({ value, onChange, defaultCountry = "cr", className, disabled, ...props }, ref) => {
+    const t = useTranslations("phoneInput")
     const [open, setOpen] = React.useState(false)
 
     const { country, inputValue, setCountry, handlePhoneValueChange, inputRef } = usePhoneInput({
@@ -47,7 +49,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
                 type="button"
                 disabled={disabled}
                 aria-expanded={open}
-                aria-label="Select country"
+                aria-label={t("selectCountry")}
                 className={cn(
                   "flex h-8 shrink-0 items-center gap-1.5 rounded-l-lg rounded-r-none border border-r-0 border-input bg-transparent px-2.5 transition-colors outline-none",
                   "hover:bg-muted",
@@ -68,9 +70,9 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           />
           <PopoverContent className="w-72 p-0" align="start">
             <Command>
-              <CommandInput placeholder="Search country…" />
+              <CommandInput placeholder={t("searchCountry")} />
               <CommandList>
-                <CommandEmpty>No country found.</CommandEmpty>
+                <CommandEmpty>{t("noCountry")}</CommandEmpty>
                 <CommandGroup>
                   {countries.map((c) => (
                     <CommandItem

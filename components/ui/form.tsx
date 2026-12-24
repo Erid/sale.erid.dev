@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import {
   Controller,
   FormProvider,
@@ -138,7 +139,10 @@ const FormMessage = React.forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
   const { error, formMessageId } = useFormField()
-  const body = error ? String(error?.message ?? "") : children
+  const t = useTranslations("validation")
+  // Schemas report translation keys. Errors set by a screen are already translated.
+  const message = String(error?.message ?? "")
+  const body = error ? (t.has(message) ? t(message) : message) : children
 
   if (!body) {
     return null

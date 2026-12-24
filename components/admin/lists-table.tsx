@@ -45,6 +45,7 @@ interface AdminListsTableProps {
 
 export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableProps) {
   const t = useTranslations("admin")
+  const tCommon = useTranslations("common")
   const router = useRouter()
   const [deleteTarget, setDeleteTarget] = useState<AdminListRow | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -68,7 +69,7 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
     const supabase = createClient()
     const { error } = await supabase.from("lists").delete().eq("id", deleteTarget.id)
     if (error) {
-      toast.error(t("common.error"))
+      toast.error(t("listsPage.deleteError"))
     } else {
       toast.success(t("listsPage.deleted"))
       router.refresh()
@@ -121,12 +122,12 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
                     {list.is_public ? (
                       <Badge variant="default" className="gap-1 text-xs">
                         <Globe className="h-3 w-3" />
-                        Public
+                        {t("listsPage.public")}
                       </Badge>
                     ) : (
                       <Badge variant="secondary" className="gap-1 text-xs">
                         <Lock className="h-3 w-3" />
-                        Private
+                        {t("listsPage.private")}
                       </Badge>
                     )}
                   </TableCell>
@@ -163,7 +164,7 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
                         render={
                           <Button variant="ghost" size="icon" className="h-8 w-8">
                             <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Actions</span>
+                            <span className="sr-only">{tCommon("actions")}</span>
                           </Button>
                         }
                       />
@@ -183,7 +184,7 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
                           onSelect={() => setDeleteTarget(list)}
                         >
                           <Trash2 className="h-4 w-4 mr-2" />
-                          Delete
+                          {tCommon("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -198,19 +199,19 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete collection</AlertDialogTitle>
+            <AlertDialogTitle>{t("listsPage.deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
               {deleteTarget ? t("listsPage.deleteConfirm", { name: deleteTarget.name }) : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{tCommon("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? "Deleting…" : "Delete"}
+              {isDeleting ? tCommon("deleting") : tCommon("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

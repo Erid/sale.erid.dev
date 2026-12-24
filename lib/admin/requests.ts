@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import type { CustomerItem, PaymentStatus, FulfillmentStatus } from "@/lib/catalog/types"
 
@@ -18,7 +19,23 @@ async function requireAuth() {
   return { supabase, user }
 }
 
+type SaleError =
+  | "alreadyRequested"
+  | "customerRequired"
+  | "notFound"
+  | "refundIncomplete"
+  | "unauthorized"
+  | "failed"
+
+/** An error in the seller's language. `cause` is only logged, because it is written for developers. */
+async function saleError(key: SaleError, cause?: unknown): Promise<{ error: string }> {
+  if (cause) console.error("Sale action failed", cause)
+  const t = await getTranslations("admin.saleErrors")
+  return { error: t(key) }
+}
+
 function revalidateItemAndAdmin() {
+  revalidatePath("/[locale]/admin", "page")
   revalidatePath("/[locale]/i/[itemSlug]", "page")
   revalidatePath("/[locale]/admin/items", "page")
   revalidatePath("/[locale]/admin/customers", "page")
@@ -57,8 +74,8 @@ export async function requestItem(input: {
         .single()
 
       if (error) {
-        if (error.code === "23505") return { error: "Item already has an active request." }
-        return { error: error.message }
+        if (error.code === "23505") return saleError("alreadyRequested")
+        return saleError("failed", error)
       }
       revalidateItemAndAdmin()
       revalidatePath(`/[locale]/admin/customers/${input.customerId}`, "page")
@@ -67,7 +84,7 @@ export async function requestItem(input: {
 
     // New customer via RPC
     if (!input.customerName || !input.customerPhone) {
-      return { error: "Customer name and phone are required." }
+      return saleError("customerRequired")
     }
 
     const { data, error } = await supabase.rpc("request_item", {
@@ -79,14 +96,14 @@ export async function requestItem(input: {
     })
 
     if (error) {
-      if (error.code === "23505") return { error: "Item already has an active request." }
-      return { error: error.message }
+      if (error.code === "23505") return saleError("alreadyRequested")
+      return saleError("failed", error)
     }
 
     revalidateItemAndAdmin()
     return { recordId: data as string }
   } catch {
-    return { error: "Unauthorized" }
+    return saleError("unauthorized")
   }
 }
 
@@ -102,11 +119,11 @@ export async function cancelRequest(customerItemId: string): Promise<{ error?: s
       .update({ state: "cancelled", cancelled_at: new Date().toISOString() })
       .eq("id", customerItemId)
 
-    if (error) return { error: error.message }
+    if (error) return saleError("failed", error)
     revalidateItemAndAdmin()
     return {}
   } catch {
-    return { error: "Unauthorized" }
+    return saleError("unauthorized")
   }
 }
 
@@ -137,7 +154,7 @@ export async function markSold(input: {
           delivered_at: now,
         })
         .eq("id", input.customerItemId)
-      if (error) return { error: error.message }
+      if (error) return saleError("failed", error)
     } else if (input.itemId && input.customerId) {
       // Direct sale: create a new sold record (skipping the open state)
       const { error } = await supabase.from("customer_items").insert({
@@ -150,15 +167,15 @@ export async function markSold(input: {
         fulfillment_status: "delivered",
         delivered_at: now,
       })
-      if (error) return { error: error.message }
+      if (error) return saleError("failed", error)
     } else {
-      return { error: "Provide customerItemId or both itemId and customerId." }
+      return saleError("failed", "markSold needs customerItemId, or itemId and customerId")
     }
 
     revalidateItemAndAdmin()
     return {}
   } catch {
-    return { error: "Unauthorized" }
+    return saleError("unauthorized")
   }
 }
 
@@ -178,16 +195,14 @@ export async function refundSale(customerItemId: string): Promise<{ error?: stri
       .eq("id", customerItemId)
       .single()
 
-    if (fetchError || !record) return { error: "Record not found." }
+    if (fetchError || !record) return saleError("notFound")
 
     if (
       record.state !== "sold" ||
       record.payment_status !== "paid" ||
       record.fulfillment_status !== "delivered"
     ) {
-      return {
-        error: "Only fully completed sales (paid + delivered) can be refunded.",
-      }
+      return saleError("refundIncomplete")
     }
 
     const { error } = await supabase
@@ -198,11 +213,11 @@ export async function refundSale(customerItemId: string): Promise<{ error?: stri
       })
       .eq("id", customerItemId)
 
-    if (error) return { error: error.message }
+    if (error) return saleError("failed", error)
     revalidateItemAndAdmin()
     return {}
   } catch {
-    return { error: "Unauthorized" }
+    return saleError("unauthorized")
   }
 }
 
@@ -225,7 +240,7 @@ export async function setPaymentStatus(
       .eq("id", customerItemId)
       .single()
 
-    if (fetchError || !record) return { error: "Record not found." }
+    if (fetchError || !record) return saleError("notFound")
 
     const now = new Date().toISOString()
     const shouldAutoSold =
@@ -240,11 +255,11 @@ export async function setPaymentStatus(
       })
       .eq("id", customerItemId)
 
-    if (error) return { error: error.message }
+    if (error) return saleError("failed", error)
     revalidateItemAndAdmin()
     return {}
   } catch {
-    return { error: "Unauthorized" }
+    return saleError("unauthorized")
   }
 }
 
@@ -267,7 +282,7 @@ export async function setFulfillmentStatus(
       .eq("id", customerItemId)
       .single()
 
-    if (fetchError || !record) return { error: "Record not found." }
+    if (fetchError || !record) return saleError("notFound")
 
     const now = new Date().toISOString()
     const shouldAutoSold =
@@ -282,11 +297,11 @@ export async function setFulfillmentStatus(
       })
       .eq("id", customerItemId)
 
-    if (error) return { error: error.message }
+    if (error) return saleError("failed", error)
     revalidateItemAndAdmin()
     return {}
   } catch {
-    return { error: "Unauthorized" }
+    return saleError("unauthorized")
   }
 }
 

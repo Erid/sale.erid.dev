@@ -1,11 +1,11 @@
-import Link from "next/link"
+import { Link } from "@/i18n/navigation"
 import { getTranslations } from "next-intl/server"
 import { buttonVariants } from "@/components/ui/button"
 import { PackageOpen } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export default async function ItemNotFound() {
-  const t = await getTranslations("item")
+  const t = await getTranslations()
 
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-32 text-center px-4">
@@ -13,11 +13,11 @@ export default async function ItemNotFound() {
         <PackageOpen className="h-10 w-10 text-muted-foreground" />
       </div>
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold">{t("notFound")}</h2>
-        <p className="text-muted-foreground text-sm max-w-xs">{t("notFoundHint")}</p>
+        <h2 className="text-xl font-semibold">{t("item.notFound")}</h2>
+        <p className="text-muted-foreground text-sm max-w-xs">{t("item.notFoundHint")}</p>
       </div>
       <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
-        Back to collections
+        {t("common.backToCollections")}
       </Link>
     </div>
   )

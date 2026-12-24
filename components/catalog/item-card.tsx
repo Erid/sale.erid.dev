@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { Link } from "@/i18n/navigation"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { getImagePublicUrl } from "@/lib/catalog/image"
 import { pickLocalized } from "@/lib/i18n/localized"
@@ -19,6 +19,7 @@ interface ItemCardProps {
 
 export function ItemCard({ item, className, style }: ItemCardProps) {
   const locale = useLocale()
+  const t = useTranslations("item.availability")
   const displayName = pickLocalized(item, locale as "en" | "es")
   const primaryImage = item.images.find((img) => img.is_primary) ?? item.images[0]
 
@@ -59,7 +60,7 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
                 <div className="absolute inset-0 flex items-start justify-end pointer-events-none">
                   <div className="absolute top-0 right-0 overflow-hidden w-20 h-20">
                     <div className="absolute top-3 right-[-18px] w-[90px] rotate-45 bg-stone-fg/80 text-center py-1 text-[9px] font-bold text-white uppercase tracking-wider">
-                      Sold
+                      {t("sold")}
                     </div>
                   </div>
                 </div>

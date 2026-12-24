@@ -82,6 +82,7 @@ function SortableItemRow({ id, item, onRemove }: SortableItemRowProps) {
     transition,
   }
 
+  const t = useTranslations("admin.listEditor")
   const primaryImage = item.images.find((img) => img.is_primary) ?? item.images[0]
 
   return (
@@ -99,7 +100,7 @@ function SortableItemRow({ id, item, onRemove }: SortableItemRowProps) {
         className="cursor-grab touch-none text-muted-foreground hover:text-foreground p-1"
         {...attributes}
         {...listeners}
-        aria-label="Drag to reorder"
+        aria-label={t("dragToReorder")}
       >
         <GripVertical className="h-4 w-4" />
       </button>
@@ -127,7 +128,7 @@ function SortableItemRow({ id, item, onRemove }: SortableItemRowProps) {
         type="button"
         className="p-1 text-muted-foreground hover:text-foreground rounded"
         onClick={() => onRemove(id)}
-        aria-label={`Remove ${item.name}`}
+        aria-label={t("removeItem", { name: item.name })}
       >
         <X className="h-3.5 w-3.5" />
       </button>
@@ -143,6 +144,8 @@ export function ListEditor({
   locale: _locale,
 }: ListEditorProps) {
   const t = useTranslations("admin.listEditor")
+  const tCommon = useTranslations("common")
+  const tStatus = useTranslations("item.availability")
   const router = useRouter()
   const [itemsOpen, setItemsOpen] = useState(false)
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>(initialItemIds)
@@ -269,7 +272,7 @@ export function ListEditor({
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         {/* Basic fields */}
         <section className="space-y-4">
-          <h2 className="text-base font-semibold">Details</h2>
+          <h2 className="text-base font-semibold">{t("details")}</h2>
           <Separator />
           <FormField
             control={form.control}
@@ -315,7 +318,7 @@ export function ListEditor({
 
         {/* Visibility */}
         <section className="space-y-4">
-          <h2 className="text-base font-semibold">Visibility</h2>
+          <h2 className="text-base font-semibold">{t("visibility")}</h2>
           <Separator />
           <FormField
             control={form.control}
@@ -419,9 +422,9 @@ export function ListEditor({
               </PopoverTrigger>
               <PopoverContent className="w-72 p-0" align="start">
                 <Command>
-                  <CommandInput placeholder="Search items..." />
+                  <CommandInput placeholder={t("searchItems")} />
                   <CommandList>
-                    <CommandEmpty>No items found.</CommandEmpty>
+                    <CommandEmpty>{t("noItems")}</CommandEmpty>
                     <CommandGroup>
                       {allItems.map((item) => {
                         const selected = selectedItemIds.includes(item.id)
@@ -440,7 +443,7 @@ export function ListEditor({
                             <div className="flex-1 min-w-0">
                               <p className="text-sm truncate">{item.name}</p>
                               <p className="text-xs text-muted-foreground">
-                                {item.availability_status}
+                                {tStatus(item.availability_status)}
                               </p>
                             </div>
                           </CommandItem>
@@ -463,7 +466,7 @@ export function ListEditor({
             variant="outline"
             onClick={() => router.push(`/admin/lists` as Parameters<typeof router.push>[0])}
           >
-            Cancel
+            {tCommon("cancel")}
           </Button>
         </div>
       </form>

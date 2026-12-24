@@ -1,0 +1,95 @@
+import { expect, test as base, type Page } from "@playwright/test"
+import { createClient } from "@supabase/supabase-js"
+import { randomUUID } from "node:crypto"
+import type { Database } from "../lib/supabase/types"
+
+/** Bypasses row-level security, to arrange data and read it back. Local Supabase only. */
+export const admin = createClient<Database>(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!,
+)
+
+type Tables = Database["public"]["Tables"]
+
+/** Creates rows named after one unique tag, so tests can't see each other's or a developer's data. */
+class Workspace {
+  readonly tag = "e2e-" + randomUUID()
+
+  async list(values: Partial<Tables["lists"]["Insert"]> = {}) {
+    const row = { slug: this.tag, name: this.tag, is_public: true, whatsapp_phone: "+12025550100" }
+    const { data } = await admin
+      .from("lists")
+      .insert({ ...row, ...values })
+      .select()
+      .single()
+      .throwOnError()
+    return data
+  }
+
+  async item(label: string, values: Partial<Tables["items"]["Insert"]> = {}, listId?: string) {
+    const name = `${label} ${this.tag}`
+    const { data } = await admin
+      .from("items")
+      .insert({ name, slug: `${this.tag}-${label.toLowerCase()}`, ...values })
+      .select()
+      .single()
+      .throwOnError()
+    if (listId)
+      await admin.from("list_items").insert({ list_id: listId, item_id: data.id }).throwOnError()
+    return data
+  }
+
+  async customer() {
+    const { data } = await admin
+      .from("customers")
+      .insert({ name: this.tag, phone: "+" + Date.now() + Math.floor(Math.random() * 10) })
+      .select()
+      .single()
+      .throwOnError()
+    return data
+  }
+
+  async sale(values: Tables["customer_items"]["Insert"]) {
+    const { data } = await admin
+      .from("customer_items")
+      .insert(values)
+      .select()
+      .single()
+      .throwOnError()
+    return data
+  }
+
+  async clean() {
+    await admin.from("items").delete().like("slug", `${this.tag}%`).throwOnError()
+    await admin.from("customers").delete().eq("name", this.tag).throwOnError()
+    await admin.from("lists").delete().eq("slug", this.tag).throwOnError()
+  }
+}
+
+export const test = base.extend<{ workspace: Workspace; sellerPage: Page }>({
+  workspace: async ({}, provide) => {
+    const workspace = new Workspace()
+    await provide(workspace)
+    await workspace.clean()
+  },
+  /** A page signed in as a seller account that exists only for this test. */
+  sellerPage: async ({ page }, provide) => {
+    const email = `e2e-${randomUUID()}@example.com`
+    const password = randomUUID()
+    const { data, error } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    })
+    if (error) throw error
+    await page.goto("/en/admin/login")
+    await page.locator("input[type=email]").fill(email)
+    await page.locator("input[type=password]").fill(password)
+    await page.locator("button[type=submit]").click()
+    await expect(page).not.toHaveURL(/login$/)
+    await provide(page)
+    await admin.auth.admin.deleteUser(data.user.id)
+  },
+})
+
+export { expect }

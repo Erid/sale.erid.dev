@@ -1,13 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import { useTranslations, useLocale } from "next-intl"
-import { Search, SlidersHorizontal, X, ChevronDown } from "lucide-react"
+import { SlidersHorizontal, X, ChevronDown } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Chip } from "@/components/ui/chip"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { SearchBox } from "./search-box"
 import { countActiveFilters } from "@/lib/catalog/filters"
 import { pickLocalized } from "@/lib/i18n/localized"
 import type { Category, Tag, FilterState, Condition } from "@/lib/catalog/types"
@@ -19,18 +19,8 @@ interface FilterPillsProps {
   filters: FilterState
   categories: Category[]
   tags: Tag[]
-  showSoldToggle: boolean
   onChange: (patch: Partial<FilterState>) => void
   onClear: () => void
-}
-
-function useDebounce<T>(value: T, delay: number): T {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(timer)
-  }, [value, delay])
-  return debounced
 }
 
 function PricePopover({
@@ -137,7 +127,7 @@ function PricePopover({
             }
           >
             <X className="h-3.5 w-3.5 mr-1" />
-            Clear prices
+            {t("clearPrices")}
           </button>
         )}
       </PopoverContent>
@@ -145,14 +135,7 @@ function PricePopover({
   )
 }
 
-function FilterControls({
-  filters,
-  categories,
-  tags,
-  showSoldToggle,
-  onChange,
-  onClear,
-}: FilterPillsProps) {
+function FilterControls({ filters, categories, tags, onChange, onClear }: FilterPillsProps) {
   const t = useTranslations("catalog")
   const tItem = useTranslations("item.condition")
   const locale = useLocale() as "en" | "es"
@@ -299,15 +282,6 @@ function FilterControls({
         </div>
       </div>
 
-      {/* Show sold toggle */}
-      {showSoldToggle && (
-        <div className="flex items-center gap-2">
-          <Chip active={filters.showSold} onClick={() => onChange({ showSold: !filters.showSold })}>
-            {filters.showSold ? t("hideSold") : t("showSold")}
-          </Chip>
-        </div>
-      )}
-
       {/* Clear all */}
       {activeCount > 0 && (
         <button
@@ -327,42 +301,6 @@ export function FilterPills(props: FilterPillsProps) {
   const tItem = useTranslations("item.condition")
   const locale = useLocale() as "en" | "es"
   const activeCount = countActiveFilters(props.filters)
-
-  const [searchInput, setSearchInput] = useState(props.filters.q)
-  const debouncedSearch = useDebounce(searchInput, 250)
-  const isFirstRender = useRef(true)
-  const searchRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-    props.onChange({ q: debouncedSearch })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch])
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (props.filters.q !== searchInput) setSearchInput(props.filters.q)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.filters.q])
-
-  // Keyboard shortcut: "/" to focus search
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (
-        e.key === "/" &&
-        !(e.target instanceof HTMLInputElement) &&
-        !(e.target instanceof HTMLTextAreaElement)
-      ) {
-        e.preventDefault()
-        searchRef.current?.focus()
-      }
-    }
-    document.addEventListener("keydown", handler)
-    return () => document.removeEventListener("keydown", handler)
-  }, [])
 
   // Active filter chips for display
   const activeFilterChips: { key: string; label: string; onRemove: () => void }[] = []
@@ -420,34 +358,7 @@ export function FilterPills(props: FilterPillsProps) {
     <div className="space-y-2.5">
       {/* Top bar: search + quick chips + mobile sheet trigger */}
       <div className="flex items-center gap-2">
-        {/* Search */}
-        <div className="relative flex-1 min-w-[140px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-          <input
-            ref={searchRef}
-            type="text"
-            placeholder={t("search")}
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full h-9 rounded-full border border-border bg-card pl-8.5 pr-8 text-sm outline-none focus:ring-2 focus:ring-ring/50 focus:border-ring transition-all placeholder:text-muted-foreground/70"
-          />
-          {searchInput ? (
-            <button
-              onClick={() => {
-                setSearchInput("")
-                props.onChange({ q: "" })
-              }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Clear search"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          ) : (
-            <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center rounded border border-border px-1 text-[9px] font-mono text-muted-foreground/60">
-              /
-            </kbd>
-          )}
-        </div>
+        <SearchBox value={props.filters.q} onSearch={(q) => props.onChange({ q })} />
 
         {/* Desktop: horizontal chip pills — scrollable rail */}
         <div className="hidden md:flex items-center gap-2 overflow-x-auto no-scrollbar">
@@ -507,16 +418,6 @@ export function FilterPills(props: FilterPillsProps) {
 
           {/* Price popover */}
           <PricePopover filters={props.filters} onChange={props.onChange} />
-
-          {/* Show sold */}
-          {props.showSoldToggle && (
-            <Chip
-              active={props.filters.showSold}
-              onClick={() => props.onChange({ showSold: !props.filters.showSold })}
-            >
-              {props.filters.showSold ? t("hideSold") : t("showSold")}
-            </Chip>
-          )}
         </div>
 
         {/* Mobile: Filters sheet trigger */}
@@ -554,7 +455,7 @@ export function FilterPills(props: FilterPillsProps) {
               <button
                 onClick={chip.onRemove}
                 className="ml-0.5 hover:opacity-70 transition-opacity"
-                aria-label={`Remove ${chip.label} filter`}
+                aria-label={t("removeFilter", { name: chip.label })}
               >
                 <X className="h-3 w-3" />
               </button>

@@ -253,7 +253,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                         size="icon-sm"
                         className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/8 transition-colors"
                         onClick={() => remove(entry.itemId)}
-                        aria-label="Remove"
+                        aria-label={t("remove")}
                       >
                         <Trash2 className="size-3.5" />
                       </Button>

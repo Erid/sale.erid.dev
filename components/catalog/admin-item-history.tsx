@@ -1,6 +1,7 @@
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
-import { Price } from "@/components/catalog/price"
+import { SaleStateBadge } from "@/components/sale-state-badge"
 import { History, User } from "lucide-react"
 import type { CustomerItem } from "@/lib/catalog/types"
 
@@ -9,8 +10,7 @@ interface AdminItemHistoryProps {
   locale: string
 }
 
-function formatDate(iso: string | null, locale: string) {
-  if (!iso) return null
+function formatDate(iso: string, locale: string) {
   return new Date(iso).toLocaleDateString(locale === "es" ? "es-CR" : "en-US", {
     month: "short",
     day: "numeric",
@@ -18,39 +18,8 @@ function formatDate(iso: string | null, locale: string) {
   })
 }
 
-function StateBadge({ state }: { state: string }) {
-  switch (state) {
-    case "open":
-      return (
-        <Badge variant="amber" className="text-xs shrink-0">
-          Requested
-        </Badge>
-      )
-    case "sold":
-      return (
-        <Badge variant="stone" className="text-xs shrink-0">
-          Sold
-        </Badge>
-      )
-    case "refunded":
-      return (
-        <Badge
-          variant="outline"
-          className="text-xs shrink-0 border-purple-300 text-purple-700 bg-purple-50"
-        >
-          Refunded
-        </Badge>
-      )
-    default:
-      return (
-        <Badge variant="secondary" className="text-xs shrink-0">
-          Cancelled
-        </Badge>
-      )
-  }
-}
-
 export function AdminItemHistory({ records, locale }: AdminItemHistoryProps) {
+  const t = useTranslations("item")
   if (records.length === 0) return null
 
   return (
@@ -58,7 +27,7 @@ export function AdminItemHistory({ records, locale }: AdminItemHistoryProps) {
       <div className="flex items-center gap-2">
         <History className="h-4 w-4 text-muted-foreground" />
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Request History
+          {t("history.title")}
         </h3>
       </div>
 
@@ -80,13 +49,18 @@ export function AdminItemHistory({ records, locale }: AdminItemHistoryProps) {
                     <span className="truncate">{customer.name}</span>
                   </Link>
                 ) : (
-                  <span className="text-sm text-muted-foreground">Unknown customer</span>
+                  <span className="text-sm text-muted-foreground">
+                    {t("history.unknownCustomer")}
+                  </span>
                 )}
                 <p className="text-xs text-muted-foreground">
                   {formatDate(record.requested_at, locale)}
-                  {record.sold_at && ` · sold ${formatDate(record.sold_at, locale)}`}
-                  {record.cancelled_at && ` · cancelled ${formatDate(record.cancelled_at, locale)}`}
-                  {record.refunded_at && ` · refunded ${formatDate(record.refunded_at, locale)}`}
+                  {record.sold_at &&
+                    ` · ${t("history.sold", { date: formatDate(record.sold_at, locale) })}`}
+                  {record.cancelled_at &&
+                    ` · ${t("history.cancelled", { date: formatDate(record.cancelled_at, locale) })}`}
+                  {record.refunded_at &&
+                    ` · ${t("history.refunded", { date: formatDate(record.refunded_at, locale) })}`}
                 </p>
                 {(record.state === "sold" || record.state === "open") && (
                   <div className="flex gap-1.5 pt-0.5 flex-wrap">
@@ -94,13 +68,13 @@ export function AdminItemHistory({ records, locale }: AdminItemHistoryProps) {
                       variant={record.payment_status === "paid" ? "sage" : "secondary"}
                       className="text-xs"
                     >
-                      {record.payment_status === "paid" ? "Paid" : "Unpaid"}
+                      {t(`payment.${record.payment_status}`)}
                     </Badge>
                     <Badge
                       variant={record.fulfillment_status === "delivered" ? "sage" : "secondary"}
                       className="text-xs"
                     >
-                      {record.fulfillment_status === "delivered" ? "Delivered" : "Pending pickup"}
+                      {t(`fulfillment.${record.fulfillment_status}`)}
                     </Badge>
                   </div>
                 )}
@@ -108,7 +82,7 @@ export function AdminItemHistory({ records, locale }: AdminItemHistoryProps) {
                   <p className="text-xs text-muted-foreground italic">{record.notes}</p>
                 )}
               </div>
-              <StateBadge state={record.state} />
+              <SaleStateBadge state={record.state} />
             </div>
           )
         })}
@@ -116,6 +90,3 @@ export function AdminItemHistory({ records, locale }: AdminItemHistoryProps) {
     </div>
   )
 }
-
-// Compact inline price — used if we ever want to show price in history row
-export { Price }

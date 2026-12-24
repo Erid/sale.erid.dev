@@ -2,19 +2,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getPublicLists } from "@/lib/catalog/queries"
 import { PublicListCard } from "@/components/catalog/public-list-card"
 import { EmptyState } from "@/components/catalog/empty-state"
-import type { Metadata } from "next"
 
 type Props = {
   params: Promise<{ locale: string }>
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params
-  const t = await getTranslations({ locale, namespace: "home" })
-  return {
-    title: t("title"),
-    description: t("subtitle"),
-  }
 }
 
 export default async function HomePage({ params }: Props) {
@@ -47,7 +37,7 @@ export default async function HomePage({ params }: Props) {
             {/* Eyebrow */}
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/20 px-3.5 py-1.5 text-sm font-medium text-primary">
               <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-              Open Garage Sale
+              {t("eyebrow")}
             </div>
 
             {/* Heading */}
@@ -66,10 +56,7 @@ export default async function HomePage({ params }: Props) {
       {/* Collections grid */}
       <section className="container mx-auto px-4 py-12 sm:py-16">
         {lists.length === 0 ? (
-          <EmptyState
-            title={t("listsEmpty")}
-            description="Collections will appear here when they're made available."
-          />
+          <EmptyState title={t("listsEmpty")} description={t("listsEmptyHint")} />
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {lists.map((list, i) => (

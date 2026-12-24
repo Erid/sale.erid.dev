@@ -70,7 +70,8 @@ export interface FollowUpRecord {
 }
 
 export interface FollowUpBuckets {
-  deliveredAwaitingPayment: FollowUpRecord[]
+  /** Sold but unpaid, whether or not it was delivered. */
+  awaitingPayment: FollowUpRecord[]
   paidAwaitingDelivery: FollowUpRecord[]
   requestedNoAction: FollowUpRecord[]
 }
@@ -184,82 +185,52 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 }
 
 // ---------------------------------------------------------------------------
-// Recent activity for dashboard
-// ---------------------------------------------------------------------------
-
-export async function getRecentCustomerItems(limit = 8): Promise<CustomerItem[]> {
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from("customer_items")
-    .select(
-      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at), items(id, name, slug, price, currency, availability_status)",
-    )
-    .order("requested_at", { ascending: false })
-    .limit(limit)
-
-  return ((data ?? []) as unknown[]).map((r) => {
-    const row = r as Record<string, unknown>
-    const { customers, items, ...rest } = row
-    return { ...rest, customer: customers, item: items } as unknown as CustomerItem
-  })
-}
-
-// ---------------------------------------------------------------------------
 // Sales page query
 // ---------------------------------------------------------------------------
 
-export type SalesFilter = "all" | "needs_follow_up" | "open" | "sold" | "cancelled" | "refunded"
+export const SALES_FILTERS = [
+  "all",
+  "needs_follow_up",
+  "open",
+  "sold",
+  "cancelled",
+  "refunded",
+] as const
+export type SalesFilter = (typeof SALES_FILTERS)[number]
 
-export async function getSalesActivity(opts: {
-  filter?: SalesFilter
-  page?: number
-  pageSize?: number
-}): Promise<{ records: CustomerItem[]; total: number }> {
+export const SALES_PAGE_SIZE = 50
+
+/** A request nobody has closed, or a sale still missing its payment or its delivery. */
+const NEEDS_FOLLOW_UP =
+  "state.eq.open,and(state.eq.sold,or(payment_status.neq.paid,fulfillment_status.neq.delivered))"
+
+export async function getSalesActivity(
+  filter: SalesFilter,
+  page: number,
+): Promise<{ records: CustomerItem[]; total: number; page: number }> {
   const supabase = await createClient()
-  const { filter = "all", page = 1, pageSize = 50 } = opts
-  const offset = (page - 1) * pageSize
+  const offset = (page - 1) * SALES_PAGE_SIZE
 
   let query = supabase
     .from("customer_items")
     .select(
-      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at), items(id, name, slug, price, currency, availability_status)",
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customer:customers(id, name, phone, notes, created_at, updated_at), item:items(id, name, slug, price, currency, availability_status)",
       { count: "exact" },
     )
     .order("requested_at", { ascending: false })
-    .range(offset, offset + pageSize - 1)
+    // Records requested in the same instant need a fixed order, or paging could skip one.
+    .order("id")
+    .range(offset, offset + SALES_PAGE_SIZE - 1)
 
-  if (filter === "open") {
-    query = query.eq("state", "open")
-  } else if (filter === "sold") {
-    query = query.eq("state", "sold")
-  } else if (filter === "cancelled") {
-    query = query.eq("state", "cancelled")
-  } else if (filter === "refunded") {
-    query = query.eq("state", "refunded")
-  }
-  // "needs_follow_up" is filtered client-side after fetch for simplicity,
-  // or we can use a server-side or clause:
-  // open OR (sold AND (payment_status != 'paid' OR fulfillment_status != 'delivered'))
+  if (filter === "needs_follow_up") query = query.or(NEEDS_FOLLOW_UP)
+  else if (filter !== "all") query = query.eq("state", filter)
 
   const { data, count, error } = await query
+  // The page no longer exists, for example because its last record was completed.
+  if (error?.code === "PGRST103" && page > 1) return getSalesActivity(filter, 1)
   if (error) throw error
 
-  let records = ((data ?? []) as unknown[]).map((r) => {
-    const row = r as Record<string, unknown>
-    const { customers, items, ...rest } = row
-    return { ...rest, customer: customers, item: items } as unknown as CustomerItem
-  })
-
-  if (filter === "needs_follow_up") {
-    records = records.filter(
-      (r) =>
-        r.state === "open" ||
-        (r.state === "sold" &&
-          !(r.payment_status === "paid" && r.fulfillment_status === "delivered")),
-    )
-  }
-
-  return { records, total: count ?? 0 }
+  return { records: data as unknown as CustomerItem[], total: count ?? 0, page }
 }
 
 // ---------------------------------------------------------------------------
@@ -598,32 +569,19 @@ export async function getFollowUpItems(): Promise<FollowUpBuckets> {
   const { data, error } = await supabase
     .from("customer_items")
     .select(
-      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, paid_at, delivered_at, customers(id, name, phone), items(id, name, slug, price, currency)",
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, paid_at, delivered_at, customer:customers(id, name, phone), item:items(id, name, slug, price, currency)",
     )
-    .in("state", ["open", "sold"])
+    .or(NEEDS_FOLLOW_UP)
     .order("requested_at", { ascending: true })
 
   if (error) throw error
 
-  const records = ((data ?? []) as unknown[]).map((r) => {
-    const row = r as Record<string, unknown>
-    const { customers, items, ...rest } = row
-    return { ...rest, customer: customers, item: items } as unknown as FollowUpRecord
-  })
-
-  const deliveredAwaitingPayment = records.filter(
-    (r) =>
-      r.state === "sold" && r.payment_status === "unpaid" && r.fulfillment_status === "delivered",
-  )
-  const paidAwaitingDelivery = records.filter(
-    (r) =>
-      r.state === "sold" &&
-      r.payment_status === "paid" &&
-      r.fulfillment_status === "pending_pickup",
-  )
-  const requestedNoAction = records.filter((r) => r.state === "open")
-
-  return { deliveredAwaitingPayment, paidAwaitingDelivery, requestedNoAction }
+  const sold = data.filter((record) => record.state === "sold")
+  return {
+    awaitingPayment: sold.filter((record) => record.payment_status === "unpaid"),
+    paidAwaitingDelivery: sold.filter((record) => record.payment_status === "paid"),
+    requestedNoAction: data.filter((record) => record.state === "open"),
+  }
 }
 
 // ---------------------------------------------------------------------------

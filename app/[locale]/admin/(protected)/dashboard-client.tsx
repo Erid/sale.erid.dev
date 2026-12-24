@@ -26,7 +26,8 @@ import type {
   ListRevenue,
 } from "@/lib/admin/queries"
 import { useState, useTransition } from "react"
-import { createClient } from "@/lib/supabase/client"
+import { useRouter } from "@/i18n/navigation"
+import { setFulfillmentStatus, setPaymentStatus } from "@/lib/admin/requests"
 import { toast } from "sonner"
 
 // ---------------------------------------------------------------------------
@@ -141,54 +142,41 @@ function FinancialCard({
 interface FollowUpRowProps {
   record: FollowUpRecord
   locale: string
-  onAction: () => void
 }
 
-function FollowUpRow({ record, locale, onAction }: FollowUpRowProps) {
+function FollowUpRow({ record, locale }: FollowUpRowProps) {
   const t = useTranslations("admin.dashboard")
-  const [, startTransition] = useTransition()
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
 
-  const handleMarkPaid = () => {
+  function update(action: () => Promise<{ error?: string }>, success: string) {
     startTransition(async () => {
-      const supabase = createClient()
-      const now = new Date().toISOString()
-
-      // If already delivered, mark as sold at the same time
-      const updates =
-        record.fulfillment_status === "delivered"
-          ? { payment_status: "paid", paid_at: now, state: "sold", sold_at: now }
-          : { payment_status: "paid", paid_at: now }
-
-      const { error } = await supabase.from("customer_items").update(updates).eq("id", record.id)
+      const { error } = await action()
       if (error) {
-        toast.error("Failed to update")
+        toast.error(error)
         return
       }
-      toast.success(record.fulfillment_status === "delivered" ? "Marked as sold" : "Marked as paid")
-      onAction()
+      toast.success(success)
+      router.refresh()
     })
   }
 
-  const handleMarkDelivered = () => {
-    startTransition(async () => {
-      const supabase = createClient()
-      const now = new Date().toISOString()
+  // The action also closes an open request once it is both paid and delivered.
+  const handleMarkPaid = () =>
+    update(
+      () => setPaymentStatus(record.id, "paid"),
+      record.state === "open" && record.fulfillment_status === "delivered"
+        ? t("markedSold")
+        : t("markedPaid"),
+    )
 
-      // If already paid, mark as sold at the same time
-      const updates =
-        record.payment_status === "paid"
-          ? { fulfillment_status: "delivered", delivered_at: now, state: "sold", sold_at: now }
-          : { fulfillment_status: "delivered", delivered_at: now }
-
-      const { error } = await supabase.from("customer_items").update(updates).eq("id", record.id)
-      if (error) {
-        toast.error("Failed to update")
-        return
-      }
-      toast.success(record.payment_status === "paid" ? "Marked as sold" : "Marked as delivered")
-      onAction()
-    })
-  }
+  const handleMarkDelivered = () =>
+    update(
+      () => setFulfillmentStatus(record.id, "delivered"),
+      record.state === "open" && record.payment_status === "paid"
+        ? t("markedSold")
+        : t("markedDelivered"),
+    )
 
   const item = record.item
   const customer = record.customer
@@ -233,12 +221,14 @@ function FollowUpRow({ record, locale, onAction }: FollowUpRowProps) {
         {record.state === "open" && (
           <>
             <button
+              disabled={isPending}
               onClick={handleMarkPaid}
               className="text-xs rounded-lg border border-border bg-background px-2.5 py-1 font-medium hover:bg-muted transition-colors"
             >
               {t("markPaid")}
             </button>
             <button
+              disabled={isPending}
               onClick={handleMarkDelivered}
               className="text-xs rounded-lg border border-sage bg-sage/10 text-sage-fg px-2.5 py-1 font-medium hover:bg-sage/20 transition-colors"
             >
@@ -248,6 +238,7 @@ function FollowUpRow({ record, locale, onAction }: FollowUpRowProps) {
         )}
         {record.state === "sold" && record.payment_status === "unpaid" && (
           <button
+            disabled={isPending}
             onClick={handleMarkPaid}
             className="text-xs rounded-lg border border-border bg-background px-2.5 py-1 font-medium hover:bg-muted transition-colors"
           >
@@ -256,6 +247,7 @@ function FollowUpRow({ record, locale, onAction }: FollowUpRowProps) {
         )}
         {record.state === "sold" && record.fulfillment_status === "pending_pickup" && (
           <button
+            disabled={isPending}
             onClick={handleMarkDelivered}
             className="text-xs rounded-lg border border-sage bg-sage/10 text-sage-fg px-2.5 py-1 font-medium hover:bg-sage/20 transition-colors"
           >
@@ -278,7 +270,6 @@ interface FollowUpSectionProps {
   tone: "amber" | "terracotta" | "stone"
   icon: React.ElementType
   locale: string
-  onAction: () => void
 }
 
 function FollowUpSection({
@@ -288,8 +279,8 @@ function FollowUpSection({
   tone,
   icon: Icon,
   locale,
-  onAction,
 }: FollowUpSectionProps) {
+  const t = useTranslations("admin.dashboard")
   const [open, setOpen] = useState(true)
 
   const toneBadge: Record<string, string> = {
@@ -327,12 +318,12 @@ function FollowUpSection({
             <>
               <p className="px-4 py-2 text-xs text-muted-foreground bg-muted/30">{description}</p>
               {records.map((r) => (
-                <FollowUpRow key={r.id} record={r} locale={locale} onAction={onAction} />
+                <FollowUpRow key={r.id} record={r} locale={locale} />
               ))}
             </>
           ) : (
             <div className="px-4 py-3">
-              <p className="text-xs text-muted-foreground/60">All clear</p>
+              <p className="text-xs text-muted-foreground/60">{t("allClear")}</p>
             </div>
           )}
         </div>
@@ -352,58 +343,17 @@ interface DashboardClientProps {
   locale: string
 }
 
-export function DashboardClient({
-  stats,
-  followUp: initialFollowUp,
-  listRevenue,
-  locale,
-}: DashboardClientProps) {
+export function DashboardClient({ stats, followUp, listRevenue, locale }: DashboardClientProps) {
   const t = useTranslations("admin")
   const td = useTranslations("admin.dashboard")
-  const [followUp, setFollowUp] = useState(initialFollowUp)
 
   const byCurrencyCount = t("stats.byCurrencyCount", {
     usd: stats.byCurrency.USD.itemCount,
     crc: stats.byCurrency.CRC.itemCount,
   })
 
-  const refreshFollowUp = async () => {
-    const supabase = createClient()
-    const { data } = await supabase
-      .from("customer_items")
-      .select(
-        "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, paid_at, delivered_at, customers(id, name, phone), items(id, name, slug, price, currency)",
-      )
-      .in("state", ["open", "sold"])
-      .order("requested_at", { ascending: true })
-
-    if (!data) return
-
-    const records = (data as unknown[]).map((r) => {
-      const row = r as Record<string, unknown>
-      const { customers, items, ...rest } = row
-      return { ...rest, customer: customers, item: items } as unknown as FollowUpRecord
-    })
-
-    setFollowUp({
-      deliveredAwaitingPayment: records.filter(
-        (r) =>
-          r.state === "sold" &&
-          r.payment_status === "unpaid" &&
-          r.fulfillment_status === "delivered",
-      ),
-      paidAwaitingDelivery: records.filter(
-        (r) =>
-          r.state === "sold" &&
-          r.payment_status === "paid" &&
-          r.fulfillment_status === "pending_pickup",
-      ),
-      requestedNoAction: records.filter((r) => r.state === "open"),
-    })
-  }
-
   const totalFollowUp =
-    followUp.deliveredAwaitingPayment.length +
+    followUp.awaitingPayment.length +
     followUp.paidAwaitingDelivery.length +
     followUp.requestedNoAction.length
 
@@ -417,7 +367,7 @@ export function DashboardClient({
           {t("nav.dashboard")}
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          {stats.totalItems} items · {byCurrencyCount}
+          {t("stats.itemSummary", { count: stats.totalItems })} · {byCurrencyCount}
         </p>
       </div>
 
@@ -471,7 +421,7 @@ export function DashboardClient({
             title={t("stats.paidRevenue")}
             usdAmount={stats.byCurrency.USD.paidRevenue}
             crcAmount={stats.byCurrency.CRC.paidRevenue}
-            description="Sold items with payment confirmed"
+            description={t("stats.paidRevenueHint")}
             icon={CheckCircle}
             tone="sage"
           />
@@ -479,7 +429,7 @@ export function DashboardClient({
             title={t("stats.toCollect")}
             usdAmount={stats.byCurrency.USD.toCollect}
             crcAmount={stats.byCurrency.CRC.toCollect}
-            description="Sold but payment not yet received"
+            description={t("stats.toCollectHint")}
             icon={CreditCard}
             tone="terracotta"
           />
@@ -487,7 +437,7 @@ export function DashboardClient({
             title={t("stats.toDeliver")}
             usdAmount={stats.byCurrency.USD.toDeliver}
             crcAmount={stats.byCurrency.CRC.toDeliver}
-            description="Paid but not yet handed over"
+            description={t("stats.toDeliverHint")}
             icon={Truck}
             tone="amber"
           />
@@ -513,13 +463,12 @@ export function DashboardClient({
         ) : (
           <div className="space-y-3">
             <FollowUpSection
-              title={td("deliveredAwaitingPayment")}
-              description={td("deliveredAwaitingPaymentDesc")}
-              records={followUp.deliveredAwaitingPayment}
+              title={td("awaitingPayment")}
+              description={td("awaitingPaymentDesc")}
+              records={followUp.awaitingPayment}
               tone="terracotta"
               icon={CreditCard}
               locale={locale}
-              onAction={refreshFollowUp}
             />
             <FollowUpSection
               title={td("paidAwaitingDelivery")}
@@ -528,7 +477,6 @@ export function DashboardClient({
               tone="amber"
               icon={Truck}
               locale={locale}
-              onAction={refreshFollowUp}
             />
             <FollowUpSection
               title={td("requestedNoAction")}
@@ -537,7 +485,6 @@ export function DashboardClient({
               tone="stone"
               icon={MessageSquare}
               locale={locale}
-              onAction={refreshFollowUp}
             />
           </div>
         )}
@@ -597,7 +544,7 @@ export function DashboardClient({
             className={cn(buttonVariants({ variant: "pill" }), "gap-1.5")}
           >
             <Package className="h-4 w-4" />
-            New Item
+            {t("itemsPage.new")}
           </Link>
           <Link
             href={`/${locale}/admin/customers`}
@@ -626,7 +573,7 @@ export function DashboardClient({
             className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}
           >
             <TrendingUp className="h-4 w-4" />
-            View Public Site
+            {t("viewPublicSite")}
           </Link>
         </div>
       </section>

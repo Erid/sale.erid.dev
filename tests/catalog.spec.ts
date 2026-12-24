@@ -22,6 +22,8 @@ test("the health check reaches the database and reveals nothing else", async ({ 
 })
 
 test("shared links have a preview image", async ({ request }) => {
+  const home = await (await request.get("/es")).text()
+  expect(home).toMatch(/property="og:image" content="https?:\/\/[^"]+\/opengraph-image/)
   for (const path of ["/opengraph-image", "/twitter-image"]) {
     const response = await request.get(path)
     expect(response.status()).toBe(200)

@@ -19,7 +19,15 @@
     "currency": {
       "USD": "USD",
       "CRC": "CRC"
-    }
+    },
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close",
+    "actions": "Actions",
+    "deleting": "Deleting…",
+    "pageRange": "{from}–{to} of {total}",
+    "backToCollections": "Back to collections",
+    "notFoundHint": "The link may be wrong, or the page may have moved."
   },
   "nav": {
     "home": "Home",
@@ -32,12 +40,13 @@
     "subtitle": "Browse available items and send us a WhatsApp message to purchase.",
     "underConstruction": "Coming soon — check back shortly!",
     "noItems": "No items found.",
-    "showSoldItems": "Show sold items",
-    "hideSoldItems": "Hide sold items",
     "publicLists": "Browse Collections",
     "viewList": "View collection",
     "listsEmpty": "No collections available yet. Check back soon!",
-    "itemCount": "{count, plural, one {# item} other {# items}}"
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "eyebrow": "Open Garage Sale",
+    "listsEmptyHint": "Collections will appear here when they're made available.",
+    "featured": "Featured"
   },
   "catalog": {
     "search": "Search items...",
@@ -53,12 +62,15 @@
     "minPrice": "Min",
     "maxPrice": "Max",
     "availability": "Availability",
-    "showSold": "Show sold",
-    "hideSold": "Hide sold",
     "clearFilters": "Clear filters",
     "noResults": "No items match your filters.",
     "noResultsHint": "Try adjusting your search or clearing filters.",
-    "activeFilters": "{count} active {count, plural, one {filter} other {filters}}"
+    "activeFilters": "{count} active {count, plural, one {filter} other {filters}}",
+    "clearPrices": "Clear prices",
+    "clearSearch": "Clear search",
+    "removeFilter": "Remove {name} filter",
+    "notFound": "Collection not found",
+    "notFoundHint": "This collection may be private or no longer available."
   },
   "item": {
     "condition": {
@@ -112,6 +124,19 @@
       "save": "Save {percent}%",
       "ourPrice": "Our price",
       "newPrice": "New price"
+    },
+    "state": {
+      "open": "Requested",
+      "sold": "Sold",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded"
+    },
+    "history": {
+      "title": "Request History",
+      "unknownCustomer": "Unknown customer",
+      "sold": "sold {date}",
+      "cancelled": "cancelled {date}",
+      "refunded": "refunded {date}"
     }
   },
   "cart": {
@@ -135,7 +160,8 @@
     "soldSuffix": "(sold)",
     "requestedSuffix": "(requested)",
     "added": "Added to cart.",
-    "removed": "Removed from cart."
+    "removed": "Removed from cart.",
+    "remove": "Remove"
   },
   "whatsapp": {
     "greeting": "Hi! I'm interested in the following items from your garage sale:",
@@ -145,7 +171,30 @@
   },
   "admin": {
     "title": "Admin",
-    "dashboard": "Dashboard",
+    "dashboard": {
+      "inventory": "Inventory",
+      "financial": "Financial Summary",
+      "followUp": "Needs Follow-up",
+      "followUpEmpty": "All caught up!",
+      "paidAwaitingDelivery": "Paid, awaiting delivery",
+      "paidAwaitingDeliveryDesc": "Payment confirmed — these items still need to be handed over.",
+      "requestedNoAction": "Requested, pending action",
+      "requestedNoActionDesc": "New requests without payment or delivery yet. Don't let these sit too long.",
+      "listRevenue": "Revenue by List",
+      "listRevenueEmpty": "No paid sales recorded yet.",
+      "markPaid": "Mark Paid",
+      "markDelivered": "Mark Delivered",
+      "markSold": "Mark Sold",
+      "cancel": "Cancel",
+      "viewAll": "View all",
+      "recentActivity": "Recent Activity",
+      "awaitingPayment": "Sold, awaiting payment",
+      "awaitingPaymentDesc": "These items are sold but payment has not been confirmed yet.",
+      "allClear": "All clear",
+      "markedPaid": "Marked as paid",
+      "markedDelivered": "Marked as delivered",
+      "markedSold": "Marked as sold"
+    },
     "items": "Items",
     "lists": "Lists",
     "signIn": {
@@ -169,27 +218,11 @@
       "toCollect": "To Collect",
       "toDeliver": "To Deliver",
       "pendingRevenue": "Pending Revenue",
-      "byCurrencyCount": "{usd} USD · {crc} CRC"
-    },
-    "dashboard": {
-      "inventory": "Inventory",
-      "financial": "Financial Summary",
-      "followUp": "Needs Follow-up",
-      "followUpEmpty": "All caught up!",
-      "deliveredAwaitingPayment": "Delivered, awaiting payment",
-      "deliveredAwaitingPaymentDesc": "These items have been delivered but payment has not been confirmed yet.",
-      "paidAwaitingDelivery": "Paid, awaiting delivery",
-      "paidAwaitingDeliveryDesc": "Payment confirmed — these items still need to be handed over.",
-      "requestedNoAction": "Requested, pending action",
-      "requestedNoActionDesc": "New requests without payment or delivery yet. Don't let these sit too long.",
-      "listRevenue": "Revenue by List",
-      "listRevenueEmpty": "No paid sales recorded yet.",
-      "markPaid": "Mark Paid",
-      "markDelivered": "Mark Delivered",
-      "markSold": "Mark Sold",
-      "cancel": "Cancel",
-      "viewAll": "View all",
-      "recentActivity": "Recent Activity"
+      "byCurrencyCount": "{usd} USD · {crc} CRC",
+      "itemSummary": "{count, plural, one {# item} other {# items}}",
+      "paidRevenueHint": "Sold items with payment confirmed",
+      "toCollectHint": "Sold but payment not yet received",
+      "toDeliverHint": "Paid but not yet handed over"
     },
     "nav": {
       "dashboard": "Dashboard",
@@ -198,7 +231,8 @@
       "categories": "Categories",
       "tags": "Tags",
       "customers": "Customers",
-      "sales": "Sales"
+      "sales": "Sales",
+      "more": "More"
     },
     "itemsPage": {
       "title": "Items",
@@ -220,7 +254,10 @@
         "condition": "Condition",
         "lists": "Lists",
         "actions": "Actions"
-      }
+      },
+      "viewCustomer": "View customer",
+      "deleteTitle": "Delete item",
+      "deleteError": "Failed to delete item."
     },
     "itemForm": {
       "searchCollections": "Search collections…",
@@ -262,7 +299,12 @@
         "tags": "Tags",
         "tagsHint": "Select tags to categorize this item.",
         "lists": "Collections",
-        "listsHint": "Assign this item to one or more collections."
+        "listsHint": "Assign this item to one or more collections.",
+        "namePlaceholder": "Item name",
+        "locationAreaPlaceholder": "e.g. Guachipelín, Escazú",
+        "comparisonPrice": "Comparison Price (optional)",
+        "comparisonPricePlaceholder": "Price new",
+        "comparisonPriceHint": "Shows a savings badge on the public page."
       },
       "slugTaken": "This slug is already in use.",
       "save": "Save Item",
@@ -271,7 +313,10 @@
       "updateSuccess": "Item updated.",
       "error": "Failed to save item.",
       "showMore": "Show more details",
-      "showLess": "Hide details"
+      "showLess": "Hide details",
+      "selectTags": "Select tags",
+      "searchTags": "Search tags...",
+      "noTags": "No tags found."
     },
     "itemsImport": {
       "title": "Import Items",
@@ -288,7 +333,21 @@
       "noErrors": "All rows imported successfully.",
       "success": "Import complete.",
       "failed": "Import failed.",
-      "invalidFile": "Please select a CSV file."
+      "invalidFile": "Please select a CSV file.",
+      "errors": {
+        "unauthorized": "Your session has ended. Sign in again.",
+        "noFile": "No file provided.",
+        "unreadableFile": "Failed to read uploaded file.",
+        "invalidCsv": "The file is not a valid CSV.",
+        "invalidRow": "Some values in this row are not valid.",
+        "slugEmpty": "Could not generate a valid slug from the name.",
+        "slugTaken": "Slug \"{slug}\" is taken and no suffix was free.",
+        "insertFailed": "The item could not be saved.",
+        "image": "Image {number}: {reason}",
+        "imageDownload": "could not be downloaded.",
+        "imageUnreadable": "could not be read as an image.",
+        "imageSave": "could not be saved."
+      }
     },
     "imageUploader": {
       "drop": "Drop images here or click to upload",
@@ -318,7 +377,11 @@
         "items": "Items",
         "revenue": "Revenue",
         "actions": "Actions"
-      }
+      },
+      "deleteTitle": "Delete collection",
+      "deleteError": "Failed to delete collection.",
+      "public": "Public",
+      "private": "Private"
     },
     "listEditor": {
       "createTitle": "New Collection",
@@ -342,7 +405,13 @@
       "saving": "Saving...",
       "createSuccess": "Collection created.",
       "updateSuccess": "Collection updated.",
-      "error": "Failed to save collection."
+      "error": "Failed to save collection.",
+      "details": "Details",
+      "visibility": "Visibility",
+      "dragToReorder": "Drag to reorder",
+      "removeItem": "Remove {name}",
+      "searchItems": "Search items...",
+      "noItems": "No items found."
     },
     "categoriesPage": {
       "translation": "English translation (optional)",
@@ -479,7 +548,11 @@
         "phone": "Phone",
         "activity": "Activity",
         "lastActivity": "Last Activity"
-      }
+      },
+      "call": "Call",
+      "activeCount": "{count} active",
+      "soldCount": "{count} sold",
+      "cancelledCount": "{count} cancelled"
     },
     "customerForm": {
       "fields": {
@@ -531,7 +604,8 @@
       "confirmCancelTitle": "Cancel Request",
       "confirmCancelDescription": "Cancel this request and return the item to available stock? The history will be preserved.",
       "confirmCancelAction": "Cancel Request",
-      "confirmCancel": "Go Back"
+      "confirmCancel": "Go Back",
+      "unnamedItem": "Item"
     },
     "salesPage": {
       "title": "Sales & Activity",
@@ -561,7 +635,17 @@
       "markSold": "Mark Sold",
       "markPaid": "Mark Paid",
       "markDelivered": "Mark Delivered",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "count": "{count, plural, one {# record} other {# records}}"
+    },
+    "viewPublicSite": "View Public Site",
+    "saleErrors": {
+      "alreadyRequested": "Item already has an active request.",
+      "customerRequired": "Customer name and phone are required.",
+      "notFound": "Record not found.",
+      "refundIncomplete": "Only fully completed sales (paid + delivered) can be refunded.",
+      "unauthorized": "Your session has ended. Sign in again.",
+      "failed": "Failed to update."
     }
   },
   "errors": {
@@ -572,6 +656,30 @@
   "theme": {
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "toggle": "Toggle theme",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
+  },
+  "validation": {
+    "emailInvalid": "Enter a valid email address.",
+    "passwordRequired": "Password is required.",
+    "nameRequired": "Name is required.",
+    "spanishNameRequired": "Spanish name is required.",
+    "nameTooLong": "Use 200 characters or fewer.",
+    "notesTooLong": "Use 1,000 characters or fewer.",
+    "slugRequired": "Slug is required.",
+    "slugInvalid": "Slug may only contain lowercase letters, numbers, and hyphens.",
+    "priceInvalid": "Price must be 0 or more.",
+    "quantityInvalid": "Quantity must be a whole number, 0 or more.",
+    "currencyInvalid": "Currency must be USD or CRC.",
+    "conditionInvalid": "Condition is not valid.",
+    "urlInvalid": "Enter a valid URL.",
+    "phoneInvalid": "Enter a valid phone number with country code (e.g. +50688887777)."
+  },
+  "phoneInput": {
+    "selectCountry": "Select country",
+    "searchCountry": "Search country…",
+    "noCountry": "No country found."
   }
 }

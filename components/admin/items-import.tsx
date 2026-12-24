@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Upload, FileText, AlertCircle, CheckCircle2, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -10,6 +10,7 @@ import type { ImportResult } from "@/app/api/admin/items/import/route"
 
 export function ItemsImport() {
   const t = useTranslations("admin.itemsImport")
+  const locale = useLocale()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -46,7 +47,7 @@ export function ItemsImport() {
     setResult(null)
 
     try {
-      const res = await fetch("/api/admin/items/import", {
+      const res = await fetch(`/api/admin/items/import?locale=${locale}`, {
         method: "POST",
         body: formData,
       })
@@ -144,8 +145,8 @@ export function ItemsImport() {
                 <span>{t("errorsFound", { count: result.errors.length })}</span>
               </div>
               <ul className="space-y-1 pl-6 text-sm">
-                {result.errors.map((err) => (
-                  <li key={err.row} className="text-muted-foreground">
+                {result.errors.map((err, index) => (
+                  <li key={index} className="text-muted-foreground">
                     <span className="font-medium text-foreground">
                       {t("rowLabel", { row: err.row })}:
                     </span>{" "}
