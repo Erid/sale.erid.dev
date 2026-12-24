@@ -11,7 +11,7 @@ import { saveItem } from "@/lib/admin/save-item"
 import { uploadItemPhoto, photoErrorMessage } from "@/lib/admin/item-photo"
 import { itemSchema, type ItemInput } from "@/lib/admin/schemas"
 import { slugify } from "@/lib/slug"
-import type { AdminItemRow } from "@/lib/admin/queries"
+import type { ItemDetails } from "@/features/items/queries"
 import type { CollectionRow } from "@/features/collections/queries"
 import type { Category, Tag } from "@/lib/catalog/types"
 import { cn } from "@/lib/utils"
@@ -50,7 +50,7 @@ import { ImageUploader } from "./image-uploader"
 
 interface ItemFormProps {
   mode: "create" | "edit"
-  initial?: AdminItemRow
+  initial?: ItemDetails
   categories: Category[]
   tags: Tag[]
   lists: CollectionRow[]

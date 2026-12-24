@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 import { CollectionEditor } from "@/features/collections/collection-editor"
 import { getCollection } from "@/features/collections/queries"
-import { getAdminItems } from "@/lib/admin/queries"
+import { getItemOptions } from "@/features/items/queries"
 
 type Props = {
   params: Promise<{ locale: string; id: string }>
@@ -12,9 +12,9 @@ export default async function EditListPage({ params }: Props) {
   const { locale, id } = await params
   setRequestLocale(locale)
 
-  const [collection, { items }, t] = await Promise.all([
+  const [collection, items, t] = await Promise.all([
     getCollection(id),
-    getAdminItems({ pageSize: 500 }),
+    getItemOptions(),
     getTranslations({ locale, namespace: "admin.listEditor" }),
   ])
 

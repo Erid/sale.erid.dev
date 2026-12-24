@@ -49,29 +49,3 @@ export const itemSchema = z.object({
 })
 
 export type ItemInput = z.infer<typeof itemSchema>
-
-// ---------------------------------------------------------------------------
-// CSV import (items only — no taxonomy, lists, or images)
-// ---------------------------------------------------------------------------
-
-export const csvItemSchema = z.object({
-  name: z.string().min(1, "nameRequired").max(200, "nameTooLong"),
-  description: z.string().optional(),
-  price: z.preprocess(
-    (v) => (v === "" || v === null || v === undefined ? 0 : Number(v)),
-    z.number("priceInvalid").min(0, "priceInvalid"),
-  ),
-  currency: z.enum(["USD", "CRC"], "currencyInvalid").default("USD"),
-  quantity: z.preprocess(
-    (v) => (v === "" || v === null || v === undefined ? 1 : Number(v)),
-    z.number("quantityInvalid").int("quantityInvalid").min(0, "quantityInvalid"),
-  ),
-  condition: z
-    .enum(["new", "like_new", "excellent", "good", "fair", "needs_repair"], "conditionInvalid")
-    .default("good"),
-  location_area: z.string().optional(),
-  comparison_url: z.string().url("urlInvalid").optional().or(z.literal("")),
-  image_url: z.string().optional(),
-})
-
-export type CsvItemInput = z.infer<typeof csvItemSchema>

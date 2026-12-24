@@ -20,7 +20,7 @@ Sellers group items into collections and share each one as a link. Buyers see pu
 
 - **Access:** any signed-in seller can manage every collection. Row-level security enforces it, and anonymous visitors can't call `save_list`.
 - **WhatsApp number:** anonymous visitors can't read it from the database. Checkout looks it up on the server and returns it in the WhatsApp link.
-- **Limits:** the number needs a country code and 7 to 15 digits. The item picker offers the 500 newest items.
+- **Limits:** the number needs a country code and 7 to 15 digits. The item picker offers the 1,000 newest items.
 - **Failures:** the seller sees "Failed to save collection." and the form keeps what they typed. This includes saving with an item that another seller has just deleted; reload the page to continue.
 - **Two sellers at once:** the last save wins, so it can remove an item the other seller has just added.
 

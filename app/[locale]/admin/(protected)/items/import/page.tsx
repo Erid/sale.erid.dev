@@ -1,9 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { buttonVariants } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
-import Link from "next/link"
+import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
-import { ItemsImport } from "@/components/admin/items-import"
+import { ItemsImport } from "@/features/items/items-import"
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -17,7 +17,7 @@ export default async function AdminItemsImportPage({ params }: Props) {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         <Link
-          href={`/${locale}/admin/items`}
+          href="/admin/items"
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "gap-1.5")}
         >
           <ArrowLeft className="h-4 w-4" />

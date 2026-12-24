@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import { getAdminItems } from "@/lib/admin/queries"
+import { getItemOptions } from "@/features/items/queries"
 import { CollectionEditor } from "@/features/collections/collection-editor"
 
 type Props = {
@@ -10,8 +10,8 @@ export default async function NewListPage({ params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
 
-  const [{ items }, t] = await Promise.all([
-    getAdminItems({ pageSize: 500 }),
+  const [items, t] = await Promise.all([
+    getItemOptions(),
     getTranslations({ locale, namespace: "admin.listEditor" }),
   ])
 

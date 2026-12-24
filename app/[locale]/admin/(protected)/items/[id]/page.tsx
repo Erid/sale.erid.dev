@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
-import { getAdminItem } from "@/lib/admin/queries"
+import { getItem } from "@/features/items/queries"
 import { getCategories, getTags } from "@/features/taxonomy/queries"
 import { getCollections } from "@/features/collections/queries"
 import { ItemForm } from "@/components/admin/item-form"
@@ -14,7 +14,7 @@ export default async function EditItemPage({ params }: Props) {
   setRequestLocale(locale)
 
   const [item, categories, tags, lists, t] = await Promise.all([
-    getAdminItem(id),
+    getItem(id),
     getCategories(),
     getTags(),
     getCollections(),

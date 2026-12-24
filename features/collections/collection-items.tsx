@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
 import { useTranslations } from "next-intl"
 import {
   DndContext,
@@ -29,13 +28,13 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import type { AdminItemRow } from "@/lib/admin/queries"
-import { getImagePublicUrl } from "@/lib/catalog/image"
+import { ItemThumbnail } from "@/features/items/item-thumbnail"
+import type { ItemOption } from "@/features/items/queries"
 import { cn } from "@/lib/utils"
 
 interface CollectionItemsProps {
   /** Everything the seller can add. */
-  items: AdminItemRow[]
+  items: ItemOption[]
   /** The collection's items, in order. */
   selectedIds: string[]
   onChange: (selectedIds: string[]) => void
@@ -134,7 +133,7 @@ export function CollectionItems({ items, selectedIds, onChange }: CollectionItem
 }
 
 interface SortableItemRowProps {
-  item: AdminItemRow
+  item: ItemOption
   onRemove: () => void
 }
 
@@ -149,7 +148,6 @@ function SortableItemRow({ item, onRemove }: SortableItemRowProps) {
   }
 
   const t = useTranslations("admin.listEditor")
-  const primaryImage = item.images.find((img) => img.is_primary) ?? item.images[0]
 
   return (
     <div
@@ -171,20 +169,7 @@ function SortableItemRow({ item, onRemove }: SortableItemRowProps) {
         <GripVertical className="h-4 w-4" />
       </button>
 
-      {/* Thumbnail */}
-      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-md bg-muted">
-        {primaryImage ? (
-          <Image
-            src={getImagePublicUrl(primaryImage.storage_path)}
-            alt={primaryImage.alt_text ?? item.name}
-            fill
-            sizes="36px"
-            className="object-cover"
-          />
-        ) : (
-          <div className="h-full w-full" />
-        )}
-      </div>
+      <ItemThumbnail item={item} size={36} className="rounded-md" />
 
       {/* Name */}
       <span className="flex-1 min-w-0 truncate font-medium">{item.name}</span>

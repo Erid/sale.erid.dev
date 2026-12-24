@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
-import type { AdminItemRow } from "@/lib/admin/queries"
+import type { ItemOption } from "@/features/items/queries"
 import { slugify } from "@/lib/slug"
 import { saveCollection } from "./actions"
 import { CollectionItems } from "./collection-items"
@@ -32,7 +32,7 @@ interface CollectionEditorProps {
   /** The collection to edit. Without one, the form creates a collection. */
   collection?: CollectionDetails
   /** Everything the seller can add. */
-  items: AdminItemRow[]
+  items: ItemOption[]
 }
 
 export function CollectionEditor({ collection, items }: CollectionEditorProps) {
