@@ -32,13 +32,13 @@ The page sellers land on after signing in: what is in stock, what money came in 
 
 ## Tests
 
-| Rule                     | Covered by                                                   |
-| ------------------------ | ------------------------------------------------------------ |
-| DASHBOARD-1              | Not covered                                                  |
-| DASHBOARD-2 (colones), 3 | [dashboard.spec.ts](../../tests/dashboard.spec.ts)           |
-| DASHBOARD-4              | [sales.spec.ts](../../tests/sales.spec.ts)                   |
-| DASHBOARD-5              | [sale-lifecycle.spec.ts](../../tests/sale-lifecycle.spec.ts) |
-| Anonymous access         | [catalog.spec.ts](../../tests/catalog.spec.ts)               |
+| Rule                     | Covered by                                                       |
+| ------------------------ | ---------------------------------------------------------------- |
+| DASHBOARD-1              | Not covered                                                      |
+| DASHBOARD-2 (colones), 3 | [dashboard.spec.ts](../../tests/e2e/dashboard.spec.ts)           |
+| DASHBOARD-4              | [sales.spec.ts](../../tests/e2e/sales.spec.ts)                   |
+| DASHBOARD-5              | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts) |
+| Anonymous access         | [access.spec.ts](../../tests/e2e/access.spec.ts)                 |
 
 ## Known gaps
 

@@ -46,14 +46,15 @@ Sellers keep the inventory: what is for sale, in what condition and at what pric
 
 ## Tests
 
-| Rule                    | Covered by                                         |
-| ----------------------- | -------------------------------------------------- |
-| ITEMS-1 to 6            | [items.spec.ts](../../tests/items.spec.ts)         |
-| ITEMS-7 (stopping)      | [items.spec.ts](../../tests/items.spec.ts)         |
-| ITEMS-8 to 10, 12 to 14 | [item-form.spec.ts](../../tests/item-form.spec.ts) |
-| ITEMS-11                | [catalog.spec.ts](../../tests/catalog.spec.ts)     |
-| ITEMS-15 (deleting)     | [item-form.spec.ts](../../tests/item-form.spec.ts) |
-| Sorting photos by touch | Not covered                                        |
+| Rule                            | Covered by                                             |
+| ------------------------------- | ------------------------------------------------------ |
+| ITEMS-1 to 6                    | [items.spec.ts](../../tests/e2e/items.spec.ts)         |
+| ITEMS-7 (stopping)              | [items.spec.ts](../../tests/e2e/items.spec.ts)         |
+| ITEMS-8 to 10, 12 to 14         | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts) |
+| ITEMS-11                        | [journey.spec.ts](../../tests/e2e/journey.spec.ts)     |
+| ITEMS-15 (deleting)             | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts) |
+| ITEMS-4 (defaults), 5 (reasons) | [schema.test.ts](../../features/items/schema.test.ts)  |
+| Sorting photos by touch         | Not covered                                            |
 
 ## Known gaps
 

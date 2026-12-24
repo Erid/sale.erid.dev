@@ -1,40 +1,41 @@
 import type { Page } from "@playwright/test"
 import { admin, expect, test } from "./support"
 
-test("a seller creates a collection, then edits its phone, items and order", async ({
-  sellerPage: page,
-  workspace,
-}) => {
-  const lamp = await workspace.item("Lamp")
-  const chair = await workspace.item("Chair")
+test(
+  "a seller creates a collection, then edits its phone, items and order",
+  { tag: "@smoke" },
+  async ({ sellerPage: page, workspace }) => {
+    const lamp = await workspace.item("Lamp")
+    const chair = await workspace.item("Chair")
 
-  await page.goto("/en/admin/lists/new")
-  await page.locator("[name=name]").fill(workspace.tag)
-  await page.locator("input[type=tel]").fill("88887777")
-  await pickItem(page, lamp.name)
-  await pickItem(page, chair.name)
-  await page.getByRole("button", { name: "Save Collection" }).click()
-  await expect(page).toHaveURL(/\/admin\/lists\/[\da-f-]{36}$/)
-  const id = page.url().split("/").pop()!
-  expect(await savedList(id)).toMatchObject({
-    name: workspace.tag,
-    is_public: false,
-    whatsapp_phone: "+50688887777",
-    items: [lamp.id, chair.id],
-  })
+    await page.goto("/en/admin/lists/new")
+    await page.locator("[name=name]").fill(workspace.tag)
+    await page.locator("input[type=tel]").fill("88887777")
+    await pickItem(page, lamp.name)
+    await pickItem(page, chair.name)
+    await page.getByRole("button", { name: "Save Collection" }).click()
+    await expect(page).toHaveURL(/\/admin\/lists\/[\da-f-]{36}$/)
+    const id = page.url().split("/").pop()!
+    expect(await savedList(id)).toMatchObject({
+      name: workspace.tag,
+      is_public: false,
+      whatsapp_phone: "+50688887777",
+      items: [lamp.id, chair.id],
+    })
 
-  // The saved number is shown again, and a new order and number are stored.
-  await expect(page.locator("input[type=tel]")).toHaveValue(/8888.?7777/)
-  await page.getByRole("button", { name: `Remove ${lamp.name}` }).click()
-  await pickItem(page, lamp.name)
-  await page.locator("input[type=tel]").fill("88886666")
-  await page.getByRole("button", { name: "Save Collection" }).click()
-  await expect(page.getByText("Collection updated.")).toBeVisible()
-  expect(await savedList(id)).toMatchObject({
-    whatsapp_phone: "+50688886666",
-    items: [chair.id, lamp.id],
-  })
-})
+    // The saved number is shown again, and a new order and number are stored.
+    await expect(page.locator("input[type=tel]")).toHaveValue(/8888.?7777/)
+    await page.getByRole("button", { name: `Remove ${lamp.name}` }).click()
+    await pickItem(page, lamp.name)
+    await page.locator("input[type=tel]").fill("88886666")
+    await page.getByRole("button", { name: "Save Collection" }).click()
+    await expect(page.getByText("Collection updated.")).toBeVisible()
+    expect(await savedList(id)).toMatchObject({
+      whatsapp_phone: "+50688886666",
+      items: [chair.id, lamp.id],
+    })
+  },
+)
 
 test("a save that fails changes nothing", async ({ sellerPage: page, workspace }) => {
   const list = await workspace.list()

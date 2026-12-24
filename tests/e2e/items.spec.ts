@@ -93,52 +93,52 @@ test("a page of items that no longer exists shows the first one", async ({
   }
 })
 
-test("a CSV file creates items and explains the rows it skips", async ({
-  sellerPage: page,
-  workspace,
-  baseURL,
-}) => {
-  const name = `${workspace.tag} Mesa`
-  await importCsv(page, [
-    "name,description,price,currency,quantity,condition,location_area,comparison_url,image_url",
-    `${name},"Oak, solid",25.50,CRC,2,like_new,Garage,https://example.com/a,${baseURL}/opengraph-image`,
-    `${name},,abc,,,,,,`,
-    `${name},,,,,,,,${baseURL}/robots.txt`,
-    `${name},,10,,,,,,`,
-  ])
+test(
+  "a CSV file creates items and explains the rows it skips",
+  { tag: "@smoke" },
+  async ({ sellerPage: page, workspace, baseURL }) => {
+    const name = `${workspace.tag} Mesa`
+    await importCsv(page, [
+      "name,description,price,currency,quantity,condition,location_area,comparison_url,image_url",
+      `${name},"Oak, solid",25.50,CRC,2,like_new,Garage,https://example.com/a,${baseURL}/opengraph-image`,
+      `${name},,abc,,,,,,`,
+      `${name},,,,,,,,${baseURL}/robots.txt`,
+      `${name},,10,,,,,,`,
+    ])
 
-  await expect(page.getByText("3 items imported.")).toBeVisible()
-  await expect(page.getByText("Row 3: Price must be 0 or more.")).toBeVisible()
-  await expect(page.getByText("Row 4: Image 1: could not be read as an image.")).toBeVisible()
+    await expect(page.getByText("3 items imported.")).toBeVisible()
+    await expect(page.getByText("Row 3: Price must be 0 or more.")).toBeVisible()
+    await expect(page.getByText("Row 4: Image 1: could not be read as an image.")).toBeVisible()
 
-  const { data: items } = await admin
-    .from("items")
-    .select(
-      "id, slug, description, price, currency, quantity, condition, location_area, comparison_url, item_images(storage_path, is_primary)",
+    const { data: items } = await admin
+      .from("items")
+      .select(
+        "id, slug, description, price, currency, quantity, condition, location_area, comparison_url, item_images(storage_path, is_primary)",
+      )
+      .like("slug", `${workspace.tag}%`)
+      .order("slug")
+      .throwOnError()
+    expect(items.map((item) => item.slug)).toEqual(
+      ["", "-2", "-3"].map((suffix) => `${workspace.tag}-mesa${suffix}`),
     )
-    .like("slug", `${workspace.tag}%`)
-    .order("slug")
-    .throwOnError()
-  expect(items.map((item) => item.slug)).toEqual(
-    ["", "-2", "-3"].map((suffix) => `${workspace.tag}-mesa${suffix}`),
-  )
-  expect(items[0]).toMatchObject({
-    description: "Oak, solid",
-    price: 25.5,
-    currency: "CRC",
-    quantity: 2,
-    condition: "like_new",
-    location_area: "Garage",
-    comparison_url: "https://example.com/a",
-    item_images: [{ is_primary: true }],
-  })
-  expect(items[1]).toMatchObject({ price: 0, currency: "USD", quantity: 1, condition: "good" })
+    expect(items[0]).toMatchObject({
+      description: "Oak, solid",
+      price: 25.5,
+      currency: "CRC",
+      quantity: 2,
+      condition: "like_new",
+      location_area: "Garage",
+      comparison_url: "https://example.com/a",
+      item_images: [{ is_primary: true }],
+    })
+    expect(items[1]).toMatchObject({ price: 0, currency: "USD", quantity: 1, condition: "good" })
 
-  // The address has no extension, so the type has to come from the picture itself.
-  const { data: files } = await bucket.list(items[0].id)
-  await bucket.remove(files!.map((file) => `${items[0].id}/${file.name}`))
-  expect(files!.map((file) => file.metadata?.mimetype)).toEqual(["image/png"])
-})
+    // The address has no extension, so the type has to come from the picture itself.
+    const { data: files } = await bucket.list(items[0].id)
+    await bucket.remove(files!.map((file) => `${items[0].id}/${file.name}`))
+    expect(files!.map((file) => file.metadata?.mimetype)).toEqual(["image/png"])
+  },
+)
 
 test("a long CSV file is imported completely", async ({ sellerPage: page, workspace }) => {
   const rows = Array.from({ length: 510 }, (_, index) => `${workspace.tag} ${index},5`)

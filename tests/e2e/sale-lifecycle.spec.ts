@@ -1,43 +1,44 @@
 import type { Page } from "@playwright/test"
 import { admin, expect, test, uniquePhone } from "./support"
 
-test("a seller requests, sells and refunds an item on its page", async ({
-  sellerPage: page,
-  workspace,
-}) => {
-  const item = await workspace.item("Lamp")
-  const phone = uniquePhone()
-  await openPanel(page, "en", item.slug)
-  await page.getByRole("button", { name: "Requested", exact: true }).click()
-  await page.getByRole("button", { name: "Create new customer" }).click()
-  const dialog = page.getByRole("dialog", { name: "Mark as Requested" })
-  await dialog.getByLabel("Name").fill(workspace.tag)
-  await dialog.getByRole("button", { name: "Mark as Requested" }).click()
-  await expect(dialog.getByText(/Enter a valid phone number/)).toBeVisible()
-  await dialog.locator("input[type=tel]").fill(phone.slice(4))
-  await dialog.getByLabel("Request notes").fill("Saturday")
-  await dialog.getByRole("button", { name: "Mark as Requested" }).click()
-  await expect(dialog).toHaveCount(0)
-  await expect(page.getByText("Current Customer")).toBeVisible()
-  expect(await salesOf(item.id)).toMatchObject([
-    { state: "open", notes: "Saturday", customer: { name: workspace.tag, phone } },
-  ])
+test(
+  "a seller requests, sells and refunds an item on its page",
+  { tag: "@smoke" },
+  async ({ sellerPage: page, workspace }) => {
+    const item = await workspace.item("Lamp")
+    const phone = uniquePhone()
+    await openPanel(page, "en", item.slug)
+    await page.getByRole("button", { name: "Requested", exact: true }).click()
+    await page.getByRole("button", { name: "Create new customer" }).click()
+    const dialog = page.getByRole("dialog", { name: "Mark as Requested" })
+    await dialog.getByLabel("Name").fill(workspace.tag)
+    await dialog.getByRole("button", { name: "Mark as Requested" }).click()
+    await expect(dialog.getByText(/Enter a valid phone number/)).toBeVisible()
+    await dialog.locator("input[type=tel]").fill(phone.slice(4))
+    await dialog.getByLabel("Request notes").fill("Saturday")
+    await dialog.getByRole("button", { name: "Mark as Requested" }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect(page.getByText("Current Customer")).toBeVisible()
+    expect(await salesOf(item.id)).toMatchObject([
+      { state: "open", notes: "Saturday", customer: { name: workspace.tag, phone } },
+    ])
 
-  // Paid and delivered together make it a sale.
-  await page.getByRole("button", { name: "Paid", exact: true }).click()
-  await expect.poll(async () => (await salesOf(item.id))[0].payment_status).toBe("paid")
-  await page.getByRole("button", { name: "Delivered", exact: true }).click()
-  await expect.poll(async () => (await salesOf(item.id))[0].state).toBe("sold")
+    // Paid and delivered together make it a sale.
+    await page.getByRole("button", { name: "Paid", exact: true }).click()
+    await expect.poll(async () => (await salesOf(item.id))[0].payment_status).toBe("paid")
+    await page.getByRole("button", { name: "Delivered", exact: true }).click()
+    await expect.poll(async () => (await salesOf(item.id))[0].state).toBe("sold")
 
-  // A sold item has to come back before anyone else can request it.
-  await expect(page.getByRole("button", { name: "Refund", exact: true })).toBeEnabled()
-  await expect(page.getByRole("button", { name: "Requested", exact: true })).toBeDisabled()
-  await page.getByRole("button", { name: "Refund", exact: true }).click()
-  await page.getByRole("alertdialog").getByRole("button", { name: "Refund" }).click()
-  await expect(page.getByText("Sale refunded. Item returned to stock.")).toBeVisible()
-  expect((await salesOf(item.id))[0].state).toBe("refunded")
-  await expect(page.getByRole("button", { name: "Requested", exact: true })).toBeEnabled()
-})
+    // A sold item has to come back before anyone else can request it.
+    await expect(page.getByRole("button", { name: "Refund", exact: true })).toBeEnabled()
+    await expect(page.getByRole("button", { name: "Requested", exact: true })).toBeDisabled()
+    await page.getByRole("button", { name: "Refund", exact: true }).click()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Refund" }).click()
+    await expect(page.getByText("Sale refunded. Item returned to stock.")).toBeVisible()
+    expect((await salesOf(item.id))[0].state).toBe("refunded")
+    await expect(page.getByRole("button", { name: "Requested", exact: true })).toBeEnabled()
+  },
+)
 
 test("a request can't rename the customer who has that phone", async ({
   sellerPage: page,

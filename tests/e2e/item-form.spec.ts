@@ -24,64 +24,65 @@ test("a name without letters or numbers asks for an address", async ({ sellerPag
   await expect(page.getByText("Slug is required.")).toBeVisible()
 })
 
-test("every field is saved, and emptied optional fields are cleared", async ({
-  sellerPage: page,
-  workspace,
-}) => {
-  const { data: tag } = await admin
-    .from("tags")
-    .insert({ name: workspace.tag, name_en: "", slug: workspace.tag })
-    .select()
-    .single()
-    .throwOnError()
-  await page.goto("/en/admin/items/new")
-  await fillName(page, workspace.tag)
-  await page.getByLabel("Price *").fill("12.50")
-  await page.getByRole("button", { name: "Show more details" }).click()
-  await page.getByLabel("Quantity").fill("3")
-  await page.getByLabel("Description", { exact: true }).fill("Roble")
-  await page.getByText("English translation (optional)").click()
-  await page.getByLabel("Name (English)").fill("Oak table")
-  await page.getByLabel("Comparison Price").fill("40")
-  await page.getByLabel("Comparison URL").fill("https://example.com/a")
-  await page.getByRole("button", { name: "Select tags" }).click()
-  await page.getByPlaceholder("Search tags...").fill(workspace.tag)
-  await page.getByRole("option", { name: workspace.tag }).click()
-  await page.keyboard.press("Escape")
-  await page.getByRole("button", { name: "Save Item" }).click()
-  await expect(page).toHaveURL(/\/admin\/items\/[\da-f-]{36}$/)
-
-  const read = async () => {
-    const { data } = await admin
-      .from("items")
-      .select("*, item_tags(tag_id)")
-      .eq("slug", workspace.tag)
+test(
+  "every field is saved, and emptied optional fields are cleared",
+  { tag: "@smoke" },
+  async ({ sellerPage: page, workspace }) => {
+    const { data: tag } = await admin
+      .from("tags")
+      .insert({ name: workspace.tag, name_en: "", slug: workspace.tag })
+      .select()
       .single()
       .throwOnError()
-    return data
-  }
-  expect(await read()).toMatchObject({
-    price: 12.5,
-    quantity: 3,
-    description: "Roble",
-    name_en: "Oak table",
-    comparison_price: 40,
-    comparison_url: "https://example.com/a",
-    item_tags: [{ tag_id: tag.id }],
-  })
+    await page.goto("/en/admin/items/new")
+    await fillName(page, workspace.tag)
+    await page.getByLabel("Price *").fill("12.50")
+    await page.getByRole("button", { name: "Show more details" }).click()
+    await page.getByLabel("Quantity").fill("3")
+    await page.getByLabel("Description", { exact: true }).fill("Roble")
+    await page.getByText("English translation (optional)").click()
+    await page.getByLabel("Name (English)").fill("Oak table")
+    await page.getByLabel("Comparison Price").fill("40")
+    await page.getByLabel("Comparison URL").fill("https://example.com/a")
+    await page.getByRole("button", { name: "Select tags" }).click()
+    await page.getByPlaceholder("Search tags...").fill(workspace.tag)
+    await page.getByRole("option", { name: workspace.tag }).click()
+    await page.keyboard.press("Escape")
+    await page.getByRole("button", { name: "Save Item" }).click()
+    await expect(page).toHaveURL(/\/admin\/items\/[\da-f-]{36}$/)
 
-  for (const label of ["Name (English)", "Comparison Price", "Comparison URL"])
-    await page.getByLabel(label).fill("")
-  await page.getByRole("button", { name: `Remove ${workspace.tag}` }).click()
-  await page.getByRole("button", { name: "Save Item" }).click()
-  await expect(page.getByText("Item updated.")).toBeVisible()
-  expect(await read()).toMatchObject({
-    name_en: null,
-    comparison_price: null,
-    comparison_url: null,
-    item_tags: [],
-  })
-})
+    const read = async () => {
+      const { data } = await admin
+        .from("items")
+        .select("*, item_tags(tag_id)")
+        .eq("slug", workspace.tag)
+        .single()
+        .throwOnError()
+      return data
+    }
+    expect(await read()).toMatchObject({
+      price: 12.5,
+      quantity: 3,
+      description: "Roble",
+      name_en: "Oak table",
+      comparison_price: 40,
+      comparison_url: "https://example.com/a",
+      item_tags: [{ tag_id: tag.id }],
+    })
+
+    for (const label of ["Name (English)", "Comparison Price", "Comparison URL"])
+      await page.getByLabel(label).fill("")
+    await page.getByRole("button", { name: `Remove ${workspace.tag}` }).click()
+    await page.getByRole("button", { name: "Save Item" }).click()
+    await expect(page.getByText("Item updated.")).toBeVisible()
+    expect(await read()).toMatchObject({
+      name_en: null,
+      comparison_price: null,
+      comparison_url: null,
+      item_tags: [],
+    })
+  },
+)
 
 test("a photo that fails is named, and the item keeps the others", async ({
   sellerPage: page,

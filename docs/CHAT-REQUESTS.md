@@ -40,7 +40,7 @@ The route sets `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow`. 
 
 ## E2E coverage to add
 
-The [existing Playwright suite](../tests/catalog.spec.ts) checks closed email signup, denied guest access to customers and list phones, denied guest item saves, and a seller publish/edit flow. It checks the English checkout response and an item selling after the drawer opened. Use fictional contacts and intercept external chat navigation so tests never message a seller.
+The [existing Playwright suite](../tests/e2e/access.spec.ts) checks closed email signup, denied guest access to customers and list phones, denied guest item saves, and a seller publish/edit flow. It checks the English checkout response and an item selling after the drawer opened. Use fictional contacts and intercept external chat navigation so tests never message a seller.
 
 | Priority              | Missing scenario                                                                                           | Observable outcome                                                                                                                                                                                    |
 | --------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

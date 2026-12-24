@@ -1,0 +1,43 @@
+import { expect, test } from "vitest"
+import { countActiveFilters, filtersToSearchParams, NO_FILTERS, parseFilters } from "./filters"
+
+test("filters survive a trip through the address", () => {
+  const filters = {
+    ...NO_FILTERS,
+    q: "lámpara & mesa",
+    category: "home",
+    tags: ["wooden", "decor"],
+    condition: "good" as const,
+    availability: "available" as const,
+    minUsd: 0,
+    maxCrc: 45000.5,
+  }
+  expect(parseFilters(read(filtersToSearchParams(filters)))).toEqual(filters)
+  expect(filtersToSearchParams(NO_FILTERS).toString()).toBe("")
+})
+
+test("a value that makes no sense turns off only its own filter", () => {
+  const params = { condition: "broken", minUsd: "-5", maxUsd: "50", minCrc: "1e3", q: ["a", "b"] }
+  expect(parseFilters(params)).toEqual({ ...NO_FILTERS, maxUsd: 50 })
+})
+
+test("one tag in the address is a list of one", () => {
+  expect(parseFilters({ tags: "wooden" }).tags).toEqual(["wooden"])
+})
+
+test("several tags count as one filter, and so do several prices", () => {
+  expect(countActiveFilters(NO_FILTERS)).toBe(0)
+  expect(
+    countActiveFilters({ ...NO_FILTERS, tags: ["wooden", "decor"], minUsd: 0, maxCrc: 5000 }),
+  ).toBe(2)
+})
+
+/** As Next.js hands the address to a page: a repeated name becomes a list. */
+function read(params: URLSearchParams) {
+  return Object.fromEntries(
+    [...new Set(params.keys())].map((name) => {
+      const values = params.getAll(name)
+      return [name, values.length > 1 ? values : values[0]]
+    }),
+  )
+}

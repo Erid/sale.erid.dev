@@ -17,7 +17,7 @@ test("each language sets the page language, and switching updates it", async ({ 
   await expect(page.locator("html")).toHaveClass(/dark/)
 })
 
-test("switching language keeps the filters", async ({ page, workspace }) => {
+test("switching language keeps the filters", { tag: "@smoke" }, async ({ page, workspace }) => {
   const list = await workspace.list()
   await workspace.item("Lamp", { price: 20 }, list.id)
   await workspace.item("Desk", { price: 90 }, list.id)

@@ -19,6 +19,11 @@ function supabaseImagePattern(): RemotePattern | null {
 const storage = supabaseImagePattern()
 
 const nextConfig: NextConfig = {
+  // A build folder of their own lets the browser tests run while `pnpm dev` is open.
+  ...(process.env.E2E && {
+    distDir: ".next-e2e",
+    typescript: { tsconfigPath: "tsconfig.e2e.json" },
+  }),
   experimental: {
     useTypeScriptCli: false,
   },

@@ -17,42 +17,42 @@ test("the cart shows English names and survives a reload", async ({ page, worksp
   await expect(cart.getByText("$20").first()).toBeVisible()
 })
 
-test("checkout keeps the cart's order and each currency apart", async ({
-  page,
-  context,
-  workspace,
-}) => {
-  const list = await workspace.list()
-  const lamp = await workspace.item("Lamp", { price: 20 }, list.id)
-  const desk = await workspace.item("Desk", { price: 5000, currency: "CRC" }, list.id)
-  const rug = await workspace.item("Rug", { price: 12.5 }, list.id)
+test(
+  "checkout keeps the cart's order and each currency apart",
+  { tag: "@smoke" },
+  async ({ page, context, workspace }) => {
+    const list = await workspace.list()
+    const lamp = await workspace.item("Lamp", { price: 20 }, list.id)
+    const desk = await workspace.item("Desk", { price: 5000, currency: "CRC" }, list.id)
+    const rug = await workspace.item("Rug", { price: 12.5 }, list.id)
 
-  for (const item of [rug, desk, lamp]) await addToCart(page, item.slug)
-  const cart = await openCart(page)
-  const [chat] = await Promise.all([
-    context.waitForEvent("page"),
-    cart.getByRole("button", { name: "Send WhatsApp Request" }).click(),
-  ])
-  await chat.waitForURL(/wa\.me/)
-  const url = new URL(chat.url())
-  expect(url.pathname).toBe("/12025550100")
-  const lines = url.searchParams
-    .get("text")!
-    .replace(/[\u00a0\u202f]/g, " ")
-    .split("\n")
-  expect(lines.filter((line) => line.startsWith("•") || line.startsWith("Total"))).toEqual([
-    `• ${rug.name} — $12.50`,
-    `• ${desk.name} — ₡5 000`,
-    `• ${lamp.name} — $20`,
-    "Total: $32.50",
-    "Total: ₡5 000",
-  ])
-  const { count } = await admin
-    .from("customer_items")
-    .select("*", { count: "exact", head: true })
-    .in("item_id", [lamp.id, desk.id, rug.id])
-  expect(count).toBe(0)
-})
+    for (const item of [rug, desk, lamp]) await addToCart(page, item.slug)
+    const cart = await openCart(page)
+    const [chat] = await Promise.all([
+      context.waitForEvent("page"),
+      cart.getByRole("button", { name: "Send WhatsApp Request" }).click(),
+    ])
+    await chat.waitForURL(/wa\.me/)
+    const url = new URL(chat.url())
+    expect(url.pathname).toBe("/12025550100")
+    const lines = url.searchParams
+      .get("text")!
+      .replace(/[\u00a0\u202f]/g, " ")
+      .split("\n")
+    expect(lines.filter((line) => line.startsWith("•") || line.startsWith("Total"))).toEqual([
+      `• ${rug.name} — $12.50`,
+      `• ${desk.name} — ₡5 000`,
+      `• ${lamp.name} — $20`,
+      "Total: $32.50",
+      "Total: ₡5 000",
+    ])
+    const { count } = await admin
+      .from("customer_items")
+      .select("*", { count: "exact", head: true })
+      .in("item_id", [lamp.id, desk.id, rug.id])
+    expect(count).toBe(0)
+  },
+)
 
 test("a blocked new tab opens the chat in the same one", async ({ page, workspace }) => {
   const list = await workspace.list()

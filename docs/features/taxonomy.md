@@ -31,10 +31,10 @@ Sellers classify items so buyers can filter a collection and find similar items.
 
 ## Tests
 
-| Rule            | Covered by                                       |
-| --------------- | ------------------------------------------------ |
-| TAXONOMY-1 to 5 | [taxonomy.spec.ts](../../tests/taxonomy.spec.ts) |
-| TAXONOMY-6      | Not covered                                      |
+| Rule            | Covered by                                           |
+| --------------- | ---------------------------------------------------- |
+| TAXONOMY-1 to 5 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts) |
+| TAXONOMY-6      | Not covered                                          |
 
 ## Known gaps
 

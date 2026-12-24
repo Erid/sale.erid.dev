@@ -56,14 +56,15 @@ The buttons that request an item belong to [Cart and checkout](cart.md). The sel
 
 ## Tests
 
-| Rule                                                | Covered by                                                                                                   |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| CATALOG-2, 3, 4 (name and price), 5, 8, 11, 14, 15  | [browse.spec.ts](../../tests/browse.spec.ts)                                                                 |
-| CATALOG-6 (category, tags, price, availability), 9  | [browse.spec.ts](../../tests/browse.spec.ts), [catalog-filters.spec.ts](../../tests/catalog-filters.spec.ts) |
-| CATALOG-13 (shared tag)                             | [catalog-filters.spec.ts](../../tests/catalog-filters.spec.ts)                                               |
-| CATALOG-13 (public only)                            | [browse.spec.ts](../../tests/browse.spec.ts)                                                                 |
-| CATALOG-10 (English name)                           | [catalog.spec.ts](../../tests/catalog.spec.ts)                                                               |
-| CATALOG-1 (order), 4 (status), 6 (condition), 7, 12 | Not covered                                                                                                  |
+| Rule                                                     | Covered by                                                                                            |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| CATALOG-2, 3, 4 (name and price), 14 (not found), 15     | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                    |
+| CATALOG-5, 6 (category, tags, price, availability), 8, 9 | [catalog-filters.spec.ts](../../tests/e2e/catalog-filters.spec.ts)                                    |
+| CATALOG-8 (reading and writing the address)              | [filters.test.ts](../../features/catalog/filters.test.ts)                                             |
+| CATALOG-10 (English name)                                | [journey.spec.ts](../../tests/e2e/journey.spec.ts), [localized.test.ts](../../i18n/localized.test.ts) |
+| CATALOG-11, 13 (shared tag), 14 (seller)                 | [item-page.spec.ts](../../tests/e2e/item-page.spec.ts)                                                |
+| CATALOG-13 (public only)                                 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                    |
+| CATALOG-1 (order), 4 (status), 6 (condition), 7, 12      | Not covered                                                                                           |
 
 ## Known gaps
 

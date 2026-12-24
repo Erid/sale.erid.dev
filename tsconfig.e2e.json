@@ -1,0 +1,6 @@
+{
+  // Only for the app that the browser tests start. Next.js insists on listing its build folder in a
+  // tsconfig, and the tests use a different folder from `pnpm dev`. See next.config.ts.
+  "extends": "./tsconfig.json",
+  "include": ["next-env.d.ts", ".next-e2e/types/**/*.ts", ".next-e2e/dev/types/**/*.ts"]
+}

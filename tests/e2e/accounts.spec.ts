@@ -33,7 +33,7 @@ test("a password never ends up in the address, even before the page is ready", a
   await context.close()
 })
 
-test("signing out ends the session", async ({ sellerPage: page }) => {
+test("signing out ends the session", { tag: "@smoke" }, async ({ sellerPage: page }) => {
   await page.getByRole("button", { name: "Sign Out" }).click()
   await expect(page).toHaveURL(/\/en\/admin\/login$/)
   await page.goto("/en/admin/customers")

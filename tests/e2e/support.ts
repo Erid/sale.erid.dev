@@ -1,18 +1,25 @@
 import { expect, test as base, type Page } from "@playwright/test"
 import { createClient } from "@supabase/supabase-js"
 import { randomInt, randomUUID } from "node:crypto"
-import type { Database } from "../lib/supabase/types"
+import { readFileSync } from "node:fs"
+import type { Database } from "@/lib/supabase/types"
 
 /** Bypasses row-level security, to arrange data and read it back. Local Supabase only. */
-export const admin = createClient<Database>(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-)
+export const admin = connect(process.env.SUPABASE_SERVICE_ROLE_KEY!)
+/** Someone who hasn't signed in, talking to the database without the app in between. */
+export const buyer = connect(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!)
+
+/** A database client of its own, for example to sign in with. */
+export function connect(key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!) {
+  return createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {
+    auth: { persistSession: false },
+  })
+}
 
 type Tables = Database["public"]["Tables"]
 
 /** Creates rows named after one unique tag, so tests can't see each other's or a developer's data. */
-class Workspace {
+export class Workspace {
   readonly tag = "e2e-" + randomUUID()
 
   async list(values: Partial<Tables["lists"]["Insert"]> = {}) {
@@ -59,13 +66,63 @@ class Workspace {
     return data
   }
 
+  /** The size has to be the real one, because a card's height comes from it. */
+  async photo(itemId: string, position = 0) {
+    const path = `${itemId}/${position}.png`
+    const { error } = await photos.upload(path, picture, { contentType: "image/png" })
+    if (error) throw error
+    await admin
+      .from("item_images")
+      .insert({
+        item_id: itemId,
+        storage_path: path,
+        width: 373,
+        height: 373,
+        sort_order: position,
+        is_primary: position === 0,
+      })
+      .throwOnError()
+  }
+
+  async tagItem(itemId: string, ...slugs: string[]) {
+    const tagIds = await Promise.all(slugs.map(tagId))
+    await admin
+      .from("item_tags")
+      .insert(tagIds.map((tag_id) => ({ item_id: itemId, tag_id })))
+      .throwOnError()
+  }
+
   async clean() {
+    const { data: files } = await admin
+      .from("item_images")
+      .select("storage_path, items!inner(slug)")
+      .like("items.slug", `${this.tag}%`)
+      .throwOnError()
+    if (files.length > 0) await photos.remove(files.map((file) => file.storage_path))
     await admin.from("items").delete().like("slug", `${this.tag}%`).throwOnError()
     await admin.from("customers").delete().like("name", `${this.tag}%`).throwOnError()
     await admin.from("lists").delete().like("slug", `${this.tag}%`).throwOnError()
     await admin.from("categories").delete().like("slug", `${this.tag}%`).throwOnError()
     await admin.from("tags").delete().like("slug", `${this.tag}%`).throwOnError()
   }
+}
+
+const photos = admin.storage.from("item-images")
+const picture = readFileSync("app/icon.png")
+
+/** Tags and categories come from supabase/seed.sql. */
+export async function tagId(slug: string) {
+  const { data } = await admin.from("tags").select("id").eq("slug", slug).single().throwOnError()
+  return data.id
+}
+
+/** Every item card on a catalog page. */
+export function cards(page: Page) {
+  return page.locator('main a[href*="/i/e2e-"]')
+}
+
+export function card(page: Page, label: string) {
+  return page.locator(`a[href*="/e2e-"][href$="-${label.toLowerCase()}"]`)
 }
 
 /** A Costa Rican number, stored as "+506" and eight digits. */

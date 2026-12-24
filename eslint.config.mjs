@@ -50,6 +50,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-e2e/**",
     ".sst/**",
     ".open-next/**",
     "sst-env.d.ts",
@@ -59,8 +60,8 @@ const eslintConfig = defineConfig([
     // CLI-managed local Supabase runtime state, not project source.
     "supabase/.temp/**",
     "supabase/.branches/**",
-    "test-results/**",
-    "playwright-report/**",
+    "tests/e2e/test-results/**",
+    "tests/e2e/playwright-report/**",
   ]),
 ])
 

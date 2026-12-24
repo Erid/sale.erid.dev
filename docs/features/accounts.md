@@ -32,11 +32,11 @@ Sellers sign in to manage the sale; everyone else stays out. Buyers never need a
 
 ## Tests
 
-| Rule                                           | Covered by                                       |
-| ---------------------------------------------- | ------------------------------------------------ |
-| ACCOUNTS-1 (signing in), 2, 3, 4, 5, 7 (phone) | [accounts.spec.ts](../../tests/accounts.spec.ts) |
-| ACCOUNTS-6 (sign-up)                           | [catalog.spec.ts](../../tests/catalog.spec.ts)   |
-| ACCOUNTS-1 (already signed in), 6 (anonymous)  | Not covered                                      |
+| Rule                                           | Covered by                                           |
+| ---------------------------------------------- | ---------------------------------------------------- |
+| ACCOUNTS-1 (signing in), 2, 3, 4, 5, 7 (phone) | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts) |
+| ACCOUNTS-6 (sign-up)                           | [access.spec.ts](../../tests/e2e/access.spec.ts)     |
+| ACCOUNTS-1 (already signed in), 6 (anonymous)  | Not covered                                          |
 
 ## Known gaps
 

@@ -42,14 +42,15 @@ Sellers record who asked for an item and follow it until it is paid and delivere
 
 ## Tests
 
-| Rule                                     | Covered by                                                   |
-| ---------------------------------------- | ------------------------------------------------------------ |
-| SALES-1 (existing customer)              | [customers.spec.ts](../../tests/customers.spec.ts)           |
-| SALES-1 (new customer), 2, 4 to 7, 9, 10 | [sale-lifecycle.spec.ts](../../tests/sale-lifecycle.spec.ts) |
-| SALES-3                                  | [customers.spec.ts](../../tests/customers.spec.ts)           |
-| SALES-8                                  | [sales.spec.ts](../../tests/sales.spec.ts)                   |
-| SALES-11 (link to the customer)          | [sale-lifecycle.spec.ts](../../tests/sale-lifecycle.spec.ts) |
-| SALES-11 (history)                       | Not covered                                                  |
+| Rule                                          | Covered by                                                       |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| SALES-1 (existing customer)                   | [customers.spec.ts](../../tests/e2e/customers.spec.ts)           |
+| SALES-1 (new customer), 2, 4 to 7, 9, 10      | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts) |
+| SALES-3                                       | [customers.spec.ts](../../tests/e2e/customers.spec.ts)           |
+| SALES-8                                       | [sales.spec.ts](../../tests/e2e/sales.spec.ts)                   |
+| SALES-6 (which record decides), 8 (follow-up) | [progress.test.ts](../../features/sales/progress.test.ts)        |
+| SALES-11 (link to the customer)               | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts) |
+| SALES-11 (history)                            | Not covered                                                      |
 
 ## Known gaps
 

@@ -35,14 +35,14 @@ Sellers group items into collections and share each one as a link. Buyers see pu
 
 ## Tests
 
-| Rule                                             | Covered by                                                     |
-| ------------------------------------------------ | -------------------------------------------------------------- |
-| COLLECTIONS-1, 2, 4, 5, 7, 8, 9                  | [collections.spec.ts](../../tests/collections.spec.ts)         |
-| COLLECTIONS-3 (starts private)                   | [collections.spec.ts](../../tests/collections.spec.ts)         |
-| COLLECTIONS-6 (list and count)                   | [catalog-filters.spec.ts](../../tests/catalog-filters.spec.ts) |
-| Anonymous access to the number and `save_list`   | [catalog.spec.ts](../../tests/catalog.spec.ts)                 |
-| COLLECTIONS-3 (private address), 4 (public page) | [browse.spec.ts](../../tests/browse.spec.ts)                   |
-| COLLECTIONS-3 (home page hides private ones)     | Not covered                                                    |
+| Rule                                             | Covered by                                                 |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| COLLECTIONS-1, 2, 4, 5, 7, 8, 9                  | [collections.spec.ts](../../tests/e2e/collections.spec.ts) |
+| COLLECTIONS-3 (starts private)                   | [collections.spec.ts](../../tests/e2e/collections.spec.ts) |
+| COLLECTIONS-6 (list and count)                   | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)         |
+| Anonymous access to the number and `save_list`   | [access.spec.ts](../../tests/e2e/access.spec.ts)           |
+| COLLECTIONS-3 (private address), 4 (public page) | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)         |
+| COLLECTIONS-3 (home page hides private ones)     | Not covered                                                |
 
 ## Known gaps
 

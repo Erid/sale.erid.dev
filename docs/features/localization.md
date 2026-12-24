@@ -32,10 +32,12 @@ The whole site works in English and Spanish, for buyers and sellers.
 
 ## Tests
 
-| Rule                                                   | Covered by                                                                               |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| LOCALE-1, 2, 3, 4 (seller screens and their errors), 6 | [localization.spec.ts](../../tests/localization.spec.ts)                                 |
-| LOCALE-5                                               | [catalog.spec.ts](../../tests/catalog.spec.ts), [cart.spec.ts](../../tests/cart.spec.ts) |
+| Rule                                                   | Covered by                                                                                                                                          |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LOCALE-1, 2, 3, 4 (seller screens and their errors), 6 | [localization.spec.ts](../../tests/e2e/localization.spec.ts)                                                                                        |
+| LOCALE-4 (same values in both languages)               | [messages.test.ts](../../messages/messages.test.ts)                                                                                                 |
+| LOCALE-5                                               | [localized.test.ts](../../i18n/localized.test.ts), [journey.spec.ts](../../tests/e2e/journey.spec.ts), [cart.spec.ts](../../tests/e2e/cart.spec.ts) |
+| Prices and dates                                       | [format-price.test.ts](../../lib/format-price.test.ts), [format-date.test.ts](../../lib/format-date.test.ts)                                        |
 
 ## Known gaps
 

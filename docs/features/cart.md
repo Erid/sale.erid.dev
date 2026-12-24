@@ -43,13 +43,13 @@ Buyers collect items from one collection and send the seller a WhatsApp message 
 
 ## Tests
 
-| Rule                                          | Covered by                                     |
-| --------------------------------------------- | ---------------------------------------------- |
-| CART-1 to 8, 11                               | [cart.spec.ts](../../tests/cart.spec.ts)       |
-| CART-9                                        | [catalog.spec.ts](../../tests/catalog.spec.ts) |
-| CART-10 (sending)                             | [cart.spec.ts](../../tests/cart.spec.ts)       |
-| The number stays hidden, and invalid requests | [cart.spec.ts](../../tests/cart.spec.ts)       |
-| CART-12, the 50-item limit                    | Not covered                                    |
+| Rule                                          | Covered by                                             |
+| --------------------------------------------- | ------------------------------------------------------ |
+| CART-1 to 8, 10 (sending), 11                 | [cart.spec.ts](../../tests/e2e/cart.spec.ts)           |
+| CART-3 (one collection), the 50-item limit    | [store.test.ts](../../features/cart/store.test.ts)     |
+| CART-6, 7 (the draft)                         | [message.test.ts](../../features/cart/message.test.ts) |
+| CART-9, 12                                    | [journey.spec.ts](../../tests/e2e/journey.spec.ts)     |
+| The number stays hidden, and invalid requests | [cart.spec.ts](../../tests/e2e/cart.spec.ts)           |
 
 ## Known gaps
 

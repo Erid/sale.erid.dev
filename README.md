@@ -37,16 +37,20 @@ There are no environment files to fill in. `pnpm dev`, the demo data and the bro
 
 ### Commands
 
-| Command         | What it does                                                                     |
-| --------------- | -------------------------------------------------------------------------------- |
-| `pnpm dev`      | Starts the app, and Supabase if it isn't running. `PORT=3001 pnpm dev` moves it. |
-| `pnpm fix`      | Fixes lint problems and formatting                                               |
-| `pnpm check`    | Runs every check except the browser tests                                        |
-| `pnpm e2e`      | Runs the browser tests on port 3100                                              |
-| `pnpm preview`  | Builds the app and serves it as in production                                    |
-| `pnpm db:seed`  | Replaces the demo collection with a fresh one                                    |
-| `pnpm db:reset` | **Erases the local database** and starts again with the demo data                |
-| `pnpm db:stop`  | Stops Supabase and keeps its data                                                |
+| Command                  | What it does                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `pnpm dev`               | Starts the app, and Supabase if it isn't running. `PORT=3001 pnpm dev` moves it. |
+| `pnpm fix`               | Fixes lint problems and formatting                                               |
+| `pnpm check`             | Runs every check except the browser tests                                        |
+| `pnpm test`              | Runs the unit tests; `pnpm test --watch` reruns them as you edit                 |
+| `pnpm e2e`               | Runs the browser tests on port 3100, also while `pnpm dev` is open               |
+| `pnpm e2e --grep @smoke` | Runs only the main journeys. `pnpm e2e cart` runs one file.                      |
+| `pnpm preview`           | Builds the app and serves it as in production                                    |
+| `pnpm db:seed`           | Replaces the demo collection with a fresh one                                    |
+| `pnpm db:reset`          | **Erases the local database** and starts again with the demo data                |
+| `pnpm db:stop`           | Stops Supabase and keeps its data                                                |
+
+When a browser test fails, `pnpm exec playwright show-report tests/e2e/playwright-report` shows each step with screenshots.
 
 To change the database, follow [the schema workflow](docs/SCHEMA.md#change-the-schema).
 

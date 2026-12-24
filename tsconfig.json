@@ -33,5 +33,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "sst.config.ts", ".sst", ".open-next"]
+  "exclude": ["node_modules", ".next-e2e", "sst.config.ts", ".sst", ".open-next"]
 }

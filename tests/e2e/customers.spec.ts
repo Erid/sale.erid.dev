@@ -1,33 +1,37 @@
 import { admin, expect, test, uniquePhone } from "./support"
 
-test("a seller creates and edits a customer", async ({ sellerPage: page, workspace }) => {
-  const phone = uniquePhone()
+test(
+  "a seller creates and edits a customer",
+  { tag: "@smoke" },
+  async ({ sellerPage: page, workspace }) => {
+    const phone = uniquePhone()
 
-  await page.goto("/en/admin/customers")
-  await page.getByRole("link", { name: "New Customer" }).click()
-  await page.getByRole("button", { name: "Save" }).click()
-  await expect(page.getByText("Name is required.")).toBeVisible()
-  await expect(page.getByText("Enter a valid phone number")).toBeVisible()
+    await page.goto("/en/admin/customers")
+    await page.getByRole("link", { name: "New Customer" }).click()
+    await page.getByRole("button", { name: "Save" }).click()
+    await expect(page.getByText("Name is required.")).toBeVisible()
+    await expect(page.getByText("Enter a valid phone number")).toBeVisible()
 
-  await page.locator("[name=name]").fill(workspace.tag)
-  await page.locator("input[type=tel]").fill(phone.slice(4))
-  await page.getByRole("button", { name: "Save" }).click()
-  await expect(page.getByText("Customer created.")).toBeVisible()
-  await expect(page.getByRole("heading", { name: workspace.tag })).toBeVisible()
+    await page.locator("[name=name]").fill(workspace.tag)
+    await page.locator("input[type=tel]").fill(phone.slice(4))
+    await page.getByRole("button", { name: "Save" }).click()
+    await expect(page.getByText("Customer created.")).toBeVisible()
+    await expect(page.getByRole("heading", { name: workspace.tag })).toBeVisible()
 
-  await page.locator("[name=name]").fill(`${workspace.tag} Vargas`)
-  await page.locator("[name=notes]").fill("Prefers mornings")
-  await page.getByRole("button", { name: "Save" }).click()
-  await expect(page.getByText("Customer updated.")).toBeVisible()
-  await expect(page.getByRole("heading", { name: `${workspace.tag} Vargas` })).toBeVisible()
+    await page.locator("[name=name]").fill(`${workspace.tag} Vargas`)
+    await page.locator("[name=notes]").fill("Prefers mornings")
+    await page.getByRole("button", { name: "Save" }).click()
+    await expect(page.getByText("Customer updated.")).toBeVisible()
+    await expect(page.getByRole("heading", { name: `${workspace.tag} Vargas` })).toBeVisible()
 
-  const { data } = await admin
-    .from("customers")
-    .select("name, phone, notes")
-    .eq("phone", phone)
-    .throwOnError()
-  expect(data).toEqual([{ name: `${workspace.tag} Vargas`, phone, notes: "Prefers mornings" }])
-})
+    const { data } = await admin
+      .from("customers")
+      .select("name, phone, notes")
+      .eq("phone", phone)
+      .throwOnError()
+    expect(data).toEqual([{ name: `${workspace.tag} Vargas`, phone, notes: "Prefers mornings" }])
+  },
+)
 
 test("a phone number already registered is reported and can be corrected", async ({
   sellerPage: page,
