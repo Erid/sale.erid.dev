@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { useLocale, useTranslations } from "next-intl"
+import { orFailed } from "@/lib/or-failed"
 import { Link, useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
 import { Loader2, Package } from "lucide-react"
@@ -39,7 +40,7 @@ export function ActivityRecord({ record }: { record: CustomerRecord }) {
 
   function handleAction(fn: () => Promise<{ error?: string }>) {
     startTransition(async () => {
-      const { error } = await fn()
+      const { error } = await orFailed(fn())
       if (error) toast.error(error)
       else router.refresh()
     })

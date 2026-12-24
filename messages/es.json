@@ -264,21 +264,10 @@
       "searchCollections": "Buscar colecciones…",
       "noCollections": "No se encontraron colecciones.",
       "privateCollection": "privada",
-      "removeCollection": "Quitar {name}",
       "selectCollections": "Seleccionar colecciones",
-      "retryPhotos": "Artículo guardado. Elige otras fotos o vuelve a guardar para reintentar las cargas pendientes.",
       "translation": "Traducción al inglés (opcional)",
       "createTitle": "Nuevo artículo",
       "editTitle": "Editar artículo",
-      "sections": {
-        "basics": "Información básica",
-        "pricing": "Precio e inventario",
-        "status": "Estado",
-        "details": "Detalles",
-        "tags": "Etiquetas",
-        "lists": "Colecciones",
-        "images": "Imágenes"
-      },
       "fields": {
         "name": "Nombre",
         "slug": "Slug",
@@ -294,7 +283,6 @@
         "currency": "Moneda",
         "quantity": "Cantidad",
         "condition": "Condición",
-        "locationArea": "Ubicación",
         "comparisonUrl": "URL de comparación",
         "comparisonUrlHint": "Enlace a un artículo similar en línea (opcional).",
         "tags": "Etiquetas",
@@ -317,7 +305,9 @@
       "showLess": "Ocultar detalles",
       "selectTags": "Seleccionar etiquetas",
       "searchTags": "Buscar etiquetas...",
-      "noTags": "No se encontraron etiquetas."
+      "noTags": "No se encontraron etiquetas.",
+      "images": "Imágenes",
+      "remove": "Quitar {name}"
     },
     "itemsImport": {
       "title": "Importar artículos",
@@ -351,13 +341,16 @@
       "drop": "Arrastra imágenes aquí o haz clic para subir",
       "dropHint": "JPEG, PNG, WebP o GIF · Máx. 10 MB cada una",
       "uploading": "Subiendo...",
-      "setPrimary": "Establecer como principal",
+      "setPrimary": "Hacer principal",
       "primary": "Principal",
       "alt": "Texto alternativo",
       "delete": "Eliminar imagen",
       "maxSize": "El archivo supera el límite de 10 MB.",
       "invalidType": "Tipo de archivo no compatible.",
-      "uploadError": "Error al subir."
+      "uploadError": "Error al subir.",
+      "saveError": "Error al guardar las fotos.",
+      "deleteConfirm": "¿Eliminar esta foto? Esta acción no se puede deshacer.",
+      "reorder": "Arrastra para reordenar"
     },
     "listsPage": {
       "title": "Colecciones",

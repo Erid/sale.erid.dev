@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useId, useState } from "react"
 import { useTranslations } from "next-intl"
 import {
   DndContext,
@@ -45,6 +45,8 @@ export function CollectionItems({ items, selectedIds, onChange }: CollectionItem
   const t = useTranslations("admin.listEditor")
   const tStatus = useTranslations("item.availability")
   const [open, setOpen] = useState(false)
+  // The library's own ids differ between the server and the browser.
+  const dndId = useId()
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(TouchSensor, {
@@ -62,7 +64,12 @@ export function CollectionItems({ items, selectedIds, onChange }: CollectionItem
   return (
     <div className="space-y-2">
       {selectedIds.length > 0 && (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <DndContext
+          id={dndId}
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
           <SortableContext items={selectedIds} strategy={verticalListSortingStrategy}>
             <div className="space-y-1">
               {selectedIds.map((itemId) => {

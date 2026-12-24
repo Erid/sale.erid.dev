@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useTranslations } from "next-intl"
+import { orFailed } from "@/lib/or-failed"
 import { useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
 import { Pencil, Trash2, Plus } from "lucide-react"
@@ -55,7 +56,7 @@ export function TaxonomyManager({ kind, terms }: TaxonomyManagerProps) {
   const handleDelete = async () => {
     if (!deleteTarget) return
     setIsDeleting(true)
-    const { error } = await deleteTerm(kind, deleteTarget.id)
+    const { error } = await orFailed(deleteTerm(kind, deleteTarget.id))
     setIsDeleting(false)
     setDeleteTarget(null)
     if (error) {

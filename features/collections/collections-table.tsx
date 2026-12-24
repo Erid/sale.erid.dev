@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useTranslations } from "next-intl"
+import { orFailed } from "@/lib/or-failed"
 import { Link, useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
 import { Pencil, Trash2, Link2, MoreHorizontal, Globe, Lock } from "lucide-react"
@@ -60,7 +61,7 @@ export function CollectionsTable({ collections, revenue, locale }: CollectionsTa
   const handleDelete = async () => {
     if (!deleteTarget) return
     setIsDeleting(true)
-    const { error } = await deleteCollection(deleteTarget.id)
+    const { error } = await orFailed(deleteCollection(deleteTarget.id))
     if (error) {
       toast.error(t("listsPage.deleteError"))
     } else {

@@ -2,7 +2,7 @@
 
 **Status:** live
 
-Sellers keep the inventory: what is for sale, in what condition and at what price. This page covers finding, deleting and importing items. The rules for the item form and its photos are written when that code moves here.
+Sellers keep the inventory: what is for sale, in what condition and at what price. They find, edit, delete and import items here.
 
 ## Behaviour
 
@@ -13,15 +13,24 @@ Sellers keep the inventory: what is for sale, in what condition and at what pric
 - **ITEMS-5** The import creates every valid row and lists the others with their row number and the reason. Several rows can have the same name; each gets its own address.
 - **ITEMS-6** `image_url` holds one or more photo addresses separated by "|". The first is the main photo. A photo that fails is reported, and its item is still created.
 - **ITEMS-7** While a file is imported the seller sees how many rows are done. If the connection fails, the import stops and says from which row, because some of the next rows may already exist.
+- **ITEMS-8** A seller creates an item with a name, price, currency and condition, and optionally a category, collections, tags, photos and the fields under "Show more details". Only the name is required.
+- **ITEMS-9** While creating, the address follows the name. When editing, it changes only if the seller changes it.
+- **ITEMS-10** A field with an error is brought into view, even when it is under "Show more details". This includes an address that is already in use.
+- **ITEMS-11** Saving stores the item, its tags and its collections together. If any part fails, nothing changes. The item goes last in a collection it is added to.
+- **ITEMS-12** Photos chosen for a new item are uploaded after it is created. A photo that fails is named, and the seller can add it on the item's page, which opens next.
+- **ITEMS-13** On an item's page, photo changes are saved at once, without "Save Item", and "Cancel" doesn't undo them. A seller adds photos, drags them into order, describes them and deletes them after confirming. Sorting also works by touch and keyboard.
+- **ITEMS-14** Every item with photos has one main photo, which represents it in lists. The first photo starts as the main one, and the seller can choose another. If the main photo is deleted, the first of the rest replaces it.
+- **ITEMS-15** A photo change that can't be saved is undone on screen, and the seller sees a message.
 
 ## Rules and limits
 
 - **Access:** only signed-in sellers can write items and photos, enforced by row-level security.
 - **Import fields:** name, description, price, currency, quantity, condition, location_area, comparison_url and image_url. Other columns are ignored. Categories, tags, collections and English text are added afterwards.
 - **Import size:** no row limit. The browser sends 10 rows at a time, because the server has 20 seconds to answer. Leaving the page stops the import after the current rows.
-- **Imported photos:** JPEG, PNG, WebP or GIF, up to 10 MB, and each has 8 seconds to download.
+- **Photos:** JPEG, PNG, WebP or GIF, up to 10 MB. An imported photo has 8 seconds to download. The browser sends the other photos straight to storage.
 - **Importing a file twice** creates its items twice.
-- **Failures:** if an item can't be deleted, it keeps its photos.
+- **Prices and quantity:** 0 or more; an empty one is saved as 0. An empty comparison price means there is none.
+- **Failures:** if an item can't be deleted, it keeps its photos. If it can't be saved, the seller sees "Failed to save item." and the form keeps what they typed.
 
 ## Where it lives
 
@@ -30,16 +39,21 @@ Sellers keep the inventory: what is for sale, in what condition and at what pric
 | Routes               | `/admin/items`, `/admin/items/import`, `/admin/items/new`, `/admin/items/[id]`                                                                                                                                                         |
 | Table                | [items-table.tsx](../../features/items/items-table.tsx), [item-filters.tsx](../../features/items/item-filters.tsx), [item-menu.tsx](../../features/items/item-menu.tsx), [item-thumbnail.tsx](../../features/items/item-thumbnail.tsx) |
 | Import               | [items-import.tsx](../../features/items/items-import.tsx), [import-photo.ts](../../features/items/import-photo.ts), [template](../../public/admin/items-template.csv)                                                                  |
-| Form, until it moves | [item-form.tsx](../../components/admin/item-form.tsx), [image-uploader.tsx](../../components/admin/image-uploader.tsx)                                                                                                                 |
+| Form                 | [item-form.tsx](../../features/items/item-form.tsx), [item-form-details.tsx](../../features/items/item-form-details.tsx), [option-picker.tsx](../../features/items/option-picker.tsx)                                                  |
+| Photos               | [photo-editor.tsx](../../features/items/photo-editor.tsx), [photo-card.tsx](../../features/items/photo-card.tsx), [upload-photo.ts](../../features/items/upload-photo.ts), [photo-actions.ts](../../features/items/photo-actions.ts)   |
 | Reads and writes     | [queries.ts](../../features/items/queries.ts), [actions.ts](../../features/items/actions.ts), [schema.ts](../../features/items/schema.ts)                                                                                              |
-| Tables               | [items](../../supabase/schemas/04_items.sql), [item_images](../../supabase/schemas/05_item_images.sql)                                                                                                                                 |
+| Tables and functions | [items](../../supabase/schemas/04_items.sql), [item_images](../../supabase/schemas/05_item_images.sql), [save_item](../../supabase/schemas/13_save_item.sql)                                                                           |
 
 ## Tests
 
-| Rule               | Covered by                                 |
-| ------------------ | ------------------------------------------ |
-| ITEMS-1 to 6       | [items.spec.ts](../../tests/items.spec.ts) |
-| ITEMS-7 (stopping) | [items.spec.ts](../../tests/items.spec.ts) |
+| Rule                    | Covered by                                         |
+| ----------------------- | -------------------------------------------------- |
+| ITEMS-1 to 6            | [items.spec.ts](../../tests/items.spec.ts)         |
+| ITEMS-7 (stopping)      | [items.spec.ts](../../tests/items.spec.ts)         |
+| ITEMS-8 to 10, 12 to 14 | [item-form.spec.ts](../../tests/item-form.spec.ts) |
+| ITEMS-11                | [catalog.spec.ts](../../tests/catalog.spec.ts)     |
+| ITEMS-15 (deleting)     | [item-form.spec.ts](../../tests/item-form.spec.ts) |
+| Sorting photos by touch | Not covered                                        |
 
 ## Known gaps
 
@@ -47,8 +61,11 @@ Sellers keep the inventory: what is for sale, in what condition and at what pric
 
 ## History
 
-| Date       | Change                                                                                      | Reference |
-| ---------- | ------------------------------------------------------------------------------------------- | --------- |
-| 2026-12-24 | Files over 500 rows are imported completely; before, the rest was dropped without a message |           |
-| 2026-12-24 | Imported photos keep their real file type                                                   |           |
-| 2026-12-24 | Deleting an item warns about its requests and sales                                         |           |
+| Date       | Change                                                                                        | Reference |
+| ---------- | --------------------------------------------------------------------------------------------- | --------- |
+| 2026-12-24 | Files over 500 rows are imported completely; before, the rest was dropped without a message   |           |
+| 2026-12-24 | Imported photos keep their real file type                                                     |           |
+| 2026-12-24 | Deleting an item warns about its requests and sales                                           |           |
+| 2026-12-24 | An address already in use is shown when creating an item; before, saving seemed to do nothing |           |
+| 2026-12-24 | Photos can be sorted by touch and keyboard, and deleting one asks first                       |           |
+| 2026-12-24 | Photo changes that fail are reported and undone; before, the page showed them as saved        |           |

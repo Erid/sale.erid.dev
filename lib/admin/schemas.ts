@@ -1,11 +1,6 @@
 import { z } from "zod"
-import { slugSchema } from "@/lib/slug"
 
 // Messages are keys of `validation` in messages/*.json. FormMessage translates them.
-
-// ---------------------------------------------------------------------------
-// Login
-// ---------------------------------------------------------------------------
 
 export const loginSchema = z.object({
   email: z.string().email("emailInvalid"),
@@ -13,39 +8,3 @@ export const loginSchema = z.object({
 })
 
 export type LoginInput = z.infer<typeof loginSchema>
-
-// ---------------------------------------------------------------------------
-// Item
-// ---------------------------------------------------------------------------
-
-export const itemSchema = z.object({
-  name: z.string().min(1, "nameRequired").max(200, "nameTooLong"),
-  name_en: z.string().max(200, "nameTooLong").nullable().optional(),
-  slug: slugSchema,
-  description: z.string().nullable().optional(),
-  description_en: z.string().nullable().optional(),
-  price: z.preprocess(
-    (v) => (v === "" || v === null ? 0 : Number(v)),
-    z.number("priceInvalid").min(0, "priceInvalid"),
-  ),
-  currency: z.enum(["USD", "CRC"], "currencyInvalid"),
-  quantity: z.preprocess(
-    (v) => (v === "" || v === null ? 0 : Number(v)),
-    z.number("quantityInvalid").int("quantityInvalid").min(0, "quantityInvalid"),
-  ),
-  condition: z.enum(
-    ["new", "like_new", "excellent", "good", "fair", "needs_repair"],
-    "conditionInvalid",
-  ),
-  category_id: z.string().uuid().nullable().optional(),
-  location_area: z.string().nullable().optional(),
-  comparison_url: z.string().url("urlInvalid").nullable().optional().or(z.literal("")),
-  comparison_price: z.preprocess(
-    (v) => (v === "" || v === null || v === undefined ? null : Number(v)),
-    z.number("priceInvalid").min(0, "priceInvalid").nullable().optional(),
-  ),
-  tag_ids: z.array(z.string().uuid()).default([]),
-  list_ids: z.array(z.string().uuid()).default([]),
-})
-
-export type ItemInput = z.infer<typeof itemSchema>

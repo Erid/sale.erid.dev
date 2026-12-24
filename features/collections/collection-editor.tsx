@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
+import { orFailed } from "@/lib/or-failed"
 import { useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
 import type { ItemOption } from "@/features/items/queries"
@@ -63,7 +64,9 @@ export function CollectionEditor({ collection, items }: CollectionEditorProps) {
   }, [watchName, collection, form])
 
   const onSubmit = async (values: CollectionInput) => {
-    const { id, error } = await saveCollection({ ...values, item_ids: itemIds }, collection?.id)
+    const { id, error } = await orFailed(
+      saveCollection({ ...values, item_ids: itemIds }, collection?.id),
+    )
     if (error) {
       if (error === "slugTaken") form.setError("slug", { message: t("slugTaken") })
       else toast.error(t("error"))

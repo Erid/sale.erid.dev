@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server"
 import { slugify } from "@/lib/slug"
 import { createClient } from "@/lib/supabase/server"
 import { importPhoto } from "./import-photo"
-import { csvRowSchema, type CsvRow } from "./schema"
+import { csvRowSchema, itemSchema, type CsvRow, type ItemInput } from "./schema"
 
 // Row-level security lets only signed-in sellers write items and photos.
 
@@ -15,6 +15,40 @@ export interface ImportedRow {
   imported: boolean
   /** Why the row was skipped or which photos are missing, in the seller's language. */
   problems: string[]
+}
+
+type SaveItemResult =
+  { id: string; error?: undefined } | { id?: undefined; error: "slugTaken" | "failed" }
+
+/** Creates an item, or updates `existingId`, together with its tags and collections. */
+export async function saveItem(input: ItemInput, existingId?: string): Promise<SaveItemResult> {
+  const parsed = itemSchema.safeParse(input)
+  if (!parsed.success) return { error: "failed" }
+
+  const { tag_ids, list_ids, ...item } = parsed.data
+  const supabase = await createClient()
+  const { data: id, error } = await supabase.rpc("save_item", {
+    item_data: {
+      ...item,
+      name_en: item.name_en || null,
+      description: item.description || null,
+      description_en: item.description_en || null,
+      location_area: item.location_area || null,
+      comparison_url: item.comparison_url || null,
+      comparison_price: item.comparison_price === "" ? null : item.comparison_price,
+    },
+    tag_ids,
+    list_ids,
+    existing_id: existingId,
+  })
+  if (error) {
+    if (error.code === "23505") return { error: "slugTaken" }
+    console.error("Saving an item failed", error)
+    return { error: "failed" }
+  }
+
+  revalidatePath("/[locale]", "layout")
+  return { id }
 }
 
 /** Deletes an item with its photos, and with its requests and sales. */

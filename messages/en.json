@@ -264,21 +264,10 @@
       "searchCollections": "Search collections…",
       "noCollections": "No collections found.",
       "privateCollection": "private",
-      "removeCollection": "Remove {name}",
       "selectCollections": "Select collections",
-      "retryPhotos": "Item saved. Choose replacement photos or save again to retry the remaining uploads.",
       "translation": "English translation (optional)",
       "createTitle": "New Item",
       "editTitle": "Edit Item",
-      "sections": {
-        "basics": "Basics",
-        "pricing": "Pricing & Inventory",
-        "status": "Status",
-        "details": "Details",
-        "tags": "Tags",
-        "lists": "Collections",
-        "images": "Images"
-      },
       "fields": {
         "name": "Name",
         "slug": "Slug",
@@ -294,7 +283,6 @@
         "currency": "Currency",
         "quantity": "Quantity",
         "condition": "Condition",
-        "locationArea": "Location Area",
         "comparisonUrl": "Comparison URL",
         "comparisonUrlHint": "Link to a similar item online (optional).",
         "tags": "Tags",
@@ -317,7 +305,9 @@
       "showLess": "Hide details",
       "selectTags": "Select tags",
       "searchTags": "Search tags...",
-      "noTags": "No tags found."
+      "noTags": "No tags found.",
+      "images": "Images",
+      "remove": "Remove {name}"
     },
     "itemsImport": {
       "title": "Import Items",
@@ -357,7 +347,10 @@
       "delete": "Delete image",
       "maxSize": "File exceeds 10 MB limit.",
       "invalidType": "Unsupported file type.",
-      "uploadError": "Upload failed."
+      "uploadError": "Upload failed.",
+      "saveError": "Failed to save the photos.",
+      "deleteConfirm": "Delete this photo? This cannot be undone.",
+      "reorder": "Drag to reorder"
     },
     "listsPage": {
       "title": "Collections",

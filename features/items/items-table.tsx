@@ -4,6 +4,7 @@ import { useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { User } from "lucide-react"
+import { orFailed } from "@/lib/or-failed"
 import { ConditionBadge } from "@/components/catalog/condition-badge"
 import { ItemStatusBadge } from "@/components/catalog/item-status-badge"
 import { Price } from "@/components/catalog/price"
@@ -68,7 +69,7 @@ export function ItemsTable({ items, total, page, pageSize, filters, categories }
   async function handleDelete() {
     if (!deleteTarget) return
     setIsDeleting(true)
-    const { error } = await deleteItem(deleteTarget.id)
+    const { error } = await orFailed(deleteItem(deleteTarget.id))
     if (error) toast.error(t("deleteError"))
     else toast.success(t("deleted"))
     setIsDeleting(false)

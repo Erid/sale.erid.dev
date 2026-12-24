@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import { getItem } from "@/features/items/queries"
 import { getCategories, getTags } from "@/features/taxonomy/queries"
 import { getCollections } from "@/features/collections/queries"
-import { ItemForm } from "@/components/admin/item-form"
+import { ItemForm } from "@/features/items/item-form"
 
 type Props = {
   params: Promise<{ locale: string; id: string }>
@@ -13,7 +13,7 @@ export default async function EditItemPage({ params }: Props) {
   const { locale, id } = await params
   setRequestLocale(locale)
 
-  const [item, categories, tags, lists, t] = await Promise.all([
+  const [item, categories, tags, collections, t] = await Promise.all([
     getItem(id),
     getCategories(),
     getTags(),
@@ -26,14 +26,7 @@ export default async function EditItemPage({ params }: Props) {
   return (
     <div className="space-y-6 max-w-3xl">
       <h1 className="text-2xl font-semibold tracking-tight">{t("editTitle")}</h1>
-      <ItemForm
-        mode="edit"
-        initial={item}
-        categories={categories}
-        tags={tags}
-        lists={lists}
-        locale={locale}
-      />
+      <ItemForm item={item} categories={categories} tags={tags} collections={collections} />
     </div>
   )
 }

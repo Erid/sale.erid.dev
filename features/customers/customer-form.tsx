@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { orFailed } from "@/lib/or-failed"
 import { useRouter } from "@/i18n/navigation"
 import { useTranslations } from "next-intl"
 import { useForm } from "react-hook-form"
@@ -55,7 +56,7 @@ export function CustomerForm({ customer }: CustomerFormProps) {
   })
 
   const onSubmit = async (values: CustomerInput) => {
-    const result = await saveCustomer(values, customer?.id)
+    const result = await orFailed(saveCustomer(values, customer?.id))
     if (result.error === "phoneTaken") {
       form.setError("phone", { message: t("phoneTaken") })
     } else if (result.error) {
@@ -71,7 +72,7 @@ export function CustomerForm({ customer }: CustomerFormProps) {
   const handleDelete = async () => {
     if (!customer) return
     setIsDeleting(true)
-    const { error } = await deleteCustomer(customer.id)
+    const { error } = await orFailed(deleteCustomer(customer.id))
     setIsDeleting(false)
     setShowDeleteConfirm(false)
     if (error) {

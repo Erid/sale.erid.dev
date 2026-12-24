@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
+import { orFailed } from "@/lib/or-failed"
 import { Button } from "@/components/ui/button"
 import {
   Form,
@@ -48,7 +49,7 @@ export function TermForm({ kind, term, onSaved, onCancel }: TermFormProps) {
   }, [name, term, form])
 
   const onSubmit = async (values: TermInput) => {
-    const { error } = await saveTerm(kind, values, term?.id)
+    const { error } = await orFailed(saveTerm(kind, values, term?.id))
     if (error) {
       if (error === "slugTaken") form.setError("slug", { message: t("slugTaken") })
       else toast.error(t("error"))
