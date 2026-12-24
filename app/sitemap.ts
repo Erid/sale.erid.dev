@@ -43,8 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Item pages
-  for (const item of (itemRows as { slug: string; updated_at: string }[]) ??
-    []) {
+  for (const item of (itemRows as { slug: string; updated_at: string }[]) ?? []) {
     for (const locale of routing.locales) {
       entries.push({
         url: `${BASE_URL}/${locale}/i/${item.slug}`,

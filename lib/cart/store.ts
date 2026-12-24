@@ -25,8 +25,7 @@ export const useCartStore = create<CartState>()(
           return { ok: false, reason: "already-in-cart" }
         }
 
-        const hasOtherList =
-          entries.length > 0 && entries[0].listSlug !== listSlug
+        const hasOtherList = entries.length > 0 && entries[0].listSlug !== listSlug
         if (hasOtherList) {
           return { ok: false, reason: "different-list" }
         }
@@ -37,8 +36,7 @@ export const useCartStore = create<CartState>()(
         return { ok: true }
       },
 
-      remove: (itemId) =>
-        set((s) => ({ entries: s.entries.filter((e) => e.itemId !== itemId) })),
+      remove: (itemId) => set((s) => ({ entries: s.entries.filter((e) => e.itemId !== itemId) })),
 
       clear: () => set({ entries: [] }),
 
@@ -49,6 +47,6 @@ export const useCartStore = create<CartState>()(
     {
       name: "sell-erid-cart-v1",
       skipHydration: true,
-    }
-  )
+    },
+  ),
 )

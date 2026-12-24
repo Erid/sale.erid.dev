@@ -3,13 +3,7 @@
 import { useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import {
-  Upload,
-  FileText,
-  AlertCircle,
-  CheckCircle2,
-  Download,
-} from "lucide-react"
+import { Upload, FileText, AlertCircle, CheckCircle2, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { ImportResult } from "@/app/api/admin/items/import/route"
@@ -98,9 +92,7 @@ export function ItemsImport() {
         <div
           className={cn(
             "border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors",
-            isDragging
-              ? "border-primary bg-primary/5"
-              : "border-border hover:border-primary/50"
+            isDragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50",
           )}
           onClick={() => fileInputRef.current?.click()}
           onDragEnter={() => setIsDragging(true)}
@@ -112,17 +104,13 @@ export function ItemsImport() {
             <div className="flex items-center justify-center gap-2 text-sm">
               <FileText className="h-5 w-5 text-primary" />
               <span className="font-medium">{file.name}</span>
-              <span className="text-muted-foreground">
-                ({(file.size / 1024).toFixed(1)} KB)
-              </span>
+              <span className="text-muted-foreground">({(file.size / 1024).toFixed(1)} KB)</span>
             </div>
           ) : (
             <>
               <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm font-medium">{t("selectFile")}</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {t("noFile")}
-              </p>
+              <p className="text-xs text-muted-foreground mt-1">{t("noFile")}</p>
             </>
           )}
           <input

@@ -2,40 +2,18 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useTranslations, useLocale } from "next-intl"
-import {
-  Search,
-  SlidersHorizontal,
-  X,
-  ChevronDown,
-} from "lucide-react"
+import { Search, SlidersHorizontal, X, ChevronDown } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Chip } from "@/components/ui/chip"
 import { Input } from "@/components/ui/input"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { countActiveFilters } from "@/lib/catalog/filters"
 import { pickLocalized } from "@/lib/i18n/localized"
 import type { Category, Tag, FilterState, Condition } from "@/lib/catalog/types"
 import { cn } from "@/lib/utils"
 
-const CONDITIONS: Condition[] = [
-  "new",
-  "like_new",
-  "excellent",
-  "good",
-  "fair",
-  "needs_repair",
-]
+const CONDITIONS: Condition[] = ["new", "like_new", "excellent", "good", "fair", "needs_repair"]
 
 interface FilterPillsProps {
   filters: FilterState
@@ -77,7 +55,7 @@ function PricePopover({
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
           hasPriceFilter
             ? "bg-primary text-primary-foreground border-primary shadow-soft"
-            : "border-border bg-card hover:bg-muted"
+            : "border-border bg-card hover:bg-muted",
         )}
       >
         <span className="text-xs font-bold">$</span>
@@ -189,10 +167,7 @@ function FilterControls({
             {t("category")}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Chip
-              active={!filters.category}
-              onClick={() => onChange({ category: "" })}
-            >
+            <Chip active={!filters.category} onClick={() => onChange({ category: "" })}>
               {t("allCategories")}
             </Chip>
             {categories.map((c) => (
@@ -218,10 +193,7 @@ function FilterControls({
           {t("condition")}
         </p>
         <div className="flex flex-wrap gap-2">
-          <Chip
-            active={!filters.condition}
-            onClick={() => onChange({ condition: "" })}
-          >
+          <Chip active={!filters.condition} onClick={() => onChange({ condition: "" })}>
             {t("allConditions")}
           </Chip>
           {CONDITIONS.map((c) => (
@@ -330,10 +302,7 @@ function FilterControls({
       {/* Show sold toggle */}
       {showSoldToggle && (
         <div className="flex items-center gap-2">
-          <Chip
-            active={filters.showSold}
-            onClick={() => onChange({ showSold: !filters.showSold })}
-          >
+          <Chip active={filters.showSold} onClick={() => onChange({ showSold: !filters.showSold })}>
             {filters.showSold ? t("hideSold") : t("showSold")}
           </Chip>
         </div>
@@ -505,12 +474,10 @@ export function FilterPills(props: FilterPillsProps) {
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                 props.filters.condition
                   ? "bg-primary text-primary-foreground border-primary shadow-soft"
-                  : "border-border bg-card hover:bg-muted"
+                  : "border-border bg-card hover:bg-muted",
               )}
             >
-              {props.filters.condition
-                ? tItem(props.filters.condition)
-                : t("allConditions")}
+              {props.filters.condition ? tItem(props.filters.condition) : t("allConditions")}
               <ChevronDown className="h-3 w-3 opacity-50" />
             </PopoverTrigger>
             <PopoverContent className="w-56 p-3" align="start">
@@ -545,9 +512,7 @@ export function FilterPills(props: FilterPillsProps) {
           {props.showSoldToggle && (
             <Chip
               active={props.filters.showSold}
-              onClick={() =>
-                props.onChange({ showSold: !props.filters.showSold })
-              }
+              onClick={() => props.onChange({ showSold: !props.filters.showSold })}
             >
               {props.filters.showSold ? t("hideSold") : t("showSold")}
             </Chip>
@@ -569,9 +534,7 @@ export function FilterPills(props: FilterPillsProps) {
               <SheetTitle className="flex items-center gap-2 font-serif">
                 <SlidersHorizontal className="h-4 w-4" />
                 {t("filters")}
-                {activeCount > 0 && (
-                  <Badge className="ml-1">{activeCount}</Badge>
-                )}
+                {activeCount > 0 && <Badge className="ml-1">{activeCount}</Badge>}
               </SheetTitle>
             </SheetHeader>
             <FilterControls {...props} />

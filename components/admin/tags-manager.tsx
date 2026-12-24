@@ -8,11 +8,7 @@ import { useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
 import { Pencil, Trash2, Plus } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
-import {
-  taxonomySchema,
-  type TaxonomyInput,
-  slugify,
-} from "@/lib/admin/schemas"
+import { taxonomySchema, type TaxonomyInput, slugify } from "@/lib/admin/schemas"
 import type { AdminTagRow } from "@/lib/admin/queries"
 import {
   Form,
@@ -26,12 +22,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -110,13 +101,11 @@ function TagForm({
       }
       toast.success(t("updateSuccess"))
     } else {
-      const { error } = await supabase
-        .from("tags")
-        .insert({
-          name: values.name,
-          name_en: values.name_en,
-          slug: values.slug,
-        })
+      const { error } = await supabase.from("tags").insert({
+        name: values.name,
+        name_en: values.name_en,
+        slug: values.slug,
+      })
       if (error) {
         if (error.code === "23505") {
           form.setError("slug", { message: t("slugTaken") })
@@ -180,12 +169,7 @@ function TagForm({
           )}
         />
         <div className="flex gap-2 justify-end pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onCancel}
-            disabled={saving}
-          >
+          <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
             {t("cancel")}
           </Button>
           <Button type="submit" disabled={saving}>
@@ -215,10 +199,7 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
     if (!deleteTarget) return
     setIsDeleting(true)
     const supabase = createClient()
-    const { error } = await supabase
-      .from("tags")
-      .delete()
-      .eq("id", deleteTarget.id)
+    const { error } = await supabase.from("tags").delete().eq("id", deleteTarget.id)
     setIsDeleting(false)
     setDeleteTarget(null)
     if (error) {
@@ -247,9 +228,7 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
       </div>
 
       {initialTags.length === 0 ? (
-        <p className="text-muted-foreground text-sm py-8 text-center">
-          {t("empty")}
-        </p>
+        <p className="text-muted-foreground text-sm py-8 text-center">{t("empty")}</p>
       ) : (
         <Table>
           <TableHeader>
@@ -265,9 +244,7 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
             {initialTags.map((tag) => (
               <TableRow key={tag.id}>
                 <TableCell className="font-medium">{tag.name}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  {tag.name_en}
-                </TableCell>
+                <TableCell className="text-muted-foreground">{tag.name_en}</TableCell>
                 <TableCell>
                   <Badge variant="secondary" className="font-mono text-xs">
                     {tag.slug}
@@ -313,9 +290,7 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>
-              {editTarget ? t("editTitle") : t("createTitle")}
-            </DialogTitle>
+            <DialogTitle>{editTarget ? t("editTitle") : t("createTitle")}</DialogTitle>
           </DialogHeader>
           <TagForm
             initial={editTarget ?? undefined}
@@ -345,9 +320,7 @@ export function TagsManager({ tags: initialTags }: TagsManagerProps) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>
-              {t("cancel")}
-            </AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isDeleting}

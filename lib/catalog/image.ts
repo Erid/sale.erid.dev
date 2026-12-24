@@ -13,7 +13,7 @@ export function getImagePublicUrl(storagePath: string): string {
  */
 export function getImageTransformUrl(
   storagePath: string,
-  opts: { width?: number; quality?: number } = {}
+  opts: { width?: number; quality?: number } = {},
 ): string {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL!
   const params = new URLSearchParams()

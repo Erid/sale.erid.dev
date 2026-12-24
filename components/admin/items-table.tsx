@@ -92,12 +92,10 @@ export function AdminItemsTable({
         if (v && v !== "all") sp.set(k, v)
       }
       startTransition(() => {
-        router.replace(
-          `${pathname}?${sp.toString()}` as Parameters<typeof router.replace>[0]
-        )
+        router.replace(`${pathname}?${sp.toString()}` as Parameters<typeof router.replace>[0])
       })
     },
-    [currentQ, currentCategory, currentAvailability, currentPage, pathname, router]
+    [currentQ, currentCategory, currentAvailability, currentPage, pathname, router],
   )
 
   const handleDelete = async () => {
@@ -145,7 +143,8 @@ export function AdminItemsTable({
             <SelectValue placeholder={t("itemsPage.allCategories")}>
               {currentCategory === "" || !currentCategory
                 ? t("itemsPage.allCategories")
-                : (categories.find((c) => c.id === currentCategory)?.name ?? t("itemsPage.allCategories"))}
+                : (categories.find((c) => c.id === currentCategory)?.name ??
+                  t("itemsPage.allCategories"))}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -185,10 +184,7 @@ export function AdminItemsTable({
               return (
                 <div key={item.id} className="flex items-center gap-3 px-3 py-3 bg-card">
                   {/* Thumbnail */}
-                  <Link
-                    href={`/${locale}/admin/items/${item.id}`}
-                    className="shrink-0"
-                  >
+                  <Link href={`/${locale}/admin/items/${item.id}`} className="shrink-0">
                     <div className="w-14 h-14 rounded-xl overflow-hidden bg-muted ring-1 ring-border/40">
                       {primaryImage ? (
                         <Image
@@ -207,17 +203,20 @@ export function AdminItemsTable({
                   </Link>
 
                   {/* Info */}
-                  <Link
-                    href={`/${locale}/admin/items/${item.id}`}
-                    className="flex-1 min-w-0"
-                  >
+                  <Link href={`/${locale}/admin/items/${item.id}`} className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate leading-tight">{item.name}</p>
                     <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                      <Price amount={item.price} currency={item.currency} className="text-sm font-semibold" />
+                      <Price
+                        amount={item.price}
+                        currency={item.currency}
+                        className="text-sm font-semibold"
+                      />
                       <ItemStatusBadge status={item.availability_status} className="text-xs" />
                     </div>
                     {item.category && (
-                      <p className="text-xs text-muted-foreground mt-0.5 truncate">{item.category.name}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                        {item.category.name}
+                      </p>
                     )}
                     {customer && (
                       <p className="text-xs text-muted-foreground mt-0.5 truncate">
@@ -271,8 +270,12 @@ export function AdminItemsTable({
                   <TableHead>{t("itemsPage.table.name")}</TableHead>
                   <TableHead>{t("itemsPage.table.price")}</TableHead>
                   <TableHead>{t("itemsPage.table.availability")}</TableHead>
-                  <TableHead className="hidden lg:table-cell">{t("itemsPage.table.customer")}</TableHead>
-                  <TableHead className="hidden lg:table-cell">{t("itemsPage.table.condition")}</TableHead>
+                  <TableHead className="hidden lg:table-cell">
+                    {t("itemsPage.table.customer")}
+                  </TableHead>
+                  <TableHead className="hidden lg:table-cell">
+                    {t("itemsPage.table.condition")}
+                  </TableHead>
                   <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
@@ -353,7 +356,9 @@ export function AdminItemsTable({
                               {t("itemsPage.edit")}
                             </DropdownMenuLinkItem>
                             {customer && (
-                              <DropdownMenuLinkItem href={`/${locale}/admin/customers/${customer.id}`}>
+                              <DropdownMenuLinkItem
+                                href={`/${locale}/admin/customers/${customer.id}`}
+                              >
                                 <User className="h-4 w-4 mr-2" />
                                 View customer
                               </DropdownMenuLinkItem>
@@ -381,7 +386,8 @@ export function AdminItemsTable({
       {total > 50 && (
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <span>
-            Showing {Math.min((currentPage - 1) * 50 + 1, total)}–{Math.min(currentPage * 50, total)} of {total}
+            Showing {Math.min((currentPage - 1) * 50 + 1, total)}–
+            {Math.min(currentPage * 50, total)} of {total}
           </span>
           <div className="flex gap-2">
             <Button

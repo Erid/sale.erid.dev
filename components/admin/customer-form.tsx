@@ -69,11 +69,7 @@ export function CustomerForm({ mode, initial, locale: _locale }: CustomerFormPro
         return
       }
       toast.success(t("createSuccess"))
-      router.push(
-        `/admin/customers/${data!.id}` as Parameters<
-          typeof router.push
-        >[0]
-      )
+      router.push(`/admin/customers/${data!.id}` as Parameters<typeof router.push>[0])
     } else {
       const { error } = await updateCustomer(initial!.id, values)
       if (error === "phone_taken") {
@@ -104,9 +100,7 @@ export function CustomerForm({ mode, initial, locale: _locale }: CustomerFormPro
       return
     }
     toast.success(t("deleteSuccess"))
-    router.push(
-      `/admin/customers` as Parameters<typeof router.push>[0]
-    )
+    router.push(`/admin/customers` as Parameters<typeof router.push>[0])
   }
 
   return (
@@ -177,13 +171,7 @@ export function CustomerForm({ mode, initial, locale: _locale }: CustomerFormPro
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                router.push(
-                  `/admin/customers` as Parameters<
-                    typeof router.push
-                  >[0]
-                )
-              }
+              onClick={() => router.push(`/admin/customers` as Parameters<typeof router.push>[0])}
             >
               {t("cancel")}
             </Button>
@@ -211,17 +199,13 @@ export function CustomerForm({ mode, initial, locale: _locale }: CustomerFormPro
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>
-              {t("cancel")}
-            </AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : null}
+              {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               {t("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>

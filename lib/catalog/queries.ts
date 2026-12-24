@@ -71,9 +71,7 @@ export async function getPublicLists(): Promise<ListWithCover[]> {
         .order("sort_order")
         .limit(3)
 
-      const itemIds = (listItemRows ?? []).map(
-        (r: { item_id: string }) => r.item_id
-      )
+      const itemIds = (listItemRows ?? []).map((r: { item_id: string }) => r.item_id)
 
       let coverImages: ItemImage[] = []
       if (itemIds.length > 0) {
@@ -92,15 +90,13 @@ export async function getPublicLists(): Promise<ListWithCover[]> {
         item_count: count ?? 0,
         cover_images: coverImages,
       } as ListWithCover
-    })
+    }),
   )
 
   return enriched
 }
 
-export async function getPublicListBySlug(
-  slug: string
-): Promise<ListWithItems | null> {
+export async function getPublicListBySlug(slug: string): Promise<ListWithItems | null> {
   const supabase = await createClient()
 
   const { data: list, error } = await supabase
@@ -164,7 +160,12 @@ export async function searchItems(opts: {
     query = query.eq("availability_status", filters.availability)
   }
 
-  if (filters.minPriceUsd !== "" || filters.maxPriceUsd !== "" || filters.minPriceCrc !== "" || filters.maxPriceCrc !== "") {
+  if (
+    filters.minPriceUsd !== "" ||
+    filters.maxPriceUsd !== "" ||
+    filters.minPriceCrc !== "" ||
+    filters.maxPriceCrc !== ""
+  ) {
     const usdActive = filters.minPriceUsd !== "" || filters.maxPriceUsd !== ""
     const crcActive = filters.minPriceCrc !== "" || filters.maxPriceCrc !== ""
 
@@ -210,11 +211,7 @@ export async function searchItems(opts: {
   // Batch fetch images, tags, categories
   const supabase2 = await createClient()
   const [imagesResult, itemTagsResult] = await Promise.all([
-    supabase2
-      .from("item_images")
-      .select("*")
-      .in("item_id", itemIds)
-      .order("sort_order"),
+    supabase2.from("item_images").select("*").in("item_id", itemIds).order("sort_order"),
     supabase2
       .from("item_tags")
       .select("item_id, tags(id, name, name_en, slug)")
@@ -237,9 +234,7 @@ export async function searchItems(opts: {
 
   // Fetch category names for all unique category_ids
   const categoryIds = [
-    ...new Set(
-      items.map((i: Item) => i.category_id).filter(Boolean) as string[]
-    ),
+    ...new Set(items.map((i: Item) => i.category_id).filter(Boolean) as string[]),
   ]
   const categoriesById = new Map<string, Category>()
   if (categoryIds.length > 0) {
@@ -256,61 +251,45 @@ export async function searchItems(opts: {
     ...item,
     images: imagesByItemId.get(item.id) ?? [],
     tags: tagsByItemId.get(item.id) ?? [],
-    category: item.category_id
-      ? (categoriesById.get(item.category_id) ?? null)
-      : null,
+    category: item.category_id ? (categoriesById.get(item.category_id) ?? null) : null,
     primaryListSlug: null,
   }))
 
   if (filters.tags.length > 0) {
     enriched = enriched.filter((item) =>
-      filters.tags.every((tagSlug) => item.tags.some((t) => t.slug === tagSlug))
+      filters.tags.every((tagSlug) => item.tags.some((t) => t.slug === tagSlug)),
     )
   }
 
   return enriched
 }
 
-export async function getItemBySlug(
-  slug: string
-): Promise<ItemWithDetails | null> {
+export async function getItemBySlug(slug: string): Promise<ItemWithDetails | null> {
   const supabase = await createClient()
 
-  const { data: item, error } = await supabase
-    .from("items")
-    .select("*")
-    .eq("slug", slug)
-    .single()
+  const { data: item, error } = await supabase.from("items").select("*").eq("slug", slug).single()
 
   if (error || !item) return null
 
   const supabase2 = await createClient()
-  const [imagesResult, itemTagsResult, categoryResult, listResult] =
-    await Promise.all([
-      supabase2
-        .from("item_images")
-        .select("*")
-        .eq("item_id", item.id)
-        .order("sort_order"),
-      supabase2
-        .from("item_tags")
-        .select("tags(id, name, name_en, slug)")
-        .eq("item_id", item.id),
-      item.category_id
-        ? supabase2
-            .from("categories")
-            .select("id, name, name_en, slug")
-            .eq("id", item.category_id)
-            .single()
-        : Promise.resolve({ data: null }),
-      supabase2
-        .from("list_items")
-        .select("lists!inner(slug, is_public)")
-        .eq("item_id", item.id)
-        .eq("lists.is_public", true)
-        .order("sort_order")
-        .limit(1),
-    ])
+  const [imagesResult, itemTagsResult, categoryResult, listResult] = await Promise.all([
+    supabase2.from("item_images").select("*").eq("item_id", item.id).order("sort_order"),
+    supabase2.from("item_tags").select("tags(id, name, name_en, slug)").eq("item_id", item.id),
+    item.category_id
+      ? supabase2
+          .from("categories")
+          .select("id, name, name_en, slug")
+          .eq("id", item.category_id)
+          .single()
+      : Promise.resolve({ data: null }),
+    supabase2
+      .from("list_items")
+      .select("lists!inner(slug, is_public)")
+      .eq("item_id", item.id)
+      .eq("lists.is_public", true)
+      .order("sort_order")
+      .limit(1),
+  ])
 
   const tags = (itemTagsResult.data ?? [])
     .map((r: { tags: Tag | Tag[] }) => {
@@ -321,9 +300,7 @@ export async function getItemBySlug(
 
   const firstListRow = (listResult.data ?? [])[0] as
     | {
-        lists:
-          | { slug: string; is_public: boolean }
-          | { slug: string; is_public: boolean }[]
+        lists: { slug: string; is_public: boolean } | { slug: string; is_public: boolean }[]
       }
     | undefined
   const primaryListSlug = firstListRow
@@ -343,7 +320,7 @@ export async function getItemBySlug(
 
 export async function getRelatedItems(
   item: ItemWithDetails,
-  limit = 6
+  limit = 6,
 ): Promise<ItemWithDetails[]> {
   const supabase = await createClient()
 
@@ -404,11 +381,8 @@ export async function getRelatedItems(
   return candidates
     .map((c) => {
       const cTags = tagsByItemId.get(c.id) ?? []
-      const sharedTags = cTags.filter((t) =>
-        item.tags.some((it) => it.id === t.id)
-      ).length
-      const catScore =
-        item.category_id && c.category_id === item.category_id ? 2 : 0
+      const sharedTags = cTags.filter((t) => item.tags.some((it) => it.id === t.id)).length
+      const catScore = item.category_id && c.category_id === item.category_id ? 2 : 0
       return { item: c, score: catScore + sharedTags, tags: cTags }
     })
     .sort((a, b) => b.score - a.score)

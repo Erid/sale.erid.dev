@@ -22,7 +22,6 @@ const formatters: Record<Currency, Intl.NumberFormat> = {
 }
 
 export function Price({ amount, currency, className }: PriceProps) {
-  const formatted =
-    formatters[currency]?.format(amount) ?? `${currency} ${amount}`
+  const formatted = formatters[currency]?.format(amount) ?? `${currency} ${amount}`
   return <span className={className}>{formatted}</span>
 }

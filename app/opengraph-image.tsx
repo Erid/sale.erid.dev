@@ -18,8 +18,7 @@ export default async function OpenGraphImage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background:
-          "linear-gradient(135deg, #fdf6ec 0%, #fff9f5 50%, #ffffff 100%)",
+        background: "linear-gradient(135deg, #fdf6ec 0%, #fff9f5 50%, #ffffff 100%)",
         fontFamily: "Georgia, 'Times New Roman', serif",
         position: "relative",
         overflow: "hidden",
@@ -63,13 +62,7 @@ export default async function OpenGraphImage() {
         }}
       >
         {/* Logo */}
-        <img
-          src={logoBase64}
-          alt=""
-          width={220}
-          height={220}
-          style={{ borderRadius: "32px" }}
-        />
+        <img src={logoBase64} alt="" width={220} height={220} style={{ borderRadius: "32px" }} />
 
         {/* Text */}
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -99,6 +92,6 @@ export default async function OpenGraphImage() {
         </div>
       </div>
     </div>,
-    { ...size }
+    { ...size },
   )
 }

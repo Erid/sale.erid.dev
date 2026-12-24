@@ -24,18 +24,12 @@ export function SectionHeader({
   className,
 }: SectionHeaderProps) {
   return (
-    <div
-      className={cn(
-        "space-y-1.5",
-        align === "center" && "text-center",
-        className
-      )}
-    >
+    <div className={cn("space-y-1.5", align === "center" && "text-center", className)}>
       {eyebrow && (
         <p
           className={cn(
             "text-xs font-semibold uppercase tracking-widest text-primary",
-            align === "center" && "mx-auto"
+            align === "center" && "mx-auto",
           )}
         >
           {eyebrow}
@@ -44,7 +38,7 @@ export function SectionHeader({
       <div
         className={cn(
           "flex items-start justify-between gap-4",
-          align === "center" && "justify-center"
+          align === "center" && "justify-center",
         )}
       >
         <Tag className="font-serif text-2xl font-semibold leading-tight tracking-tight text-foreground">
@@ -53,9 +47,7 @@ export function SectionHeader({
         {action && <div className="shrink-0">{action}</div>}
       </div>
       {description && (
-        <p className="text-base text-muted-foreground leading-relaxed max-w-2xl">
-          {description}
-        </p>
+        <p className="text-base text-muted-foreground leading-relaxed max-w-2xl">{description}</p>
       )}
     </div>
   )

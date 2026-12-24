@@ -14,9 +14,7 @@ export default async function ItemNotFound() {
       </div>
       <div className="space-y-1">
         <h2 className="text-xl font-semibold">{t("notFound")}</h2>
-        <p className="text-muted-foreground text-sm max-w-xs">
-          {t("notFoundHint")}
-        </p>
+        <p className="text-muted-foreground text-sm max-w-xs">{t("notFoundHint")}</p>
       </div>
       <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
         Back to collections

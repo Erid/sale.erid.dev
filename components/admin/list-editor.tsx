@@ -44,11 +44,7 @@ import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import { PhoneInput } from "@/components/ui/phone-input"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
   Command,
   CommandEmpty,
@@ -77,22 +73,16 @@ interface SortableItemRowProps {
 }
 
 function SortableItemRow({ id, item, onRemove }: SortableItemRowProps) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+  })
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
   }
 
-  const primaryImage =
-    item.images.find((img) => img.is_primary) ?? item.images[0]
+  const primaryImage = item.images.find((img) => img.is_primary) ?? item.images[0]
 
   return (
     <div
@@ -100,7 +90,7 @@ function SortableItemRow({ id, item, onRemove }: SortableItemRowProps) {
       style={style}
       className={cn(
         "flex items-center gap-2 rounded-lg border bg-card p-2 text-sm",
-        isDragging && "opacity-50 shadow-lift"
+        isDragging && "opacity-50 shadow-lift",
       )}
     >
       {/* Drag handle */}
@@ -155,14 +145,13 @@ export function ListEditor({
   const t = useTranslations("admin.listEditor")
   const router = useRouter()
   const [itemsOpen, setItemsOpen] = useState(false)
-  const [selectedItemIds, setSelectedItemIds] =
-    useState<string[]>(initialItemIds)
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>(initialItemIds)
 
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(TouchSensor, {
       activationConstraint: { delay: 250, tolerance: 5 },
-    })
+    }),
   )
 
   function handleDragEnd(event: DragEndEvent) {
@@ -233,10 +222,7 @@ export function ListEditor({
       listId = data.id
     } else {
       listId = initial!.id
-      const { error } = await supabase
-        .from("lists")
-        .update(listData)
-        .eq("id", listId)
+      const { error } = await supabase.from("lists").update(listData).eq("id", listId)
       if (error) {
         if (error.code === "23505") {
           form.setError("slug", { message: t("slugTaken") })
@@ -266,15 +252,13 @@ export function ListEditor({
           list_id: listId,
           item_id: itemId,
           sort_order: idx,
-        }))
+        })),
       )
     }
 
     if (mode === "create") {
       toast.success(t("createSuccess"))
-      router.push(
-        `/admin/lists/${listId}` as Parameters<typeof router.push>[0]
-      )
+      router.push(`/admin/lists/${listId}` as Parameters<typeof router.push>[0])
     } else {
       toast.success(t("updateSuccess"))
     }
@@ -339,16 +323,11 @@ export function ListEditor({
             render={({ field }) => (
               <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                 <div className="space-y-0.5">
-                  <FormLabel className="text-base">
-                    {t("fields.isPublic")}
-                  </FormLabel>
+                  <FormLabel className="text-base">{t("fields.isPublic")}</FormLabel>
                   <FormDescription>{t("fields.isPublicHint")}</FormDescription>
                 </div>
                 <FormControl>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
                 </FormControl>
               </FormItem>
             )}
@@ -359,18 +338,11 @@ export function ListEditor({
             render={({ field }) => (
               <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                 <div className="space-y-0.5">
-                  <FormLabel className="text-base">
-                    {t("fields.showSoldItems")}
-                  </FormLabel>
-                  <FormDescription>
-                    {t("fields.showSoldItemsHint")}
-                  </FormDescription>
+                  <FormLabel className="text-base">{t("fields.showSoldItems")}</FormLabel>
+                  <FormDescription>{t("fields.showSoldItemsHint")}</FormDescription>
                 </div>
                 <FormControl>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
                 </FormControl>
               </FormItem>
             )}
@@ -395,9 +367,7 @@ export function ListEditor({
                     disabled={field.disabled}
                   />
                 </FormControl>
-                <FormDescription>
-                  {t("fields.whatsappPhoneHint")}
-                </FormDescription>
+                <FormDescription>{t("fields.whatsappPhoneHint")}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -415,10 +385,7 @@ export function ListEditor({
                 collisionDetection={closestCenter}
                 onDragEnd={handleDragEnd}
               >
-                <SortableContext
-                  items={selectedItemIds}
-                  strategy={verticalListSortingStrategy}
-                >
+                <SortableContext items={selectedItemIds} strategy={verticalListSortingStrategy}>
                   <div className="space-y-1">
                     {selectedItemIds.map((itemId) => {
                       const item = allItems.find((i) => i.id === itemId)
@@ -429,9 +396,7 @@ export function ListEditor({
                           id={itemId}
                           item={item}
                           onRemove={(id) =>
-                            setSelectedItemIds((prev) =>
-                              prev.filter((x) => x !== id)
-                            )
+                            setSelectedItemIds((prev) => prev.filter((x) => x !== id))
                           }
                         />
                       )
@@ -465,17 +430,12 @@ export function ListEditor({
                             key={item.id}
                             onSelect={() => {
                               setSelectedItemIds((prev) =>
-                                selected
-                                  ? prev.filter((id) => id !== item.id)
-                                  : [...prev, item.id]
+                                selected ? prev.filter((id) => id !== item.id) : [...prev, item.id],
                               )
                             }}
                           >
                             <Check
-                              className={cn(
-                                "mr-2 h-4 w-4",
-                                selected ? "opacity-100" : "opacity-0"
-                              )}
+                              className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")}
                             />
                             <div className="flex-1 min-w-0">
                               <p className="text-sm truncate">{item.name}</p>
@@ -501,11 +461,7 @@ export function ListEditor({
           <Button
             type="button"
             variant="outline"
-            onClick={() =>
-              router.push(
-                `/admin/lists` as Parameters<typeof router.push>[0]
-              )
-            }
+            onClick={() => router.push(`/admin/lists` as Parameters<typeof router.push>[0])}
           >
             Cancel
           </Button>

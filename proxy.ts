@@ -22,19 +22,15 @@ export async function proxy(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet, cacheHeaders) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          )
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           response = intlResponse ?? NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
+            response.cookies.set(name, value, options),
           )
-          Object.entries(cacheHeaders).forEach(([key, value]) =>
-            response.headers.set(key, value)
-          )
+          Object.entries(cacheHeaders).forEach(([key, value]) => response.headers.set(key, value))
         },
       },
-    }
+    },
   )
 
   // Refresh the auth token

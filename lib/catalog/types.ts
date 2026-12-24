@@ -2,13 +2,7 @@
 // Shared domain types for the public catalog
 // ---------------------------------------------------------------------------
 
-export type Condition =
-  | "new"
-  | "like_new"
-  | "excellent"
-  | "good"
-  | "fair"
-  | "needs_repair"
+export type Condition = "new" | "like_new" | "excellent" | "good" | "fair" | "needs_repair"
 
 export type AvailabilityStatus = "available" | "requested" | "sold"
 export type CustomerItemState = "open" | "cancelled" | "sold" | "refunded"

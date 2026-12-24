@@ -7,13 +7,7 @@ import { FilterPills } from "./filter-pills"
 import { ItemMasonry } from "./item-masonry"
 import { filtersToSearchParams } from "@/lib/catalog/filters"
 import { DEFAULT_FILTERS } from "@/lib/catalog/types"
-import type {
-  Category,
-  FilterState,
-  Item,
-  ItemWithDetails,
-  Tag,
-} from "@/lib/catalog/types"
+import type { Category, FilterState, Item, ItemWithDetails, Tag } from "@/lib/catalog/types"
 
 interface CatalogShellProps {
   listSlug: string
@@ -43,10 +37,9 @@ export function CatalogShell({
       // Update URL for shareability
       const params = filtersToSearchParams(nextFilters)
       startTransition(() => {
-        router.replace(
-          params.toString() ? `${pathname}?${params.toString()}` : pathname,
-          { scroll: false }
-        )
+        router.replace(params.toString() ? `${pathname}?${params.toString()}` : pathname, {
+          scroll: false,
+        })
       })
 
       // Optimistic client fetch (faster than waiting for RSC navigation)
@@ -64,14 +57,23 @@ export function CatalogShell({
       } else if (!nextFilters.showSold && !listShowSoldItems) {
         query = query.neq("availability_status", "sold")
       }
-      if (nextFilters.minPriceUsd !== "" || nextFilters.maxPriceUsd !== "" || nextFilters.minPriceCrc !== "" || nextFilters.maxPriceCrc !== "") {
+      if (
+        nextFilters.minPriceUsd !== "" ||
+        nextFilters.maxPriceUsd !== "" ||
+        nextFilters.minPriceCrc !== "" ||
+        nextFilters.maxPriceCrc !== ""
+      ) {
         const usdActive = nextFilters.minPriceUsd !== "" || nextFilters.maxPriceUsd !== ""
         const crcActive = nextFilters.minPriceCrc !== "" || nextFilters.maxPriceCrc !== ""
 
-        const usdMin = usdActive && nextFilters.minPriceUsd !== "" ? Number(nextFilters.minPriceUsd) : null
-        const usdMax = usdActive && nextFilters.maxPriceUsd !== "" ? Number(nextFilters.maxPriceUsd) : null
-        const crcMin = crcActive && nextFilters.minPriceCrc !== "" ? Number(nextFilters.minPriceCrc) : null
-        const crcMax = crcActive && nextFilters.maxPriceCrc !== "" ? Number(nextFilters.maxPriceCrc) : null
+        const usdMin =
+          usdActive && nextFilters.minPriceUsd !== "" ? Number(nextFilters.minPriceUsd) : null
+        const usdMax =
+          usdActive && nextFilters.maxPriceUsd !== "" ? Number(nextFilters.maxPriceUsd) : null
+        const crcMin =
+          crcActive && nextFilters.minPriceCrc !== "" ? Number(nextFilters.minPriceCrc) : null
+        const crcMax =
+          crcActive && nextFilters.maxPriceCrc !== "" ? Number(nextFilters.maxPriceCrc) : null
 
         const usdParts: string[] = ["currency.eq.USD"]
         if (usdMin !== null) usdParts.push(`price.gte.${usdMin}`)
@@ -102,21 +104,13 @@ export function CatalogShell({
       }
 
       const [imagesRes, tagsRes] = await Promise.all([
-        supabase
-          .from("item_images")
-          .select("*")
-          .in("item_id", itemIds)
-          .order("sort_order"),
-        supabase
-          .from("item_tags")
-          .select("item_id, tags(id, name, slug)")
-          .in("item_id", itemIds),
+        supabase.from("item_images").select("*").in("item_id", itemIds).order("sort_order"),
+        supabase.from("item_tags").select("item_id, tags(id, name, slug)").in("item_id", itemIds),
       ])
 
       const imagesByItemId = new Map<string, ItemWithDetails["images"]>()
       for (const img of imagesRes.data ?? []) {
-        if (!imagesByItemId.has(img.item_id))
-          imagesByItemId.set(img.item_id, [])
+        if (!imagesByItemId.has(img.item_id)) imagesByItemId.set(img.item_id, [])
         imagesByItemId.get(img.item_id)!.push(img)
       }
 
@@ -138,9 +132,7 @@ export function CatalogShell({
       // Client-side tag filter
       if (nextFilters.tags.length > 0) {
         enriched = enriched.filter((item: ItemWithDetails) =>
-          nextFilters.tags.every((tagSlug) =>
-            item.tags.some((tt) => tt.slug === tagSlug)
-          )
+          nextFilters.tags.every((tagSlug) => item.tags.some((tt) => tt.slug === tagSlug)),
         )
       }
 
@@ -154,7 +146,7 @@ export function CatalogShell({
 
       setItems(enriched)
     },
-    [listSlug, listShowSoldItems, pathname, router, initialItems]
+    [listSlug, listShowSoldItems, pathname, router, initialItems],
   )
 
   const handleFilterChange = useCallback(
@@ -163,7 +155,7 @@ export function CatalogShell({
       setFilters(next)
       applyFilters(next)
     },
-    [filters, applyFilters]
+    [filters, applyFilters],
   )
 
   const handleClear = useCallback(() => {

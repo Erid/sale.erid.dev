@@ -75,7 +75,7 @@ export function AdminShell({ children }: AdminShellProps) {
               "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150",
               isActive(item.href)
                 ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             <Icon className="h-4 w-4 shrink-0" />
@@ -142,7 +142,7 @@ export function AdminShell({ children }: AdminShellProps) {
       <div
         className={cn(
           "fixed bottom-0 inset-x-0 z-50 bg-card border-t border-border/40 rounded-t-2xl transition-transform duration-200 lg:hidden",
-          moreOpen ? "translate-y-0" : "translate-y-full"
+          moreOpen ? "translate-y-0" : "translate-y-full",
         )}
       >
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
@@ -163,7 +163,7 @@ export function AdminShell({ children }: AdminShellProps) {
                   "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all",
                   isActive(item.href)
                     ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
                 <Icon className="h-5 w-5 shrink-0" />
@@ -181,7 +181,10 @@ export function AdminShell({ children }: AdminShellProps) {
             View Public Site
           </Link>
           <button
-            onClick={() => { setMoreOpen(false); handleSignOut() }}
+            onClick={() => {
+              setMoreOpen(false)
+              handleSignOut()
+            }}
             className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-all w-full text-left"
           >
             <LogOut className="h-5 w-5 shrink-0" />
@@ -195,7 +198,13 @@ export function AdminShell({ children }: AdminShellProps) {
         {/* Compact top bar — only logo on mobile, nothing on desktop (sidebar handles it) */}
         <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-border/40 bg-background/95 backdrop-blur px-4 lg:hidden">
           <div className="flex items-center gap-2">
-            <Image src="/logo.png" alt="Garage Sale" width={22} height={22} className="rounded-md" />
+            <Image
+              src="/logo.png"
+              alt="Garage Sale"
+              width={22}
+              height={22}
+              className="rounded-md"
+            />
             <span className="font-serif font-semibold text-sm tracking-tight text-foreground">
               {tAdmin("title")}
             </span>
@@ -216,7 +225,7 @@ export function AdminShell({ children }: AdminShellProps) {
               href={item.href}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 flex-1 py-2.5 text-[10px] font-medium transition-colors",
-                active ? "text-primary" : "text-muted-foreground"
+                active ? "text-primary" : "text-muted-foreground",
               )}
             >
               <Icon className={cn("h-5 w-5", active && "stroke-[2.5]")} />
@@ -229,7 +238,7 @@ export function AdminShell({ children }: AdminShellProps) {
           onClick={() => setMoreOpen(true)}
           className={cn(
             "flex flex-col items-center justify-center gap-1 flex-1 py-2.5 text-[10px] font-medium transition-colors",
-            moreOpen ? "text-primary" : "text-muted-foreground"
+            moreOpen ? "text-primary" : "text-muted-foreground",
           )}
         >
           <MoreHorizontal className="h-5 w-5" />

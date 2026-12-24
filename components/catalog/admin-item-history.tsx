@@ -80,47 +80,32 @@ export function AdminItemHistory({ records, locale }: AdminItemHistoryProps) {
                     <span className="truncate">{customer.name}</span>
                   </Link>
                 ) : (
-                  <span className="text-sm text-muted-foreground">
-                    Unknown customer
-                  </span>
+                  <span className="text-sm text-muted-foreground">Unknown customer</span>
                 )}
                 <p className="text-xs text-muted-foreground">
                   {formatDate(record.requested_at, locale)}
-                  {record.sold_at &&
-                    ` · sold ${formatDate(record.sold_at, locale)}`}
-                  {record.cancelled_at &&
-                    ` · cancelled ${formatDate(record.cancelled_at, locale)}`}
-                  {record.refunded_at &&
-                    ` · refunded ${formatDate(record.refunded_at, locale)}`}
+                  {record.sold_at && ` · sold ${formatDate(record.sold_at, locale)}`}
+                  {record.cancelled_at && ` · cancelled ${formatDate(record.cancelled_at, locale)}`}
+                  {record.refunded_at && ` · refunded ${formatDate(record.refunded_at, locale)}`}
                 </p>
                 {(record.state === "sold" || record.state === "open") && (
                   <div className="flex gap-1.5 pt-0.5 flex-wrap">
                     <Badge
-                      variant={
-                        record.payment_status === "paid" ? "sage" : "secondary"
-                      }
+                      variant={record.payment_status === "paid" ? "sage" : "secondary"}
                       className="text-xs"
                     >
                       {record.payment_status === "paid" ? "Paid" : "Unpaid"}
                     </Badge>
                     <Badge
-                      variant={
-                        record.fulfillment_status === "delivered"
-                          ? "sage"
-                          : "secondary"
-                      }
+                      variant={record.fulfillment_status === "delivered" ? "sage" : "secondary"}
                       className="text-xs"
                     >
-                      {record.fulfillment_status === "delivered"
-                        ? "Delivered"
-                        : "Pending pickup"}
+                      {record.fulfillment_status === "delivered" ? "Delivered" : "Pending pickup"}
                     </Badge>
                   </div>
                 )}
                 {record.notes && (
-                  <p className="text-xs text-muted-foreground italic">
-                    {record.notes}
-                  </p>
+                  <p className="text-xs text-muted-foreground italic">{record.notes}</p>
                 )}
               </div>
               <StateBadge state={record.state} />

@@ -19,7 +19,12 @@ import {
   MessageSquare,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { DashboardStats, FollowUpBuckets, FollowUpRecord, ListRevenue } from "@/lib/admin/queries"
+import type {
+  DashboardStats,
+  FollowUpBuckets,
+  FollowUpRecord,
+  ListRevenue,
+} from "@/lib/admin/queries"
 import { useState, useTransition } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { toast } from "sonner"
@@ -46,7 +51,9 @@ function StatCard({ title, value, icon: Icon, tone = "ink" }: StatCardProps) {
   return (
     <div className="rounded-2xl border border-border/50 bg-card p-4 shadow-soft space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {title}
+        </p>
         <div className={cn("rounded-lg p-1.5", iconBg[tone])}>
           <Icon className="h-4 w-4" />
         </div>
@@ -69,7 +76,14 @@ interface FinancialCardProps {
   tone?: "terracotta" | "sage" | "amber"
 }
 
-function FinancialCard({ title, usdAmount, crcAmount, description, icon: Icon, tone = "terracotta" }: FinancialCardProps) {
+function FinancialCard({
+  title,
+  usdAmount,
+  crcAmount,
+  description,
+  icon: Icon,
+  tone = "terracotta",
+}: FinancialCardProps) {
   const iconBg: Record<string, string> = {
     terracotta: "bg-terracotta/10 text-terracotta",
     sage: "bg-sage text-sage-fg",
@@ -79,7 +93,9 @@ function FinancialCard({ title, usdAmount, crcAmount, description, icon: Icon, t
   return (
     <div className="rounded-2xl border border-border/50 bg-card p-5 shadow-soft space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {title}
+        </p>
         <div className={cn("rounded-lg p-1.5", iconBg[tone])}>
           <Icon className="h-4 w-4" />
         </div>
@@ -87,7 +103,11 @@ function FinancialCard({ title, usdAmount, crcAmount, description, icon: Icon, t
       {hasAny ? (
         <div className="space-y-1">
           {usdAmount > 0 && (
-            <Price amount={usdAmount} currency="USD" className="block font-serif text-2xl font-bold text-foreground" />
+            <Price
+              amount={usdAmount}
+              currency="USD"
+              className="block font-serif text-2xl font-bold text-foreground"
+            />
           )}
           {crcAmount > 0 && (
             <Price
@@ -95,7 +115,9 @@ function FinancialCard({ title, usdAmount, crcAmount, description, icon: Icon, t
               currency="CRC"
               className={cn(
                 "block",
-                usdAmount > 0 ? "text-sm text-muted-foreground" : "font-serif text-2xl font-bold text-foreground"
+                usdAmount > 0
+                  ? "text-sm text-muted-foreground"
+                  : "font-serif text-2xl font-bold text-foreground",
               )}
             />
           )}
@@ -104,7 +126,9 @@ function FinancialCard({ title, usdAmount, crcAmount, description, icon: Icon, t
         <p className="font-serif text-2xl font-bold text-muted-foreground/50">—</p>
       )}
       {description && (
-        <p className="text-xs text-muted-foreground border-t border-border/40 pt-3">{description}</p>
+        <p className="text-xs text-muted-foreground border-t border-border/40 pt-3">
+          {description}
+        </p>
       )}
     </div>
   )
@@ -135,11 +159,11 @@ function FollowUpRow({ record, locale, onAction }: FollowUpRowProps) {
           ? { payment_status: "paid", paid_at: now, state: "sold", sold_at: now }
           : { payment_status: "paid", paid_at: now }
 
-      const { error } = await supabase
-        .from("customer_items")
-        .update(updates)
-        .eq("id", record.id)
-      if (error) { toast.error("Failed to update"); return }
+      const { error } = await supabase.from("customer_items").update(updates).eq("id", record.id)
+      if (error) {
+        toast.error("Failed to update")
+        return
+      }
       toast.success(record.fulfillment_status === "delivered" ? "Marked as sold" : "Marked as paid")
       onAction()
     })
@@ -156,11 +180,11 @@ function FollowUpRow({ record, locale, onAction }: FollowUpRowProps) {
           ? { fulfillment_status: "delivered", delivered_at: now, state: "sold", sold_at: now }
           : { fulfillment_status: "delivered", delivered_at: now }
 
-      const { error } = await supabase
-        .from("customer_items")
-        .update(updates)
-        .eq("id", record.id)
-      if (error) { toast.error("Failed to update"); return }
+      const { error } = await supabase.from("customer_items").update(updates).eq("id", record.id)
+      if (error) {
+        toast.error("Failed to update")
+        return
+      }
       toast.success(record.payment_status === "paid" ? "Marked as sold" : "Marked as delivered")
       onAction()
     })
@@ -257,7 +281,15 @@ interface FollowUpSectionProps {
   onAction: () => void
 }
 
-function FollowUpSection({ title, description, records, tone, icon: Icon, locale, onAction }: FollowUpSectionProps) {
+function FollowUpSection({
+  title,
+  description,
+  records,
+  tone,
+  icon: Icon,
+  locale,
+  onAction,
+}: FollowUpSectionProps) {
   const [open, setOpen] = useState(true)
 
   const toneBadge: Record<string, string> = {
@@ -280,7 +312,9 @@ function FollowUpSection({ title, description, records, tone, icon: Icon, locale
         <Icon className={cn("h-4 w-4 shrink-0", toneIcon[tone])} />
         <span className="flex-1 text-sm font-medium">{title}</span>
         {records.length > 0 ? (
-          <span className={cn("text-xs font-semibold px-2 py-0.5 rounded-full border", toneBadge[tone])}>
+          <span
+            className={cn("text-xs font-semibold px-2 py-0.5 rounded-full border", toneBadge[tone])}
+          >
             {records.length}
           </span>
         ) : (
@@ -318,7 +352,12 @@ interface DashboardClientProps {
   locale: string
 }
 
-export function DashboardClient({ stats, followUp: initialFollowUp, listRevenue, locale }: DashboardClientProps) {
+export function DashboardClient({
+  stats,
+  followUp: initialFollowUp,
+  listRevenue,
+  locale,
+}: DashboardClientProps) {
   const t = useTranslations("admin")
   const td = useTranslations("admin.dashboard")
   const [followUp, setFollowUp] = useState(initialFollowUp)
@@ -333,7 +372,7 @@ export function DashboardClient({ stats, followUp: initialFollowUp, listRevenue,
     const { data } = await supabase
       .from("customer_items")
       .select(
-        "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, paid_at, delivered_at, customers(id, name, phone), items(id, name, slug, price, currency)"
+        "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, paid_at, delivered_at, customers(id, name, phone), items(id, name, slug, price, currency)",
       )
       .in("state", ["open", "sold"])
       .order("requested_at", { ascending: true })
@@ -348,10 +387,16 @@ export function DashboardClient({ stats, followUp: initialFollowUp, listRevenue,
 
     setFollowUp({
       deliveredAwaitingPayment: records.filter(
-        (r) => r.state === "sold" && r.payment_status === "unpaid" && r.fulfillment_status === "delivered"
+        (r) =>
+          r.state === "sold" &&
+          r.payment_status === "unpaid" &&
+          r.fulfillment_status === "delivered",
       ),
       paidAwaitingDelivery: records.filter(
-        (r) => r.state === "sold" && r.payment_status === "paid" && r.fulfillment_status === "pending_pickup"
+        (r) =>
+          r.state === "sold" &&
+          r.payment_status === "paid" &&
+          r.fulfillment_status === "pending_pickup",
       ),
       requestedNoAction: records.filter((r) => r.state === "open"),
     })
@@ -362,9 +407,7 @@ export function DashboardClient({ stats, followUp: initialFollowUp, listRevenue,
     followUp.paidAwaitingDelivery.length +
     followUp.requestedNoAction.length
 
-  const listsWithRevenue = listRevenue.filter(
-    (l) => l.paidRevenue.USD > 0 || l.paidRevenue.CRC > 0
-  )
+  const listsWithRevenue = listRevenue.filter((l) => l.paidRevenue.USD > 0 || l.paidRevenue.CRC > 0)
 
   return (
     <div className="space-y-8 max-w-5xl pb-20 lg:pb-0">
@@ -384,12 +427,37 @@ export function DashboardClient({ stats, followUp: initialFollowUp, listRevenue,
           {td("inventory")}
         </p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          <StatCard title={t("stats.available")} value={stats.available} icon={ShoppingCart} tone="sage" />
-          <StatCard title={t("stats.requested")} value={stats.requested} icon={Clock} tone="amber" />
+          <StatCard
+            title={t("stats.available")}
+            value={stats.available}
+            icon={ShoppingCart}
+            tone="sage"
+          />
+          <StatCard
+            title={t("stats.requested")}
+            value={stats.requested}
+            icon={Clock}
+            tone="amber"
+          />
           <StatCard title={t("stats.sold")} value={stats.sold} icon={CheckCircle} tone="stone" />
-          <StatCard title={t("stats.totalItems")} value={stats.totalItems} icon={Package} tone="ink" />
-          <StatCard title={t("stats.totalCustomers")} value={stats.totalCustomers} icon={Users} tone="ink" />
-          <StatCard title={t("stats.needsFollowUp")} value={stats.needsFollowUp} icon={AlertCircle} tone="terracotta" />
+          <StatCard
+            title={t("stats.totalItems")}
+            value={stats.totalItems}
+            icon={Package}
+            tone="ink"
+          />
+          <StatCard
+            title={t("stats.totalCustomers")}
+            value={stats.totalCustomers}
+            icon={Users}
+            tone="ink"
+          />
+          <StatCard
+            title={t("stats.needsFollowUp")}
+            value={stats.needsFollowUp}
+            icon={AlertCircle}
+            tone="terracotta"
+          />
         </div>
       </section>
 
@@ -497,10 +565,18 @@ export function DashboardClient({ stats, followUp: initialFollowUp, listRevenue,
                 </Link>
                 <div className="flex items-center gap-3 shrink-0">
                   {list.paidRevenue.USD > 0 && (
-                    <Price amount={list.paidRevenue.USD} currency="USD" className="text-sm font-semibold" />
+                    <Price
+                      amount={list.paidRevenue.USD}
+                      currency="USD"
+                      className="text-sm font-semibold"
+                    />
                   )}
                   {list.paidRevenue.CRC > 0 && (
-                    <Price amount={list.paidRevenue.CRC} currency="CRC" className="text-sm font-semibold" />
+                    <Price
+                      amount={list.paidRevenue.CRC}
+                      currency="CRC"
+                      className="text-sm font-semibold"
+                    />
                   )}
                 </div>
               </div>
@@ -516,23 +592,39 @@ export function DashboardClient({ stats, followUp: initialFollowUp, listRevenue,
       {/* Quick actions */}
       <section>
         <div className="flex flex-wrap gap-3">
-          <Link href={`/${locale}/admin/items/new`} className={cn(buttonVariants({ variant: "pill" }), "gap-1.5")}>
+          <Link
+            href={`/${locale}/admin/items/new`}
+            className={cn(buttonVariants({ variant: "pill" }), "gap-1.5")}
+          >
             <Package className="h-4 w-4" />
             New Item
           </Link>
-          <Link href={`/${locale}/admin/customers`} className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}>
+          <Link
+            href={`/${locale}/admin/customers`}
+            className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}
+          >
             <Users className="h-4 w-4" />
             {t("nav.customers")}
           </Link>
-          <Link href={`/${locale}/admin/sales`} className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}>
+          <Link
+            href={`/${locale}/admin/sales`}
+            className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}
+          >
             <DollarSign className="h-4 w-4" />
             {t("nav.sales")}
           </Link>
-          <Link href={`/${locale}/admin/lists`} className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}>
+          <Link
+            href={`/${locale}/admin/lists`}
+            className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}
+          >
             <List className="h-4 w-4" />
             {t("nav.lists")}
           </Link>
-          <Link href={`/${locale}`} target="_blank" className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}>
+          <Link
+            href={`/${locale}`}
+            target="_blank"
+            className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}
+          >
             <TrendingUp className="h-4 w-4" />
             View Public Site
           </Link>

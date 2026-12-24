@@ -149,6 +149,7 @@ Locale resolution is done at the render edge with a small `pickLocalized` helper
 **Decision:** Continue with hand-authored Supabase CLI migrations. Do not adopt Atlas.
 
 Rationale:
+
 - The Supabase CLI already provides `db push`, `db pull`, and `db diff` — covering every scenario that Atlas would.
 - The project is solo-operated with one remote environment. Atlas adds most value at multi-team, multi-environment scale.
 - Atlas's declarative "desired-state" model conflicts with Supabase's RLS and RPC conventions, which require imperative SQL.
@@ -216,8 +217,8 @@ that added a column, then a later one that dropped it again (`item_requests`,
 truth; `docs/SCHEMA.md` was a hand-maintained ERD that could drift from the real migrations.
 
 Supabase's declarative schema feature (CLI `db schema declarative sync`, built on `pg-delta`)
-solves this without abandoning Postgres/RLS or adopting a new ORM: you author the *desired end
-state* as plain SQL files, and the CLI diffs that against the target database to generate the
+solves this without abandoning Postgres/RLS or adopting a new ORM: you author the _desired end
+state_ as plain SQL files, and the CLI diffs that against the target database to generate the
 migration for you.
 
 **Decision:**
@@ -236,7 +237,7 @@ migration for you.
   - `storage.objects` RLS policies are not picked up by declarative sync (Supabase CLI issue
     #3919) — the readable source of truth still lives in `12_storage_policies.sql`, but the
     version that actually runs is hand-appended to the generated migration.
-  - Storage *buckets* are data rows (`storage.buckets`), and `pg-delta` rejects data statements in
+  - Storage _buckets_ are data rows (`storage.buckets`), and `pg-delta` rejects data statements in
     schema files — the bucket is declared config-as-code in `supabase/config.toml` instead.
 - Table-level `GRANT`s must be explicit in every schema file, and so must the `REVOKE`s. Local
   Supabase CLI stacks and this project's hosted org disagree on what new `public` tables get by
@@ -257,11 +258,11 @@ migration for you.
 - Reading "what can anon see on `items`" is now one file (`04_items.sql`) plus one cross-reference
   (`09_item_public_read_policies.sql`), not a mental replay of 15 files.
 - Regenerating the migration after every schema-file edit adds a step (`db schema declarative
-  sync`) that ADR-010's raw hand-authored-SQL workflow didn't need — traded for the schema files
+sync`) that ADR-010's raw hand-authored-SQL workflow didn't need — traded for the schema files
   always being correct instead of relying on discipline to keep `docs/SCHEMA.md` in sync.
 - The migration checklist in ADR-010 is superseded by the workflow in `docs/SCHEMA.md`.
 - `lib/supabase/types.ts` is now checked in and generated from the schema files via `pnpm
-  db:types`, and all three Supabase clients (`lib/supabase/{client,server,admin}.ts`) are
+db:types`, and all three Supabase clients (`lib/supabase/{client,server,admin}.ts`) are
   parameterized with the generated `Database` type — queries are typed instead of `any`.
 
 ---
@@ -283,18 +284,18 @@ organization and region (`us-east-1`), on the free tier ($0/month, confirmed bef
 squashed baseline migration, storage bucket + policies, and seed data (categories/tags) were
 applied directly via `apply_migration` against the new project. The web app has not been deployed.
 
-**Consequence discovered while doing this:** applying the baseline to a *real* hosted project (as
+**Consequence discovered while doing this:** applying the baseline to a _real_ hosted project (as
 opposed to only the local CLI stack) surfaced two genuine gaps the local stack could never have
 shown, both stemming from the same root cause — this hosted org, created before Supabase's
 auto-expose-new-tables transition, still applies the legacy default of auto-granting `anon` and
 `authenticated` full table access (`select`/`insert`/`update`/`delete`/`truncate`/...) on every new
-table and function, the *opposite* of what the local CLI stack does and what ADR-011 assumed:
+table and function, the _opposite_ of what the local CLI stack does and what ADR-011 assumed:
 
 1. `request_item` was directly callable by `anon` despite `revoke ... from public` — hosted grants
-   an *explicit* `EXECUTE` to `anon`/`authenticated`, separate from the implicit `PUBLIC` grant that
+   an _explicit_ `EXECUTE` to `anon`/`authenticated`, separate from the implicit `PUBLIC` grant that
    revoke targets.
 2. `anon` could read `lists.whatsapp_phone` — the column-level grants in `07_lists.sql` were correct
-   in isolation, but a leftover *table-level* `SELECT` grant (from the same hosted default) silently
+   in isolation, but a leftover _table-level_ `SELECT` grant (from the same hosted default) silently
    overrides column-level grants in Postgres, so the phone leaked through regardless.
 
 Fixed by making every schema file `revoke all ... from anon` (and, for `customers`/`customer_items`,
@@ -303,4 +304,3 @@ a full revoke with no re-grant) before granting back exactly what's intended —
 Lesson for future schema changes: **verify grants against a real pushed project**, not just the
 local stack, before considering a security-sensitive function or policy done — the two platforms'
 defaults can silently disagree in either direction.
-

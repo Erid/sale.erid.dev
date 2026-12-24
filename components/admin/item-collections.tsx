@@ -7,19 +7,9 @@ import { Check, ChevronsUpDown, X } from "lucide-react"
 import type { AdminListRow } from "@/lib/admin/queries"
 import type { ItemInput } from "@/lib/admin/schemas"
 import { cn } from "@/lib/utils"
-import {
-  FormField,
-  FormItem,
-  FormLabel,
-  FormDescription,
-  FormMessage,
-} from "@/components/ui/form"
+import { FormField, FormItem, FormLabel, FormDescription, FormMessage } from "@/components/ui/form"
 import { Badge } from "@/components/ui/badge"
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-} from "@/components/ui/popover"
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
 import {
   Command,
   CommandInput,
@@ -56,9 +46,7 @@ export function ItemCollections({
                   <button
                     type="button"
                     aria-label={t("removeCollection", { name: list.name })}
-                    onClick={() =>
-                      field.onChange(field.value.filter((id) => id !== listId))
-                    }
+                    onClick={() => field.onChange(field.value.filter((id) => id !== listId))}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -93,15 +81,12 @@ export function ItemCollections({
                             field.onChange(
                               selected
                                 ? field.value.filter((id) => id !== list.id)
-                                : [...field.value, list.id]
+                                : [...field.value, list.id],
                             )
                           }}
                         >
                           <Check
-                            className={cn(
-                              "mr-2 h-4 w-4",
-                              selected ? "opacity-100" : "opacity-0"
-                            )}
+                            className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")}
                           />
                           {list.name}
                           {!list.is_public && (

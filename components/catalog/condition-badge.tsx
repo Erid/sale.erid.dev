@@ -3,10 +3,7 @@ import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import type { Condition } from "@/lib/catalog/types"
 
-const CONDITION_TONE: Record<
-  Condition,
-  "sage" | "terracotta" | "amber" | "stone" | "outline"
-> = {
+const CONDITION_TONE: Record<Condition, "sage" | "terracotta" | "amber" | "stone" | "outline"> = {
   new: "sage",
   like_new: "sage",
   excellent: "terracotta",
@@ -23,10 +20,7 @@ interface ConditionBadgeProps {
 export function ConditionBadge({ condition, className }: ConditionBadgeProps) {
   const t = useTranslations("item.condition")
   return (
-    <Badge
-      variant={CONDITION_TONE[condition]}
-      className={cn("capitalize", className)}
-    >
+    <Badge variant={CONDITION_TONE[condition]} className={cn("capitalize", className)}>
       {t(condition)}
     </Badge>
   )

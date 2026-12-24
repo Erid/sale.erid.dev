@@ -93,10 +93,7 @@ export function ItemActions({ itemId, listSlug, isSold }: ItemActionsProps) {
         </Button>
       </div>
 
-      <Dialog
-        open={reviewDialog !== null}
-        onOpenChange={(open) => !open && setReviewDialog(null)}
-      >
+      <Dialog open={reviewDialog !== null} onOpenChange={(open) => !open && setReviewDialog(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{tc("itemUnavailableWarning")}</DialogTitle>

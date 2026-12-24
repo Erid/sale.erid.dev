@@ -1,6 +1,14 @@
 import "server-only"
 import { createClient } from "@/lib/supabase/server"
-import type { Item, ItemImage, Tag, Category, List, Currency, CustomerItem } from "@/lib/catalog/types"
+import type {
+  Item,
+  ItemImage,
+  Tag,
+  Category,
+  List,
+  Currency,
+  CustomerItem,
+} from "@/lib/catalog/types"
 
 // ---------------------------------------------------------------------------
 // Admin-safe column list for lists (excludes whatsapp_phone which is column-
@@ -156,7 +164,11 @@ export async function getDashboardStats(): Promise<DashboardStats> {
       bucket.toCollect += Number(itemData.price)
     }
     // Paid but not yet delivered → need to deliver
-    if (record.state === "sold" && record.payment_status === "paid" && record.fulfillment_status === "pending_pickup") {
+    if (
+      record.state === "sold" &&
+      record.payment_status === "paid" &&
+      record.fulfillment_status === "pending_pickup"
+    ) {
       bucket.toDeliver += Number(itemData.price)
     }
 
@@ -180,7 +192,7 @@ export async function getRecentCustomerItems(limit = 8): Promise<CustomerItem[]>
   const { data } = await supabase
     .from("customer_items")
     .select(
-      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at), items(id, name, slug, price, currency, availability_status)"
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at), items(id, name, slug, price, currency, availability_status)",
     )
     .order("requested_at", { ascending: false })
     .limit(limit)
@@ -211,7 +223,7 @@ export async function getSalesActivity(opts: {
     .from("customer_items")
     .select(
       "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at), items(id, name, slug, price, currency, availability_status)",
-      { count: "exact" }
+      { count: "exact" },
     )
     .order("requested_at", { ascending: false })
     .range(offset, offset + pageSize - 1)
@@ -243,7 +255,7 @@ export async function getSalesActivity(opts: {
       (r) =>
         r.state === "open" ||
         (r.state === "sold" &&
-          !(r.payment_status === "paid" && r.fulfillment_status === "delivered"))
+          !(r.payment_status === "paid" && r.fulfillment_status === "delivered")),
     )
   }
 
@@ -294,22 +306,17 @@ export async function getAdminItems(opts: {
   const supabase2 = await createClient()
 
   const [imagesResult, tagsResult, listItemsResult, activeRecordsResult] = await Promise.all([
-    supabase2
-      .from("item_images")
-      .select("*")
-      .in("item_id", itemIds)
-      .order("sort_order"),
+    supabase2.from("item_images").select("*").in("item_id", itemIds).order("sort_order"),
     supabase2
       .from("item_tags")
       .select("item_id, tags(id, name, name_en, slug)")
       .in("item_id", itemIds),
-    supabase2
-      .from("list_items")
-      .select("item_id, list_id")
-      .in("item_id", itemIds),
+    supabase2.from("list_items").select("item_id, list_id").in("item_id", itemIds),
     supabase2
       .from("customer_items")
-      .select("id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at)")
+      .select(
+        "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at)",
+      )
       .in("item_id", itemIds)
       .in("state", ["open", "sold"])
       .order("requested_at", { ascending: false }),
@@ -350,9 +357,7 @@ export async function getAdminItems(opts: {
 
   // Fetch categories
   const categoryIds = [
-    ...new Set(
-      items.map((i: Item) => i.category_id).filter(Boolean) as string[]
-    ),
+    ...new Set(items.map((i: Item) => i.category_id).filter(Boolean) as string[]),
   ]
   const categoriesById = new Map<string, Category>()
   if (categoryIds.length > 0) {
@@ -368,9 +373,7 @@ export async function getAdminItems(opts: {
     ...item,
     images: imagesByItemId.get(item.id) ?? [],
     tags: tagsByItemId.get(item.id) ?? [],
-    category: item.category_id
-      ? (categoriesById.get(item.category_id) ?? null)
-      : null,
+    category: item.category_id ? (categoriesById.get(item.category_id) ?? null) : null,
     list_ids: listIdsByItemId.get(item.id) ?? [],
     activeRecord: activeByItemId.get(item.id) ?? null,
   }))
@@ -381,35 +384,23 @@ export async function getAdminItems(opts: {
 export async function getAdminItem(id: string): Promise<AdminItemRow | null> {
   const supabase = await createClient()
 
-  const { data: item, error } = await supabase
-    .from("items")
-    .select("*")
-    .eq("id", id)
-    .single()
+  const { data: item, error } = await supabase.from("items").select("*").eq("id", id).single()
 
   if (error || !item) return null
 
   const supabase2 = await createClient()
-  const [imagesResult, tagsResult, listItemsResult, categoryResult] =
-    await Promise.all([
-      supabase2
-        .from("item_images")
-        .select("*")
-        .eq("item_id", id)
-        .order("sort_order"),
-      supabase2
-        .from("item_tags")
-        .select("tags(id, name, name_en, slug)")
-        .eq("item_id", id),
-      supabase2.from("list_items").select("list_id").eq("item_id", id),
-      item.category_id
-        ? supabase2
-            .from("categories")
-            .select("id, name, name_en, slug")
-            .eq("id", item.category_id)
-            .single()
-        : Promise.resolve({ data: null }),
-    ])
+  const [imagesResult, tagsResult, listItemsResult, categoryResult] = await Promise.all([
+    supabase2.from("item_images").select("*").eq("item_id", id).order("sort_order"),
+    supabase2.from("item_tags").select("tags(id, name, name_en, slug)").eq("item_id", id),
+    supabase2.from("list_items").select("list_id").eq("item_id", id),
+    item.category_id
+      ? supabase2
+          .from("categories")
+          .select("id, name, name_en, slug")
+          .eq("id", item.category_id)
+          .single()
+      : Promise.resolve({ data: null }),
+  ])
 
   const tags = (tagsResult.data ?? [])
     .map((r: { tags: Tag | Tag[] }) => {
@@ -418,9 +409,7 @@ export async function getAdminItem(id: string): Promise<AdminItemRow | null> {
     })
     .filter(Boolean) as Tag[]
 
-  const list_ids = (listItemsResult.data ?? []).map(
-    (r: { list_id: string }) => r.list_id
-  )
+  const list_ids = (listItemsResult.data ?? []).map((r: { list_id: string }) => r.list_id)
 
   return {
     ...(item as Item),
@@ -454,7 +443,7 @@ export async function getAdminLists(): Promise<AdminListRow[]> {
         .select("*", { count: "exact", head: true })
         .eq("list_id", list.id)
       return { ...list, item_count: count ?? 0 } as AdminListRow
-    })
+    }),
   )
 
   return enriched
@@ -493,10 +482,7 @@ export async function getListItemIds(listId: string): Promise<string[]> {
 // Slug uniqueness checks
 // ---------------------------------------------------------------------------
 
-export async function isItemSlugTaken(
-  slug: string,
-  excludeId?: string
-): Promise<boolean> {
+export async function isItemSlugTaken(slug: string, excludeId?: string): Promise<boolean> {
   const supabase = await createClient()
   let query = supabase.from("items").select("id").eq("slug", slug)
   if (excludeId) query = query.neq("id", excludeId)
@@ -504,10 +490,7 @@ export async function isItemSlugTaken(
   return (data?.length ?? 0) > 0
 }
 
-export async function isListSlugTaken(
-  slug: string,
-  excludeId?: string
-): Promise<boolean> {
+export async function isListSlugTaken(slug: string, excludeId?: string): Promise<boolean> {
   const supabase = await createClient()
   let query = supabase.from("lists").select("id").eq("slug", slug)
   if (excludeId) query = query.neq("id", excludeId)
@@ -545,17 +528,14 @@ export async function getAdminCategories(): Promise<AdminCategoryRow[]> {
         .select("*", { count: "exact", head: true })
         .eq("category_id", cat.id)
       return { id: cat.id, count: count ?? 0 }
-    })
+    }),
   )
   const countById = new Map(counts.map((c) => [c.id, c.count]))
 
   return data.map((cat) => ({ ...cat, item_count: countById.get(cat.id) ?? 0 }))
 }
 
-export async function isCategorySlugTaken(
-  slug: string,
-  excludeId?: string
-): Promise<boolean> {
+export async function isCategorySlugTaken(slug: string, excludeId?: string): Promise<boolean> {
   const supabase = await createClient()
   let query = supabase.from("categories").select("id").eq("slug", slug)
   if (excludeId) query = query.neq("id", excludeId)
@@ -593,17 +573,14 @@ export async function getAdminTags(): Promise<AdminTagRow[]> {
         .select("*", { count: "exact", head: true })
         .eq("tag_id", tag.id)
       return { id: tag.id, count: count ?? 0 }
-    })
+    }),
   )
   const countById = new Map(counts.map((c) => [c.id, c.count]))
 
   return data.map((tag) => ({ ...tag, item_count: countById.get(tag.id) ?? 0 }))
 }
 
-export async function isTagSlugTaken(
-  slug: string,
-  excludeId?: string
-): Promise<boolean> {
+export async function isTagSlugTaken(slug: string, excludeId?: string): Promise<boolean> {
   const supabase = await createClient()
   let query = supabase.from("tags").select("id").eq("slug", slug)
   if (excludeId) query = query.neq("id", excludeId)
@@ -621,7 +598,7 @@ export async function getFollowUpItems(): Promise<FollowUpBuckets> {
   const { data, error } = await supabase
     .from("customer_items")
     .select(
-      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, paid_at, delivered_at, customers(id, name, phone), items(id, name, slug, price, currency)"
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, paid_at, delivered_at, customers(id, name, phone), items(id, name, slug, price, currency)",
     )
     .in("state", ["open", "sold"])
     .order("requested_at", { ascending: true })
@@ -636,15 +613,13 @@ export async function getFollowUpItems(): Promise<FollowUpBuckets> {
 
   const deliveredAwaitingPayment = records.filter(
     (r) =>
-      r.state === "sold" &&
-      r.payment_status === "unpaid" &&
-      r.fulfillment_status === "delivered"
+      r.state === "sold" && r.payment_status === "unpaid" && r.fulfillment_status === "delivered",
   )
   const paidAwaitingDelivery = records.filter(
     (r) =>
       r.state === "sold" &&
       r.payment_status === "paid" &&
-      r.fulfillment_status === "pending_pickup"
+      r.fulfillment_status === "pending_pickup",
   )
   const requestedNoAction = records.filter((r) => r.state === "open")
 
@@ -674,7 +649,12 @@ export async function getListRevenue(): Promise<ListRevenue[]> {
 
   type SoldRow = {
     list_id: string
-    items: { id: string; price: number; currency: string; customer_items: { state: string; payment_status: string }[] } | null
+    items: {
+      id: string
+      price: number
+      currency: string
+      customer_items: { state: string; payment_status: string }[]
+    } | null
   }
 
   const revenueByList = new Map<string, Record<Currency, number>>()
@@ -687,7 +667,7 @@ export async function getListRevenue(): Promise<ListRevenue[]> {
     if (!item) continue
     const currency: Currency = item.currency === "CRC" ? "CRC" : "USD"
     const hasPaidSale = item.customer_items?.some(
-      (ci) => ci.state === "sold" && ci.payment_status === "paid"
+      (ci) => ci.state === "sold" && ci.payment_status === "paid",
     )
     if (hasPaidSale) {
       const bucket = revenueByList.get(row.list_id)

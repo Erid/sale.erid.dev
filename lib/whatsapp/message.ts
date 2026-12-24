@@ -11,14 +11,12 @@ export interface WaMeItem {
 
 const MESSAGES = {
   en: {
-    greeting:
-      "Hi! I'm interested in the following items from your garage sale:",
+    greeting: "Hi! I'm interested in the following items from your garage sale:",
     total: "Total",
     footer: "Please let me know if they are still available. Thank you!",
   },
   es: {
-    greeting:
-      "¡Hola! Me interesan los siguientes artículos de tu venta de garaje:",
+    greeting: "¡Hola! Me interesan los siguientes artículos de tu venta de garaje:",
     total: "Total",
     footer: "Por favor avísame si todavía están disponibles. ¡Gracias!",
   },
@@ -62,8 +60,7 @@ export function buildWaMeUrl({
     // Calculate totals grouped by currency
     const totals = new Map<string, number>()
     for (const item of items) {
-      const num =
-        typeof item.price === "string" ? parseFloat(item.price) : item.price
+      const num = typeof item.price === "string" ? parseFloat(item.price) : item.price
       totals.set(item.currency, (totals.get(item.currency) ?? 0) + num)
     }
     lines.push("")

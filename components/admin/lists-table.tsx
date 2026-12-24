@@ -5,14 +5,7 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
-import {
-  Pencil,
-  Trash2,
-  Link2,
-  MoreHorizontal,
-  Globe,
-  Lock,
-} from "lucide-react"
+import { Pencil, Trash2, Link2, MoreHorizontal, Globe, Lock } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import type { AdminListRow, ListRevenue } from "@/lib/admin/queries"
 import { Button } from "@/components/ui/button"
@@ -73,10 +66,7 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
     if (!deleteTarget) return
     setIsDeleting(true)
     const supabase = createClient()
-    const { error } = await supabase
-      .from("lists")
-      .delete()
-      .eq("id", deleteTarget.id)
+    const { error } = await supabase.from("lists").delete().eq("id", deleteTarget.id)
     if (error) {
       toast.error(t("common.error"))
     } else {
@@ -90,24 +80,18 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
   return (
     <div className="space-y-4">
       {lists.length === 0 ? (
-        <p className="text-sm text-muted-foreground py-8 text-center">
-          {t("listsPage.empty")}
-        </p>
+        <p className="text-sm text-muted-foreground py-8 text-center">{t("listsPage.empty")}</p>
       ) : (
         <div className="rounded-lg border overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{t("listsPage.table.name")}</TableHead>
-                <TableHead className="hidden md:table-cell">
-                  {t("listsPage.table.slug")}
-                </TableHead>
+                <TableHead className="hidden md:table-cell">{t("listsPage.table.slug")}</TableHead>
                 <TableHead className="hidden sm:table-cell">
                   {t("listsPage.table.public")}
                 </TableHead>
-                <TableHead className="hidden sm:table-cell">
-                  {t("listsPage.table.items")}
-                </TableHead>
+                <TableHead className="hidden sm:table-cell">{t("listsPage.table.items")}</TableHead>
                 <TableHead className="hidden md:table-cell">
                   {t("listsPage.table.revenue")}
                 </TableHead>
@@ -146,9 +130,7 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
                       </Badge>
                     )}
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell text-sm">
-                    {list.item_count}
-                  </TableCell>
+                  <TableCell className="hidden sm:table-cell text-sm">{list.item_count}</TableCell>
                   <TableCell className="hidden md:table-cell">
                     {(() => {
                       const rev = revenueByListId.get(list.id)
@@ -157,8 +139,20 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
                       }
                       return (
                         <div className="space-y-0.5">
-                          {rev.USD > 0 && <Price amount={rev.USD} currency="USD" className="text-sm font-medium block" />}
-                          {rev.CRC > 0 && <Price amount={rev.CRC} currency="CRC" className="text-sm font-medium block" />}
+                          {rev.USD > 0 && (
+                            <Price
+                              amount={rev.USD}
+                              currency="USD"
+                              className="text-sm font-medium block"
+                            />
+                          )}
+                          {rev.CRC > 0 && (
+                            <Price
+                              amount={rev.CRC}
+                              currency="CRC"
+                              className="text-sm font-medium block"
+                            />
+                          )}
                         </div>
                       )
                     })()}
@@ -167,11 +161,7 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         render={
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                          >
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
                             <MoreHorizontal className="h-4 w-4" />
                             <span className="sr-only">Actions</span>
                           </Button>
@@ -183,9 +173,7 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
                           {t("listsPage.edit")}
                         </DropdownMenuLinkItem>
                         {list.is_public && (
-                          <DropdownMenuItem
-                            onSelect={() => handleCopyLink(list)}
-                          >
+                          <DropdownMenuItem onSelect={() => handleCopyLink(list)}>
                             <Link2 className="h-4 w-4 mr-2" />
                             {t("listsPage.copyLink")}
                           </DropdownMenuItem>
@@ -207,17 +195,12 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
         </div>
       )}
 
-      <AlertDialog
-        open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-      >
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete collection</AlertDialogTitle>
             <AlertDialogDescription>
-              {deleteTarget
-                ? t("listsPage.deleteConfirm", { name: deleteTarget.name })
-                : ""}
+              {deleteTarget ? t("listsPage.deleteConfirm", { name: deleteTarget.name }) : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

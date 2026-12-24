@@ -22,7 +22,10 @@ function foldersWithoutPage() {
   if (!existsSync(featuresDir)) return []
   return readdirSync(featuresDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !pages.includes(`${entry.name}.md`))
-    .map(({ name }) => `features/${name}/ has no page. Create docs/features/${name}.md from _template.md.`)
+    .map(
+      ({ name }) =>
+        `features/${name}/ has no page. Create docs/features/${name}.md from _template.md.`,
+    )
 }
 
 function pagesOutsideIndex() {
@@ -35,7 +38,9 @@ function pagesOutsideIndex() {
 function brokenLinks(page) {
   const file = join(docsDir, page)
   // [text](target), without the #section part; web links are not checked.
-  const targets = [...readFileSync(file, "utf8").matchAll(/\]\(([^)#\s]+)[^)]*\)/g)].map((m) => m[1])
+  const targets = [...readFileSync(file, "utf8").matchAll(/\]\(([^)#\s]+)[^)]*\)/g)].map(
+    (m) => m[1],
+  )
   return targets
     .filter((target) => !/^[a-z]+:/i.test(target))
     .map((target) => join(dirname(file), decodeURI(target)))

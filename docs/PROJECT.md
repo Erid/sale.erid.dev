@@ -11,20 +11,20 @@
 
 Represents a for-sale object.
 
-| Field                 | Type          | Notes                              |
-| --------------------- | ------------- | ---------------------------------- |
-| `id`                  | uuid          | PK                                 |
-| `name`                | text          | Required                           |
-| `slug`                | text          | Unique, URL-safe                   |
-| `description`         | text          | Optional                           |
-| `price`               | numeric(10,2) |                                    |
-| `currency`            | text          | `USD` or `CRC` only                |
-| `quantity`            | int           | Default 1                          |
-| `condition`           | text          | See enum below                     |
+| Field                 | Type          | Notes                                                                                    |
+| --------------------- | ------------- | ---------------------------------------------------------------------------------------- |
+| `id`                  | uuid          | PK                                                                                       |
+| `name`                | text          | Required                                                                                 |
+| `slug`                | text          | Unique, URL-safe                                                                         |
+| `description`         | text          | Optional                                                                                 |
+| `price`               | numeric(10,2) |                                                                                          |
+| `currency`            | text          | `USD` or `CRC` only                                                                      |
+| `quantity`            | int           | Default 1                                                                                |
+| `condition`           | text          | See enum below                                                                           |
 | `availability_status` | text          | `available` / `requested` / `sold` — derived and synced by trigger from `customer_items` |
-| `category_id`         | uuid          | FK → categories                    |
-| `location_area`       | text          | e.g. "Garage", "Bedroom 2"         |
-| `comparison_url`      | text          | Link to similar item online        |
+| `category_id`         | uuid          | FK → categories                                                                          |
+| `location_area`       | text          | e.g. "Garage", "Bedroom 2"                                                               |
+| `comparison_url`      | text          | Link to similar item online                                                              |
 
 **Condition values:** `new` · `like_new` · `excellent` · `good` · `fair` · `needs_repair`
 
@@ -34,34 +34,34 @@ Represents a for-sale object.
 
 Tracks buyers. Phone is the unique identifier.
 
-| Field        | Type | Notes              |
-| ------------ | ---- | ------------------ |
-| `id`         | uuid | PK                 |
-| `name`       | text | Required           |
-| `phone`      | text | Unique; format-checked |
-| `notes`      | text | Optional free text |
-| `created_at` | timestamptz | |
+| Field        | Type        | Notes                   |
+| ------------ | ----------- | ----------------------- |
+| `id`         | uuid        | PK                      |
+| `name`       | text        | Required                |
+| `phone`      | text        | Unique; format-checked  |
+| `notes`      | text        | Optional free text      |
+| `created_at` | timestamptz |                         |
 | `updated_at` | timestamptz | Auto-updated by trigger |
 
 ### Customer Items
 
 One row per customer-item lifecycle interaction. Replaces the old `item_requests` table.
 
-| Field                | Type        | Notes                                        |
-| -------------------- | ----------- | -------------------------------------------- |
-| `id`                 | uuid        | PK                                           |
-| `item_id`            | uuid        | FK → items (cascade delete)                  |
-| `customer_id`        | uuid        | FK → customers (restrict delete)             |
-| `state`              | text        | `open` / `cancelled` / `sold` / `refunded`   |
-| `payment_status`     | text        | `unpaid` / `paid`                            |
-| `fulfillment_status` | text        | `pending_pickup` / `delivered`               |
-| `notes`              | text        | Optional per-request notes                   |
-| `requested_at`       | timestamptz | Created time                                 |
-| `sold_at`            | timestamptz | Set when state → sold                        |
-| `cancelled_at`       | timestamptz | Set when state → cancelled                   |
-| `paid_at`            | timestamptz | Set when payment_status → paid               |
-| `delivered_at`       | timestamptz | Set when fulfillment_status → delivered      |
-| `refunded_at`        | timestamptz | Set when state → refunded                    |
+| Field                | Type        | Notes                                      |
+| -------------------- | ----------- | ------------------------------------------ |
+| `id`                 | uuid        | PK                                         |
+| `item_id`            | uuid        | FK → items (cascade delete)                |
+| `customer_id`        | uuid        | FK → customers (restrict delete)           |
+| `state`              | text        | `open` / `cancelled` / `sold` / `refunded` |
+| `payment_status`     | text        | `unpaid` / `paid`                          |
+| `fulfillment_status` | text        | `pending_pickup` / `delivered`             |
+| `notes`              | text        | Optional per-request notes                 |
+| `requested_at`       | timestamptz | Created time                               |
+| `sold_at`            | timestamptz | Set when state → sold                      |
+| `cancelled_at`       | timestamptz | Set when state → cancelled                 |
+| `paid_at`            | timestamptz | Set when payment_status → paid             |
+| `delivered_at`       | timestamptz | Set when fulfillment_status → delivered    |
+| `refunded_at`        | timestamptz | Set when state → refunded                  |
 
 A partial unique index (`customer_items_one_open_per_item_idx`) prevents more than one `open` row per item at a time.
 
@@ -99,17 +99,17 @@ Many-to-many via `item_tags`. Seeded: Montessori, Toddler, Board Game, Wooden, B
 
 ## RLS Model
 
-| Table            | Anon                                | Authenticated |
-| ----------------- | ----------------------------------- | ------------- |
-| `categories`      | SELECT                              | ALL           |
-| `tags`            | SELECT                              | ALL           |
-| `lists`           | SELECT where `is_public=true`       | ALL           |
-| `list_items`      | SELECT where list is public         | ALL           |
-| `items`           | SELECT if in a public list          | ALL           |
-| `item_images`     | SELECT if item is in a public list  | ALL           |
-| `item_tags`       | SELECT if item is in a public list  | ALL           |
-| `customers`       | none                                | ALL           |
-| `customer_items`  | none                                | ALL           |
+| Table            | Anon                               | Authenticated |
+| ---------------- | ---------------------------------- | ------------- |
+| `categories`     | SELECT                             | ALL           |
+| `tags`           | SELECT                             | ALL           |
+| `lists`          | SELECT where `is_public=true`      | ALL           |
+| `list_items`     | SELECT where list is public        | ALL           |
+| `items`          | SELECT if in a public list         | ALL           |
+| `item_images`    | SELECT if item is in a public list | ALL           |
+| `item_tags`      | SELECT if item is in a public list | ALL           |
+| `customers`      | none                               | ALL           |
+| `customer_items` | none                               | ALL           |
 
 Every grant above is explicit — see the "New tables need explicit GRANTs" gotcha in
 [AGENTS.md](../AGENTS.md); RLS alone doesn't expose a table to the Data API.
@@ -174,11 +174,11 @@ Items support `USD` and `CRC` (Costa Rican Colón). The `currency` field is enfo
 
 See `.env.local.example` for the full list. Key variables:
 
-| Variable                               | Notes                                |
-| -------------------------------------- | ------------------------------------ |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Project URL                          |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe for browser                     |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`        | Legacy key, used by Supabase CLI     |
-| `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, never expose to browser |
-| `NEXT_PUBLIC_SITE_URL`                 | Site origin for metadata and sitemap URLs                  |
-| `WHATSAPP_PHONE`           | Server-only demo seed contact number |
+| Variable                               | Notes                                     |
+| -------------------------------------- | ----------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Project URL                               |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe for browser                          |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`        | Legacy key, used by Supabase CLI          |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Server-only, never expose to browser      |
+| `NEXT_PUBLIC_SITE_URL`                 | Site origin for metadata and sitemap URLs |
+| `WHATSAPP_PHONE`                       | Server-only demo seed contact number      |

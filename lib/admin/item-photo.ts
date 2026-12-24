@@ -1,10 +1,6 @@
 import { createClient } from "@/lib/supabase/client"
 
-export async function uploadItemPhoto(
-  itemId: string,
-  file: File,
-  position: number
-) {
+export async function uploadItemPhoto(itemId: string, file: File, position: number) {
   const extension = extensions[file.type]
   if (!extension) throw new Error("invalidType")
   if (file.size > 10 * 1024 * 1024) throw new Error("maxSize")
@@ -50,10 +46,7 @@ const extensions: Record<string, string> = {
 }
 
 export function photoErrorMessage(error: unknown) {
-  if (
-    error instanceof Error &&
-    (error.message === "invalidType" || error.message === "maxSize")
-  ) {
+  if (error instanceof Error && (error.message === "invalidType" || error.message === "maxSize")) {
     return error.message
   }
   return "uploadError"

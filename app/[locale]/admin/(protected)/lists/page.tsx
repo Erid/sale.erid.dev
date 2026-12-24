@@ -23,13 +23,8 @@ export default async function AdminListsPage({ params }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("listsPage.title")}
-        </h1>
-        <Link
-          href={`/${locale}/admin/lists/new`}
-          className={cn(buttonVariants(), "gap-1.5")}
-        >
+        <h1 className="text-2xl font-semibold tracking-tight">{t("listsPage.title")}</h1>
+        <Link href={`/${locale}/admin/lists/new`} className={cn(buttonVariants(), "gap-1.5")}>
           <Plus className="h-4 w-4" />
           {t("listsPage.new")}
         </Link>

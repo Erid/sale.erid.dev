@@ -53,7 +53,9 @@ function RecordRow({
   const t = useTranslations("admin.customerDetail")
   const [isPending, startTransition] = useTransition()
   const [confirmAction, setConfirmAction] = useState<"sold" | "cancel" | null>(null)
-  const item = record.item as (CustomerItem["item"] & { name?: string; slug?: string; price?: number; currency?: string }) | undefined
+  const item = record.item as
+    | (CustomerItem["item"] & { name?: string; slug?: string; price?: number; currency?: string })
+    | undefined
 
   function handleAction(fn: () => Promise<{ error?: string }>) {
     startTransition(async () => {
@@ -104,28 +106,23 @@ function RecordRow({
               {record.payment_status === "paid" ? t("paid") : t("unpaid")}
             </Badge>
             <Badge
-              variant={
-                record.fulfillment_status === "delivered" ? "sage" : "secondary"
-              }
+              variant={record.fulfillment_status === "delivered" ? "sage" : "secondary"}
               className="text-xs"
             >
-              {record.fulfillment_status === "delivered"
-                ? t("delivered")
-                : t("pendingPickup")}
+              {record.fulfillment_status === "delivered" ? t("delivered") : t("pendingPickup")}
             </Badge>
           </div>
         )}
 
         {/* Notes */}
-        {record.notes && (
-          <p className="text-xs text-muted-foreground italic">{record.notes}</p>
-        )}
+        {record.notes && <p className="text-xs text-muted-foreground italic">{record.notes}</p>}
 
         {/* Dates */}
         <p className="text-xs text-muted-foreground">
           {t("requested")} {formatDate(record.requested_at, locale)}
           {record.sold_at && ` · ${t("sold")} ${formatDate(record.sold_at, locale)}`}
-          {record.cancelled_at && ` · ${t("cancelled_on")} ${formatDate(record.cancelled_at, locale)}`}
+          {record.cancelled_at &&
+            ` · ${t("cancelled_on")} ${formatDate(record.cancelled_at, locale)}`}
           {record.refunded_at && ` · ${t("refunded")} ${formatDate(record.refunded_at, locale)}`}
         </p>
 
@@ -161,9 +158,7 @@ function RecordRow({
                 variant="outline"
                 disabled={isPending}
                 onClick={() =>
-                  handleAction(() =>
-                    setPaymentStatus(record.id, "paid" as PaymentStatus)
-                  )
+                  handleAction(() => setPaymentStatus(record.id, "paid" as PaymentStatus))
                 }
               >
                 {isPending && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
@@ -177,10 +172,7 @@ function RecordRow({
                 disabled={isPending}
                 onClick={() =>
                   handleAction(() =>
-                    setFulfillmentStatus(
-                      record.id,
-                      "delivered" as FulfillmentStatus
-                    )
+                    setFulfillmentStatus(record.id, "delivered" as FulfillmentStatus),
                   )
                 }
               >
@@ -200,9 +192,7 @@ function RecordRow({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("confirmSoldTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("confirmSoldDescription")}
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t("confirmSoldDescription")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("confirmCancel")}</AlertDialogCancel>
@@ -226,9 +216,7 @@ function RecordRow({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("confirmCancelTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("confirmCancelDescription")}
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t("confirmCancelDescription")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("confirmCancel")}</AlertDialogCancel>
@@ -262,10 +250,7 @@ function StateBadge({ state }: { state: string }) {
     )
   if (state === "refunded")
     return (
-      <Badge
-        variant="outline"
-        className="text-xs border-purple-300 text-purple-700 bg-purple-50"
-      >
+      <Badge variant="outline" className="text-xs border-purple-300 text-purple-700 bg-purple-50">
         Refunded
       </Badge>
     )
@@ -285,15 +270,13 @@ export function CustomerActivity({ records, locale }: CustomerActivityProps) {
     (r) =>
       r.state === "open" ||
       (r.state === "sold" &&
-        !(r.payment_status === "paid" && r.fulfillment_status === "delivered"))
+        !(r.payment_status === "paid" && r.fulfillment_status === "delivered")),
   )
 
   // Completed: sold + fully paid + delivered
   const completedRecords = records.filter(
     (r) =>
-      r.state === "sold" &&
-      r.payment_status === "paid" &&
-      r.fulfillment_status === "delivered"
+      r.state === "sold" && r.payment_status === "paid" && r.fulfillment_status === "delivered",
   )
 
   const cancelledRecords = records.filter((r) => r.state === "cancelled")
@@ -316,12 +299,7 @@ export function CustomerActivity({ records, locale }: CustomerActivityProps) {
         ) : (
           <div className="space-y-3">
             {activeRecords.map((r) => (
-              <RecordRow
-                key={r.id}
-                record={r}
-                locale={locale}
-                onRefresh={refresh}
-              />
+              <RecordRow key={r.id} record={r} locale={locale} onRefresh={refresh} />
             ))}
           </div>
         )}
@@ -336,12 +314,7 @@ export function CustomerActivity({ records, locale }: CustomerActivityProps) {
           </h3>
           <div className="space-y-3">
             {completedRecords.map((r) => (
-              <RecordRow
-                key={r.id}
-                record={r}
-                locale={locale}
-                onRefresh={refresh}
-              />
+              <RecordRow key={r.id} record={r} locale={locale} onRefresh={refresh} />
             ))}
           </div>
         </section>
@@ -356,12 +329,7 @@ export function CustomerActivity({ records, locale }: CustomerActivityProps) {
           </h3>
           <div className="space-y-3 opacity-75">
             {refundedRecords.map((r) => (
-              <RecordRow
-                key={r.id}
-                record={r}
-                locale={locale}
-                onRefresh={refresh}
-              />
+              <RecordRow key={r.id} record={r} locale={locale} onRefresh={refresh} />
             ))}
           </div>
         </section>
@@ -376,12 +344,7 @@ export function CustomerActivity({ records, locale }: CustomerActivityProps) {
           </h3>
           <div className="space-y-3 opacity-60">
             {cancelledRecords.map((r) => (
-              <RecordRow
-                key={r.id}
-                record={r}
-                locale={locale}
-                onRefresh={refresh}
-              />
+              <RecordRow key={r.id} record={r} locale={locale} onRefresh={refresh} />
             ))}
           </div>
         </section>

@@ -25,13 +25,13 @@ CI and the local Playwright suite were added after the initial review. See [chat
 Every table in `supabase/schemas/*.sql` now carries an explicit `grant select ...` (and
 `grant insert, update, delete ...` where appropriate) right after `enable row level security`.
 Newer Supabase Postgres projects don't auto-expose new `public` tables to the Data API roles the
-way older seeded projects did — RLS policies only filter *rows* a role can already see via a
+way older seeded projects did — RLS policies only filter _rows_ a role can already see via a
 grant, they don't grant access by themselves. This was caught by actually testing the RLS matrix
 against a local stack as `anon` (not just reading the policies), which surfaced `permission denied
 for table` errors that a policy-only review would have missed entirely.
 
 This project's hosted org turned out to disagree with the local stack on this exact point in the
-*opposite* direction — see "Hosted Supabase's legacy default granted `anon` far more than intended"
+_opposite_ direction — see "Hosted Supabase's legacy default granted `anon` far more than intended"
 below for the fuller story and the fix that accounts for both.
 
 ### `list-editor.tsx` create-list flow never set `whatsapp_phone`, which is `NOT NULL` **[Fixed]**
@@ -48,10 +48,10 @@ Fixed by including `whatsapp_phone` in the initial insert. The editor uses the a
 `supabase/schemas/*.sql` was authored and validated entirely against the local Supabase CLI stack,
 which (per the comment removed from these files) grants `anon`/`authenticated` nothing on a new
 table until told to — matching Supabase's documented new cloud default. But this project's actual
-hosted organization was created before that transition, so it still runs the *legacy* default:
+hosted organization was created before that transition, so it still runs the _legacy_ default:
 every new `public`-schema table and function gets `anon`/`authenticated` fully granted
 (`select`/`insert`/`update`/`delete`/`truncate`/... on tables, `execute` on functions)
-automatically. Every schema file's `grant select on <table> to anon` only ever *added* the intended
+automatically. Every schema file's `grant select on <table> to anon` only ever _added_ the intended
 access; it never revoked the excess, so `anon` silently kept undocumented write privileges on every
 table. Nothing about this was visible in local testing — the local stack simply doesn't apply this
 default — so it took inspecting `pg_class.relacl` and `pg_proc.proacl` on the real pushed project to
@@ -61,12 +61,12 @@ grant, in both the schema files and the squashed migration:
 
 1. **`request_item` was directly executable by `anon`.** `01_functions.sql` revoked `EXECUTE` on
    `public` and granted only `authenticated` — correct in principle, but hosted Supabase's legacy
-   default grants `EXECUTE` to `anon` *explicitly*, a separate ACL entry the `public`-targeted
+   default grants `EXECUTE` to `anon` _explicitly_, a separate ACL entry the `public`-targeted
    revoke never touches. Verify with `has_function_privilege('anon', 'public.request_item(...)',
-   'EXECUTE')`.
+'EXECUTE')`.
 2. **`anon` could read `lists.whatsapp_phone`.** The column-level grants in `07_lists.sql` (`grant
-   select (id, name, ...) on public.lists to anon`, deliberately excluding `whatsapp_phone`) were
-   correct in isolation, but the same legacy default had also given `anon` a *table-level* `SELECT`
+select (id, name, ...) on public.lists to anon`, deliberately excluding `whatsapp_phone`) were
+   correct in isolation, but the same legacy default had also given `anon` a _table-level_ `SELECT`
    grant — and a table-level grant silently overrides column-level restrictions in Postgres. The
    `revoke select on public.lists from anon` this file already had was too narrow: it only revoked
    the `SELECT` privilege, leaving `anon`'s other default privileges (`insert`/`update`/`delete`/...)
@@ -122,16 +122,16 @@ where the schema itself now lives (it's no longer duplicated by hand in `docs/PR
 Not touched in this pass (see the "How much should I actually change" decision above) — listed
 here so the next pass has a concrete starting point, largest first:
 
-| File | Lines | Likely split |
-| --- | --- | --- |
-| `lib/admin/queries.ts` | 704 | Separate `getAdminItems`/enrichment from dashboard-stats and customer/sales queries |
-| `components/admin/item-form.tsx` | 680 | Extract the tags/lists multi-select sections and the images section into sub-components |
-| `components/catalog/filter-pills.tsx` | 612 | Split per-filter-type pill renderers into their own files |
-| `app/[locale]/admin/(protected)/dashboard-client.tsx` | 543 | Extract `FollowUpRow` (already a separate function in-file) and stat-card sections into their own files |
-| `components/admin/list-editor.tsx` | 516 | Extract the drag-and-drop item picker into its own component |
-| `components/catalog/admin-item-panel.tsx` | 490 | Extract the request/lifecycle-action dialogs |
-| `components/admin/items-table.tsx` | 430 | Extract the row action menu |
-| `lib/catalog/queries.ts` | 427 | Borderline — mostly fine as one cohesive "public catalog reads" module; revisit only if it keeps growing |
+| File                                                  | Lines | Likely split                                                                                             |
+| ----------------------------------------------------- | ----- | -------------------------------------------------------------------------------------------------------- |
+| `lib/admin/queries.ts`                                | 704   | Separate `getAdminItems`/enrichment from dashboard-stats and customer/sales queries                      |
+| `components/admin/item-form.tsx`                      | 680   | Extract the tags/lists multi-select sections and the images section into sub-components                  |
+| `components/catalog/filter-pills.tsx`                 | 612   | Split per-filter-type pill renderers into their own files                                                |
+| `app/[locale]/admin/(protected)/dashboard-client.tsx` | 543   | Extract `FollowUpRow` (already a separate function in-file) and stat-card sections into their own files  |
+| `components/admin/list-editor.tsx`                    | 516   | Extract the drag-and-drop item picker into its own component                                             |
+| `components/catalog/admin-item-panel.tsx`             | 490   | Extract the request/lifecycle-action dialogs                                                             |
+| `components/admin/items-table.tsx`                    | 430   | Extract the row action menu                                                                              |
+| `lib/catalog/queries.ts`                              | 427   | Borderline — mostly fine as one cohesive "public catalog reads" module; revisit only if it keeps growing |
 
 See `AGENTS.md` for the general size-cap guidance to apply when doing these splits.
 

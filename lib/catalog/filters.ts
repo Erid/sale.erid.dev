@@ -5,14 +5,7 @@ import type { FilterState, Condition } from "./types"
 // Zod schema for URL-driven filter state
 // ---------------------------------------------------------------------------
 
-const CONDITIONS = [
-  "new",
-  "like_new",
-  "excellent",
-  "good",
-  "fair",
-  "needs_repair",
-] as const
+const CONDITIONS = ["new", "like_new", "excellent", "good", "fair", "needs_repair"] as const
 
 const AVAILABILITY_OPTIONS = ["available", "requested", "sold", "all"] as const
 
@@ -88,8 +81,7 @@ export function filtersToSearchParams(filters: FilterState): URLSearchParams {
   if (filters.category) params.set("category", filters.category)
   filters.tags.forEach((t) => params.append("tags", t))
   if (filters.condition) params.set("condition", filters.condition)
-  if (filters.availability !== "all")
-    params.set("availability", filters.availability)
+  if (filters.availability !== "all") params.set("availability", filters.availability)
   if (filters.minPriceUsd !== "") params.set("minUsd", String(filters.minPriceUsd))
   if (filters.maxPriceUsd !== "") params.set("maxUsd", String(filters.maxPriceUsd))
   if (filters.minPriceCrc !== "") params.set("minCrc", String(filters.minPriceCrc))

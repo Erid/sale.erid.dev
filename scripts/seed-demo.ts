@@ -12,10 +12,7 @@ import probe from "probe-image-size"
 import { Readable } from "stream"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-if (
-  !supabaseUrl ||
-  !["127.0.0.1", "localhost", "[::1]"].includes(new URL(supabaseUrl).hostname)
-) {
+if (!supabaseUrl || !["127.0.0.1", "localhost", "[::1]"].includes(new URL(supabaseUrl).hostname)) {
   throw new Error("The demo seed only runs on local Supabase. Use pnpm db:seed.")
 }
 
@@ -24,11 +21,9 @@ if (!demoPhone || !/^\+?\d{7,15}$/.test(demoPhone)) {
   throw new Error("Set WHATSAPP_PHONE to the demo contact number including country code.")
 }
 
-const supabase = createClient(
-  supabaseUrl,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  { auth: { autoRefreshToken: false, persistSession: false } }
-)
+const supabase = createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  auth: { autoRefreshToken: false, persistSession: false },
+})
 
 // ---------------------------------------------------------------------------
 // Demo data
@@ -66,8 +61,7 @@ const DEMO_ITEMS = [
   {
     slug: "demo-baby-carrier",
     name: "Ergobaby Carrier",
-    description:
-      "Ergobaby Omni 360 carrier. Used for about 6 months. Washed and in great shape.",
+    description: "Ergobaby Omni 360 carrier. Used for about 6 months. Washed and in great shape.",
     price: 60,
     currency: "USD" as const,
     quantity: 1,
@@ -123,8 +117,7 @@ const DEMO_ITEMS = [
   {
     slug: "demo-monstera-plant",
     name: "Monstera Deliciosa",
-    description:
-      "Large, healthy Monstera. Approx 1m tall in a terracotta pot. Thrives indoors.",
+    description: "Large, healthy Monstera. Approx 1m tall in a terracotta pot. Thrives indoors.",
     price: 25000,
     currency: "CRC" as const,
     quantity: 1,
@@ -161,9 +154,7 @@ async function downloadImage(url: string): Promise<Buffer> {
   return Buffer.from(ab)
 }
 
-async function probeBuffer(
-  buffer: Buffer
-): Promise<{ width: number; height: number }> {
+async function probeBuffer(buffer: Buffer): Promise<{ width: number; height: number }> {
   const result = await probe(Readable.from(buffer))
   return { width: result.width, height: result.height }
 }
@@ -171,14 +162,12 @@ async function probeBuffer(
 async function uploadImage(
   buffer: Buffer,
   storagePath: string,
-  contentType = "image/jpeg"
+  contentType = "image/jpeg",
 ): Promise<string> {
-  const { error } = await supabase.storage
-    .from("item-images")
-    .upload(storagePath, buffer, {
-      contentType,
-      upsert: true,
-    })
+  const { error } = await supabase.storage.from("item-images").upload(storagePath, buffer, {
+    contentType,
+    upsert: true,
+  })
   if (error) throw error
   return storagePath
 }
@@ -191,11 +180,7 @@ async function cleanup() {
   console.log("🧹 Cleaning up existing demo data...")
 
   // Get demo list
-  const { data: demoList } = await supabase
-    .from("lists")
-    .select("id")
-    .eq("slug", "demo")
-    .single()
+  const { data: demoList } = await supabase.from("lists").select("id").eq("slug", "demo").single()
 
   if (demoList) {
     await supabase.from("list_items").delete().eq("list_id", demoList.id)
@@ -203,10 +188,7 @@ async function cleanup() {
   }
 
   // Delete items with demo- slug prefix
-  const { data: demoItems } = await supabase
-    .from("items")
-    .select("id")
-    .like("slug", "demo-%")
+  const { data: demoItems } = await supabase.from("items").select("id").like("slug", "demo-%")
 
   if (demoItems && demoItems.length > 0) {
     const ids = demoItems.map((i) => i.id)
@@ -226,9 +208,7 @@ async function seed() {
   await cleanup()
 
   // Fetch category and tag lookups
-  const { data: categories } = await supabase
-    .from("categories")
-    .select("id, slug")
+  const { data: categories } = await supabase.from("categories").select("id, slug")
   const { data: tags } = await supabase.from("tags").select("id, slug")
 
   const catBySlug = new Map((categories ?? []).map((c) => [c.slug, c.id]))
@@ -254,14 +234,7 @@ async function seed() {
 
   let sortOrder = 0
   for (const itemData of DEMO_ITEMS) {
-    const {
-      slug,
-      tag_slugs,
-      category_slug,
-      picsum_seed,
-      comparison_url,
-      ...fields
-    } = itemData
+    const { slug, tag_slugs, category_slug, picsum_seed, comparison_url, ...fields } = itemData
 
     // Create item
     const { data: item, error: itemErr } = await supabase
@@ -317,9 +290,7 @@ async function seed() {
       sort_order: sortOrder++,
     })
 
-    console.log(
-      `  ✓ ${item.name} (${item.availability_status}, ${item.currency} ${item.price})`
-    )
+    console.log(`  ✓ ${item.name} (${item.availability_status}, ${item.currency} ${item.price})`)
   }
 
   console.log("\n🎉 Demo seed complete!")

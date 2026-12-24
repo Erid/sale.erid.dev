@@ -32,9 +32,7 @@ async function fetchImageBuffer(url: string): Promise<Buffer> {
   return Buffer.from(ab)
 }
 
-async function probeBuffer(
-  buffer: Buffer
-): Promise<{ width: number; height: number }> {
+async function probeBuffer(buffer: Buffer): Promise<{ width: number; height: number }> {
   const result = await probe(Readable.from(buffer))
   return { width: result.width, height: result.height }
 }
@@ -65,7 +63,7 @@ async function uploadItemImage(
   admin: ReturnType<typeof createAdminClient>,
   itemId: string,
   imageUrl: string,
-  sortOrder: number
+  sortOrder: number,
 ): Promise<ImageUploadError | null> {
   let buffer: Buffer
   try {
@@ -121,10 +119,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
   if (!data?.claims) {
-    return NextResponse.json(
-      { error: "Unauthorized" },
-      { status: 401, headers: NOINDEX_HEADERS }
-    )
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NOINDEX_HEADERS })
   }
 
   // Parse multipart form
@@ -135,14 +130,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (!file || typeof file === "string") {
       return NextResponse.json(
         { error: "No file provided." },
-        { status: 400, headers: NOINDEX_HEADERS }
+        { status: 400, headers: NOINDEX_HEADERS },
       )
     }
     csvText = await (file as File).text()
   } catch {
     return NextResponse.json(
       { error: "Failed to read uploaded file." },
-      { status: 400, headers: NOINDEX_HEADERS }
+      { status: 400, headers: NOINDEX_HEADERS },
     )
   }
 
@@ -156,7 +151,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (parsed.errors.length > 0 && parsed.data.length === 0) {
     return NextResponse.json(
       { error: "CSV parse error: " + parsed.errors[0]?.message },
-      { status: 400, headers: NOINDEX_HEADERS }
+      { status: 400, headers: NOINDEX_HEADERS },
     )
   }
 
@@ -265,12 +260,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         .filter(Boolean)
 
       for (let imgIdx = 0; imgIdx < urls.length; imgIdx++) {
-        const imgErr = await uploadItemImage(
-          admin,
-          inserted.id,
-          urls[imgIdx],
-          imgIdx
-        )
+        const imgErr = await uploadItemImage(admin, inserted.id, urls[imgIdx], imgIdx)
         if (imgErr) {
           result.errors.push({
             row: rowNum,

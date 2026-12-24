@@ -34,11 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
   Command,
   CommandEmpty,
@@ -60,14 +56,7 @@ interface ItemFormProps {
   locale: string
 }
 
-const CONDITIONS = [
-  "new",
-  "like_new",
-  "excellent",
-  "good",
-  "fair",
-  "needs_repair",
-] as const
+const CONDITIONS = ["new", "like_new", "excellent", "good", "fair", "needs_repair"] as const
 const CURRENCIES = ["CRC", "USD"] as const
 
 export function ItemForm({
@@ -85,9 +74,7 @@ export function ItemForm({
   const tItem = useTranslations("item")
   const router = useRouter()
   const [tagsOpen, setTagsOpen] = useState(false)
-  const [savedItemId, setSavedItemId] = useState<string | null>(
-    initial?.id ?? null
-  )
+  const [savedItemId, setSavedItemId] = useState<string | null>(initial?.id ?? null)
 
   // In edit mode, show more if any optional fields are filled
   const hasOptionalData =
@@ -144,7 +131,7 @@ export function ItemForm({
       try {
         await uploadItemPhoto(itemId, file, position++)
         setUploadedCount(position)
-        setPendingPhotos(previous => previous.slice(1))
+        setPendingPhotos((previous) => previous.slice(1))
       } catch (error) {
         toast.error(tPhoto(photoErrorMessage(error)))
         return
@@ -153,9 +140,7 @@ export function ItemForm({
 
     if (mode === "create") {
       toast.success(t("createSuccess"))
-      router.push(
-        `/admin/items/${itemId}` as Parameters<typeof router.push>[0]
-      )
+      router.push(`/admin/items/${itemId}` as Parameters<typeof router.push>[0])
     } else {
       toast.success(t("updateSuccess"))
     }
@@ -166,15 +151,19 @@ export function ItemForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pb-24 lg:pb-0">
-
         {/* ── REQUIRED FIELDS ─────────────────────────────────────── */}
 
         {mode === "create" && (
           <div className="space-y-2">
             <label htmlFor="item-photos">{t("sections.images")}</label>
-            <Input id="item-photos" type="file" multiple disabled={form.formState.isSubmitting}
+            <Input
+              id="item-photos"
+              type="file"
+              multiple
+              disabled={form.formState.isSubmitting}
               accept="image/jpeg,image/png,image/webp,image/gif"
-              onChange={event => setPendingPhotos(Array.from(event.target.files ?? []))} />
+              onChange={(event) => setPendingPhotos(Array.from(event.target.files ?? []))}
+            />
             {savedItemId && pendingPhotos.length > 0 && <p role="status">{t("retryPhotos")}</p>}
           </div>
         )}
@@ -276,7 +265,8 @@ export function ItemForm({
                       <SelectValue placeholder={t("fields.noCategory")}>
                         {field.value === null || field.value === undefined
                           ? t("fields.noCategory")
-                          : (categories.find((c) => c.id === field.value)?.name ?? t("fields.noCategory"))}
+                          : (categories.find((c) => c.id === field.value)?.name ??
+                            t("fields.noCategory"))}
                       </SelectValue>
                     </SelectTrigger>
                   </FormControl>
@@ -395,7 +385,6 @@ export function ItemForm({
                       </FormItem>
                     )}
                   />
-
                 </div>
               </details>
 
@@ -479,7 +468,9 @@ export function ItemForm({
                             {tag.name}
                             <button
                               type="button"
-                              onClick={() => field.onChange(field.value.filter((id) => id !== tagId))}
+                              onClick={() =>
+                                field.onChange(field.value.filter((id) => id !== tagId))
+                              }
                             >
                               <X className="h-3 w-3" />
                             </button>
@@ -514,11 +505,16 @@ export function ItemForm({
                                       field.onChange(
                                         selected
                                           ? field.value.filter((id) => id !== tag.id)
-                                          : [...field.value, tag.id]
+                                          : [...field.value, tag.id],
                                       )
                                     }}
                                   >
-                                    <Check className={cn("mr-2 h-4 w-4", selected ? "opacity-100" : "opacity-0")} />
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        selected ? "opacity-100" : "opacity-0",
+                                      )}
+                                    />
                                     {tag.name}
                                   </CommandItem>
                                 )
@@ -532,8 +528,6 @@ export function ItemForm({
                   </FormItem>
                 )}
               />
-
-
             </div>
           )}
         </div>
@@ -545,16 +539,18 @@ export function ItemForm({
         {/* Sticky save bar */}
         <div className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom,0))] inset-x-0 z-20 lg:static lg:bottom-auto lg:inset-x-auto bg-background/95 backdrop-blur border-t border-border/40 px-4 py-3 lg:bg-transparent lg:backdrop-blur-0 lg:border-0 lg:p-0 lg:pt-2">
           <div className="flex gap-3 max-w-5xl mx-auto lg:mx-0">
-            <Button type="submit" disabled={form.formState.isSubmitting} className="flex-1 lg:flex-none h-11 lg:h-auto">
+            <Button
+              type="submit"
+              disabled={form.formState.isSubmitting}
+              className="flex-1 lg:flex-none h-11 lg:h-auto"
+            >
               {form.formState.isSubmitting ? t("saving") : t("save")}
             </Button>
             <Button
               type="button"
               variant="outline"
               className="flex-1 lg:flex-none h-11 lg:h-auto"
-              onClick={() =>
-                router.push("/admin/items" as Parameters<typeof router.push>[0])
-              }
+              onClick={() => router.push("/admin/items" as Parameters<typeof router.push>[0])}
             >
               Cancel
             </Button>

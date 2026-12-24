@@ -50,10 +50,7 @@
     {
       "Sid": "ReadProductionRevalidationMappingTags",
       "Effect": "Allow",
-      "Action": [
-        "lambda:ListTags",
-        "lambda:UntagResource"
-      ],
+      "Action": ["lambda:ListTags", "lambda:UntagResource"],
       "Resource": "arn:aws:lambda:us-east-2:050198505038:event-source-mapping:*",
       "Condition": {
         "StringEquals": {

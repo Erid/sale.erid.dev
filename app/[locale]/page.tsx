@@ -21,17 +21,17 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
 
-  const [t, lists] = await Promise.all([
-    getTranslations("home"),
-    getPublicLists(),
-  ])
+  const [t, lists] = await Promise.all([getTranslations("home"), getPublicLists()])
 
   return (
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border/30">
         {/* Warm gradient background */}
-        <div className="absolute inset-0 bg-linear-to-br from-linen via-background to-background" aria-hidden />
+        <div
+          className="absolute inset-0 bg-linear-to-br from-linen via-background to-background"
+          aria-hidden
+        />
         {/* Decorative blobs */}
         <div
           aria-hidden
@@ -73,12 +73,7 @@ export default async function HomePage({ params }: Props) {
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {lists.map((list, i) => (
-              <PublicListCard
-                key={list.id}
-                list={list}
-                locale={locale}
-                featured={i === 0}
-              />
+              <PublicListCard key={list.id} list={list} locale={locale} featured={i === 0} />
             ))}
           </div>
         )}

@@ -62,7 +62,12 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
         >
           <rect x="3" y="3" width="18" height="18" rx="3" strokeWidth="1.5" />
           <circle cx="8.5" cy="8.5" r="1.5" strokeWidth="1.5" />
-          <path d="m21 15-5-5L5 21" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="m21 15-5-5L5 21"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </div>
     )
@@ -90,14 +95,20 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
           {images.length > 1 && (
             <>
               <button
-                onClick={(e) => { e.stopPropagation(); prev() }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  prev()
+                }}
                 className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground shadow-soft hover:bg-background transition-all opacity-0 group-hover:opacity-100 min-h-10 min-w-10 flex items-center justify-center"
                 aria-label={t("prev")}
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); next() }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  next()
+                }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground shadow-soft hover:bg-background transition-all opacity-0 group-hover:opacity-100 min-h-10 min-w-10 flex items-center justify-center"
                 aria-label={t("next")}
               >
@@ -130,7 +141,7 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
                   "shrink-0 h-16 w-16 overflow-hidden rounded-xl ring-2 transition-all duration-200",
                   i === activeIndex
                     ? "ring-primary scale-105 shadow-soft"
-                    : "ring-transparent opacity-55 hover:opacity-90 hover:scale-105"
+                    : "ring-transparent opacity-55 hover:opacity-90 hover:scale-105",
                 )}
               >
                 <Image
@@ -164,14 +175,20 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
           {images.length > 1 && (
             <>
               <button
-                onClick={(e) => { e.stopPropagation(); prev() }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  prev()
+                }}
                 className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 hover:bg-white/20 p-3 text-white transition-colors min-h-11 min-w-11 flex items-center justify-center"
                 aria-label={t("prev")}
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); next() }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  next()
+                }}
                 className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 hover:bg-white/20 p-3 text-white transition-colors min-h-11 min-w-11 flex items-center justify-center"
                 aria-label={t("next")}
               >
@@ -180,10 +197,7 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
             </>
           )}
 
-          <div
-            className="relative max-w-[90vw] max-h-[90vh]"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="relative max-w-[90vw] max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
             <Image
               src={getImagePublicUrl(activeImage.storage_path)}
               alt={activeImage.alt_text ?? itemName}

@@ -33,7 +33,13 @@ export default function CatalogLoading() {
         {/* Masonry skeleton — variable heights for realistic feel */}
         <div className="columns-2 sm:columns-3 lg:columns-4 gap-3">
           {Array.from({ length: 12 }).map((_, i) => {
-            const heights = ["aspect-3/4", "aspect-square", "aspect-4/3", "aspect-3/4", "aspect-square"]
+            const heights = [
+              "aspect-3/4",
+              "aspect-square",
+              "aspect-4/3",
+              "aspect-3/4",
+              "aspect-square",
+            ]
             const h = heights[i % heights.length]
             return (
               <div

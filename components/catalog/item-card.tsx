@@ -20,8 +20,7 @@ interface ItemCardProps {
 export function ItemCard({ item, className, style }: ItemCardProps) {
   const locale = useLocale()
   const displayName = pickLocalized(item, locale as "en" | "es")
-  const primaryImage =
-    item.images.find((img) => img.is_primary) ?? item.images[0]
+  const primaryImage = item.images.find((img) => img.is_primary) ?? item.images[0]
 
   const isSold = item.availability_status === "sold"
   const isRequested = item.availability_status === "requested"
@@ -36,7 +35,7 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
           "shadow-card transition-all duration-300",
           "hover:shadow-lift hover:-translate-y-1 cursor-pointer",
           isUnavailable && "opacity-85",
-          className
+          className,
         )}
       >
         {/* Image */}
@@ -50,7 +49,7 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
                 height={primaryImage.height}
                 className={cn(
                   "w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.04]",
-                  isSold && "grayscale"
+                  isSold && "grayscale",
                 )}
                 sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1440px) 25vw, 20vw"
               />
@@ -91,7 +90,12 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
               >
                 <rect x="3" y="3" width="18" height="18" rx="3" strokeWidth="1.5" />
                 <circle cx="8.5" cy="8.5" r="1.5" strokeWidth="1.5" />
-                <path d="m21 15-5-5L5 21" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="m21 15-5-5L5 21"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
           )}
@@ -109,9 +113,7 @@ export function ItemCard({ item, className, style }: ItemCardProps) {
               className="font-bold text-sm text-primary"
             />
             {/* Only show condition for items with no image (no overlay possible) */}
-            {!primaryImage && (
-              <ConditionBadge condition={item.condition} />
-            )}
+            {!primaryImage && <ConditionBadge condition={item.condition} />}
           </div>
         </div>
       </div>

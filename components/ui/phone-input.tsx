@@ -1,11 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  usePhoneInput,
-  defaultCountries,
-  parseCountry,
-} from "react-international-phone"
+import { usePhoneInput, defaultCountries, parseCountry } from "react-international-phone"
 import type { CountryIso2 } from "react-international-phone"
 import { Check, ChevronsUpDown } from "lucide-react"
 import {
@@ -16,37 +12,23 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { isoToFlag } from "@/lib/phone-utils"
 
 const countries = defaultCountries.map(parseCountry)
 
-interface PhoneInputProps
-  extends Omit<React.ComponentProps<"input">, "value" | "onChange"> {
+interface PhoneInputProps extends Omit<React.ComponentProps<"input">, "value" | "onChange"> {
   value?: string
   onChange?: (value: string) => void
   defaultCountry?: CountryIso2
 }
 
 const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
-  (
-    { value, onChange, defaultCountry = "cr", className, disabled, ...props },
-    ref
-  ) => {
+  ({ value, onChange, defaultCountry = "cr", className, disabled, ...props }, ref) => {
     const [open, setOpen] = React.useState(false)
 
-    const {
-      country,
-      inputValue,
-      setCountry,
-      handlePhoneValueChange,
-      inputRef,
-    } = usePhoneInput({
+    const { country, inputValue, setCountry, handlePhoneValueChange, inputRef } = usePhoneInput({
       defaultCountry,
       value,
       // Don't include dial code in inputValue — show it in the trigger instead
@@ -71,7 +53,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
                   "hover:bg-muted",
                   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:z-10",
                   "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-                  "dark:bg-input/30"
+                  "dark:bg-input/30",
                 )}
               >
                 <span className="text-base leading-none" aria-hidden>
@@ -104,13 +86,11 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
                         {isoToFlag(c.iso2)}
                       </span>
                       <span className="flex-1 text-sm">{c.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        +{c.dialCode}
-                      </span>
+                      <span className="text-xs text-muted-foreground">+{c.dialCode}</span>
                       <Check
                         className={cn(
                           "size-3.5 shrink-0",
-                          c.iso2 === country.iso2 ? "opacity-100" : "opacity-0"
+                          c.iso2 === country.iso2 ? "opacity-100" : "opacity-0",
                         )}
                       />
                     </CommandItem>
@@ -137,13 +117,13 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
             "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
             "dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
             "md:text-sm",
-            className
+            className,
           )}
           {...props}
         />
       </div>
     )
-  }
+  },
 )
 PhoneInput.displayName = "PhoneInput"
 

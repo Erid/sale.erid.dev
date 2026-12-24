@@ -30,11 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const appLocale = locale as "en" | "es"
   const title = pickLocalized(item, appLocale)
   const description = pickDescription(item, appLocale)
-  const primaryImage =
-    item.images.find((img) => img.is_primary) ?? item.images[0]
-  const ogImage = primaryImage
-    ? getImagePublicUrl(primaryImage.storage_path)
-    : undefined
+  const primaryImage = item.images.find((img) => img.is_primary) ?? item.images[0]
+  const ogImage = primaryImage ? getImagePublicUrl(primaryImage.storage_path) : undefined
 
   return {
     title,
@@ -66,10 +63,7 @@ export default async function ItemPage({ params }: Props) {
   const { locale, itemSlug } = await params
   setRequestLocale(locale)
 
-  const [item, t] = await Promise.all([
-    getItemBySlug(itemSlug),
-    getTranslations("item"),
-  ])
+  const [item, t] = await Promise.all([getItemBySlug(itemSlug), getTranslations("item")])
 
   if (!item) notFound()
 
@@ -114,7 +108,10 @@ export default async function ItemPage({ params }: Props) {
             )}
             <ConditionBadge condition={item.condition} className="h-auto px-2.5 py-1 text-xs" />
             {item.availability_status !== "available" && (
-              <ItemStatusBadge status={item.availability_status} className="h-auto px-2.5 py-1 text-xs" />
+              <ItemStatusBadge
+                status={item.availability_status}
+                className="h-auto px-2.5 py-1 text-xs"
+              />
             )}
           </div>
 
@@ -149,9 +146,7 @@ export default async function ItemPage({ params }: Props) {
                 {displayDescription}
               </p>
             ) : (
-              <p className="text-muted-foreground/60 text-sm italic">
-                {t("noDescription")}
-              </p>
+              <p className="text-muted-foreground/60 text-sm italic">{t("noDescription")}</p>
             )}
           </div>
 
@@ -199,15 +194,9 @@ export default async function ItemPage({ params }: Props) {
 
           {/* CTA buttons */}
           {item.primaryListSlug ? (
-            <ItemActions
-              itemId={item.id}
-              listSlug={item.primaryListSlug}
-              isSold={isSold}
-            />
+            <ItemActions itemId={item.id} listSlug={item.primaryListSlug} isSold={isSold} />
           ) : (
-            <p className="text-sm text-muted-foreground">
-              {t("availability.sold")}
-            </p>
+            <p className="text-sm text-muted-foreground">{t("availability.sold")}</p>
           )}
         </div>
       </div>

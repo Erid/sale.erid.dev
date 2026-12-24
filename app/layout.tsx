@@ -36,9 +36,7 @@ const geistMono = localFont({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://sale.erid.dev",
-  ),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://sale.erid.dev"),
   title: {
     template: "%s | Garage Sale",
     default: "Garage Sale",

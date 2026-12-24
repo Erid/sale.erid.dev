@@ -5,13 +5,7 @@ import { Trash2, MessageCircle, Loader2, ShoppingBag } from "lucide-react"
 import Image from "next/image"
 import { useTranslations, useLocale } from "next-intl"
 import { toast } from "sonner"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetFooter,
-} from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from "@/components/ui/sheet"
 import {
   Dialog,
   DialogContent,
@@ -175,7 +169,10 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
               <ShoppingBag className="size-5 text-primary" />
               {t("title")}
               {entries.length > 0 && (
-                <Badge variant="terracotta" className="ml-auto h-auto px-2 py-0.5 text-xs font-semibold">
+                <Badge
+                  variant="terracotta"
+                  className="ml-auto h-auto px-2 py-0.5 text-xs font-semibold"
+                >
                   {entries.length}
                 </Badge>
               )}
@@ -199,15 +196,12 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
               <ul className="space-y-1 px-1">
                 {entries.map((entry) => {
                   const live = liveItems.get(entry.itemId)
-                  const isUnavailable =
-                    live && live.availability_status !== "available"
+                  const isUnavailable = live && live.availability_status !== "available"
                   return (
                     <li
                       key={entry.itemId}
                       className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors ${
-                        isUnavailable
-                          ? "opacity-50"
-                          : "hover:bg-muted/50"
+                        isUnavailable ? "opacity-50" : "hover:bg-muted/50"
                       }`}
                     >
                       {/* Thumbnail */}
@@ -332,10 +326,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
       </Sheet>
 
       {/* Unavailable items review dialog */}
-      <Dialog
-        open={reviewDialog !== null}
-        onOpenChange={(open) => !open && setReviewDialog(null)}
-      >
+      <Dialog open={reviewDialog !== null} onOpenChange={(open) => !open && setReviewDialog(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="font-serif">{t("itemUnavailableWarning")}</DialogTitle>
@@ -355,9 +346,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
             <Button variant="outline" onClick={() => setReviewDialog(null)}>
               {t("continueShopping")}
             </Button>
-            <Button onClick={handleReviewConfirm}>
-              {t("removeUnavailableAndContinue")}
-            </Button>
+            <Button onClick={handleReviewConfirm}>{t("removeUnavailableAndContinue")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

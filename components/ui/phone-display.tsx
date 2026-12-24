@@ -1,7 +1,4 @@
-import {
-  defaultCountries,
-  guessCountryByPartialPhoneNumber,
-} from "react-international-phone"
+import { defaultCountries, guessCountryByPartialPhoneNumber } from "react-international-phone"
 import { cn } from "@/lib/utils"
 import { isoToFlag } from "@/lib/phone-utils"
 

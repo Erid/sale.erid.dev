@@ -17,15 +17,8 @@ export default async function NewListPage({ params }: Props) {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t("createTitle")}
-      </h1>
-      <ListEditor
-        mode="create"
-        initialItemIds={[]}
-        allItems={allItems}
-        locale={locale}
-      />
+      <h1 className="text-2xl font-semibold tracking-tight">{t("createTitle")}</h1>
+      <ListEditor mode="create" initialItemIds={[]} allItems={allItems} locale={locale} />
     </div>
   )
 }

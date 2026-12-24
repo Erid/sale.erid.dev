@@ -24,11 +24,7 @@ interface CustomersTableProps {
   currentQ: string
 }
 
-export function CustomersTable({
-  customers,
-  locale,
-  currentQ,
-}: CustomersTableProps) {
+export function CustomersTable({ customers, locale, currentQ }: CustomersTableProps) {
   const t = useTranslations("admin.customersPage")
   const router = useRouter()
   const pathname = usePathname()
@@ -40,14 +36,10 @@ export function CustomersTable({
       const sp = new URLSearchParams()
       if (val) sp.set("q", val)
       startTransition(() => {
-        router.replace(
-          `${pathname}?${sp.toString()}` as Parameters<
-            typeof router.replace
-          >[0]
-        )
+        router.replace(`${pathname}?${sp.toString()}` as Parameters<typeof router.replace>[0])
       })
     },
-    [pathname, router]
+    [pathname, router],
   )
 
   function formatDate(iso: string | null) {
@@ -75,33 +67,22 @@ export function CustomersTable({
       />
 
       {customers.length === 0 ? (
-        <p className="text-sm text-muted-foreground py-12 text-center">
-          {t("empty")}
-        </p>
+        <p className="text-sm text-muted-foreground py-12 text-center">{t("empty")}</p>
       ) : (
         <div className="rounded-2xl border border-border/50 overflow-hidden shadow-soft">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{t("table.name")}</TableHead>
-                <TableHead className="hidden md:table-cell">
-                  {t("table.phone")}
-                </TableHead>
-                <TableHead className="hidden sm:table-cell">
-                  {t("table.activity")}
-                </TableHead>
-                <TableHead className="hidden lg:table-cell">
-                  {t("table.lastActivity")}
-                </TableHead>
+                <TableHead className="hidden md:table-cell">{t("table.phone")}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t("table.activity")}</TableHead>
+                <TableHead className="hidden lg:table-cell">{t("table.lastActivity")}</TableHead>
                 <TableHead className="w-8" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {customers.map((customer) => (
-                <TableRow
-                  key={customer.id}
-                  className="hover:bg-muted/30"
-                >
+                <TableRow key={customer.id} className="hover:bg-muted/30">
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center shrink-0">
@@ -181,9 +162,7 @@ export function CustomersTable({
                     {formatDate(customer.last_activity_at)}
                   </TableCell>
                   <TableCell>
-                    <Link
-                      href={`/${locale}/admin/customers/${customer.id}`}
-                    >
+                    <Link href={`/${locale}/admin/customers/${customer.id}`}>
                       <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     </Link>
                   </TableCell>

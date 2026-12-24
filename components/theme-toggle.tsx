@@ -14,7 +14,7 @@ function useIsMounted() {
   return useSyncExternalStore(
     subscribe,
     () => true,
-    () => false
+    () => false,
   )
 }
 
@@ -24,7 +24,12 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" aria-label="Toggle theme">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-10 w-10 rounded-full"
+        aria-label="Toggle theme"
+      >
         <Sun className="h-4 w-4" />
       </Button>
     )
@@ -38,11 +43,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
     >
-      {resolvedTheme === "dark" ? (
-        <Sun className="h-4 w-4" />
-      ) : (
-        <Moon className="h-4 w-4" />
-      )}
+      {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </Button>
   )
 }

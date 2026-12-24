@@ -33,17 +33,14 @@ export async function POST(req: Request): Promise<Response> {
   try {
     body = await req.json()
   } catch {
-    return Response.json(
-      { error: "invalid_json" },
-      { status: 400, headers: NOINDEX }
-    )
+    return Response.json({ error: "invalid_json" }, { status: 400, headers: NOINDEX })
   }
 
   const parsed = Body.safeParse(body)
   if (!parsed.success) {
     return Response.json(
       { error: "invalid_input", issues: parsed.error.issues },
-      { status: 400, headers: NOINDEX }
+      { status: 400, headers: NOINDEX },
     )
   }
 
@@ -59,18 +56,13 @@ export async function POST(req: Request): Promise<Response> {
     .single()
 
   if (!list) {
-    return Response.json(
-      { error: "list_not_found" },
-      { status: 404, headers: NOINDEX }
-    )
+    return Response.json({ error: "list_not_found" }, { status: 404, headers: NOINDEX })
   }
 
   // Fetch requested items, verifying they belong to this list via inner join
   const { data: items } = await admin
     .from("items")
-    .select(
-      "id, name, name_en, price, currency, availability_status, list_items!inner(list_id)"
-    )
+    .select("id, name, name_en, price, currency, availability_status, list_items!inner(list_id)")
     .in("id", itemIds)
     .eq("list_items.list_id", list.id)
 
@@ -88,14 +80,12 @@ export async function POST(req: Request): Promise<Response> {
     }
   }
 
-  const purchasable = (items ?? []).filter(
-    (i) => i.availability_status === "available"
-  )
+  const purchasable = (items ?? []).filter((i) => i.availability_status === "available")
 
   if (purchasable.length === 0) {
     return Response.json(
       { error: "no_available_items", unavailable },
-      { status: 409, headers: NOINDEX }
+      { status: 409, headers: NOINDEX },
     )
   }
 

@@ -24,7 +24,12 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Price } from "@/components/catalog/price"
-import { cancelRequest, markSold, setPaymentStatus, setFulfillmentStatus } from "@/lib/admin/requests"
+import {
+  cancelRequest,
+  markSold,
+  setPaymentStatus,
+  setFulfillmentStatus,
+} from "@/lib/admin/requests"
 import type { CustomerItem, PaymentStatus, FulfillmentStatus } from "@/lib/catalog/types"
 import type { SalesFilter } from "@/lib/admin/queries"
 import { cn } from "@/lib/utils"
@@ -70,12 +75,10 @@ export function SalesTable({
         if (v && v !== "all") sp.set(k, v)
       }
       startTransition(() => {
-        router.replace(
-          `${pathname}?${sp.toString()}` as Parameters<typeof router.replace>[0]
-        )
+        router.replace(`${pathname}?${sp.toString()}` as Parameters<typeof router.replace>[0])
       })
     },
-    [currentFilter, currentPage, pathname, router]
+    [currentFilter, currentPage, pathname, router],
   )
 
   function handleAction(fn: () => Promise<{ error?: string }>) {
@@ -92,66 +95,50 @@ export function SalesTable({
       <div className="flex flex-wrap gap-3 items-center">
         <Select
           value={currentFilter}
-          onValueChange={(v) =>
-            updateParams({ filter: v as SalesFilter, page: "1" })
-          }
+          onValueChange={(v) => updateParams({ filter: v as SalesFilter, page: "1" })}
         >
           <SelectTrigger className="w-48">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("filter.all")}</SelectItem>
-            <SelectItem value="needs_follow_up">
-              {t("filter.needsFollowUp")}
-            </SelectItem>
+            <SelectItem value="needs_follow_up">{t("filter.needsFollowUp")}</SelectItem>
             <SelectItem value="open">{t("filter.open")}</SelectItem>
             <SelectItem value="sold">{t("filter.sold")}</SelectItem>
             <SelectItem value="cancelled">{t("filter.cancelled")}</SelectItem>
           </SelectContent>
         </Select>
         <span className="text-sm text-muted-foreground">{total} records</span>
-        {isPending && (
-          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-        )}
+        {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
       </div>
 
       {/* Table */}
       {records.length === 0 ? (
-        <p className="text-sm text-muted-foreground py-12 text-center">
-          {t("empty")}
-        </p>
+        <p className="text-sm text-muted-foreground py-12 text-center">{t("empty")}</p>
       ) : (
         <div className="rounded-2xl border border-border/50 overflow-hidden shadow-soft">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{t("table.item")}</TableHead>
-                <TableHead className="hidden md:table-cell">
-                  {t("table.customer")}
-                </TableHead>
+                <TableHead className="hidden md:table-cell">{t("table.customer")}</TableHead>
                 <TableHead>{t("table.state")}</TableHead>
-                <TableHead className="hidden sm:table-cell">
-                  {t("table.payment")}
-                </TableHead>
-                <TableHead className="hidden lg:table-cell">
-                  {t("table.fulfillment")}
-                </TableHead>
-                <TableHead className="hidden md:table-cell">
-                  {t("table.date")}
-                </TableHead>
-                <TableHead className="hidden xl:table-cell">
-                  {t("table.actions")}
-                </TableHead>
+                <TableHead className="hidden sm:table-cell">{t("table.payment")}</TableHead>
+                <TableHead className="hidden lg:table-cell">{t("table.fulfillment")}</TableHead>
+                <TableHead className="hidden md:table-cell">{t("table.date")}</TableHead>
+                <TableHead className="hidden xl:table-cell">{t("table.actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {records.map((record) => {
-                const item = record.item as (CustomerItem["item"] & {
-                  name?: string
-                  slug?: string
-                  price?: number
-                  currency?: string
-                }) | undefined
+                const item = record.item as
+                  | (CustomerItem["item"] & {
+                      name?: string
+                      slug?: string
+                      price?: number
+                      currency?: string
+                    })
+                  | undefined
                 const customer = record.customer
 
                 return (
@@ -168,9 +155,7 @@ export function SalesTable({
                               {item.name}
                             </Link>
                           ) : (
-                            <span className="text-sm font-medium">
-                              {item?.name ?? "—"}
-                            </span>
+                            <span className="text-sm font-medium">{item?.name ?? "—"}</span>
                           )}
                           {item?.price != null && item?.currency && (
                             <Price
@@ -200,30 +185,16 @@ export function SalesTable({
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">
                       <Badge
-                        variant={
-                          record.payment_status === "paid" ? "sage" : "secondary"
-                        }
-                        className={cn(
-                          "text-xs",
-                          record.state === "cancelled" && "opacity-50"
-                        )}
+                        variant={record.payment_status === "paid" ? "sage" : "secondary"}
+                        className={cn("text-xs", record.state === "cancelled" && "opacity-50")}
                       >
-                        {record.payment_status === "paid"
-                          ? t("paid")
-                          : t("unpaid")}
+                        {record.payment_status === "paid" ? t("paid") : t("unpaid")}
                       </Badge>
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">
                       <Badge
-                        variant={
-                          record.fulfillment_status === "delivered"
-                            ? "sage"
-                            : "secondary"
-                        }
-                        className={cn(
-                          "text-xs",
-                          record.state === "cancelled" && "opacity-50"
-                        )}
+                        variant={record.fulfillment_status === "delivered" ? "sage" : "secondary"}
+                        className={cn("text-xs", record.state === "cancelled" && "opacity-50")}
                       >
                         {record.fulfillment_status === "delivered"
                           ? t("delivered")
@@ -243,9 +214,7 @@ export function SalesTable({
                               className="h-7 text-xs"
                               disabled={isPending}
                               onClick={() =>
-                                handleAction(() =>
-                                  markSold({ customerItemId: record.id })
-                                )
+                                handleAction(() => markSold({ customerItemId: record.id }))
                               }
                             >
                               {t("markSold")}
@@ -255,33 +224,27 @@ export function SalesTable({
                               variant="ghost"
                               className="h-7 text-xs text-muted-foreground hover:text-destructive"
                               disabled={isPending}
-                              onClick={() =>
-                                handleAction(() => cancelRequest(record.id))
-                              }
+                              onClick={() => handleAction(() => cancelRequest(record.id))}
                             >
                               {t("cancel")}
                             </Button>
                           </>
                         )}
-                        {record.state === "sold" &&
-                          record.payment_status === "unpaid" && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 text-xs"
-                              disabled={isPending}
-                              onClick={() =>
-                                handleAction(() =>
-                                  setPaymentStatus(
-                                    record.id,
-                                    "paid" as PaymentStatus
-                                  )
-                                )
-                              }
-                            >
-                              {t("markPaid")}
-                            </Button>
-                          )}
+                        {record.state === "sold" && record.payment_status === "unpaid" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs"
+                            disabled={isPending}
+                            onClick={() =>
+                              handleAction(() =>
+                                setPaymentStatus(record.id, "paid" as PaymentStatus),
+                              )
+                            }
+                          >
+                            {t("markPaid")}
+                          </Button>
+                        )}
                         {record.state === "sold" &&
                           record.fulfillment_status === "pending_pickup" && (
                             <Button
@@ -291,10 +254,7 @@ export function SalesTable({
                               disabled={isPending}
                               onClick={() =>
                                 handleAction(() =>
-                                  setFulfillmentStatus(
-                                    record.id,
-                                    "delivered" as FulfillmentStatus
-                                  )
+                                  setFulfillmentStatus(record.id, "delivered" as FulfillmentStatus),
                                 )
                               }
                             >
@@ -315,8 +275,8 @@ export function SalesTable({
       {total > 50 && (
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <span>
-            {Math.min((currentPage - 1) * 50 + 1, total)}–
-            {Math.min(currentPage * 50, total)} of {total}
+            {Math.min((currentPage - 1) * 50 + 1, total)}–{Math.min(currentPage * 50, total)} of{" "}
+            {total}
           </span>
           <div className="flex gap-2">
             <Button

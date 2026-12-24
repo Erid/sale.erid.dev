@@ -35,9 +35,7 @@ export default async function EditListPage({ params }: Props) {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t("editTitle")}
-      </h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("editTitle")}</h1>
       <ListEditor
         mode="edit"
         initial={{ ...list, whatsapp_phone: currentPhone }}

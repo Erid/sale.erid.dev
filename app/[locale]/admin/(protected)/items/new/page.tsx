@@ -20,16 +20,8 @@ export default async function NewItemPage({ params }: Props) {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t("createTitle")}
-      </h1>
-      <ItemForm
-        mode="create"
-        categories={categories}
-        tags={tags}
-        lists={lists}
-        locale={locale}
-      />
+      <h1 className="text-2xl font-semibold tracking-tight">{t("createTitle")}</h1>
+      <ItemForm mode="create" categories={categories} tags={tags} lists={lists} locale={locale} />
     </div>
   )
 }

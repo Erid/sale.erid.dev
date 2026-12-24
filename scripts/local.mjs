@@ -8,7 +8,7 @@ try {
     execFileSync("supabase", ["status", "--workdir", workdir, "-o", "json"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "inherit"],
-    })
+    }),
   )
 } catch {
   console.error("Start local Supabase with pnpm db:start, then retry.")
@@ -16,15 +16,11 @@ try {
 }
 
 if (
-  !["127.0.0.1", "localhost", "[::1]"].includes(
-    new URL(status.API_URL).hostname
-  ) ||
+  !["127.0.0.1", "localhost", "[::1]"].includes(new URL(status.API_URL).hostname) ||
   !status.PUBLISHABLE_KEY ||
   !status.SERVICE_ROLE_KEY
 ) {
-  throw new Error(
-    "Expected a running local Supabase instance with local API keys."
-  )
+  throw new Error("Expected a running local Supabase instance with local API keys.")
 }
 const env = {
   ...process.env,

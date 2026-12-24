@@ -23,7 +23,7 @@ export function Chip({ active, className, children, ...props }: ChipProps) {
         active
           ? "bg-primary text-primary-foreground border-primary shadow-soft"
           : "border-border bg-card text-foreground hover:bg-muted hover:border-border/80",
-        className
+        className,
       )}
       {...props}
     >

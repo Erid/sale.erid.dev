@@ -57,8 +57,7 @@ export async function requestItem(input: {
         .single()
 
       if (error) {
-        if (error.code === "23505")
-          return { error: "Item already has an active request." }
+        if (error.code === "23505") return { error: "Item already has an active request." }
         return { error: error.message }
       }
       revalidateItemAndAdmin()
@@ -80,8 +79,7 @@ export async function requestItem(input: {
     })
 
     if (error) {
-      if (error.code === "23505")
-        return { error: "Item already has an active request." }
+      if (error.code === "23505") return { error: "Item already has an active request." }
       return { error: error.message }
     }
 
@@ -96,9 +94,7 @@ export async function requestItem(input: {
 // Cancel a request — puts item back on stock, preserves history
 // ---------------------------------------------------------------------------
 
-export async function cancelRequest(
-  customerItemId: string
-): Promise<{ error?: string }> {
+export async function cancelRequest(customerItemId: string): Promise<{ error?: string }> {
   try {
     const { supabase } = await requireAuth()
     const { error } = await supabase
@@ -171,9 +167,7 @@ export async function markSold(input: {
 // Only valid on records that are sold+paid+delivered.
 // ---------------------------------------------------------------------------
 
-export async function refundSale(
-  customerItemId: string
-): Promise<{ error?: string }> {
+export async function refundSale(customerItemId: string): Promise<{ error?: string }> {
   try {
     const { supabase } = await requireAuth()
 
@@ -192,8 +186,7 @@ export async function refundSale(
       record.fulfillment_status !== "delivered"
     ) {
       return {
-        error:
-          "Only fully completed sales (paid + delivered) can be refunded.",
+        error: "Only fully completed sales (paid + delivered) can be refunded.",
       }
     }
 
@@ -220,7 +213,7 @@ export async function refundSale(
 
 export async function setPaymentStatus(
   customerItemId: string,
-  status: PaymentStatus
+  status: PaymentStatus,
 ): Promise<{ error?: string }> {
   try {
     const { supabase } = await requireAuth()
@@ -236,18 +229,14 @@ export async function setPaymentStatus(
 
     const now = new Date().toISOString()
     const shouldAutoSold =
-      status === "paid" &&
-      record.fulfillment_status === "delivered" &&
-      record.state === "open"
+      status === "paid" && record.fulfillment_status === "delivered" && record.state === "open"
 
     const { error } = await supabase
       .from("customer_items")
       .update({
         payment_status: status,
         paid_at: status === "paid" ? now : null,
-        ...(shouldAutoSold
-          ? { state: "sold", sold_at: now }
-          : {}),
+        ...(shouldAutoSold ? { state: "sold", sold_at: now } : {}),
       })
       .eq("id", customerItemId)
 
@@ -266,7 +255,7 @@ export async function setPaymentStatus(
 
 export async function setFulfillmentStatus(
   customerItemId: string,
-  status: FulfillmentStatus
+  status: FulfillmentStatus,
 ): Promise<{ error?: string }> {
   try {
     const { supabase } = await requireAuth()
@@ -282,18 +271,14 @@ export async function setFulfillmentStatus(
 
     const now = new Date().toISOString()
     const shouldAutoSold =
-      status === "delivered" &&
-      record.payment_status === "paid" &&
-      record.state === "open"
+      status === "delivered" && record.payment_status === "paid" && record.state === "open"
 
     const { error } = await supabase
       .from("customer_items")
       .update({
         fulfillment_status: status,
         delivered_at: status === "delivered" ? now : null,
-        ...(shouldAutoSold
-          ? { state: "sold", sold_at: now }
-          : {}),
+        ...(shouldAutoSold ? { state: "sold", sold_at: now } : {}),
       })
       .eq("id", customerItemId)
 
@@ -310,9 +295,7 @@ export async function setFulfillmentStatus(
 // Returns the latest open or sold record with customer joined.
 // ---------------------------------------------------------------------------
 
-export async function getActiveRecord(
-  itemId: string
-): Promise<CustomerItem | null> {
+export async function getActiveRecord(itemId: string): Promise<CustomerItem | null> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -322,7 +305,7 @@ export async function getActiveRecord(
   const { data } = await supabase
     .from("customer_items")
     .select(
-      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at)"
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at)",
     )
     .eq("item_id", itemId)
     .in("state", ["open", "sold"])
@@ -344,9 +327,7 @@ export async function getActiveRecord(
 // Admin-only (used by item page history panel).
 // ---------------------------------------------------------------------------
 
-export async function getItemHistory(
-  itemId: string
-): Promise<CustomerItem[]> {
+export async function getItemHistory(itemId: string): Promise<CustomerItem[]> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -356,7 +337,7 @@ export async function getItemHistory(
   const { data } = await supabase
     .from("customer_items")
     .select(
-      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at)"
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, customers(id, name, phone, notes, created_at, updated_at)",
     )
     .eq("item_id", itemId)
     .order("requested_at", { ascending: false })

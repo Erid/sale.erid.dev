@@ -2,11 +2,7 @@
 
 import { MasonryPhotoAlbum } from "react-photo-album"
 import "react-photo-album/masonry.css"
-import type {
-  Photo,
-  RenderPhotoProps,
-  RenderPhotoContext,
-} from "react-photo-album"
+import type { Photo, RenderPhotoProps, RenderPhotoContext } from "react-photo-album"
 import { ItemCard } from "./item-card"
 import { EmptyState } from "./empty-state"
 import { useTranslations } from "next-intl"
@@ -34,11 +30,7 @@ export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
       <EmptyState
         title={t("noResults")}
         description={t("noResultsHint")}
-        action={
-          onClearFilters
-            ? { label: t("clearFilters"), onClick: onClearFilters }
-            : undefined
-        }
+        action={onClearFilters ? { label: t("clearFilters"), onClick: onClearFilters } : undefined}
       />
     )
   }
@@ -76,10 +68,7 @@ export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
             return 14
           }}
           render={{
-            photo: (
-              _props: RenderPhotoProps,
-              context: RenderPhotoContext<PhotoWithItem>
-            ) => (
+            photo: (_props: RenderPhotoProps, context: RenderPhotoContext<PhotoWithItem>) => (
               <ItemCard
                 key={context.photo.item.id}
                 item={context.photo.item}

@@ -36,42 +36,26 @@ export const itemSchema = z.object({
   slug: z
     .string()
     .min(1, "Slug is required.")
-    .regex(
-      /^[a-z0-9-]+$/,
-      "Slug may only contain lowercase letters, numbers, and hyphens."
-    ),
+    .regex(/^[a-z0-9-]+$/, "Slug may only contain lowercase letters, numbers, and hyphens."),
   description: z.string().nullable().optional(),
   description_en: z.string().nullable().optional(),
   price: z.preprocess(
     (v) => (v === "" || v === null ? 0 : Number(v)),
-    z.number().min(0, "Price must be 0 or more.")
+    z.number().min(0, "Price must be 0 or more."),
   ),
   currency: z.enum(["USD", "CRC"]),
   quantity: z.preprocess(
     (v) => (v === "" || v === null ? 0 : Number(v)),
-    z.number().int().min(0, "Quantity must be 0 or more.")
+    z.number().int().min(0, "Quantity must be 0 or more."),
   ),
-  condition: z.enum([
-    "new",
-    "like_new",
-    "excellent",
-    "good",
-    "fair",
-    "needs_repair",
-  ]),
+  condition: z.enum(["new", "like_new", "excellent", "good", "fair", "needs_repair"]),
   category_id: z.string().uuid().nullable().optional(),
   location_area: z.string().nullable().optional(),
-  comparison_url: z
-    .string()
-    .url("Enter a valid URL.")
-    .nullable()
-    .optional()
-    .or(z.literal("")),
-  comparison_price: z
-    .preprocess(
-      (v) => (v === "" || v === null || v === undefined ? null : Number(v)),
-      z.number().min(0).nullable().optional()
-    ),
+  comparison_url: z.string().url("Enter a valid URL.").nullable().optional().or(z.literal("")),
+  comparison_price: z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? null : Number(v)),
+    z.number().min(0).nullable().optional(),
+  ),
   tag_ids: z.array(z.string().uuid()).default([]),
   list_ids: z.array(z.string().uuid()).default([]),
 })
@@ -87,10 +71,7 @@ export const listSchema = z.object({
   slug: z
     .string()
     .min(1, "Slug is required.")
-    .regex(
-      /^[a-z0-9-]+$/,
-      "Slug may only contain lowercase letters, numbers, and hyphens."
-    ),
+    .regex(/^[a-z0-9-]+$/, "Slug may only contain lowercase letters, numbers, and hyphens."),
   description: z.string().nullable().optional(),
   is_public: z.boolean().default(false),
   show_sold_items: z.boolean().default(true),
@@ -112,10 +93,7 @@ export const taxonomySchema = z.object({
   slug: z
     .string()
     .min(1, "Slug is required.")
-    .regex(
-      /^[a-z0-9-]+$/,
-      "Slug may only contain lowercase letters, numbers, and hyphens."
-    ),
+    .regex(/^[a-z0-9-]+$/, "Slug may only contain lowercase letters, numbers, and hyphens."),
 })
 
 export type TaxonomyInput = z.infer<typeof taxonomySchema>
@@ -129,22 +107,18 @@ export const csvItemSchema = z.object({
   description: z.string().optional(),
   price: z.preprocess(
     (v) => (v === "" || v === null || v === undefined ? 0 : Number(v)),
-    z.number().min(0, "Price must be 0 or more.")
+    z.number().min(0, "Price must be 0 or more."),
   ),
   currency: z.enum(["USD", "CRC"]).default("USD"),
   quantity: z.preprocess(
     (v) => (v === "" || v === null || v === undefined ? 1 : Number(v)),
-    z.number().int().min(0, "Quantity must be 0 or more.")
+    z.number().int().min(0, "Quantity must be 0 or more."),
   ),
   condition: z
     .enum(["new", "like_new", "excellent", "good", "fair", "needs_repair"])
     .default("good"),
   location_area: z.string().optional(),
-  comparison_url: z
-    .string()
-    .url("Enter a valid URL.")
-    .optional()
-    .or(z.literal("")),
+  comparison_url: z.string().url("Enter a valid URL.").optional().or(z.literal("")),
   image_url: z.string().optional(),
 })
 
@@ -158,10 +132,7 @@ export const customerSchema = z.object({
   name: z.string().min(1, "Name is required.").max(200),
   phone: z
     .string()
-    .regex(
-      /^\+[0-9]{7,15}$/,
-      "Enter a valid phone number with country code (e.g. +50688887777)."
-    ),
+    .regex(/^\+[0-9]{7,15}$/, "Enter a valid phone number with country code (e.g. +50688887777)."),
   notes: z.string().max(1000).nullable().optional(),
 })
 

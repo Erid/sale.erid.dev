@@ -42,9 +42,7 @@ export default async function AdminItemsPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("itemsPage.title")}
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("itemsPage.title")}</h1>
         <div className="flex items-center gap-2">
           <Link
             href={`/${locale}/admin/items/import`}
@@ -53,10 +51,7 @@ export default async function AdminItemsPage({ params, searchParams }: Props) {
             <Upload className="h-4 w-4" />
             {t("itemsImport.title")}
           </Link>
-          <Link
-            href={`/${locale}/admin/items/new`}
-            className={cn(buttonVariants(), "gap-1.5")}
-          >
+          <Link href={`/${locale}/admin/items/new`} className={cn(buttonVariants(), "gap-1.5")}>
             <Plus className="h-4 w-4" />
             {t("itemsPage.new")}
           </Link>

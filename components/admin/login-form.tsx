@@ -70,24 +70,14 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>{t("password")}</FormLabel>
               <FormControl>
-                <Input
-                  type="password"
-                  autoComplete="current-password"
-                  {...field}
-                />
+                <Input type="password" autoComplete="current-password" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        {serverError && (
-          <p className="text-sm font-medium text-destructive">{serverError}</p>
-        )}
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={form.formState.isSubmitting}
-        >
+        {serverError && <p className="text-sm font-medium text-destructive">{serverError}</p>}
+        <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? "…" : t("submit")}
         </Button>
       </form>

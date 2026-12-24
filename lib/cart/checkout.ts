@@ -1,7 +1,4 @@
-import type {
-  WhatsAppResponse,
-  WhatsAppUnavailableItem,
-} from "@/app/api/whatsapp/route"
+import type { WhatsAppResponse, WhatsAppUnavailableItem } from "@/app/api/whatsapp/route"
 
 export type CheckoutResult =
   | { status: "ready"; url: string }

@@ -19,26 +19,26 @@ The app should feel like it was designed with care — not generated from a dash
 
 Two fonts. Use them consistently.
 
-| Role | Font | CSS variable | Tailwind class |
-|------|------|--------------|----------------|
-| Headings, display, prices, brand mark | **Fraunces** (serif) | `var(--font-fraunces)` | `font-serif` |
-| Body, UI, labels, buttons | **Plus Jakarta Sans** (sans) | `var(--font-plus-jakarta-sans)` | `font-sans` |
-| Code, monospace values | Geist Mono | `var(--font-geist-mono)` | `font-mono` |
+| Role                                  | Font                         | CSS variable                    | Tailwind class |
+| ------------------------------------- | ---------------------------- | ------------------------------- | -------------- |
+| Headings, display, prices, brand mark | **Fraunces** (serif)         | `var(--font-fraunces)`          | `font-serif`   |
+| Body, UI, labels, buttons             | **Plus Jakarta Sans** (sans) | `var(--font-plus-jakarta-sans)` | `font-sans`    |
+| Code, monospace values                | Geist Mono                   | `var(--font-geist-mono)`        | `font-mono`    |
 
 `h1`, `h2`, `h3` inherit `font-serif` globally via `globals.css`. `font-heading` also maps to Fraunces, so all shadcn `CardTitle` elements use it automatically.
 
 ### Scale guidelines
 
-| Use | Size | Weight |
-|-----|------|--------|
-| Page hero title | `text-5xl sm:text-6xl` | `font-semibold` |
-| Section heading (h2) | `text-2xl–text-3xl` | `font-semibold` |
-| Card title | `text-sm–text-base` | `font-medium` (serif) |
-| Item detail title | `text-4xl sm:text-5xl` | `font-semibold` |
-| Price display | Match heading size | `font-bold` (serif) |
-| Body / description | `text-base` | `font-normal` (sans), `leading-relaxed` |
-| Labels / eyebrows | `text-xs` | `font-semibold uppercase tracking-widest` |
-| Muted secondary | `text-sm` | `text-muted-foreground` |
+| Use                  | Size                   | Weight                                    |
+| -------------------- | ---------------------- | ----------------------------------------- |
+| Page hero title      | `text-5xl sm:text-6xl` | `font-semibold`                           |
+| Section heading (h2) | `text-2xl–text-3xl`    | `font-semibold`                           |
+| Card title           | `text-sm–text-base`    | `font-medium` (serif)                     |
+| Item detail title    | `text-4xl sm:text-5xl` | `font-semibold`                           |
+| Price display        | Match heading size     | `font-bold` (serif)                       |
+| Body / description   | `text-base`            | `font-normal` (sans), `leading-relaxed`   |
+| Labels / eyebrows    | `text-xs`              | `font-semibold uppercase tracking-widest` |
+| Muted secondary      | `text-sm`              | `text-muted-foreground`                   |
 
 **Never use `font-black` or `font-extrabold` in the serif.** Fraunces looks best at `font-semibold` to `font-bold`.
 
@@ -50,35 +50,35 @@ All tokens are defined in `app/globals.css` and available as both CSS variables 
 
 ### Core shadcn tokens (warm overrides)
 
-| Token | Light value | Purpose |
-|-------|-------------|---------|
-| `--background` | `oklch(0.975 0.012 75)` | Warm sand canvas |
-| `--card` | `oklch(0.995 0.005 80)` | Light cream cards (slightly warmer than canvas) |
-| `--foreground` | `oklch(0.18 0.01 50)` | Deep warm charcoal text |
-| `--muted-foreground` | `oklch(0.50 0.02 60)` | Secondary / helper text |
-| `--primary` | `oklch(0.58 0.13 32)` | Muted terracotta — all primary CTAs, accents |
-| `--border` | `oklch(0.90 0.010 70)` | Soft beige border |
-| `--muted` | `oklch(0.92 0.008 72)` | Light linen surface |
-| `--destructive` | `oklch(0.55 0.22 25)` | Warm red |
+| Token                | Light value             | Purpose                                         |
+| -------------------- | ----------------------- | ----------------------------------------------- |
+| `--background`       | `oklch(0.975 0.012 75)` | Warm sand canvas                                |
+| `--card`             | `oklch(0.995 0.005 80)` | Light cream cards (slightly warmer than canvas) |
+| `--foreground`       | `oklch(0.18 0.01 50)`   | Deep warm charcoal text                         |
+| `--muted-foreground` | `oklch(0.50 0.02 60)`   | Secondary / helper text                         |
+| `--primary`          | `oklch(0.58 0.13 32)`   | Muted terracotta — all primary CTAs, accents    |
+| `--border`           | `oklch(0.90 0.010 70)`  | Soft beige border                               |
+| `--muted`            | `oklch(0.92 0.008 72)`  | Light linen surface                             |
+| `--destructive`      | `oklch(0.55 0.22 25)`   | Warm red                                        |
 
 ### Semantic brand tokens
 
 These are the key additions. Use them for anything that needs a named emotion or meaning.
 
-| Token | Tailwind | Light | Purpose |
-|-------|----------|-------|---------|
-| `--terracotta` | `bg-terracotta`, `text-terracotta` | Muted red-orange | Primary brand color, same hue as `--primary` |
-| `--terracotta-fg` | `text-terracotta-fg` | White | Text on terracotta backgrounds |
-| `--sage` | `bg-sage` | Muted green | Category chips, location badges, positive status |
-| `--sage-fg` | `text-sage-fg` | Dark green | Text on sage backgrounds |
-| `--amber-warm` | `bg-amber-warm` | Warm amber | "Requested" / pending states |
-| `--amber-warm-fg` | `text-amber-warm-fg` | Dark amber | Text on amber backgrounds |
-| `--stone` | `bg-stone` | Warm light gray | "Sold" / unavailable states |
-| `--stone-fg` | `text-stone-fg` | Medium gray | Text on stone backgrounds |
-| `--ink` | `bg-ink`, `text-ink` | Deep charcoal | High-contrast text or icon tint |
-| `--cream` | `bg-cream` | Near-white warm | Card / sheet backgrounds |
-| `--sand` | `bg-sand` | Warm off-white | Canvas / page background |
-| `--linen` | `bg-linen` | Slightly darker warm | Section bands, list header gradient start |
+| Token             | Tailwind                           | Light                | Purpose                                          |
+| ----------------- | ---------------------------------- | -------------------- | ------------------------------------------------ |
+| `--terracotta`    | `bg-terracotta`, `text-terracotta` | Muted red-orange     | Primary brand color, same hue as `--primary`     |
+| `--terracotta-fg` | `text-terracotta-fg`               | White                | Text on terracotta backgrounds                   |
+| `--sage`          | `bg-sage`                          | Muted green          | Category chips, location badges, positive status |
+| `--sage-fg`       | `text-sage-fg`                     | Dark green           | Text on sage backgrounds                         |
+| `--amber-warm`    | `bg-amber-warm`                    | Warm amber           | "Requested" / pending states                     |
+| `--amber-warm-fg` | `text-amber-warm-fg`               | Dark amber           | Text on amber backgrounds                        |
+| `--stone`         | `bg-stone`                         | Warm light gray      | "Sold" / unavailable states                      |
+| `--stone-fg`      | `text-stone-fg`                    | Medium gray          | Text on stone backgrounds                        |
+| `--ink`           | `bg-ink`, `text-ink`               | Deep charcoal        | High-contrast text or icon tint                  |
+| `--cream`         | `bg-cream`                         | Near-white warm      | Card / sheet backgrounds                         |
+| `--sand`          | `bg-sand`                          | Warm off-white       | Canvas / page background                         |
+| `--linen`         | `bg-linen`                         | Slightly darker warm | Section bands, list header gradient start        |
 
 ### What not to use
 
@@ -93,34 +93,34 @@ These are the key additions. Use them for anything that needs a named emotion or
 
 Badges live in `components/ui/badge.tsx`. Use the `variant` prop — never manually reconstruct badge styles.
 
-| Variant | When to use |
-|---------|-------------|
-| `terracotta` | Primary brand callouts, CTAs-as-badges |
-| `sage` | Category, location, "available", positive |
-| `amber` | "Requested", pending, warnings |
-| `stone` | "Sold", unavailable, muted |
-| `ink` | Neutral informational |
-| `secondary` | Generic secondary content |
-| `outline` | Tags, pills that need a subtle border |
-| `default` | Primary filled (uses `--primary`) |
-| `destructive` | Errors, delete confirmations |
+| Variant       | When to use                               |
+| ------------- | ----------------------------------------- |
+| `terracotta`  | Primary brand callouts, CTAs-as-badges    |
+| `sage`        | Category, location, "available", positive |
+| `amber`       | "Requested", pending, warnings            |
+| `stone`       | "Sold", unavailable, muted                |
+| `ink`         | Neutral informational                     |
+| `secondary`   | Generic secondary content                 |
+| `outline`     | Tags, pills that need a subtle border     |
+| `default`     | Primary filled (uses `--primary`)         |
+| `destructive` | Errors, delete confirmations              |
 
 ### Condition → Badge mapping
 
-| Condition | Variant |
-|-----------|---------|
-| `new`, `like_new` | `sage` |
+| Condition           | Variant      |
+| ------------------- | ------------ |
+| `new`, `like_new`   | `sage`       |
 | `excellent`, `good` | `terracotta` |
-| `fair` | `amber` |
-| `needs_repair` | `stone` |
+| `fair`              | `amber`      |
+| `needs_repair`      | `stone`      |
 
 ### Availability → Badge mapping
 
-| Status | Variant |
-|--------|---------|
-| `available` | `sage` |
+| Status      | Variant |
+| ----------- | ------- |
+| `available` | `sage`  |
 | `requested` | `amber` |
-| `sold` | `stone` |
+| `sold`      | `stone` |
 
 ---
 
@@ -128,14 +128,14 @@ Badges live in `components/ui/badge.tsx`. Use the `variant` prop — never manua
 
 Buttons live in `components/ui/button.tsx`.
 
-| Variant | When to use |
-|---------|-------------|
-| `pill` | Primary CTA (Add to Cart, Checkout). Full-radius, filled terracotta, `shadow-soft`. |
-| `pill-outline` | Secondary CTA alongside a `pill` button (WhatsApp request, back actions). |
-| `default` | Standard square-ish primary button. |
-| `outline` | Standard secondary. |
-| `ghost` | Toolbar actions, destructive text links. |
-| `chip` | Small toggleable pill (used in FilterPills — prefer the `<Chip>` component instead). |
+| Variant        | When to use                                                                          |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `pill`         | Primary CTA (Add to Cart, Checkout). Full-radius, filled terracotta, `shadow-soft`.  |
+| `pill-outline` | Secondary CTA alongside a `pill` button (WhatsApp request, back actions).            |
+| `default`      | Standard square-ish primary button.                                                  |
+| `outline`      | Standard secondary.                                                                  |
+| `ghost`        | Toolbar actions, destructive text links.                                             |
+| `chip`         | Small toggleable pill (used in FilterPills — prefer the `<Chip>` component instead). |
 
 Primary CTAs on public-facing pages should always use `variant="pill"`. The `default` variant is acceptable inside admin forms.
 
@@ -179,11 +179,11 @@ Use it anywhere a page or section needs a heading. Do not hand-roll `<h2 classNa
 
 Three shadow levels. All are warm-tinted (brownish-amber tint at very low opacity), not neutral gray.
 
-| Class | CSS variable | When to use |
-|-------|-------------|-------------|
-| `shadow-soft` | `--shadow-soft` | Resting state for cards, buttons, thumbnails |
+| Class         | CSS variable    | When to use                                     |
+| ------------- | --------------- | ----------------------------------------------- |
+| `shadow-soft` | `--shadow-soft` | Resting state for cards, buttons, thumbnails    |
 | `shadow-card` | `--shadow-card` | Cards at rest — slightly more visible than soft |
-| `shadow-lift` | `--shadow-lift` | Hover state lift effect |
+| `shadow-lift` | `--shadow-lift` | Hover state lift effect                         |
 
 The hover pattern on interactive cards:
 
@@ -200,16 +200,16 @@ shadow-card hover:shadow-lift hover:-translate-y-1 transition-all duration-300
 
 The base `--radius` is `1rem`. All radii scale from it:
 
-| Token | Value | Tailwind | Use |
-|-------|-------|----------|-----|
-| `--radius-sm` | `0.5rem` | `rounded-sm` | Tiny badges, chips |
-| `--radius-md` | `0.75rem` | `rounded-md` | Inputs, small buttons |
-| `--radius-lg` | `1rem` | `rounded-lg` | Default |
-| `--radius-xl` | `1.5rem` | `rounded-xl` | Admin thumbnails, table image cells |
-| `--radius-2xl` | `2rem` | `rounded-2xl` | Item cards |
-| `--radius-3xl` | `2.5rem` | `rounded-3xl` | Gallery main image, list cards |
-| `--radius-4xl` | `3rem` | `rounded-4xl` | Large hero containers |
-| `rounded-full` | 9999px | — | Chips, badges, pill buttons, avatar circles |
+| Token          | Value     | Tailwind      | Use                                         |
+| -------------- | --------- | ------------- | ------------------------------------------- |
+| `--radius-sm`  | `0.5rem`  | `rounded-sm`  | Tiny badges, chips                          |
+| `--radius-md`  | `0.75rem` | `rounded-md`  | Inputs, small buttons                       |
+| `--radius-lg`  | `1rem`    | `rounded-lg`  | Default                                     |
+| `--radius-xl`  | `1.5rem`  | `rounded-xl`  | Admin thumbnails, table image cells         |
+| `--radius-2xl` | `2rem`    | `rounded-2xl` | Item cards                                  |
+| `--radius-3xl` | `2.5rem`  | `rounded-3xl` | Gallery main image, list cards              |
+| `--radius-4xl` | `3rem`    | `rounded-4xl` | Large hero containers                       |
+| `rounded-full` | 9999px    | —             | Chips, badges, pill buttons, avatar circles |
 
 **Never use `rounded` (which gives 0.25rem) on any card or image.**
 
@@ -233,13 +233,13 @@ Do not use `p-2` or `p-3` for card content. The bare minimum for a card body is 
 
 Subtle and purposeful. Every animation has a reason.
 
-| Pattern | Implementation |
-|---------|---------------|
-| Card hover lift | `hover:-translate-y-1 transition-all duration-300` |
-| Image zoom on card hover | `group-hover:scale-[1.04] transition-transform duration-500` |
+| Pattern                               | Implementation                                                      |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| Card hover lift                       | `hover:-translate-y-1 transition-all duration-300`                  |
+| Image zoom on card hover              | `group-hover:scale-[1.04] transition-transform duration-500`        |
 | Condition badge fade-in on card hover | `opacity-0 group-hover:opacity-100 transition-opacity duration-200` |
-| Drawer / sheet open | Handled by shadcn/vaul — do not override |
-| Skeleton loading | `animate-pulse` via the `<Skeleton>` component |
+| Drawer / sheet open                   | Handled by shadcn/vaul — do not override                            |
+| Skeleton loading                      | `animate-pulse` via the `<Skeleton>` component                      |
 
 **Avoid:** `animate-bounce`, `animate-spin` on content (only on loading spinners), CSS keyframe animations for layout shifts, or any motion with a duration > 600ms.
 
@@ -352,39 +352,39 @@ Test dark mode whenever adding new components. The semantic tokens handle most c
 
 ## What to Avoid
 
-| Don't | Do instead |
-|-------|-----------|
-| `rounded` or `rounded-sm` on cards/images | `rounded-2xl`, `rounded-3xl` |
-| `shadow-md`, `shadow-lg` | `shadow-card`, `shadow-lift` |
-| `text-black`, `bg-white` | `text-foreground`, `bg-card` |
-| `text-green-800 bg-green-100` (hardcoded status colors) | `Badge variant="sage"` |
-| `text-amber-800 bg-amber-100` | `Badge variant="amber"` |
-| `h2 className="text-xl font-semibold"` alone | `<SectionHeader title="..." />` |
-| Inline chip classes (`rounded-full border px-3 py-1 ...`) | `<Chip active={...}>` |
-| `<p>No items found.</p>` | `<EmptyState title="..." />` |
-| `font-extrabold` with serif | `font-semibold` or `font-bold` |
-| `animate-bounce` on UI elements | Remove or use `transition-all` |
-| Tight padding (`p-2`, `p-3`) on card bodies | `p-4` minimum |
-| Raw `rgba()` shadow values | `var(--shadow-soft)` / `var(--shadow-card)` / `var(--shadow-lift)` |
-| `border-2` with a color on image cells | `ring-1 ring-border/40` for subtle definition |
+| Don't                                                     | Do instead                                                         |
+| --------------------------------------------------------- | ------------------------------------------------------------------ |
+| `rounded` or `rounded-sm` on cards/images                 | `rounded-2xl`, `rounded-3xl`                                       |
+| `shadow-md`, `shadow-lg`                                  | `shadow-card`, `shadow-lift`                                       |
+| `text-black`, `bg-white`                                  | `text-foreground`, `bg-card`                                       |
+| `text-green-800 bg-green-100` (hardcoded status colors)   | `Badge variant="sage"`                                             |
+| `text-amber-800 bg-amber-100`                             | `Badge variant="amber"`                                            |
+| `h2 className="text-xl font-semibold"` alone              | `<SectionHeader title="..." />`                                    |
+| Inline chip classes (`rounded-full border px-3 py-1 ...`) | `<Chip active={...}>`                                              |
+| `<p>No items found.</p>`                                  | `<EmptyState title="..." />`                                       |
+| `font-extrabold` with serif                               | `font-semibold` or `font-bold`                                     |
+| `animate-bounce` on UI elements                           | Remove or use `transition-all`                                     |
+| Tight padding (`p-2`, `p-3`) on card bodies               | `p-4` minimum                                                      |
+| Raw `rgba()` shadow values                                | `var(--shadow-soft)` / `var(--shadow-card)` / `var(--shadow-lift)` |
+| `border-2` with a color on image cells                    | `ring-1 ring-border/40` for subtle definition                      |
 
 ---
 
 ## File Locations
 
-| What | Where |
-|------|-------|
-| All CSS tokens | `app/globals.css` |
-| Font setup | `app/layout.tsx` |
-| Badge | `components/ui/badge.tsx` |
-| Button | `components/ui/button.tsx` |
-| Chip toggle | `components/ui/chip.tsx` |
-| Section header | `components/ui/section-header.tsx` |
-| Empty state | `components/catalog/empty-state.tsx` |
-| Condition badge | `components/catalog/condition-badge.tsx` |
+| What               | Where                                      |
+| ------------------ | ------------------------------------------ |
+| All CSS tokens     | `app/globals.css`                          |
+| Font setup         | `app/layout.tsx`                           |
+| Badge              | `components/ui/badge.tsx`                  |
+| Button             | `components/ui/button.tsx`                 |
+| Chip toggle        | `components/ui/chip.tsx`                   |
+| Section header     | `components/ui/section-header.tsx`         |
+| Empty state        | `components/catalog/empty-state.tsx`       |
+| Condition badge    | `components/catalog/condition-badge.tsx`   |
 | Availability badge | `components/catalog/item-status-badge.tsx` |
-| Price display | `components/catalog/price.tsx` |
-| Item card | `components/catalog/item-card.tsx` |
-| Masonry grid | `components/catalog/item-masonry.tsx` |
-| Filter bar | `components/catalog/filter-pills.tsx` |
-| Item gallery | `components/catalog/item-gallery.tsx` |
+| Price display      | `components/catalog/price.tsx`             |
+| Item card          | `components/catalog/item-card.tsx`         |
+| Masonry grid       | `components/catalog/item-masonry.tsx`      |
+| Filter bar         | `components/catalog/filter-pills.tsx`      |
+| Item gallery       | `components/catalog/item-gallery.tsx`      |

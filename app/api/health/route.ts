@@ -8,7 +8,7 @@ export async function GET() {
   if (error) console.error("Health check failed:", error)
   return Response.json(
     { ok: !error },
-    { status: error ? 503 : 200, headers: { "Cache-Control": "no-store" } }
+    { status: error ? 503 : 200, headers: { "Cache-Control": "no-store" } },
   )
 }
 

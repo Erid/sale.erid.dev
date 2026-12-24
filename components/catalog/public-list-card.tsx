@@ -12,11 +12,7 @@ interface PublicListCardProps {
   featured?: boolean
 }
 
-export async function PublicListCard({
-  list,
-  locale,
-  featured = false,
-}: PublicListCardProps) {
+export async function PublicListCard({ list, locale, featured = false }: PublicListCardProps) {
   const t = await getTranslations("home")
 
   const coverImages = list.cover_images.slice(0, featured ? 4 : 4)
@@ -26,22 +22,17 @@ export async function PublicListCard({
     <Link
       href={`/l/${list.slug}`}
       locale={locale as "en" | "es"}
-      className={cn(
-        featured && "sm:col-span-2 lg:col-span-2"
-      )}
+      className={cn(featured && "sm:col-span-2 lg:col-span-2")}
     >
       <div
         className={cn(
           "group relative overflow-hidden rounded-3xl bg-card border border-border/50 cursor-pointer",
-          "shadow-card hover:shadow-lift transition-all duration-300 hover:-translate-y-1.5"
+          "shadow-card hover:shadow-lift transition-all duration-300 hover:-translate-y-1.5",
         )}
       >
         {/* Cover mosaic */}
         <div
-          className={cn(
-            "relative overflow-hidden bg-muted",
-            featured ? "h-64 sm:h-72" : "h-52"
-          )}
+          className={cn("relative overflow-hidden bg-muted", featured ? "h-64 sm:h-72" : "h-52")}
         >
           {hasImages ? (
             <div
@@ -50,7 +41,7 @@ export async function PublicListCard({
                 coverImages.length === 1 && "grid-cols-1",
                 coverImages.length === 2 && "grid-cols-2",
                 coverImages.length === 3 && "grid-cols-3",
-                coverImages.length >= 4 && "grid-cols-2 grid-rows-2"
+                coverImages.length >= 4 && "grid-cols-2 grid-rows-2",
               )}
             >
               {coverImages.map((img) => (
@@ -99,10 +90,12 @@ export async function PublicListCard({
         <div className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className={cn(
-                "font-serif font-semibold leading-snug text-foreground",
-                featured ? "text-xl" : "text-lg"
-              )}>
+              <h3
+                className={cn(
+                  "font-serif font-semibold leading-snug text-foreground",
+                  featured ? "text-xl" : "text-lg",
+                )}
+              >
                 {list.name}
               </h3>
               {list.description && (

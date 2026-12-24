@@ -25,11 +25,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { searchCustomers } from "@/lib/admin/customers"
 import { requestItem } from "@/lib/admin/requests"
@@ -44,12 +40,7 @@ interface RequestDialogProps {
 
 type CustomerOption = Pick<Customer, "id" | "name" | "phone">
 
-export function RequestDialog({
-  open,
-  onOpenChange,
-  itemId,
-  onSuccess,
-}: RequestDialogProps) {
+export function RequestDialog({ open, onOpenChange, itemId, onSuccess }: RequestDialogProps) {
   const t = useTranslations("admin.requestDialog")
 
   // Customer picker state
@@ -119,7 +110,7 @@ export function RequestDialog({
               itemId,
               customerId: selected!.id,
               notes: reqNotes.trim() || undefined,
-            }
+            },
       )
 
       if (result.error) {
@@ -159,7 +150,7 @@ export function RequestDialog({
                       type="button"
                       className={cn(
                         "flex w-full items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-sm transition-colors hover:bg-muted",
-                        !selected && "text-muted-foreground"
+                        !selected && "text-muted-foreground",
                       )}
                     />
                   }
@@ -208,9 +199,7 @@ export function RequestDialog({
                                 <Check
                                   className={cn(
                                     "mr-2 h-3.5 w-3.5",
-                                    selected?.id === opt.id
-                                      ? "opacity-100"
-                                      : "opacity-0"
+                                    selected?.id === opt.id ? "opacity-100" : "opacity-0",
                                   )}
                                 />
                                 <span className="font-medium">{opt.name}</span>
@@ -264,10 +253,7 @@ export function RequestDialog({
               </div>
               <div className="space-y-1.5">
                 <label className="text-sm font-medium">{t("phone")}</label>
-                <PhoneInput
-                  value={newPhone}
-                  onChange={setNewPhone}
-                />
+                <PhoneInput value={newPhone} onChange={setNewPhone} />
                 <p className="text-xs text-muted-foreground">{t("phoneHint")}</p>
               </div>
               <div className="space-y-1.5">

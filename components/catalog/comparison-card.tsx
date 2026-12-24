@@ -60,9 +60,7 @@ export async function ComparisonCard({
         <div className="flex items-center gap-4 text-sm">
           <div>
             <p className="text-xs text-muted-foreground mb-0.5">{t("ourPrice")}</p>
-            <p className="font-bold text-primary text-base">
-              {formatPrice(ourPrice)}
-            </p>
+            <p className="font-bold text-primary text-base">{formatPrice(ourPrice)}</p>
           </div>
           <div className="h-8 w-px bg-border" />
           <div>

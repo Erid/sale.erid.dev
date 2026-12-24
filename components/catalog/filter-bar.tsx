@@ -19,25 +19,12 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { countActiveFilters } from "@/lib/catalog/filters"
 import { pickLocalized } from "@/lib/i18n/localized"
 import type { Category, Tag, FilterState, Condition } from "@/lib/catalog/types"
 
-const CONDITIONS: Condition[] = [
-  "new",
-  "like_new",
-  "excellent",
-  "good",
-  "fair",
-  "needs_repair",
-]
+const CONDITIONS: Condition[] = ["new", "like_new", "excellent", "good", "fair", "needs_repair"]
 
 interface FilterBarProps {
   filters: FilterState
@@ -118,9 +105,7 @@ function FilterControls({
       {/* Category */}
       <Select
         value={filters.category || "_all"}
-        onValueChange={(v) =>
-          onChange({ category: !v || v === "_all" ? "" : v })
-        }
+        onValueChange={(v) => onChange({ category: !v || v === "_all" ? "" : v })}
       >
         <SelectTrigger>
           <SelectValue placeholder={t("allCategories")} />
@@ -138,9 +123,7 @@ function FilterControls({
       {/* Condition */}
       <Select
         value={filters.condition || "_all"}
-        onValueChange={(v) =>
-          onChange({ condition: !v || v === "_all" ? "" : (v as Condition) })
-        }
+        onValueChange={(v) => onChange({ condition: !v || v === "_all" ? "" : (v as Condition) })}
       >
         <SelectTrigger>
           <SelectValue placeholder={t("allConditions")} />

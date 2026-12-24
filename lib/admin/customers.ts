@@ -40,9 +40,7 @@ export async function listCustomers(search?: string): Promise<CustomerRow[]> {
 
   let query = supabase
     .from("customers")
-    .select(
-      "id, name, phone, notes, created_at, updated_at"
-    )
+    .select("id, name, phone, notes, created_at, updated_at")
     .order("name")
 
   if (search && search.trim()) {
@@ -84,7 +82,7 @@ export async function listCustomers(search?: string): Promise<CustomerRow[]> {
       (r) =>
         r.state === "open" ||
         (r.state === "sold" &&
-          !(r.payment_status === "paid" && r.fulfillment_status === "delivered"))
+          !(r.payment_status === "paid" && r.fulfillment_status === "delivered")),
     )
     // completed: sold AND fully paid+delivered, plus refunded
     const completed = rows.filter(
@@ -92,7 +90,7 @@ export async function listCustomers(search?: string): Promise<CustomerRow[]> {
         (r.state === "sold" &&
           r.payment_status === "paid" &&
           r.fulfillment_status === "delivered") ||
-        r.state === "refunded"
+        r.state === "refunded",
     )
     const cancelled = rows.filter((r) => r.state === "cancelled")
     const last = rows[0]?.requested_at ?? null
@@ -116,9 +114,7 @@ export interface CustomerWithActivity extends Customer {
   records: CustomerItem[]
 }
 
-export async function getCustomer(
-  id: string
-): Promise<CustomerWithActivity | null> {
+export async function getCustomer(id: string): Promise<CustomerWithActivity | null> {
   const { supabase } = await requireAuth()
 
   const { data: customer, error } = await supabase
@@ -133,7 +129,7 @@ export async function getCustomer(
   const { data: records } = await supabase2
     .from("customer_items")
     .select(
-      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, items(id, name, slug, price, currency, availability_status)"
+      "id, item_id, customer_id, state, payment_status, fulfillment_status, notes, requested_at, sold_at, cancelled_at, paid_at, delivered_at, refunded_at, items(id, name, slug, price, currency, availability_status)",
     )
     .eq("customer_id", id)
     .order("requested_at", { ascending: false })
@@ -152,9 +148,7 @@ export async function getCustomer(
 // Find customer by exact phone (for dedup in picker)
 // ---------------------------------------------------------------------------
 
-export async function findCustomerByPhone(
-  phone: string
-): Promise<Customer | null> {
+export async function findCustomerByPhone(phone: string): Promise<Customer | null> {
   const { supabase } = await requireAuth()
 
   const { data } = await supabase
@@ -172,7 +166,7 @@ export async function findCustomerByPhone(
 // ---------------------------------------------------------------------------
 
 export async function searchCustomers(
-  q: string
+  q: string,
 ): Promise<Pick<Customer, "id" | "name" | "phone">[]> {
   const { supabase } = await requireAuth()
 
@@ -191,7 +185,7 @@ export async function searchCustomers(
 // ---------------------------------------------------------------------------
 
 export async function createCustomer(
-  input: CustomerInput
+  input: CustomerInput,
 ): Promise<{ data?: Customer; error?: string }> {
   const parsed = customerSchema.safeParse(input)
   if (!parsed.success) {
@@ -227,7 +221,7 @@ export async function createCustomer(
 
 export async function updateCustomer(
   id: string,
-  input: CustomerInput
+  input: CustomerInput,
 ): Promise<{ error?: string }> {
   const parsed = customerSchema.safeParse(input)
   if (!parsed.success) {
@@ -261,9 +255,7 @@ export async function updateCustomer(
 // Delete customer (only allowed if no customer_items exist)
 // ---------------------------------------------------------------------------
 
-export async function deleteCustomer(
-  id: string
-): Promise<{ error?: string }> {
+export async function deleteCustomer(id: string): Promise<{ error?: string }> {
   try {
     const { supabase } = await requireAuth()
 

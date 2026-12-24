@@ -10,14 +10,11 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        secondary:
-          "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
+        secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
           "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
-        outline:
-          "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
-        ghost:
-          "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
+        outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+        ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
         /* ── Brand tone variants ─────────────────────────────────────── */
         terracotta:
@@ -25,15 +22,14 @@ const badgeVariants = cva(
         sage: "bg-sage text-sage-fg border-sage/40 dark:bg-sage dark:text-sage-fg",
         amber:
           "bg-amber-warm text-amber-warm-fg border-amber-warm/40 dark:bg-amber-warm dark:text-amber-warm-fg",
-        stone:
-          "bg-stone text-stone-fg border-stone/40 dark:bg-stone dark:text-stone-fg",
+        stone: "bg-stone text-stone-fg border-stone/40 dark:bg-stone dark:text-stone-fg",
         ink: "bg-ink/8 text-ink border-ink/15 dark:bg-white/8 dark:text-foreground dark:border-white/15",
       },
     },
     defaultVariants: {
       variant: "default",
     },
-  }
+  },
 )
 
 function Badge({
@@ -48,7 +44,7 @@ function Badge({
       {
         className: cn(badgeVariants({ variant }), className),
       },
-      props
+      props,
     ),
     render,
     state: {

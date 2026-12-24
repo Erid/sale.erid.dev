@@ -19,16 +19,16 @@ Numbered rules, each one a statement that can be checked in the running app. Nev
 
 ## Where it lives
 
-| Part | Location |
-| --- | --- |
-| Routes | |
-| Code | |
-| Tables and functions | |
+| Part                 | Location |
+| -------------------- | -------- |
+| Routes               |          |
+| Code                 |          |
+| Tables and functions |          |
 
 ## Tests
 
-| Rule | Covered by |
-| --- | --- |
+| Rule   | Covered by  |
+| ------ | ----------- |
 | NAME-1 | Not covered |
 
 ## Known gaps
@@ -37,6 +37,6 @@ Numbered rules, each one a statement that can be checked in the running app. Nev
 
 ## History
 
-| Date | Change | Reference |
-| --- | --- | --- |
-| YYYY-MM-DD | | #issue |
+| Date       | Change | Reference |
+| ---------- | ------ | --------- |
+| YYYY-MM-DD |        | #issue    |

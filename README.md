@@ -44,16 +44,16 @@ Visit the [catalog](http://127.0.0.1:3000/en), [demo collection](http://127.0.0.
 
 The optional seed downloads sample photos from [Lorem Picsum](https://picsum.photos/). Demo checkout uses a fictional phone number.
 
-| Task | Package script |
-| --- | --- |
-| Develop with hot reload | `pnpm dev` |
-| Build and serve a production preview | `pnpm preview` |
+| Task                                                                | Package script  |
+| ------------------------------------------------------------------- | --------------- |
+| Develop with hot reload                                             | `pnpm dev`      |
+| Build and serve a production preview                                | `pnpm preview`  |
 | Recreate the local database from migrations and reference seed data | `pnpm db:reset` |
-| Restore demo listings after a reset | `pnpm db:seed` |
-| Stop Supabase and retain its data | `pnpm db:stop` |
-| Fix lint problems and formatting | `pnpm fix` |
-| Run every check except the browser tests | `pnpm check` |
-| Run the browser tests | `pnpm e2e` |
+| Restore demo listings after a reset                                 | `pnpm db:seed`  |
+| Stop Supabase and retain its data                                   | `pnpm db:stop`  |
+| Fix lint problems and formatting                                    | `pnpm fix`      |
+| Run every check except the browser tests                            | `pnpm check`    |
+| Run the browser tests                                               | `pnpm e2e`      |
 
 Use Ctrl+C in the app terminal to stop dev or preview. Both default to port 3000. To use a second port, run `PORT=3001 pnpm dev`. Stop a running production preview before rebuilding it.
 

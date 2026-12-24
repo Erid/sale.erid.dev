@@ -19,10 +19,7 @@ interface ImageUploaderProps {
   initialImages?: ItemImage[]
 }
 
-export function ImageUploader({
-  itemId,
-  initialImages = [],
-}: ImageUploaderProps) {
+export function ImageUploader({ itemId, initialImages = [] }: ImageUploaderProps) {
   const t = useTranslations("admin.imageUploader")
   const [images, setImages] = useState<ItemImage[]>(initialImages)
   const [uploading, setUploading] = useState(false)
@@ -31,20 +28,23 @@ export function ImageUploader({
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const handleFiles = useCallback(async (files: FileList | File[]) => {
-    setUploading(true)
-    let position = Math.max(-1, ...images.map(image => image.sort_order)) + 1
-    try {
-      for (const file of Array.from(files)) {
-        const photo = await uploadItemPhoto(itemId, file, position++)
-        setImages(previous => [...previous, photo])
+  const handleFiles = useCallback(
+    async (files: FileList | File[]) => {
+      setUploading(true)
+      let position = Math.max(-1, ...images.map((image) => image.sort_order)) + 1
+      try {
+        for (const file of Array.from(files)) {
+          const photo = await uploadItemPhoto(itemId, file, position++)
+          setImages((previous) => [...previous, photo])
+        }
+      } catch (error) {
+        toast.error(t(photoErrorMessage(error)))
+      } finally {
+        setUploading(false)
       }
-    } catch (error) {
-      toast.error(t(photoErrorMessage(error)))
-    } finally {
-      setUploading(false)
-    }
-  }, [images, itemId, t])
+    },
+    [images, itemId, t],
+  )
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
@@ -63,25 +63,17 @@ export function ImageUploader({
     // Update all in batch
     await Promise.all(
       updated.map((img) =>
-        supabase
-          .from("item_images")
-          .update({ is_primary: img.is_primary })
-          .eq("id", img.id)
-      )
+        supabase.from("item_images").update({ is_primary: img.is_primary }).eq("id", img.id),
+      ),
     )
     setImages(updated)
   }
 
   const handleAltChange = async (imageId: string, altText: string) => {
     const supabase = createClient()
-    await supabase
-      .from("item_images")
-      .update({ alt_text: altText })
-      .eq("id", imageId)
+    await supabase.from("item_images").update({ alt_text: altText }).eq("id", imageId)
     setImages((prev) =>
-      prev.map((img) =>
-        img.id === imageId ? { ...img, alt_text: altText } : img
-      )
+      prev.map((img) => (img.id === imageId ? { ...img, alt_text: altText } : img)),
     )
   }
 
@@ -94,10 +86,7 @@ export function ImageUploader({
     // If deleted image was primary, set first remaining as primary
     if (image.is_primary && remaining.length > 0) {
       const supabase2 = createClient()
-      await supabase2
-        .from("item_images")
-        .update({ is_primary: true })
-        .eq("id", remaining[0].id)
+      await supabase2.from("item_images").update({ is_primary: true }).eq("id", remaining[0].id)
       remaining[0] = { ...remaining[0], is_primary: true }
     }
     setImages(remaining)
@@ -112,11 +101,8 @@ export function ImageUploader({
     const supabase = createClient()
     await Promise.all(
       images.map((img, idx) =>
-        supabase
-          .from("item_images")
-          .update({ sort_order: idx })
-          .eq("id", img.id)
-      )
+        supabase.from("item_images").update({ sort_order: idx }).eq("id", img.id),
+      ),
     )
   }
 
@@ -144,10 +130,8 @@ export function ImageUploader({
       <div
         className={cn(
           "border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors",
-          isDragging
-            ? "border-primary bg-primary/5"
-            : "border-border hover:border-primary/50",
-          uploading && "pointer-events-none opacity-50"
+          isDragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50",
+          uploading && "pointer-events-none opacity-50",
         )}
         onClick={() => fileInputRef.current?.click()}
         onDragEnter={() => setIsDragging(true)}
@@ -156,9 +140,7 @@ export function ImageUploader({
         onDrop={handleDrop}
       >
         <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-        <p className="text-sm font-medium">
-          {uploading ? t("uploading") : t("drop")}
-        </p>
+        <p className="text-sm font-medium">{uploading ? t("uploading") : t("drop")}</p>
         <p className="text-xs text-muted-foreground mt-1">{t("dropHint")}</p>
         <input
           ref={fileInputRef}
@@ -184,7 +166,7 @@ export function ImageUploader({
               className={cn(
                 "group relative rounded-lg border overflow-hidden bg-muted",
                 image.id === dragOverId && "ring-2 ring-primary",
-                image.id === draggedId && "opacity-50"
+                image.id === draggedId && "opacity-50",
               )}
             >
               {/* Thumbnail */}

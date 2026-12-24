@@ -4,14 +4,8 @@ import { randomUUID } from "node:crypto"
 import type { Database } from "../lib/supabase/types"
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const admin = createClient<Database>(
-  url,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
-const buyer = createClient<Database>(
-  url,
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-)
+const admin = createClient<Database>(url, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+const buyer = createClient<Database>(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!)
 
 test("public registration is closed", async () => {
   const result = await buyer.auth.signUp({
@@ -21,9 +15,7 @@ test("public registration is closed", async () => {
   expect(result.error?.code).toBe("signup_disabled")
 })
 
-test("the health check reaches the database and reveals nothing else", async ({
-  request,
-}) => {
+test("the health check reaches the database and reveals nothing else", async ({ request }) => {
   const response = await request.get("/api/health")
   expect(response.status()).toBe(200)
   expect(await response.json()).toEqual({ ok: true })
@@ -75,9 +67,7 @@ test("a seller publishes a photo and edits the price, then checkout catches a la
     await page.goto("/en/admin/login")
     await page.locator("input[type=email]").fill(email)
     await page.locator("input[type=password]").fill(password)
-    const signedIn = page.waitForResponse((response) =>
-      response.url().includes("/auth/v1/token")
-    )
+    const signedIn = page.waitForResponse((response) => response.url().includes("/auth/v1/token"))
     await page.locator("button[type=submit]").click()
     const authResponse = await signedIn
     expect(new URL(authResponse.url()).origin).toBe(url)
@@ -115,10 +105,7 @@ test("a seller publishes a photo and edits the price, then checkout catches a la
       .eq("id", id)
       .single()
       .throwOnError()
-    const session = createClient<Database>(
-      url,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-    )
+    const session = createClient<Database>(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!)
     const auth = await session.auth.signInWithPassword({ email, password })
     expect(auth.error).toBeNull()
     const rejected = await session.rpc("save_item", {
@@ -128,37 +115,20 @@ test("a seller publishes a photo and edits the price, then checkout catches a la
       tag_ids: [],
     })
     expect(rejected.error?.code).toBe("23503")
-    const after = await buyer
-      .from("items")
-      .select("price")
-      .eq("id", id)
-      .single()
-      .throwOnError()
+    const after = await buyer.from("items").select("price").eq("id", id).single().throwOnError()
     expect(after.data.price).toBe(18)
     const englishName = "English " + slug
-    await admin
-      .from("items")
-      .update({ name_en: englishName })
-      .eq("id", id)
-      .throwOnError()
+    await admin.from("items").update({ name_en: englishName }).eq("id", id).throwOnError()
     const outbound = await guest.request.post("/api/whatsapp", {
       data: { itemIds: [id], listSlug: slug, locale: "en" },
     })
     expect(outbound.status()).toBe(200)
-    expect(
-      new URL((await outbound.json()).url).searchParams.get("text")
-    ).toContain(englishName)
-    const photos = await buyer
-      .from("item_images")
-      .select("id")
-      .eq("item_id", id)
-      .throwOnError()
+    expect(new URL((await outbound.json()).url).searchParams.get("text")).toContain(englishName)
+    const photos = await buyer.from("item_images").select("id").eq("item_id", id).throwOnError()
     expect(photos.data).toHaveLength(1)
     const visitor = await guest.newPage()
     await visitor.goto("/en/i/" + slug)
-    await expect(
-      visitor.getByRole("heading", { name: englishName })
-    ).toBeVisible()
+    await expect(visitor.getByRole("heading", { name: englishName })).toBeVisible()
     await visitor.getByRole("button", { name: "Add to Cart" }).click()
     await visitor.getByRole("button", { name: "Cart", exact: true }).click()
     const checkout = visitor.getByRole("button", {
@@ -176,17 +146,14 @@ test("a seller publishes a photo and edits the price, then checkout catches a la
       .insert({ customer_id: customer.data.id, item_id: id, state: "sold" })
       .throwOnError()
     await checkout.click()
-    await expect(
-      visitor.getByText(/All items in your cart are unavailable/)
-    ).toBeVisible()
+    await expect(visitor.getByText(/All items in your cart are unavailable/)).toBeVisible()
   } finally {
     const photos = await admin
       .from("items")
       .select("item_images(storage_path)")
       .eq("slug", slug)
       .maybeSingle()
-    const paths =
-      photos.data?.item_images.map((image) => image.storage_path) ?? []
+    const paths = photos.data?.item_images.map((image) => image.storage_path) ?? []
     if (paths.length) await admin.storage.from("item-images").remove(paths)
     await admin.from("items").delete().eq("slug", slug)
     await admin.from("customers").delete().eq("name", slug)

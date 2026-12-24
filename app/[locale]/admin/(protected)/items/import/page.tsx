@@ -18,10 +18,7 @@ export default async function AdminItemsImportPage({ params }: Props) {
       <div className="flex items-center gap-4">
         <Link
           href={`/${locale}/admin/items`}
-          className={cn(
-            buttonVariants({ variant: "ghost", size: "sm" }),
-            "gap-1.5"
-          )}
+          className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "gap-1.5")}
         >
           <ArrowLeft className="h-4 w-4" />
           {t("itemsPage.title")}
@@ -29,9 +26,7 @@ export default async function AdminItemsImportPage({ params }: Props) {
       </div>
 
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("itemsImport.title")}
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("itemsImport.title")}</h1>
       </div>
 
       <ItemsImport />

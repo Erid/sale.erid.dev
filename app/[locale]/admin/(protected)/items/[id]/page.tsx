@@ -25,9 +25,7 @@ export default async function EditItemPage({ params }: Props) {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t("editTitle")}
-      </h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("editTitle")}</h1>
       <ItemForm
         mode="edit"
         initial={item}

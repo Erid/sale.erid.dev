@@ -11,10 +11,7 @@ type Props = {
   searchParams: Promise<{ q?: string }>
 }
 
-export default async function AdminCustomersPage({
-  params,
-  searchParams,
-}: Props) {
+export default async function AdminCustomersPage({ params, searchParams }: Props) {
   const { locale } = await params
   const { q } = await searchParams
   setRequestLocale(locale)

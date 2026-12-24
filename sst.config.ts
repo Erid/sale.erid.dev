@@ -43,9 +43,7 @@ export default $config({
       {
         openNextVersion: "4.3.1",
         server: { runtime: "nodejs24.x" },
-        domain: domain
-          ? { name: domain, dns: sst.cloudflare.dns({ proxy: false }) }
-          : undefined,
+        domain: domain ? { name: domain, dns: sst.cloudflare.dns({ proxy: false }) } : undefined,
         environment: {
           NEXT_PUBLIC_SUPABASE_URL: supabaseUrl.value,
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey.value,
@@ -54,7 +52,7 @@ export default $config({
           NEXT_PUBLIC_SITE_URL: siteUrl || "https://example.invalid",
         },
       },
-      { dependsOn: authority ? [authority] : [] }
+      { dependsOn: authority ? [authority] : [] },
     )
     return { url: site.url }
   },

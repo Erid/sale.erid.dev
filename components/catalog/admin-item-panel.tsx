@@ -48,11 +48,7 @@ interface AdminItemPanelProps {
 
 type PendingAction = "markSold" | "cancelRequest" | "refund" | null
 
-export function AdminItemPanel({
-  itemId,
-  currentAvailability,
-  activeRecord,
-}: AdminItemPanelProps) {
+export function AdminItemPanel({ itemId, currentAvailability, activeRecord }: AdminItemPanelProps) {
   const t = useTranslations("admin.itemPanel")
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -60,13 +56,10 @@ export function AdminItemPanel({
   const [showRequestDialog, setShowRequestDialog] = useState(false)
   const [pendingAction, setPendingAction] = useState<PendingAction>(null)
 
-  const [availability, setAvailability] =
-    useState<AvailabilityStatus>(currentAvailability)
-  const [payment, setPayment] = useState<PaymentStatus>(
-    activeRecord?.payment_status ?? "unpaid"
-  )
+  const [availability, setAvailability] = useState<AvailabilityStatus>(currentAvailability)
+  const [payment, setPayment] = useState<PaymentStatus>(activeRecord?.payment_status ?? "unpaid")
   const [fulfillment, setFulfillment] = useState<FulfillmentStatus>(
-    activeRecord?.fulfillment_status ?? "pending_pickup"
+    activeRecord?.fulfillment_status ?? "pending_pickup",
   )
 
   const record = activeRecord
@@ -212,8 +205,7 @@ export function AdminItemPanel({
     })
   }
 
-  const showPaymentFulfillment =
-    record && (record.state === "open" || record.state === "sold")
+  const showPaymentFulfillment = record && (record.state === "open" || record.state === "sold")
 
   // Availability button config — "Available" slot becomes "Refund" when fully completed
   const availableLabel = isFullyCompleted ? t("refund") : t("available")
@@ -232,16 +224,12 @@ export function AdminItemPanel({
             className="flex w-full items-center gap-2 px-4 py-3 hover:bg-muted/50 transition-colors"
           >
             <Settings2 className="h-4 w-4 text-primary" />
-            <span className="text-sm font-semibold flex-1 text-left">
-              {t("title")}
-            </span>
-            {isPending && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-            )}
+            <span className="text-sm font-semibold flex-1 text-left">{t("title")}</span>
+            {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
             <ChevronDown
               className={cn(
                 "h-4 w-4 text-muted-foreground transition-transform duration-200",
-                expanded && "rotate-180"
+                expanded && "rotate-180",
               )}
             />
           </button>
@@ -262,7 +250,7 @@ export function AdminItemPanel({
                     className={cn(
                       "rounded-lg border px-2 py-1.5 text-xs font-medium transition-all",
                       "border-border bg-background hover:bg-muted disabled:opacity-50",
-                      availableColor
+                      availableColor,
                     )}
                   >
                     {isFullyCompleted && availability !== "available" && (
@@ -279,7 +267,7 @@ export function AdminItemPanel({
                     className={cn(
                       "rounded-lg border px-2 py-1.5 text-xs font-medium transition-all",
                       "border-border bg-background hover:bg-muted disabled:opacity-50",
-                      "data-[active=true]:bg-amber-warm data-[active=true]:text-amber-warm-fg data-[active=true]:border-amber-warm"
+                      "data-[active=true]:bg-amber-warm data-[active=true]:text-amber-warm-fg data-[active=true]:border-amber-warm",
                     )}
                   >
                     {t("requested")}
@@ -293,7 +281,7 @@ export function AdminItemPanel({
                     className={cn(
                       "rounded-lg border px-2 py-1.5 text-xs font-medium transition-all",
                       "border-border bg-background hover:bg-muted disabled:opacity-50",
-                      "data-[active=true]:bg-destructive data-[active=true]:text-primary-foreground data-[active=true]:border-destructive"
+                      "data-[active=true]:bg-destructive data-[active=true]:text-primary-foreground data-[active=true]:border-destructive",
                     )}
                   >
                     {t("sold")}
@@ -320,7 +308,7 @@ export function AdminItemPanel({
                             "border-border bg-background hover:bg-muted disabled:opacity-50",
                             v === "paid"
                               ? "data-[active=true]:bg-sage data-[active=true]:text-sage-fg data-[active=true]:border-sage"
-                              : "data-[active=true]:bg-muted data-[active=true]:font-bold"
+                              : "data-[active=true]:bg-muted data-[active=true]:font-bold",
                           )}
                         >
                           {v === "paid" ? t("paid") : t("unpaid")}
@@ -350,7 +338,7 @@ export function AdminItemPanel({
                             "border-border bg-background hover:bg-muted disabled:opacity-50",
                             v === "delivered"
                               ? "data-[active=true]:bg-sage data-[active=true]:text-sage-fg data-[active=true]:border-sage"
-                              : "data-[active=true]:bg-muted data-[active=true]:font-bold"
+                              : "data-[active=true]:bg-muted data-[active=true]:font-bold",
                           )}
                         >
                           {label}
@@ -367,16 +355,12 @@ export function AdminItemPanel({
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     {t("currentCustomer")}
                   </p>
-                  <p className="text-sm font-medium text-foreground">
-                    {record.customer.name}
-                  </p>
+                  <p className="text-sm font-medium text-foreground">{record.customer.name}</p>
                   <div className="text-sm text-muted-foreground">
                     <PhoneDisplay phone={record.customer.phone} />
                   </div>
                   {record.notes && (
-                    <p className="text-xs text-muted-foreground italic">
-                      {record.notes}
-                    </p>
+                    <p className="text-xs text-muted-foreground italic">{record.notes}</p>
                   )}
                   <div className="flex gap-2 pt-1">
                     <a
@@ -418,9 +402,7 @@ export function AdminItemPanel({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("confirmSoldTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("confirmSoldDescription")}
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t("confirmSoldDescription")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("confirmCancel")}</AlertDialogCancel>
@@ -439,9 +421,7 @@ export function AdminItemPanel({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("confirmCancelTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("confirmCancelDescription")}
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t("confirmCancelDescription")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("confirmCancel")}</AlertDialogCancel>
@@ -460,9 +440,7 @@ export function AdminItemPanel({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("confirmRefundTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("confirmRefundDescription")}
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t("confirmRefundDescription")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("confirmCancel")}</AlertDialogCancel>

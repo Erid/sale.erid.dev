@@ -4,6 +4,4 @@ export interface CartEntry {
   addedAt: number
 }
 
-export type AddResult =
-  | { ok: true }
-  | { ok: false; reason: "already-in-cart" | "different-list" }
+export type AddResult = { ok: true } | { ok: false; reason: "already-in-cart" | "different-list" }

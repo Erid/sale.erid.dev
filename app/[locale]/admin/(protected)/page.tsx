@@ -17,11 +17,6 @@ export default async function AdminDashboardPage({ params }: Props) {
   ])
 
   return (
-    <DashboardClient
-      stats={stats}
-      followUp={followUp}
-      listRevenue={listRevenue}
-      locale={locale}
-    />
+    <DashboardClient stats={stats} followUp={followUp} listRevenue={listRevenue} locale={locale} />
   )
 }

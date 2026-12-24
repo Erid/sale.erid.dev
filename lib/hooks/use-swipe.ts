@@ -50,10 +50,7 @@ export function useSwipe<T extends HTMLElement = HTMLElement>({
   const attach = useCallback((node: T | null) => {
     // Detach from previous node
     const prev = nodeRef.current
-    if (
-      prev &&
-      (prev as unknown as { __swipeCleanup?: () => void }).__swipeCleanup
-    ) {
+    if (prev && (prev as unknown as { __swipeCleanup?: () => void }).__swipeCleanup) {
       ;(prev as unknown as { __swipeCleanup?: () => void }).__swipeCleanup!()
       delete (prev as unknown as { __swipeCleanup?: () => void }).__swipeCleanup
     }
@@ -72,10 +69,7 @@ export function useSwipe<T extends HTMLElement = HTMLElement>({
       const dy = e.touches[0].clientY - startY.current
       // Once we've decided this gesture is horizontal, keep preventing default
       // so the browser doesn't try to scroll mid-swipe.
-      if (
-        isHorizontal.current ||
-        (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy))
-      ) {
+      if (isHorizontal.current || (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy))) {
         isHorizontal.current = true
         e.preventDefault()
       }
@@ -87,8 +81,7 @@ export function useSwipe<T extends HTMLElement = HTMLElement>({
       const endY = e.changedTouches[0].clientY
       const dx = endX - startX.current
       const dy = endY - startY.current
-      const { onSwipeLeft, onSwipeRight, onSwipeDown, onSwipeUp, threshold } =
-        cbsRef.current
+      const { onSwipeLeft, onSwipeRight, onSwipeDown, onSwipeUp, threshold } = cbsRef.current
 
       if (Math.abs(dx) > Math.abs(dy)) {
         if (Math.abs(dx) >= threshold) {
@@ -119,8 +112,7 @@ export function useSwipe<T extends HTMLElement = HTMLElement>({
       node.removeEventListener("touchend", onTouchEnd)
       node.removeEventListener("touchcancel", onTouchEnd)
     }
-    ;(node as unknown as { __swipeCleanup?: () => void }).__swipeCleanup =
-      cleanup
+    ;(node as unknown as { __swipeCleanup?: () => void }).__swipeCleanup = cleanup
   }, [])
 
   // Cleanup on unmount
