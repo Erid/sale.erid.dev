@@ -1,8 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
-import { getAdminList, getListItemIds } from "@/lib/admin/queries"
-import { getAdminItems } from "@/lib/admin/queries"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { getAdminItems, getAdminList, getListItemIds } from "@/lib/admin/queries"
 import { ListEditor } from "@/components/admin/list-editor"
 
 type Props = {
@@ -25,20 +23,12 @@ export default async function EditListPage({ params }: Props) {
     getAdminItems({ pageSize: 500 }),
   ])
 
-  const admin = createAdminClient()
-  const { data: phoneRow } = await admin
-    .from("lists")
-    .select("whatsapp_phone")
-    .eq("id", id)
-    .single()
-  const currentPhone = phoneRow?.whatsapp_phone ?? ""
-
   return (
     <div className="space-y-6 max-w-3xl">
       <h1 className="text-2xl font-semibold tracking-tight">{t("editTitle")}</h1>
       <ListEditor
         mode="edit"
-        initial={{ ...list, whatsapp_phone: currentPhone }}
+        initial={list}
         initialItemIds={itemIds}
         allItems={allItems}
         locale={locale}

@@ -31,11 +31,12 @@ test("shared links have a preview image", async ({ request }) => {
   }
 })
 
-test("anonymous buyers cannot read customers, read list phones, or save items", async () => {
+test("anonymous buyers cannot read customers, read list phones, or save items or lists", async () => {
   for (const result of [
     await buyer.from("customers").select("id"),
     await buyer.from("lists").select("whatsapp_phone"),
     await buyer.rpc("save_item", { item_data: {}, list_ids: [], tag_ids: [] }),
+    await buyer.rpc("save_list", { list_data: {}, item_ids: [] }),
   ])
     expect(result.error?.code).toBe("42501")
 })

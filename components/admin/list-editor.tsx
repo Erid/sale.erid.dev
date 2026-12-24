@@ -23,9 +23,9 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { createClient } from "@/lib/supabase/client"
+import { saveCollection } from "@/features/collections/actions"
 import { listSchema, type ListInput, slugify } from "@/lib/admin/schemas"
-import type { AdminListRow, AdminItemRow } from "@/lib/admin/queries"
+import type { AdminListDetails, AdminItemRow } from "@/lib/admin/queries"
 import { getImagePublicUrl } from "@/lib/catalog/image"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
@@ -56,7 +56,7 @@ import {
 
 interface ListEditorProps {
   mode: "create" | "edit"
-  initial?: AdminListRow & { whatsapp_phone?: string }
+  initial?: AdminListDetails
   initialItemIds: string[]
   allItems: AdminItemRow[]
   locale: string
@@ -191,77 +191,19 @@ export function ListEditor({
   }, [watchName, mode, form])
 
   const onSubmit = async (values: ListInput) => {
-    const supabase = createClient()
-
-    const listData = {
-      name: values.name,
-      slug: values.slug,
-      description: values.description || null,
-      is_public: values.is_public,
-      show_sold_items: values.show_sold_items,
-    }
-
-    let listId: string
-
-    if (mode === "create") {
-      // whatsapp_phone is NOT NULL on public.lists, so the initial insert
-      // must include it even though the PUT call below (via the
-      // service-role-backed /phone route — the only path that can read it
-      // back, since authenticated's column grant on lists excludes
-      // whatsapp_phone) is what's authoritative for edits going forward.
-      const { data, error } = await supabase
-        .from("lists")
-        .insert({ ...listData, whatsapp_phone: values.whatsapp_phone })
-        .select("id")
-        .single()
-      if (error) {
-        if (error.code === "23505") {
-          form.setError("slug", { message: t("slugTaken") })
-          return
-        }
-        toast.error(t("error"))
-        return
-      }
-      listId = data.id
-    } else {
-      listId = initial!.id
-      const { error } = await supabase.from("lists").update(listData).eq("id", listId)
-      if (error) {
-        if (error.code === "23505") {
-          form.setError("slug", { message: t("slugTaken") })
-          return
-        }
-        toast.error(t("error"))
-        return
-      }
-    }
-
-    // Send whatsapp_phone via the secure server route
-    const phoneRes = await fetch(`/api/admin/lists/${listId}/phone`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone: values.whatsapp_phone }),
-    })
-    if (!phoneRes.ok) {
-      toast.error(t("error"))
+    const { id, error } = await saveCollection(
+      { ...values, item_ids: selectedItemIds },
+      initial?.id,
+    )
+    if (error) {
+      if (error === "slugTaken") form.setError("slug", { message: t("slugTaken") })
+      else toast.error(t("error"))
       return
-    }
-
-    // Sync list_items
-    await supabase.from("list_items").delete().eq("list_id", listId)
-    if (selectedItemIds.length > 0) {
-      await supabase.from("list_items").insert(
-        selectedItemIds.map((itemId, idx) => ({
-          list_id: listId,
-          item_id: itemId,
-          sort_order: idx,
-        })),
-      )
     }
 
     if (mode === "create") {
       toast.success(t("createSuccess"))
-      router.push(`/admin/lists/${listId}` as Parameters<typeof router.push>[0])
+      router.push(`/admin/lists/${id}` as Parameters<typeof router.push>[0])
     } else {
       toast.success(t("updateSuccess"))
     }

@@ -10,11 +10,6 @@ import type {
   CustomerItem,
 } from "@/lib/catalog/types"
 
-// ---------------------------------------------------------------------------
-// Admin-safe column list for lists (excludes whatsapp_phone which is column-
-// revoked for anon/authenticated; the phone is fetched via service_role in the
-// /api/admin/lists/[id]/phone route).
-// ---------------------------------------------------------------------------
 const ADMIN_LIST_COLUMNS =
   "id, name, slug, description, is_public, show_sold_items, created_at, updated_at"
 
@@ -32,6 +27,10 @@ export interface AdminItemRow extends Item {
 
 export interface AdminListRow extends List {
   item_count: number
+}
+
+export interface AdminListDetails extends AdminListRow {
+  whatsapp_phone: string
 }
 
 export interface CurrencyTotals {
@@ -392,7 +391,7 @@ export async function getAdminItem(id: string): Promise<AdminItemRow | null> {
 }
 
 // ---------------------------------------------------------------------------
-// Lists (safe columns — excludes whatsapp_phone)
+// Lists
 // ---------------------------------------------------------------------------
 
 export async function getAdminLists(): Promise<AdminListRow[]> {
@@ -420,14 +419,11 @@ export async function getAdminLists(): Promise<AdminListRow[]> {
   return enriched
 }
 
-export async function getAdminList(id: string): Promise<AdminListRow | null> {
+/** One collection with its phone number, which only sellers can read. */
+export async function getAdminList(id: string): Promise<AdminListDetails | null> {
   const supabase = await createClient()
 
-  const { data: list, error } = await supabase
-    .from("lists")
-    .select(ADMIN_LIST_COLUMNS)
-    .eq("id", id)
-    .single()
+  const { data: list, error } = await supabase.from("lists").select("*").eq("id", id).single()
 
   if (error || !list) return null
 
@@ -436,7 +432,7 @@ export async function getAdminList(id: string): Promise<AdminListRow | null> {
     .select("*", { count: "exact", head: true })
     .eq("list_id", id)
 
-  return { ...(list as List), item_count: count ?? 0 }
+  return { ...list, item_count: count ?? 0 }
 }
 
 export async function getListItemIds(listId: string): Promise<string[]> {

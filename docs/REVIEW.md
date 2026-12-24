@@ -41,7 +41,7 @@ below for the fuller story and the fix that accounts for both.
 after the list already existed. Since the column is `NOT NULL` with no default, every "create new
 list" submission would have failed outright with a Postgres constraint violation the moment this
 was exercised for real (it was invisible with an untyped Supabase client — see the next finding).
-Fixed by including `whatsapp_phone` in the initial insert. The editor uses the authenticated phone endpoint. The current schema also grants authenticated sellers full list access.
+Fixed by including `whatsapp_phone` in the initial insert. The editor now saves everything through the `save_list` function.
 
 ### Hosted Supabase's legacy default granted `anon` far more than intended — including the phone number **[Fixed]**
 

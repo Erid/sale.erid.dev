@@ -407,6 +407,10 @@ export type Database = {
         }
         Returns: string
       }
+      save_list: {
+        Args: { existing_id?: string; item_ids: string[]; list_data: Json }
+        Returns: string
+      }
       search_items: {
         Args: { list_slug?: string; query?: string }
         Returns: {
