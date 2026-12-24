@@ -1,7 +1,8 @@
-import { redirect } from "@/i18n/navigation"
+import type { Locale } from "next-intl"
 import { setRequestLocale } from "next-intl/server"
-import { createClient } from "@/lib/supabase/server"
-import { AdminShell } from "@/components/admin/admin-shell"
+import { isSeller } from "@/features/accounts/queries"
+import { SellerShell } from "@/features/accounts/seller-shell"
+import { redirect } from "@/i18n/navigation"
 
 type Props = {
   children: React.ReactNode
@@ -9,15 +10,12 @@ type Props = {
 }
 
 export default async function AdminLayout({ children, params }: Props) {
-  const { locale } = await params
+  // The root layout has already turned away anything that isn't a language.
+  const locale = (await params).locale as Locale
   setRequestLocale(locale)
 
-  const supabase = await createClient()
-  const { data } = await supabase.auth.getClaims()
+  // proxy.ts sends visitors away first. This is the second lock, in case its matcher misses a path.
+  if (!(await isSeller())) redirect({ href: "/admin/login", locale })
 
-  if (!data?.claims) {
-    redirect({ href: "/admin/login", locale })
-  }
-
-  return <AdminShell>{children}</AdminShell>
+  return <SellerShell>{children}</SellerShell>
 }

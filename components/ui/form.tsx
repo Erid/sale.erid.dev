@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useTranslations } from "next-intl"
+import { useTranslations, type Messages } from "next-intl"
 import {
   Controller,
   FormProvider,
@@ -141,7 +141,7 @@ const FormMessage = React.forwardRef<
   const { error, formMessageId } = useFormField()
   const t = useTranslations("validation")
   // Schemas report translation keys. Errors set by a screen are already translated.
-  const message = String(error?.message ?? "")
+  const message = String(error?.message ?? "") as keyof Messages["validation"]
   const body = error ? (t.has(message) ? t(message) : message) : children
 
   if (!body) {

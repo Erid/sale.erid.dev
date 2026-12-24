@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Chip } from "@/components/ui/chip"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import type { Category, Tag } from "@/lib/domain"
-import { pickLocalized, type AppLocale } from "@/lib/i18n/localized"
+import { pickLocalized } from "@/i18n/localized"
 import { FilterPanel } from "./filter-panel"
 import { countActiveFilters, hasPriceFilter, NO_PRICES, type Filters } from "./filters"
 
@@ -25,7 +25,7 @@ export interface FilterProps {
 export function FilterBar(props: FilterProps) {
   const { filters, categories, onChange } = props
   const t = useTranslations("catalog")
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const activeCount = countActiveFilters(filters)
 
   return (
@@ -84,7 +84,7 @@ function finishTyping() {
 function ActiveFilters({ filters, categories, tags, onChange, onClear }: FilterProps) {
   const t = useTranslations("catalog")
   const tItem = useTranslations("item")
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
 
   const active: { key: string; label: string; without: Partial<Filters> }[] = []
   const category = categories.find(({ slug }) => slug === filters.category)

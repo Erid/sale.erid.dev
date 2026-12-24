@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useTranslations } from "next-intl"
+import { useTranslations, type Locale } from "next-intl"
 import { orFailed } from "@/lib/or-failed"
 import { Link, useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
@@ -40,7 +40,7 @@ import {
 interface CollectionsTableProps {
   collections: CollectionRow[]
   revenue: CollectionRevenue[]
-  locale: string
+  locale: Locale
 }
 
 export function CollectionsTable({ collections, revenue, locale }: CollectionsTableProps) {

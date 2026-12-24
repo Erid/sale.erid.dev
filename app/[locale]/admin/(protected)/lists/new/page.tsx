@@ -1,9 +1,10 @@
+import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getItemOptions } from "@/features/items/queries"
 import { CollectionEditor } from "@/features/collections/collection-editor"
 
 type Props = {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: Locale }>
 }
 
 export default async function NewListPage({ params }: Props) {

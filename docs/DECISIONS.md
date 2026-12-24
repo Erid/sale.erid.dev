@@ -128,7 +128,7 @@ Three models were considered:
 
 The FTS index and `search_items` RPC are switched from `'english'` to `'simple'` text search configuration. `'english'` would stem Spanish words incorrectly (e.g. "vender" → "vend"), whereas `'simple'` stores the exact lowercased token, covering both languages without stemming artifacts.
 
-Locale resolution is done at the render edge with a small `pickLocalized` helper in `lib/i18n/localized.ts`. Queries always return both `name` and `name_en`; the helper picks the right one. This keeps the data layer locale-agnostic.
+Locale resolution is done at the render edge with a small `pickLocalized` helper in `i18n/localized.ts`. Queries always return both `name` and `name_en`; the helper picks the right one. This keeps the data layer locale-agnostic.
 
 **Consequences:**
 

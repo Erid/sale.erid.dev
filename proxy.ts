@@ -1,42 +1,65 @@
-import { type NextRequest, NextResponse } from "next/server"
-import createIntlMiddleware from "next-intl/middleware"
 import { createServerClient } from "@supabase/ssr"
-import { routing } from "./i18n/routing"
+import createIntlMiddleware from "next-intl/middleware"
+import { type NextRequest, NextResponse } from "next/server"
+import { routing } from "@/i18n/routing"
 
-const intlMiddleware = createIntlMiddleware(routing)
+const withLocale = createIntlMiddleware(routing)
 
+/** Runs before every page: renews the session, keeps visitors out of /admin and picks a language. */
 export async function proxy(request: NextRequest) {
-  // Run next-intl locale routing first
-  const intlResponse = intlMiddleware(request)
+  // First, because the page reads the renewed session from the request that withLocale passes on.
+  const session = await renewSession(request)
 
-  // Build response (use intlResponse if it redirects, otherwise a passthrough)
-  let response = intlResponse ?? NextResponse.next({ request })
+  const signInPath = session.isSeller ? null : signInPathFor(request)
+  const response = signInPath
+    ? NextResponse.redirect(new URL(signInPath, request.url))
+    : withLocale(request)
 
-  // Refresh Supabase session so it doesn't expire
+  session.saveTo(response)
+  return response
+}
+
+type CookiesToSet = Parameters<
+  NonNullable<Parameters<typeof createServerClient>[2]["cookies"]["setAll"]>
+>
+
+/** An access token lasts an hour. This is the only place that can store the one that follows. */
+async function renewSession(request: NextRequest) {
+  let renewed: CookiesToSet | null = null
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       cookies: {
-        getAll() {
-          return request.cookies.getAll()
-        },
-        setAll(cookiesToSet, cacheHeaders) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          response = intlResponse ?? NextResponse.next({ request })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          )
-          Object.entries(cacheHeaders).forEach(([key, value]) => response.headers.set(key, value))
+        getAll: () => request.cookies.getAll(),
+        setAll: (...args) => {
+          renewed = args
+          for (const { name, value } of args[0]) request.cookies.set(name, value)
         },
       },
     },
   )
+  const { data } = await supabase.auth.getClaims()
 
-  // Refresh the auth token
-  await supabase.auth.getClaims()
+  return {
+    isSeller: Boolean(data?.claims),
+    saveTo(response: NextResponse) {
+      const [cookies, headers] = renewed ?? [[], {}]
+      for (const { name, value, options } of cookies) response.cookies.set(name, value, options)
+      // They stop shared caches from keeping a response that carries a session.
+      for (const [name, value] of Object.entries(headers)) response.headers.set(name, value)
+    },
+  }
+}
 
-  return response
+/**
+ * Where to send a visitor who asks for a seller screen, or null for any other page. A layout can't
+ * do this alone: Next.js doesn't run it again when a seller moves between screens.
+ */
+function signInPathFor({ method, nextUrl }: NextRequest): string | null {
+  const [, locale, area, screen] = nextUrl.pathname.split("/")
+  const isSellerScreen = area === "admin" && screen !== "login"
+  return isSellerScreen && method === "GET" ? `/${locale}/admin/login` : null
 }
 
 export const config = {

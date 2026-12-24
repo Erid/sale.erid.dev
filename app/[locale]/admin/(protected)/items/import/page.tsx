@@ -1,3 +1,4 @@
+import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { buttonVariants } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
@@ -5,7 +6,7 @@ import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
 import { ItemsImport } from "@/features/items/items-import"
 
-type Props = { params: Promise<{ locale: string }> }
+type Props = { params: Promise<{ locale: Locale }> }
 
 export default async function AdminItemsImportPage({ params }: Props) {
   const { locale } = await params

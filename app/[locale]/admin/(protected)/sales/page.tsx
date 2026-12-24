@@ -1,9 +1,10 @@
+import type { Locale } from "next-intl"
 import { setRequestLocale, getTranslations } from "next-intl/server"
 import { getSales, SALES_FILTERS, SALES_PAGE_SIZE } from "@/features/sales/queries"
 import { SalesTable } from "@/features/sales/sales-table"
 
 type Props = {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: Locale }>
   searchParams: Promise<{ filter?: string; page?: string }>
 }
 

@@ -1,3 +1,4 @@
+import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 import { getItem } from "@/features/items/queries"
@@ -6,7 +7,7 @@ import { getCollections } from "@/features/collections/queries"
 import { ItemForm } from "@/features/items/item-form"
 
 type Props = {
-  params: Promise<{ locale: string; id: string }>
+  params: Promise<{ locale: Locale; id: string }>
 }
 
 export default async function EditItemPage({ params }: Props) {

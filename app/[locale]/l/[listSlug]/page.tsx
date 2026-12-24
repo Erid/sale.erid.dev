@@ -1,3 +1,4 @@
+import type { Locale } from "next-intl"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getTranslations, setRequestLocale } from "next-intl/server"
@@ -7,7 +8,7 @@ import { getPublicCollection, searchItems } from "@/features/catalog/queries"
 import { getCategories, getTags } from "@/features/taxonomy/queries"
 
 type Props = {
-  params: Promise<{ locale: string; listSlug: string }>
+  params: Promise<{ locale: Locale; listSlug: string }>
   searchParams: Promise<RawSearchParams>
 }
 

@@ -6,7 +6,7 @@ import { X } from "lucide-react"
 import { Chip } from "@/components/ui/chip"
 import { Input } from "@/components/ui/input"
 import { AVAILABILITY_STATUSES, CONDITIONS } from "@/lib/domain"
-import { pickLocalized, type AppLocale } from "@/lib/i18n/localized"
+import { pickLocalized } from "@/i18n/localized"
 import { useDelayedInput } from "@/lib/use-delayed-input"
 import type { FilterProps } from "./filter-bar"
 import { countActiveFilters } from "./filters"
@@ -21,7 +21,7 @@ export function FilterPanel({
 }: FilterProps) {
   const t = useTranslations("catalog")
   const tItem = useTranslations("item")
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const statuses = AVAILABILITY_STATUSES.filter((status) => status !== "sold" || showsSold)
 
   return (

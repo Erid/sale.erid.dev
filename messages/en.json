@@ -1,25 +1,12 @@
 {
   "common": {
     "appName": "Garage Sale",
-    "loading": "Loading...",
     "error": "Something went wrong",
     "notFound": "Page not found",
-    "back": "Back",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
-    "create": "Create",
-    "search": "Search",
-    "filter": "Filter",
-    "clear": "Clear filters",
-    "share": "Share",
-    "copy": "Copy link",
-    "copied": "Copied!",
-    "currency": {
-      "USD": "USD",
-      "CRC": "CRC"
-    },
     "previous": "Previous",
     "next": "Next",
     "close": "Close",
@@ -31,8 +18,6 @@
     "notFoundHint": "The link may be wrong, or the page may have moved."
   },
   "nav": {
-    "home": "Home",
-    "admin": "Admin",
     "switchLanguage": "Español"
   },
   "home": {
@@ -90,9 +75,7 @@
       "delivered": "Delivered"
     },
     "quantity": "Quantity",
-    "location": "Location",
     "area": "Area / Neighborhood",
-    "areaHint": "Neighborhood, city, country (e.g. Guachipelín, Escazú, Costa Rica)",
     "category": "Category",
     "tags": "Tags",
     "relatedItems": "Related Items",
@@ -163,12 +146,6 @@
       "sold": "sold"
     }
   },
-  "whatsapp": {
-    "greeting": "Hi! I'm interested in the following items from your garage sale:",
-    "itemLine": "• {name} — {price} ({currency})",
-    "totalLine": "Total: {total}",
-    "footer": "Please let me know if they are still available. Thank you!"
-  },
   "admin": {
     "title": "Admin",
     "dashboard": {
@@ -190,14 +167,14 @@
       "markedDelivered": "Marked as delivered",
       "markedSold": "Marked as sold"
     },
-    "items": "Items",
-    "lists": "Lists",
     "signIn": {
       "title": "Admin Sign In",
       "email": "Email",
       "password": "Password",
       "submit": "Sign In",
-      "error": "Invalid email or password."
+      "error": "Invalid email or password.",
+      "unreachable": "Couldn't reach the server. Please try again.",
+      "submitting": "Signing in…"
     },
     "signOut": "Sign Out",
     "signedOut": "Signed out.",
@@ -243,9 +220,7 @@
         "price": "Price",
         "availability": "Availability",
         "customer": "Customer",
-        "condition": "Condition",
-        "lists": "Lists",
-        "actions": "Actions"
+        "condition": "Condition"
       },
       "viewCustomer": "View customer",
       "deleteTitle": "Delete item",
@@ -359,8 +334,7 @@
         "slug": "Slug",
         "public": "Public",
         "items": "Items",
-        "revenue": "Revenue",
-        "actions": "Actions"
+        "revenue": "Revenue"
       },
       "deleteTitle": "Delete collection",
       "deleteError": "Failed to delete collection.",
@@ -527,7 +501,6 @@
         "name": "Name",
         "namePlaceholder": "e.g. María García",
         "phone": "Phone Number",
-        "phonePlaceholder": "e.g. +506 8888-1234",
         "notes": "Notes",
         "notesPlaceholder": "Any notes about this customer..."
       },
@@ -599,7 +572,8 @@
       "soldDescription": "Mark this item as sold? This will record it as paid and delivered.",
       "cancelDescription": "Cancel this request and return the item to available stock? The history will be preserved.",
       "noCustomer": "No customer recorded"
-    }
+    },
+    "signOutFailed": "Couldn't sign out. Please try again."
   },
   "errors": {
     "somethingWentWrong": "Something went wrong",
@@ -609,7 +583,6 @@
   "theme": {
     "light": "Light",
     "dark": "Dark",
-    "system": "System",
     "toggle": "Toggle theme",
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode"

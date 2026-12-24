@@ -1,3 +1,4 @@
+import type { Locale } from "next-intl"
 import { setRequestLocale, getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 import { CustomerActivity } from "@/features/customers/customer-activity"
@@ -8,7 +9,7 @@ import { PhoneDisplay } from "@/components/ui/phone-display"
 import { ArrowLeft } from "lucide-react"
 
 type Props = {
-  params: Promise<{ locale: string; id: string }>
+  params: Promise<{ locale: Locale; id: string }>
 }
 
 export default async function AdminCustomerDetailPage({ params }: Props) {

@@ -2,8 +2,6 @@
 
 What each feature does, where its code lives, what tests cover it and how it got here. A page changes in the same commit or pull request as the behaviour it describes ([contributor rules](../../AGENTS.md#keep-the-feature-docs-true)). New pages start from the [template](_template.md).
 
-Pages are written as each feature's code moves into its own folder. Until a name below is a link, its page doesn't exist yet.
-
 | Feature                            | Rule prefix   | Purpose                                                         | Status |
 | ---------------------------------- | ------------- | --------------------------------------------------------------- | ------ |
 | [Catalog](catalog.md)              | `CATALOG`     | Buyers browse public collections, search, filter and open items | Live   |
@@ -14,5 +12,5 @@ Pages are written as each feature's code moves into its own folder. Until a name
 | [Customers](customers.md)          | `CUSTOMERS`   | Sellers keep buyers and their history                           | Live   |
 | [Categories and tags](taxonomy.md) | `TAXONOMY`    | Sellers manage how items are classified                         | Live   |
 | [Dashboard](dashboard.md)          | `DASHBOARD`   | Sellers see stock, revenue and what needs follow-up             | Live   |
-| Accounts                           | `ACCOUNTS`    | Sellers sign in; everyone else stays out                        | Live   |
-| Localization                       | `LOCALE`      | The site works in English and Spanish                           | Live   |
+| [Accounts](accounts.md)            | `ACCOUNTS`    | Sellers sign in; everyone else stays out                        | Live   |
+| [Localization](localization.md)    | `LOCALE`      | The site works in English and Spanish                           | Live   |

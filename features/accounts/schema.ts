@@ -3,7 +3,7 @@ import { z } from "zod"
 // Messages are keys of `validation` in messages/*.json. FormMessage translates them.
 
 export const loginSchema = z.object({
-  email: z.string().email("emailInvalid"),
+  email: z.email("emailInvalid"),
   password: z.string().min(1, "passwordRequired"),
 })
 

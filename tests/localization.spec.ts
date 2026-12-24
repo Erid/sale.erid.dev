@@ -17,6 +17,39 @@ test("each language sets the page language, and switching updates it", async ({ 
   await expect(page.locator("html")).toHaveClass(/dark/)
 })
 
+test("switching language keeps the filters", async ({ page, workspace }) => {
+  const list = await workspace.list()
+  await workspace.item("Lamp", { price: 20 }, list.id)
+  await workspace.item("Desk", { price: 90 }, list.id)
+
+  await page.goto(`/en/l/${list.slug}?maxUsd=50&condition=good`)
+  await page.getByRole("button", { name: "Español" }).click()
+  await expect(page).toHaveURL(`/es/l/${list.slug}?maxUsd=50&condition=good`)
+  await expect(page.locator('main a[href*="/i/e2e-"]')).toHaveCount(1)
+})
+
+test("the first visit follows the browser's language, and later ones the last choice", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ baseURL, locale: "es-CR" })
+  const page = await context.newPage()
+  await page.goto("/")
+  await expect(page).toHaveURL(/\/es$/)
+  await page.getByRole("button", { name: "English" }).click()
+  await expect(page).toHaveURL(/\/en$/)
+  await page.goto("/")
+  await expect(page).toHaveURL(/\/en$/)
+  await context.close()
+})
+
+test("a seller switches language without leaving the screen", async ({ sellerPage: page }) => {
+  await page.goto("/en/admin/items?q=lamp")
+  await page.getByRole("button", { name: "Español" }).click()
+  await expect(page).toHaveURL("/es/admin/items?q=lamp")
+  await expect(page.getByRole("heading", { name: "Artículos" })).toBeVisible()
+})
+
 test("unknown addresses are not found, in the visitor's language", async ({ page }) => {
   for (const [path, text] of [
     ["/es/no-existe/nada", "Página no encontrada"],

@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { ItemStatusBadge } from "@/components/item-status-badge"
 import { Price } from "@/components/price"
 import { Button } from "@/components/ui/button"
-import { pickLocalized, type AppLocale } from "@/lib/i18n/localized"
+import { pickLocalized } from "@/i18n/localized"
 import { getImagePublicUrl } from "@/lib/photos"
 import { cn } from "@/lib/utils"
 import type { CartItem } from "./queries"
@@ -16,7 +16,7 @@ interface CartLineProps {
 
 export function CartLine({ item: { details }, onRemove }: CartLineProps) {
   const t = useTranslations("cart")
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const isAvailable = details?.availability_status === "available"
 
   return (

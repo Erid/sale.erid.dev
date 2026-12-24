@@ -7,13 +7,13 @@ import { ConditionBadge } from "@/components/condition-badge"
 import { ItemStatusBadge } from "@/components/item-status-badge"
 import { Price } from "@/components/price"
 import { Link } from "@/i18n/navigation"
-import { pickLocalized, type AppLocale } from "@/lib/i18n/localized"
+import { pickLocalized } from "@/i18n/localized"
 import { getImagePublicUrl, mainPhoto } from "@/lib/photos"
 import { cn } from "@/lib/utils"
 import type { CatalogItem } from "./queries"
 
 export function ItemCard({ item }: { item: CatalogItem }) {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const name = pickLocalized(item, locale)
   const photo = mainPhoto(item.images)
   const isSold = item.availability_status === "sold"

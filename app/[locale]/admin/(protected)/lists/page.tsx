@@ -1,3 +1,4 @@
+import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getCollectionRevenue, getCollections } from "@/features/collections/queries"
 import { Link } from "@/i18n/navigation"
@@ -7,7 +8,7 @@ import { CollectionsTable } from "@/features/collections/collections-table"
 import { cn } from "@/lib/utils"
 
 type Props = {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: Locale }>
 }
 
 export default async function AdminListsPage({ params }: Props) {

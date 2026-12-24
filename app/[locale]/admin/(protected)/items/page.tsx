@@ -1,3 +1,4 @@
+import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getItems, ITEMS_PAGE_SIZE, type ItemFilters } from "@/features/items/queries"
 import { getCategories } from "@/features/taxonomy/queries"
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils"
 const AVAILABILITY = ["available", "requested", "sold"] as const
 
 type Props = {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: Locale }>
   searchParams: Promise<{
     q?: string
     category?: string

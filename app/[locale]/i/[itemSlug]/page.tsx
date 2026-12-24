@@ -1,6 +1,8 @@
+import type { Locale } from "next-intl"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { setRequestLocale } from "next-intl/server"
+import { isSeller } from "@/features/accounts/queries"
 import { ItemDetails } from "@/features/catalog/item-details"
 import { getItemPage, getRelatedItems } from "@/features/catalog/queries"
 import { RelatedItems } from "@/features/catalog/related-items"
@@ -8,12 +10,11 @@ import { ItemHistory } from "@/features/sales/item-history"
 import { ItemPanel } from "@/features/sales/item-panel"
 import { currentSale } from "@/features/sales/progress"
 import { getItemSales } from "@/features/sales/queries"
-import { pickDescription, pickLocalized, type AppLocale } from "@/lib/i18n/localized"
+import { pickDescription, pickLocalized } from "@/i18n/localized"
 import { getImagePublicUrl, mainPhoto } from "@/lib/photos"
-import { createClient } from "@/lib/supabase/server"
 
 type Props = {
-  params: Promise<{ locale: AppLocale; itemSlug: string }>
+  params: Promise<{ locale: Locale; itemSlug: string }>
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -43,12 +44,8 @@ export default async function ItemPage({ params }: Props) {
   const item = await getItemPage(itemSlug)
   if (!item) notFound()
 
-  const supabase = await createClient()
-  const [related, isSeller] = await Promise.all([
-    getRelatedItems(item),
-    supabase.auth.getUser().then(({ data }) => data.user !== null),
-  ])
-  const sales = isSeller ? await getItemSales(item.id) : []
+  const [related, showSales] = await Promise.all([getRelatedItems(item), isSeller()])
+  const sales = showSales ? await getItemSales(item.id) : []
 
   return (
     <div className="container mx-auto px-4 py-8 lg:py-12 max-w-6xl">
@@ -59,7 +56,7 @@ export default async function ItemPage({ params }: Props) {
           <ItemHistory sales={sales} />
         </div>
       )}
-      {isSeller && (
+      {showSales && (
         <ItemPanel
           itemId={item.id}
           availability={item.availability_status}

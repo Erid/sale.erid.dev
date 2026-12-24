@@ -14,7 +14,7 @@ Prefer function declarations for helpers called before their definition. Keep a 
 
 Put new code where its kind already lives, so every folder means one thing.
 
-- **Features.** `features/<name>/` holds a feature's screens, `queries.ts` (server reads), `actions.ts` (writes), `schema.ts` (zod schemas and the types inferred from them), stories and tests. Existing code is moving there one feature at a time from `components/admin` and `lib/admin`. Put new code in `features/`, and don't grow the old folders.
+- **Features.** `features/<name>/` holds a feature's screens, `queries.ts` (server reads), `actions.ts` (writes), `schema.ts` (zod schemas and the types inferred from them), stories and tests.
 - **Routes.** `app/` loads data and renders a feature's screen. Keep logic out of it.
 - **Data access.** Components call `queries.ts` and `actions.ts`; they never build Supabase queries. Sign-in and photo uploads are the exceptions, because they must run in the browser. The cart reaches its queries through `app/api`, so a page opened before a deploy keeps working.
 - **Shared UI.** Components used by several features go in `components/`. shadcn/ui primitives in `components/ui/` stay as generated; add one with `pnpm dlx shadcn add <name>`.
@@ -50,7 +50,7 @@ Put new code where its kind already lives, so every folder means one thing.
 - A sale's state, payment and delivery live on `customer_items`, because an item can be requested, cancelled and sold again. `items.availability_status` is maintained by a trigger. Never write it; record a sale instead, which can go without a customer.
 - Prices are USD or CRC and never converted. Filters, totals and statistics keep the currencies apart.
 - Every route starts with a locale. Use `Link`, `useRouter` and `usePathname` from `i18n/navigation.ts`, not Next.js's own.
-- Text shown to people comes from `messages/en.json` and `messages/es.json`. Add both.
+- Text shown to people comes from `messages/en.json` and `messages/es.json`. Add both; `pnpm typecheck` fails if one is missing.
 
 **Environment**
 

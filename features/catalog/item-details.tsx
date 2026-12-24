@@ -6,7 +6,7 @@ import { Price } from "@/components/price"
 import { Badge } from "@/components/ui/badge"
 import { AddToCartButton } from "@/features/cart/add-to-cart-button"
 import { AskButton } from "@/features/cart/ask-button"
-import { pickDescription, pickLocalized, type AppLocale } from "@/lib/i18n/localized"
+import { pickDescription, pickLocalized } from "@/i18n/localized"
 import { ComparisonCard } from "./comparison-card"
 import { ItemGallery } from "./item-gallery"
 import type { ItemPage } from "./queries"
@@ -14,7 +14,7 @@ import type { ItemPage } from "./queries"
 /** Everything a buyer needs to decide on one item, with its photos beside it. */
 export function ItemDetails({ item }: { item: ItemPage }) {
   const t = useTranslations("item")
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const name = pickLocalized(item, locale)
   const description = pickDescription(item, locale)
   const isAvailable = item.availability_status === "available"

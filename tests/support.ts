@@ -73,30 +73,34 @@ export function uniquePhone() {
   return "+506" + randomInt(20_000_000, 90_000_000)
 }
 
-export const test = base.extend<{ workspace: Workspace; sellerPage: Page }>({
+interface Seller {
+  email: string
+  password: string
+}
+
+export const test = base.extend<{ workspace: Workspace; seller: Seller; sellerPage: Page }>({
   workspace: async ({}, provide) => {
     const workspace = new Workspace()
     await provide(workspace)
     await workspace.clean()
   },
-  /** A page signed in as a seller account that exists only for this test. */
-  sellerPage: async ({ page }, provide) => {
-    const email = `e2e-${randomUUID()}@example.com`
-    const password = randomUUID()
-    const { data, error } = await admin.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-    })
+  /** A seller account that exists only for this test. */
+  seller: async ({}, provide) => {
+    const seller = { email: `e2e-${randomUUID()}@example.com`, password: randomUUID() }
+    const { data, error } = await admin.auth.admin.createUser({ ...seller, email_confirm: true })
     if (error) throw error
+    await provide(seller)
+    await admin.auth.admin.deleteUser(data.user.id)
+  },
+  /** A page signed in as that seller. */
+  sellerPage: async ({ page, seller }, provide) => {
     await page.goto("/en/admin/login")
-    await page.locator("input[type=email]").fill(email)
-    await page.locator("input[type=password]").fill(password)
+    await page.locator("input[type=email]").fill(seller.email)
+    await page.locator("input[type=password]").fill(seller.password)
     await page.locator("button[type=submit]").click()
     // The dev server compiles the dashboard on its first visit.
     await expect(page).not.toHaveURL(/login$/, { timeout: 30_000 })
     await provide(page)
-    await admin.auth.admin.deleteUser(data.user.id)
   },
 })
 

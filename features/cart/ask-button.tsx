@@ -5,7 +5,6 @@ import { Loader2, MessageCircle } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import type { AppLocale } from "@/lib/i18n/localized"
 import { openChat, requestCheckout } from "./requests"
 
 interface AskButtonProps {
@@ -17,7 +16,7 @@ interface AskButtonProps {
 /** Opens a chat about this item alone. It leaves the cart as it is. */
 export function AskButton({ itemId, listSlug, isAvailable }: AskButtonProps) {
   const t = useTranslations("cart")
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const [isSending, setIsSending] = useState(false)
 
   async function send() {

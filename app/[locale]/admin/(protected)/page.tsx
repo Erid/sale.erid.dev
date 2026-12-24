@@ -1,10 +1,11 @@
+import type { Locale } from "next-intl"
 import { setRequestLocale } from "next-intl/server"
 import { getCollectionRevenue } from "@/features/collections/queries"
 import { Dashboard } from "@/features/dashboard/dashboard"
 import { getDashboardTotals, getFollowUps } from "@/features/dashboard/queries"
 
 type Props = {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: Locale }>
 }
 
 export default async function AdminDashboardPage({ params }: Props) {

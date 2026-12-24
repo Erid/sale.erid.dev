@@ -1,12 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { isAuthRetryableFetchError } from "@supabase/supabase-js"
 import { useTranslations } from "next-intl"
-import { useRouter } from "@/i18n/navigation"
-import { createClient } from "@/lib/supabase/client"
-import { loginSchema, type LoginInput } from "@/lib/admin/schemas"
+import { useForm } from "react-hook-form"
+import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
@@ -16,35 +15,31 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
+import { useRouter } from "@/i18n/navigation"
+import { createClient } from "@/lib/supabase/client"
+import { loginSchema, type LoginInput } from "./schema"
 
 export function LoginForm() {
   const t = useTranslations("admin.signIn")
   const router = useRouter()
-  const [serverError, setServerError] = useState<string | null>(null)
-
+  const [problem, setProblem] = useState<"error" | "unreachable" | null>(null)
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   })
 
-  const onSubmit = async (values: LoginInput) => {
-    setServerError(null)
-    const supabase = createClient()
-    const { error } = await supabase.auth.signInWithPassword({
-      email: values.email,
-      password: values.password,
-    })
-    if (error) {
-      setServerError(t("error"))
-      return
-    }
-    router.replace("/admin")
+  async function signIn(values: LoginInput) {
+    setProblem(null)
+    const { error } = await createClient().auth.signInWithPassword(values)
+    if (error) setProblem(isAuthRetryableFetchError(error) ? "unreachable" : "error")
+    else router.replace("/admin")
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      {/* If the browser submits this before the page is ready, "post" keeps the password out of
+          the address, the history and the server's logs. */}
+      <form method="post" onSubmit={form.handleSubmit(signIn)} className="space-y-4">
         <FormField
           control={form.control}
           name="email"
@@ -52,12 +47,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>{t("email")}</FormLabel>
               <FormControl>
-                <Input
-                  type="email"
-                  autoComplete="email"
-                  placeholder="admin@example.com"
-                  {...field}
-                />
+                <Input type="email" autoComplete="email" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -76,9 +66,13 @@ export function LoginForm() {
             </FormItem>
           )}
         />
-        {serverError && <p className="text-sm font-medium text-destructive">{serverError}</p>}
+        {problem && (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {t(problem)}
+          </p>
+        )}
         <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? "…" : t("submit")}
+          {form.formState.isSubmitting ? t("submitting") : t("submit")}
         </Button>
       </form>
     </Form>

@@ -1,10 +1,10 @@
+import type { Locale } from "next-intl"
 import type { Item } from "@/lib/domain"
 import { formatPrice } from "@/lib/format-price"
-import type { AppLocale } from "@/lib/i18n/localized"
 
 interface ChatMessage {
   phone: string
-  locale: AppLocale
+  locale: Locale
   items: Pick<Item, "name" | "price" | "currency">[]
 }
 

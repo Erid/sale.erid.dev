@@ -1,3 +1,4 @@
+import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 import { CollectionEditor } from "@/features/collections/collection-editor"
@@ -5,7 +6,7 @@ import { getCollection } from "@/features/collections/queries"
 import { getItemOptions } from "@/features/items/queries"
 
 type Props = {
-  params: Promise<{ locale: string; id: string }>
+  params: Promise<{ locale: Locale; id: string }>
 }
 
 export default async function EditListPage({ params }: Props) {

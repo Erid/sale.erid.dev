@@ -1,10 +1,11 @@
+import type { Locale } from "next-intl"
 import { setRequestLocale, getTranslations } from "next-intl/server"
 import { CustomerForm } from "@/features/customers/customer-form"
 import { Link } from "@/i18n/navigation"
 import { ArrowLeft } from "lucide-react"
 
 type Props = {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: Locale }>
 }
 
 export default async function NewCustomerPage({ params }: Props) {

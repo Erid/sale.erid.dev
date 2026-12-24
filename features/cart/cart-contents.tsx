@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Price } from "@/components/price"
 import { Button } from "@/components/ui/button"
 import { SheetFooter } from "@/components/ui/sheet"
-import { pickLocalized, type AppLocale } from "@/lib/i18n/localized"
+import { pickLocalized } from "@/i18n/localized"
 import { CartLine } from "./cart-line"
 import { totalByCurrency } from "./message"
 import type { CartItem, Checkout } from "./queries"
@@ -23,7 +23,7 @@ interface CartContentsProps {
 /** Shown only while the drawer is open, so opening it reads prices and availability afresh. */
 export function CartContents({ onDone }: CartContentsProps) {
   const t = useTranslations("cart")
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const { entries, remove, clear } = useCart()
   const [items, setItems] = useState<CartItem[] | "loading" | "failed">("loading")
   const [isSending, setIsSending] = useState(false)

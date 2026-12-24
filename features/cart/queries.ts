@@ -1,6 +1,6 @@
 import "server-only"
 import type { Item, ItemImage } from "@/lib/domain"
-import { pickLocalized } from "@/lib/i18n/localized"
+import { pickLocalized } from "@/i18n/localized"
 import { mainPhoto } from "@/lib/photos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"

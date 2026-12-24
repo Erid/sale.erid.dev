@@ -1,25 +1,12 @@
 {
   "common": {
     "appName": "Venta de Garaje",
-    "loading": "Cargando...",
     "error": "Algo salió mal",
     "notFound": "Página no encontrada",
-    "back": "Volver",
     "save": "Guardar",
     "cancel": "Cancelar",
     "delete": "Eliminar",
     "edit": "Editar",
-    "create": "Crear",
-    "search": "Buscar",
-    "filter": "Filtrar",
-    "clear": "Limpiar filtros",
-    "share": "Compartir",
-    "copy": "Copiar enlace",
-    "copied": "¡Copiado!",
-    "currency": {
-      "USD": "USD",
-      "CRC": "CRC"
-    },
     "previous": "Anterior",
     "next": "Siguiente",
     "close": "Cerrar",
@@ -31,8 +18,6 @@
     "notFoundHint": "El enlace puede ser incorrecto o la página pudo haber cambiado de lugar."
   },
   "nav": {
-    "home": "Inicio",
-    "admin": "Admin",
     "switchLanguage": "English"
   },
   "home": {
@@ -90,9 +75,7 @@
       "delivered": "Entregado"
     },
     "quantity": "Cantidad",
-    "location": "Ubicación",
     "area": "Zona / Barrio",
-    "areaHint": "Barrio, ciudad, país (ej. Guachipelín, Escazú, Costa Rica)",
     "category": "Categoría",
     "tags": "Etiquetas",
     "relatedItems": "Artículos relacionados",
@@ -163,12 +146,6 @@
     "add": "Agregar al carrito",
     "ask": "Consultar por WhatsApp sobre este artículo"
   },
-  "whatsapp": {
-    "greeting": "¡Hola! Me interesan los siguientes artículos de tu venta de garaje:",
-    "itemLine": "• {name} — {price} ({currency})",
-    "totalLine": "Total: {total}",
-    "footer": "Por favor avísame si todavía están disponibles. ¡Gracias!"
-  },
   "admin": {
     "title": "Admin",
     "dashboard": {
@@ -190,14 +167,14 @@
       "markedDelivered": "Marcado como entregado",
       "markedSold": "Marcado como vendido"
     },
-    "items": "Artículos",
-    "lists": "Listas",
     "signIn": {
       "title": "Iniciar sesión",
       "email": "Correo electrónico",
       "password": "Contraseña",
       "submit": "Iniciar sesión",
-      "error": "Correo o contraseña incorrectos."
+      "error": "Correo o contraseña incorrectos.",
+      "unreachable": "No se pudo conectar con el servidor. Intenta de nuevo.",
+      "submitting": "Iniciando sesión…"
     },
     "signOut": "Cerrar sesión",
     "signedOut": "Sesión cerrada.",
@@ -243,9 +220,7 @@
         "price": "Precio",
         "availability": "Disponibilidad",
         "customer": "Cliente",
-        "condition": "Condición",
-        "lists": "Colecciones",
-        "actions": "Acciones"
+        "condition": "Condición"
       },
       "viewCustomer": "Ver cliente",
       "deleteTitle": "Eliminar artículo",
@@ -359,8 +334,7 @@
         "slug": "Slug",
         "public": "Pública",
         "items": "Artículos",
-        "revenue": "Ingresos",
-        "actions": "Acciones"
+        "revenue": "Ingresos"
       },
       "deleteTitle": "Eliminar colección",
       "deleteError": "Error al eliminar la colección.",
@@ -527,7 +501,6 @@
         "name": "Nombre",
         "namePlaceholder": "ej. María García",
         "phone": "Teléfono",
-        "phonePlaceholder": "ej. +506 8888-1234",
         "notes": "Notas",
         "notesPlaceholder": "Notas sobre este cliente..."
       },
@@ -599,7 +572,8 @@
       "soldDescription": "¿Marcar este artículo como vendido? Se registrará como pagado y entregado.",
       "cancelDescription": "¿Cancelar esta solicitud y devolver el artículo al inventario? El historial se conservará.",
       "noCustomer": "Sin cliente registrado"
-    }
+    },
+    "signOutFailed": "No se pudo cerrar la sesión. Intenta de nuevo."
   },
   "errors": {
     "somethingWentWrong": "Algo salió mal",
@@ -609,7 +583,6 @@
   "theme": {
     "light": "Claro",
     "dark": "Oscuro",
-    "system": "Sistema",
     "toggle": "Cambiar tema",
     "switchToLight": "Cambiar a modo claro",
     "switchToDark": "Cambiar a modo oscuro"

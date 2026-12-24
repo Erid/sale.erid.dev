@@ -135,7 +135,8 @@ export default async function LocaleLayout({ children, params }: Props) {
               </header>
             </PublicHeaderGuard>
             <main className="flex-1">{children}</main>
-            <Toaster />
+            {/* At the bottom, messages would cover the cart's send button and the sellers' tabs. */}
+            <Toaster position="top-center" />
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

@@ -1,3 +1,4 @@
+import type { Locale } from "next-intl"
 import { setRequestLocale, getTranslations } from "next-intl/server"
 import { CustomersTable } from "@/features/customers/customers-table"
 import { getCustomers } from "@/features/customers/queries"
@@ -7,7 +8,7 @@ import { UserPlus } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 type Props = {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: Locale }>
   searchParams: Promise<{ q?: string }>
 }
 
