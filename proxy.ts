@@ -45,7 +45,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Match all pathnames except static assets and api routes
-    "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+    // Match all pathnames except static assets, api routes and the generated share images,
+    // which have no file extension and no localized version
+    "/((?!api|trpc|_next|_vercel|opengraph-image|twitter-image|.*\\..*).*)",
   ],
 }

@@ -21,6 +21,22 @@ test("public registration is closed", async () => {
   expect(result.error?.code).toBe("signup_disabled")
 })
 
+test("the health check reaches the database and reveals nothing else", async ({
+  request,
+}) => {
+  const response = await request.get("/api/health")
+  expect(response.status()).toBe(200)
+  expect(await response.json()).toEqual({ ok: true })
+})
+
+test("shared links have a preview image", async ({ request }) => {
+  for (const path of ["/opengraph-image", "/twitter-image"]) {
+    const response = await request.get(path)
+    expect(response.status()).toBe(200)
+    expect(response.headers()["content-type"]).toBe("image/png")
+  }
+})
+
 test("anonymous buyers cannot read customers, read list phones, or save items", async () => {
   for (const result of [
     await buyer.from("customers").select("id"),

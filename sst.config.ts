@@ -41,7 +41,7 @@ export default $config({
     const site = new sst.aws.Nextjs(
       "Web",
       {
-        openNextVersion: "4.1.16",
+        openNextVersion: "4.3.1",
         server: { runtime: "nodejs24.x" },
         domain: domain
           ? { name: domain, dns: sst.cloudflare.dns({ proxy: false }) }

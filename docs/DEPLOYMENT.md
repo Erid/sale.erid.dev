@@ -124,6 +124,40 @@ review the denying policy before deployment can proceed. The custom-domain
 certificate also requires access to ACM in `us-east-1`. Changing an IAM role policy
 does not override a service control policy.
 
+## Deployment role log discovery
+
+CloudWatch `logs:DescribeLogGroups` requires `Resource: "*"` because it lists
+log groups across the account. A policy limited to the app’s log-group ARNs
+cannot authorize the provider’s discovery call. Log-group writes can retain
+their app-specific scope.
+
+The supplemental policy in
+[`production-log-discovery.json`](../.github/aws/production-log-discovery.json)
+grants this read operation in `us-east-2`. Apply it with an administrator profile:
+
+```sh
+aws iam put-role-policy --profile default \
+  --role-name sale-erid-dev-github-production \
+  --policy-name SstProductionLogDiscovery \
+  --policy-document file://.github/aws/production-log-discovery.json
+```
+
+SST truncates the app/stage prefix when generated resource names exceed AWS
+limits. The queue's revalidation worker uses shortened role and function names.
+The supplemental worker policy grants the same management operations to that
+specific generated component. Event-source mapping tag access is restricted by
+SST’s app and production-stage tags:
+
+```sh
+aws iam put-role-policy --profile default \
+  --role-name sale-erid-dev-github-production \
+  --policy-name SstProductionRevalidationWorker \
+  --policy-document file://.github/aws/production-revalidation-worker.json
+```
+
+Once permissions are updated, rerun the failed deployment job. SST reconciles
+the production resources already created by the failed attempt.
+
 ## GitHub Actions deployment and rollback
 
 The `Deploy production` workflow runs after successful push CI on `main`.

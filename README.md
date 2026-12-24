@@ -46,31 +46,17 @@ The optional seed downloads sample photos from [Lorem Picsum](https://picsum.pho
 
 | Task | Package script |
 | --- | --- |
-| Develop with hot reload | `pnpm dev` (or `pnpm dev:local`) |
+| Develop with hot reload | `pnpm dev` |
 | Build and serve a production preview | `pnpm preview` |
 | Recreate the local database from migrations and reference seed data | `pnpm db:reset` |
 | Restore demo listings after a reset | `pnpm seed:local` |
 | Stop Supabase and retain its data | `pnpm db:stop` |
 
-Use Ctrl+C in the app terminal to stop dev or preview. Both default to port 3000. To use a second port, run `PORT=3001 pnpm dev:local`. Stop a running production preview before rebuilding it.
+Use Ctrl+C in the app terminal to stop dev or preview. Both default to port 3000. To use a second port, run `PORT=3001 pnpm dev`. Stop a running production preview before rebuilding it.
 
-All local commands use this repository’s Supabase configuration. Older `SUPABASE_WORKDIR` exports are ignored. The Docker project identifier retains its original preview name to preserve existing local data. The local app commands read keys from the running local stack. They work with a hosted `.env.local` present. The local demo seed uses a fictional contact number unless you explicitly supply `WHATSAPP_PHONE` in the shell.
+All local commands use this repository’s Supabase configuration. Older `SUPABASE_WORKDIR` exports are ignored. The Docker project identifier retains its original preview name to preserve existing local data. The local app commands read keys from the running local stack. They never use hosted credentials, and the demo seed refuses any database that isn't local. The local demo seed uses a fictional contact number unless you explicitly supply `WHATSAPP_PHONE` in the shell.
 
 **Resetting erases local accounts, listings, and sales.** Run `pnpm db:reset` with the stack running, then optionally run `pnpm seed:local` and recreate your seller in Studio.
-
-### Using a configured Supabase project
-
-For development against a specific project, copy `.env.local.example` to `.env.local` if you do not already have one. Run `pnpm dev:configured` for hot reload, or `pnpm build` followed by `pnpm start` for a production build.
-
-Edit `.env.local` and fill in:
-
-| Variable                               | Where to get it                                                                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Local: printed by `pnpm supabase start`. Production: your project's API URL.                                              |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Local: printed by `pnpm supabase start`. Production: Dashboard → Settings → API Keys.                                     |
-| `NEXT_PUBLIC_SITE_URL`                 | Local site origin (e.g. `http://localhost:3000`) or the public deployment origin. |
-| `SUPABASE_SERVICE_ROLE_KEY`            | Local: printed by `pnpm supabase start`. Production: Dashboard → Settings → API Keys.                                     |
-| `WHATSAPP_PHONE`           | Server-only contact number with country code, required only for the demo seed                                                       |
 
 ## Database
 
@@ -149,10 +135,10 @@ proxy.ts              # next-intl + Supabase auth proxy (Next.js 16)
 Once the dev server is running:
 
 ```
-GET http://localhost:3000/api/health
+GET http://127.0.0.1:3000/api/health
 ```
 
-An anonymous request should return `ok: true` and `hasUser: false`.
+It reads one row from the database and returns `{"ok":true}`, or `{"ok":false}` with status 503 when the database can't be reached.
 
 ---
 

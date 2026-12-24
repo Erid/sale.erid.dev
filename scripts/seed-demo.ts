@@ -1,6 +1,7 @@
 /**
  * Demo seed script — creates a public "demo" list with 8 sample items.
- * Run with: npm run seed:demo
+ * Run with: pnpm seed:local, which supplies the local Supabase credentials.
+ * Refuses any other database, because it deletes rows before inserting them.
  *
  * Idempotent: deletes items with slug prefix "demo-" and the "demo" list first.
  * Images are downloaded from picsum.photos and uploaded to Supabase Storage.
@@ -9,10 +10,14 @@
 import { createClient } from "@supabase/supabase-js"
 import probe from "probe-image-size"
 import { Readable } from "stream"
-import { loadEnvFile } from "node:process"
-import { existsSync } from "node:fs"
 
-if (existsSync(".env.local")) loadEnvFile(".env.local")
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+if (
+  !supabaseUrl ||
+  !["127.0.0.1", "localhost", "[::1]"].includes(new URL(supabaseUrl).hostname)
+) {
+  throw new Error("The demo seed only runs on local Supabase. Use pnpm seed:local.")
+}
 
 const demoPhone = process.env.WHATSAPP_PHONE?.trim()
 if (!demoPhone || !/^\+?\d{7,15}$/.test(demoPhone)) {
@@ -20,7 +25,7 @@ if (!demoPhone || !/^\+?\d{7,15}$/.test(demoPhone)) {
 }
 
 const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  supabaseUrl,
   process.env.SUPABASE_SERVICE_ROLE_KEY!,
   { auth: { autoRefreshToken: false, persistSession: false } }
 )
