@@ -1,4 +1,4 @@
-import { expect, test as base, type Page } from "@playwright/test"
+import { expect, test as base, type Locator, type Page } from "@playwright/test"
 import { createClient } from "@supabase/supabase-js"
 import { randomInt, randomUUID } from "node:crypto"
 import { readFileSync } from "node:fs"
@@ -123,6 +123,22 @@ export function cards(page: Page) {
 
 export function card(page: Page, label: string) {
   return page.locator(`a[href*="/e2e-"][href$="-${label.toLowerCase()}"]`)
+}
+
+/**
+ * Types with 50 ms between keys on the page's own clock, so a slow computer can't turn a gap into
+ * the pause that sends the text.
+ */
+export async function typeWithoutPausing(input: Locator, text: string) {
+  const { clock } = input.page()
+  await clock.install()
+  // The clock can only be stopped at a time that is still ahead.
+  await clock.pauseAt(Date.now() + 10_000)
+  for (const key of text) {
+    await input.press(key)
+    await clock.runFor(50)
+  }
+  await clock.resume()
 }
 
 /** A Costa Rican number, stored as "+506" and eight digits. */

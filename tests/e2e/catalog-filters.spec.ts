@@ -1,4 +1,4 @@
-import { admin, card, cards, expect, test } from "./support"
+import { admin, card, cards, expect, test, typeWithoutPausing } from "./support"
 
 test("search finds the start of a word and ignores accents (CATALOG-5)", async ({
   page,
@@ -110,12 +110,13 @@ test("every filter is reachable (CATALOG-6)", async ({ page, workspace }) => {
   await panel.getByRole("button", { name: "Available", exact: true }).click()
   await expect(cards(page)).toHaveCount(1)
   await panel.getByRole("button", { name: "Clear filters" }).click()
+  await expect(cards(page)).toHaveCount(2)
 
   const loads: string[] = []
   page.on("request", (request) => {
     if (request.url().includes("minUsd=")) loads.push(request.url())
   })
-  await panel.getByLabel("USD price: Min").pressSequentially("50.5", { delay: 60 })
+  await typeWithoutPausing(panel.getByLabel("USD price: Min"), "50.5")
   await expect(cards(page)).toHaveCount(1)
   await expect(cards(page)).toHaveAttribute("href", /-desk$/)
   await expect(page).toHaveURL(/minUsd=50.5/)
