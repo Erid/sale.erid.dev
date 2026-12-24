@@ -51,18 +51,6 @@ export const itemSchema = z.object({
 export type ItemInput = z.infer<typeof itemSchema>
 
 // ---------------------------------------------------------------------------
-// Taxonomy (categories and tags)
-// ---------------------------------------------------------------------------
-
-export const taxonomySchema = z.object({
-  name: z.string().min(1, "spanishNameRequired").max(200, "nameTooLong"),
-  name_en: z.string().trim().max(200, "nameTooLong"),
-  slug: slugSchema,
-})
-
-export type TaxonomyInput = z.infer<typeof taxonomySchema>
-
-// ---------------------------------------------------------------------------
 // CSV import (items only — no taxonomy, lists, or images)
 // ---------------------------------------------------------------------------
 

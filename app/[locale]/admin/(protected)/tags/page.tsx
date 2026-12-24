@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server"
-import { getAdminTags } from "@/lib/admin/queries"
-import { TagsManager } from "@/components/admin/tags-manager"
+import { getTermRows } from "@/features/taxonomy/queries"
+import { TaxonomyManager } from "@/features/taxonomy/taxonomy-manager"
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -8,7 +8,5 @@ export default async function AdminTagsPage({ params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
 
-  const tags = await getAdminTags()
-
-  return <TagsManager tags={tags} />
+  return <TaxonomyManager kind="tags" terms={await getTermRows("tags")} />
 }

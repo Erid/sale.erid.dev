@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import Link from "next/link"
 import { getAdminItems } from "@/lib/admin/queries"
-import { getCategories } from "@/lib/catalog/queries"
+import { getCategories } from "@/features/taxonomy/queries"
 import { buttonVariants } from "@/components/ui/button"
 import { Plus, Upload } from "lucide-react"
 import { AdminItemsTable } from "@/components/admin/items-table"

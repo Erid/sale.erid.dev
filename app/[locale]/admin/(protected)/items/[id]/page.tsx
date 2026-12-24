@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 import { getAdminItem } from "@/lib/admin/queries"
-import { getCategories, getTags } from "@/lib/catalog/queries"
+import { getCategories, getTags } from "@/features/taxonomy/queries"
 import { getCollections } from "@/features/collections/queries"
 import { ItemForm } from "@/components/admin/item-form"
 

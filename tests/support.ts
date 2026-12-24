@@ -63,6 +63,8 @@ class Workspace {
     await admin.from("items").delete().like("slug", `${this.tag}%`).throwOnError()
     await admin.from("customers").delete().eq("name", this.tag).throwOnError()
     await admin.from("lists").delete().eq("slug", this.tag).throwOnError()
+    await admin.from("categories").delete().like("slug", `${this.tag}%`).throwOnError()
+    await admin.from("tags").delete().like("slug", `${this.tag}%`).throwOnError()
   }
 }
 

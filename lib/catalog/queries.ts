@@ -1,8 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import type {
-  Category,
   Currency,
-  Tag,
   ItemWithDetails,
   ItemImage,
   List,
@@ -10,30 +8,6 @@ import type {
   ListWithCount,
   FilterState,
 } from "./types"
-
-// ---------------------------------------------------------------------------
-// Categories and Tags
-// ---------------------------------------------------------------------------
-
-export async function getCategories(): Promise<Category[]> {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from("categories")
-    .select("id, name, name_en, slug")
-    .order("name")
-  if (error) throw error
-  return data ?? []
-}
-
-export async function getTags(): Promise<Tag[]> {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from("tags")
-    .select("id, name, name_en, slug")
-    .order("name")
-  if (error) throw error
-  return data ?? []
-}
 
 // ---------------------------------------------------------------------------
 // Lists

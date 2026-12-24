@@ -44,6 +44,8 @@ test("seller screens and their errors are in Spanish", async ({ sellerPage: page
     "/lists",
     `/lists/${list.id}`,
     "/customers",
+    "/categories",
+    "/tags",
   ]) {
     await page.goto("/es/admin" + path)
     await expectNoEnglish(page, workspace.tag)
