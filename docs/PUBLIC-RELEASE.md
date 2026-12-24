@@ -12,12 +12,13 @@ exposes prior GitHub Actions logs.
    data in any screenshots or recordings.
 2. Export tracked files from the reviewed commit into a new directory. Git
    archive leaves out history, stashes, local environment files, and backups.
-   The production deployment workflow belongs with the private deployment repo.
+   Then delete the `deploy` job from `.github/workflows/ci.yml`; it belongs with
+   the private repository.
 
    ```sh
    release_dir="$(mktemp -d "${TMPDIR:-/tmp}/erid-sale-public.XXXXXX")"
    git archive --format=tar HEAD |
-     tar -xf - -C "$release_dir" --exclude '.github/workflows/deploy.yml'
+     tar -xf - -C "$release_dir"
    cd "$release_dir"
    ```
 
@@ -37,7 +38,7 @@ exposes prior GitHub Actions logs.
 ## Share a hosted demo
 
 Use a separate Supabase project with sample listings, photos, and contacts.
-Follow the [hosted seller account setup](DEPLOYMENT.md#seller-account-access). Every authenticated account
+Follow the [hosted seller account setup](deploy.md#seller-account-access). Every authenticated account
 has seller access, so provision only trusted seller accounts. Before sharing
 the demo, verify that anonymous buyers can browse and use checkout while
 customer records and direct guest reads of list phones remain restricted. A successful checkout returns the seller number inside the WhatsApp URL. See [chat requests](CHAT-REQUESTS.md).

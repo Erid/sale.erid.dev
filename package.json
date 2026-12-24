@@ -34,10 +34,8 @@
     "db:reset": "supabase db reset && pnpm db:types && pnpm db:seed",
     "db:seed": "node scripts/local.mts node scripts/seed-demo.mts",
     "db:push": "supabase db push --remote",
-    "deploy": "sst deploy",
-    "deploy:diff": "sst diff",
-    "deploy:secret": "sst secret set",
-    "deploy:preview": "node --env-file=.env.deploy node_modules/sst/bin/sst.mjs deploy --stage preview"
+    "release": "sh scripts/release.sh",
+    "release:deploy": "sh scripts/deploy.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

@@ -46,7 +46,7 @@
 
 **Consequences:**
 
-- Public registration or anonymous Auth sign-in would grant untrusted users seller privileges. Account provisioning is internal. See [hosted Auth setup](DEPLOYMENT.md#seller-account-access).
+- Public registration or anonymous Auth sign-in would grant untrusted users seller privileges. Account provisioning is internal. See [hosted Auth setup](deploy.md#seller-account-access).
 
 ---
 

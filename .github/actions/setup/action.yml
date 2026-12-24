@@ -1,0 +1,21 @@
+# Shared by every job in .github/workflows/ci.yml: Node from .nvmrc, pnpm from `packageManager` in
+# package.json, a cached store and a frozen install.
+name: Set up Node and pnpm
+description: Install Node and pnpm, restore the pnpm store and install dependencies.
+
+runs:
+  using: composite
+  steps:
+    - name: Install Node
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+
+    - name: Install pnpm
+      uses: pnpm/action-setup@v6
+      with:
+        cache: true
+
+    - name: Install dependencies
+      shell: sh
+      run: pnpm install --frozen-lockfile

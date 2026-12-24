@@ -1,65 +1,86 @@
+# Checks every pull request and every push to main; a push to main that passes deploys production.
+# Only the deploy job, in the `production` environment, sees secrets (docs/deploy.md).
 name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its running checks. On main one run finishes before the
+# next starts, so an older commit can't be deployed over a newer one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    name: typecheck, lint, build
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: ".nvmrc"
-          cache: "pnpm"
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Check formatting and feature docs
-        run: pnpm format:check && pnpm docs:check
-
-      - name: Unit tests
-        run: pnpm test
-
-      - name: Install the browser for the tests
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Install the browser
         run: pnpm exec playwright install --only-shell --with-deps chromium
+      - run: pnpm check
 
-      - name: Component stories and accessibility
-        run: pnpm test:stories
-
-      - name: Build
-        run: pnpm build
-        env:
-          # Data fetching goes through the SSR client (which calls next/headers'
-          # cookies()), so every page that queries Supabase opts out of static
-          # generation automatically — no live network access is needed for a
-          # successful build. This URL only needs to be well-formed enough for
-          # next.config.ts's image remotePatterns parsing.
-          NEXT_PUBLIC_SUPABASE_URL: "https://ci-placeholder.supabase.co"
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ci_placeholder"
-
-      - name: Test seller and buyer flows
-        run: |
-          pnpm db:start > /dev/null
-          pnpm e2e
-
-      - name: Keep the report of failed browser tests
+  # Pull requests run the main journeys, main runs every browser test before deploying.
+  e2e:
+    name: ${{ github.event_name == 'pull_request' && 'e2e (smoke)' || 'e2e' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Install the browser
+        run: pnpm exec playwright install --only-shell --with-deps chromium
+      # Discards the output, which includes the local keys.
+      - name: Start local Supabase
+        run: pnpm db:start > /dev/null
+      - name: pnpm e2e --grep @smoke
+        if: github.event_name == 'pull_request'
+        run: pnpm e2e --grep @smoke
+      - name: pnpm e2e
+        if: github.event_name != 'pull_request'
+        run: pnpm e2e
+      - name: Keep the report of failed tests
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: tests/e2e/playwright-report
+          retention-days: 7
           if-no-files-found: ignore
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The AWS role trusts this environment's name, so don't rename it.
+    environment:
+      name: production
+      url: https://sale.erid.dev
+    permissions:
+      contents: read
+      id-token: write
+    # Never two deploys at once, also when an older run is started again, and never stop one halfway.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-2
+          role-session-name: github-production-${{ github.run_id }}
+      - name: Deploy and check production
+        run: pnpm release:deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

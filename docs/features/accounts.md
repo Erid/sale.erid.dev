@@ -22,13 +22,13 @@ Sellers sign in to manage the sale; everyone else stays out. Buyers never need a
 
 ## Where it lives
 
-| Part                 | Location                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Routes               | `/admin/login`, and `app/[locale]/admin/(protected)/layout.tsx` around every other page under `/admin`                          |
-| Session and redirect | [proxy.ts](../../proxy.ts), [queries.ts](../../features/accounts/queries.ts)                                                    |
-| Sign-in              | [login-form.tsx](../../features/accounts/login-form.tsx), [schema.ts](../../features/accounts/schema.ts)                        |
-| Menu and sign-out    | [seller-shell.tsx](../../features/accounts/seller-shell.tsx), [screens.ts](../../features/accounts/screens.ts)                  |
-| Settings             | `[auth]` in [config.toml](../../supabase/config.toml) for local use; the hosted project has its own ([guide](../DEPLOYMENT.md)) |
+| Part                 | Location                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Routes               | `/admin/login`, and `app/[locale]/admin/(protected)/layout.tsx` around every other page under `/admin`                                            |
+| Session and redirect | [proxy.ts](../../proxy.ts), [queries.ts](../../features/accounts/queries.ts)                                                                      |
+| Sign-in              | [login-form.tsx](../../features/accounts/login-form.tsx), [schema.ts](../../features/accounts/schema.ts)                                          |
+| Menu and sign-out    | [seller-shell.tsx](../../features/accounts/seller-shell.tsx), [screens.ts](../../features/accounts/screens.ts)                                    |
+| Settings             | `[auth]` in [config.toml](../../supabase/config.toml) for local use; the hosted project has its own ([guide](../deploy.md#seller-account-access)) |
 
 ## Tests
 

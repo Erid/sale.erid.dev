@@ -1,6 +1,6 @@
 # The local Supabase stack. Only what differs from the defaults is here; every option is in
 # https://supabase.com/docs/guides/local-development/cli/config
-# The hosted project has its own settings: docs/DEPLOYMENT.md.
+# The hosted project has its own settings: docs/deploy.md.
 
 # Names the Docker containers and volumes. Changing it would start an empty database.
 project_id = "sale-preview-8iwEgs"

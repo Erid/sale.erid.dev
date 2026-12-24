@@ -14,7 +14,7 @@ garage-sale app — but it's worth restating as a pre-deploy checklist item, not
 footnote: **do not enable public sign-ups** in Supabase Auth settings, ever. If that toggle is
 flipped (accidentally, or by a future contributor who doesn't know this constraint), any random
 signup gets full read/write access to `customers`, `customer_items`, and every admin mutation.
-Account creation is internal. Check each hosted project’s [Auth settings](DEPLOYMENT.md#seller-account-access).
+Account creation is internal. Check each hosted project’s [Auth settings](deploy.md#seller-account-access).
 
 ### CI and E2E coverage
 

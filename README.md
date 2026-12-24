@@ -102,15 +102,12 @@ See the [implementation history](docs/PROGRESS.md) for the milestones behind the
 
 ## Seller accounts
 
-Every signed-in Supabase user is a seller with full access (ADR-003), so nobody can sign up. Setup creates one for local use. For the hosted project, follow [seller account access](docs/DEPLOYMENT.md#seller-account-access).
+Every signed-in Supabase user is a seller with full access (ADR-003), so nobody can sign up. Setup creates one for local use. For the hosted project, follow [seller account access](docs/deploy.md#seller-account-access).
+
+## Deploy
+
+Every push to `main` deploys to [sale.erid.dev](https://sale.erid.dev) once its checks pass. Database changes go first and by hand. See [Deploy](docs/deploy.md) for releases, rolling back and the one-time setup.
 
 ## License
 
 [MIT](LICENSE)
-
-## AWS deployment
-
-See [the SST deployment guide](docs/DEPLOYMENT.md) for local adapter builds, stage secrets, hosted previews, Cloudflare DNS, and production setup.
-
-`pnpm build:aws` checks the AWS adapter against local Supabase.
-`pnpm run deploy --stage preview` deploys using the selected AWS profile and the preview stage’s hosted Supabase secrets.
