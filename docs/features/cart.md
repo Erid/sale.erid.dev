@@ -1,0 +1,68 @@
+# Cart and checkout
+
+**Status:** live
+
+Buyers collect items from one collection and send the seller a WhatsApp message about them, without an account. The message is only a request: the seller agrees in the chat and records the sale ([Sales](sales.md)).
+
+## Behaviour
+
+**Cart**
+
+- **CART-1** A buyer adds an item from its page and removes it there or in the cart. Only an available item can be added; any item can be removed.
+- **CART-2** The cart survives a reload, and every open tab of the same browser shares it.
+- **CART-3** A cart holds items from one collection, because each collection has its own WhatsApp number. Adding an item from another one asks before replacing the cart. An item in several collections fits a cart from any of them.
+- **CART-4** Opening the cart reads current names, prices and availability. Names follow the page's language.
+- **CART-5** Items that are requested, sold or gone stay listed and are marked. They don't count in the total.
+- **CART-6** Totals keep each currency apart.
+
+**Checkout**
+
+- **CART-7** Sending opens WhatsApp with a draft to the collection's number. It lists the available items in the order they were added, with prices and, for more than one item, a total per currency. The buyer still has to press send there.
+- **CART-8** The server checks availability again. If some items can't be requested any more, the buyer sees which ones and chooses to remove them and continue, or to go back.
+- **CART-9** If no item is available, the buyer is told and WhatsApp doesn't open.
+- **CART-10** "Ask about this item on WhatsApp" on an item's page sends the same draft for that item alone and leaves the cart as it is.
+- **CART-11** If the browser blocks the new tab, the chat opens in the current one.
+- **CART-12** The cart keeps its items after the chat opens, because the buyer may not have sent the message.
+
+## Rules and limits
+
+- **Access:** anyone can check out. Nothing is reserved, and no buyer details are stored.
+- **WhatsApp number:** it never appears in a page. The server gives it out only inside the chat link, for an available item in a public collection. That answer must not be stored or indexed.
+- **Limits:** a cart holds up to 50 items. There is no limit on how often someone can check out.
+- **Failures:** if the cart can't load, the buyer can try again or send anyway. If checkout fails, they are told, and the cart stays as it was.
+
+## Where it lives
+
+| Part            | Location                                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Routes          | [`/api/cart`](../../app/api/cart/route.ts), [`/api/whatsapp`](../../app/api/whatsapp/route.ts)                                                               |
+| Cart            | [cart-button.tsx](../../features/cart/cart-button.tsx), [cart-contents.tsx](../../features/cart/cart-contents.tsx), [store.ts](../../features/cart/store.ts) |
+| Item page       | [add-to-cart-button.tsx](../../features/cart/add-to-cart-button.tsx), [ask-button.tsx](../../features/cart/ask-button.tsx)                                   |
+| Server          | [queries.ts](../../features/cart/queries.ts), [message.ts](../../features/cart/message.ts), [schema.ts](../../features/cart/schema.ts)                       |
+| Browser storage | `sell-erid-cart-v1`, which holds only item ids and the collection's slug                                                                                     |
+
+## Tests
+
+| Rule                                          | Covered by                                     |
+| --------------------------------------------- | ---------------------------------------------- |
+| CART-1 to 8, 11                               | [cart.spec.ts](../../tests/cart.spec.ts)       |
+| CART-9                                        | [catalog.spec.ts](../../tests/catalog.spec.ts) |
+| CART-10 (sending)                             | [cart.spec.ts](../../tests/cart.spec.ts)       |
+| The number stays hidden, and invalid requests | [cart.spec.ts](../../tests/cart.spec.ts)       |
+| CART-12, the 50-item limit                    | Not covered                                    |
+
+## Known gaps
+
+- The draft has no link to the item or to the buyer's selection ([plan](../CHAT-REQUESTS.md)).
+
+## History
+
+| Date       | Change                                                                | Reference |
+| ---------- | --------------------------------------------------------------------- | --------- |
+| 2026-12-24 | The cart shows English names on English pages                         |           |
+| 2026-12-24 | A cart whose items are all gone lists them; before, it loaded forever |           |
+| 2026-12-24 | Two open tabs no longer overwrite each other's cart                   |           |
+| 2026-12-24 | An item in several collections fits a cart from any of them           |           |
+| 2026-12-24 | The chat opens even when the browser blocks new tabs                  |           |
+| 2026-12-24 | A failed request says so; before, it said items were unavailable      |           |
+| 2026-12-24 | Requested items can no longer be added, since checkout refuses them   |           |

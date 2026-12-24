@@ -52,7 +52,7 @@ What buyers see: the home page with public collections, a collection with its se
 | Search        | [search_items](../../supabase/schemas/11_search_items.sql)                                                                                                                  |
 | Public access | [items](../../supabase/schemas/09_item_public_read_policies.sql), [lists](../../supabase/schemas/07_lists.sql), [list_items](../../supabase/schemas/08_list_items.sql)      |
 
-The seller's panel and request history on the item page belong to [Sales](sales.md).
+The buttons that request an item belong to [Cart and checkout](cart.md). The seller's panel and request history on the item page belong to [Sales](sales.md).
 
 ## Tests
 

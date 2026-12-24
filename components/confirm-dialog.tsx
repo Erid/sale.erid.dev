@@ -16,8 +16,10 @@ interface ConfirmDialogProps {
   confirmLabel: string
   cancelLabel: string
   onConfirm: () => void
-  /** Called when the dialog should close, whether or not the seller confirmed. */
+  /** Called when the dialog should close, whether or not the person confirmed. */
   onClose: () => void
+  /** More detail under the description, such as a list of what is affected. */
+  children?: React.ReactNode
 }
 
 /** Asks before doing something that is hard to undo. */
@@ -29,6 +31,7 @@ export function ConfirmDialog({
   cancelLabel,
   onConfirm,
   onClose,
+  children,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={(open) => !open && onClose()}>
@@ -37,6 +40,7 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction

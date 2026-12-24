@@ -4,9 +4,10 @@ import { ConditionBadge } from "@/components/condition-badge"
 import { ItemStatusBadge } from "@/components/item-status-badge"
 import { Price } from "@/components/price"
 import { Badge } from "@/components/ui/badge"
+import { AddToCartButton } from "@/features/cart/add-to-cart-button"
+import { AskButton } from "@/features/cart/ask-button"
 import { pickDescription, pickLocalized, type AppLocale } from "@/lib/i18n/localized"
 import { ComparisonCard } from "./comparison-card"
-import { ItemActions } from "./item-actions"
 import { ItemGallery } from "./item-gallery"
 import type { ItemPage } from "./queries"
 
@@ -16,6 +17,7 @@ export function ItemDetails({ item }: { item: ItemPage }) {
   const locale = useLocale() as AppLocale
   const name = pickLocalized(item, locale)
   const description = pickDescription(item, locale)
+  const isAvailable = item.availability_status === "available"
   const chip = "gap-1 h-auto px-2.5 py-1 text-xs"
   const label = "text-xs font-semibold uppercase tracking-widest text-muted-foreground"
 
@@ -40,9 +42,7 @@ export function ItemDetails({ item }: { item: ItemPage }) {
             </Badge>
           )}
           <ConditionBadge condition={item.condition} className={chip} />
-          {item.availability_status !== "available" && (
-            <ItemStatusBadge status={item.availability_status} className={chip} />
-          )}
+          {!isAvailable && <ItemStatusBadge status={item.availability_status} className={chip} />}
         </div>
 
         <h1 className="font-serif text-4xl sm:text-5xl font-semibold leading-tight tracking-tight text-foreground">
@@ -104,12 +104,15 @@ export function ItemDetails({ item }: { item: ItemPage }) {
 
         <div className="border-t border-border/40" />
 
-        {item.listSlug ? (
-          <ItemActions
-            itemId={item.id}
-            listSlug={item.listSlug}
-            isSold={item.availability_status === "sold"}
-          />
+        {item.listSlugs.length > 0 ? (
+          <div className="flex flex-col gap-3">
+            <AddToCartButton
+              itemId={item.id}
+              listSlugs={item.listSlugs}
+              isAvailable={isAvailable}
+            />
+            <AskButton itemId={item.id} listSlug={item.listSlugs[0]} isAvailable={isAvailable} />
+          </div>
         ) : (
           // Only a signed-in seller can open such an item.
           <p className="text-sm text-muted-foreground">{t("notPublic")}</p>

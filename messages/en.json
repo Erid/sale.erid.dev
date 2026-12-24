@@ -33,7 +33,6 @@
   "nav": {
     "home": "Home",
     "admin": "Admin",
-    "cart": "Cart",
     "switchLanguage": "Español"
   },
   "home": {
@@ -90,9 +89,6 @@
       "pending_pickup": "Pending Pickup",
       "delivered": "Delivered"
     },
-    "addToCart": "Add to Cart",
-    "removeFromCart": "Remove",
-    "requestViaWhatsApp": "Ask about this item on WhatsApp",
     "quantity": "Quantity",
     "location": "Location",
     "area": "Area / Neighborhood",
@@ -139,8 +135,6 @@
     "total": "Total",
     "checkout": "Send WhatsApp Request",
     "itemUnavailableWarning": "Some items in your cart are no longer available.",
-    "whatsappMessage": "Hi! I'm interested in these garage sale items:",
-    "openCart": "Open cart",
     "continueShopping": "Continue shopping",
     "clearCart": "Clear cart",
     "confirmDifferentList": "This item is from a different collection. Clear your current cart and add this item?",
@@ -151,11 +145,23 @@
     "sending": "Sending...",
     "requestSent": "WhatsApp opened — complete your request there.",
     "noAvailableItems": "All items in your cart are unavailable. Please remove them and try again.",
-    "soldSuffix": "(sold)",
-    "requestedSuffix": "(requested)",
     "added": "Added to cart.",
     "removed": "Removed from cart.",
-    "remove": "Remove"
+    "remove": "Remove",
+    "open": "Cart{count, plural, =0 {} one {, # item} other {, # items}}",
+    "add": "Add to Cart",
+    "ask": "Ask about this item on WhatsApp",
+    "sendFailed": "Couldn't open WhatsApp. Please try again.",
+    "loadFailed": "Couldn't load your cart.",
+    "tryAgain": "Try again",
+    "gone": "No longer available",
+    "itemUnavailable": "This item is no longer available.",
+    "full": "A cart holds up to {max} items. Send this request before adding more.",
+    "state": {
+      "available": "available",
+      "requested": "requested",
+      "sold": "sold"
+    }
   },
   "whatsapp": {
     "greeting": "Hi! I'm interested in the following items from your garage sale:",

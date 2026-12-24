@@ -33,7 +33,6 @@
   "nav": {
     "home": "Inicio",
     "admin": "Admin",
-    "cart": "Carrito",
     "switchLanguage": "English"
   },
   "home": {
@@ -90,9 +89,6 @@
       "pending_pickup": "Pendiente de entrega",
       "delivered": "Entregado"
     },
-    "addToCart": "Agregar al carrito",
-    "removeFromCart": "Eliminar",
-    "requestViaWhatsApp": "Consultar por WhatsApp sobre este artículo",
     "quantity": "Cantidad",
     "location": "Ubicación",
     "area": "Zona / Barrio",
@@ -139,8 +135,6 @@
     "total": "Total",
     "checkout": "Enviar solicitud por WhatsApp",
     "itemUnavailableWarning": "Algunos artículos en tu carrito ya no están disponibles.",
-    "whatsappMessage": "¡Hola! Me interesan estos artículos de la venta de garaje:",
-    "openCart": "Abrir carrito",
     "continueShopping": "Seguir comprando",
     "clearCart": "Vaciar carrito",
     "confirmDifferentList": "Este artículo es de una colección diferente. ¿Vaciar el carrito actual y agregar este artículo?",
@@ -151,11 +145,23 @@
     "sending": "Enviando...",
     "requestSent": "WhatsApp abierto — completa tu solicitud allí.",
     "noAvailableItems": "Todos los artículos en tu carrito no están disponibles. Elimínalos e intenta de nuevo.",
-    "soldSuffix": "(vendido)",
-    "requestedSuffix": "(reservado)",
     "added": "Agregado al carrito.",
     "removed": "Eliminado del carrito.",
-    "remove": "Eliminar"
+    "remove": "Eliminar",
+    "open": "Carrito{count, plural, =0 {} one {, # artículo} other {, # artículos}}",
+    "sendFailed": "No se pudo abrir WhatsApp. Intenta de nuevo.",
+    "loadFailed": "No se pudo cargar tu carrito.",
+    "tryAgain": "Intentar de nuevo",
+    "gone": "Ya no está disponible",
+    "itemUnavailable": "Este artículo ya no está disponible.",
+    "full": "El carrito admite hasta {max} artículos. Envía esta solicitud antes de agregar más.",
+    "state": {
+      "available": "disponible",
+      "requested": "reservado",
+      "sold": "vendido"
+    },
+    "add": "Agregar al carrito",
+    "ask": "Consultar por WhatsApp sobre este artículo"
   },
   "whatsapp": {
     "greeting": "¡Hola! Me interesan los siguientes artículos de tu venta de garaje:",

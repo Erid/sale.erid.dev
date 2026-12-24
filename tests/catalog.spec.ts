@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test"
 import { createClient } from "@supabase/supabase-js"
 import { randomUUID } from "node:crypto"
 import type { Database } from "../lib/supabase/types"
+import { uniquePhone } from "./support"
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const admin = createClient<Database>(url, process.env.SUPABASE_SERVICE_ROLE_KEY!)
@@ -134,14 +135,16 @@ test("a seller publishes a photo and edits the price, then checkout catches a la
     await visitor.goto("/en/i/" + slug)
     await expect(visitor.getByRole("heading", { name: englishName })).toBeVisible()
     await visitor.getByRole("button", { name: "Add to Cart" }).click()
-    await visitor.getByRole("button", { name: "Cart", exact: true }).click()
+    await visitor.getByRole("button", { name: /^Cart/ }).click()
     const checkout = visitor.getByRole("button", {
       name: "Send WhatsApp Request",
     })
+    // The sale below has to come after the cart has read the item as available.
+    await expect(visitor.getByRole("dialog").getByText(englishName)).toBeVisible()
     await expect(checkout).toBeEnabled()
     const customer = await admin
       .from("customers")
-      .insert({ name: slug, phone: "+" + Date.now() })
+      .insert({ name: slug, phone: uniquePhone() })
       .select("id")
       .single()
       .throwOnError()

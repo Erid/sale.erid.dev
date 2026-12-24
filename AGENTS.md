@@ -14,9 +14,9 @@ Prefer function declarations for helpers called before their definition. Keep a 
 
 Put new code where its kind already lives, so every folder means one thing.
 
-- **Features.** `features/<name>/` holds a feature's screens, `queries.ts` (server reads), `actions.ts` (writes), `schema.ts` (zod schemas and the types inferred from them), stories and tests. Existing code is moving there one feature at a time from `components/{admin,cart}` and `lib/{admin,cart}`. Put new code in `features/`, and don't grow the old folders.
+- **Features.** `features/<name>/` holds a feature's screens, `queries.ts` (server reads), `actions.ts` (writes), `schema.ts` (zod schemas and the types inferred from them), stories and tests. Existing code is moving there one feature at a time from `components/admin` and `lib/admin`. Put new code in `features/`, and don't grow the old folders.
 - **Routes.** `app/` loads data and renders a feature's screen. Keep logic out of it.
-- **Data access.** Components call `queries.ts` and `actions.ts`; they never build Supabase queries. Sign-in and photo uploads are the exceptions, because they must run in the browser.
+- **Data access.** Components call `queries.ts` and `actions.ts`; they never build Supabase queries. Sign-in and photo uploads are the exceptions, because they must run in the browser. The cart reaches its queries through `app/api`, so a page opened before a deploy keeps working.
 - **Shared UI.** Components used by several features go in `components/`. shadcn/ui primitives in `components/ui/` stay as generated; add one with `pnpm dlx shadcn add <name>`.
 - **One source per type.** Infer types from zod (`z.infer`) or the generated `Database` type. Never restate a shape by hand.
 - **Imports.** Import across folders through `@/` and within a folder through `./`; ESLint enforces it.
