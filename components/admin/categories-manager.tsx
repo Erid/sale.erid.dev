@@ -8,7 +8,8 @@ import { useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
 import { Pencil, Trash2, Plus } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
-import { taxonomySchema, type TaxonomyInput, slugify } from "@/lib/admin/schemas"
+import { taxonomySchema, type TaxonomyInput } from "@/lib/admin/schemas"
+import { slugify } from "@/lib/slug"
 import type { AdminCategoryRow } from "@/lib/admin/queries"
 import {
   Form,

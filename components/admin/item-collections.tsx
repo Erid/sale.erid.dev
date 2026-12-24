@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useTranslations } from "next-intl"
 import type { Control } from "react-hook-form"
 import { Check, ChevronsUpDown, X } from "lucide-react"
-import type { AdminListRow } from "@/lib/admin/queries"
+import type { CollectionRow } from "@/features/collections/queries"
 import type { ItemInput } from "@/lib/admin/schemas"
 import { cn } from "@/lib/utils"
 import { FormField, FormItem, FormLabel, FormDescription, FormMessage } from "@/components/ui/form"
@@ -24,7 +24,7 @@ export function ItemCollections({
   lists,
 }: {
   control: Control<ItemInput>
-  lists: AdminListRow[]
+  lists: CollectionRow[]
 }) {
   const t = useTranslations("admin.itemForm")
   const [listsOpen, setListsOpen] = useState(false)

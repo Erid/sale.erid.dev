@@ -1,13 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { useRouter } from "@/i18n/navigation"
+import { Link, useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
 import { Pencil, Trash2, Link2, MoreHorizontal, Globe, Lock } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
-import type { AdminListRow, ListRevenue } from "@/lib/admin/queries"
+import { deleteCollection } from "./actions"
+import type { CollectionRevenue, CollectionRow } from "./queries"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Price } from "@/components/catalog/price"
@@ -37,28 +36,23 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
-interface AdminListsTableProps {
-  lists: AdminListRow[]
-  listRevenue: ListRevenue[]
+interface CollectionsTableProps {
+  collections: CollectionRow[]
+  revenue: CollectionRevenue[]
   locale: string
 }
 
-export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableProps) {
+export function CollectionsTable({ collections, revenue, locale }: CollectionsTableProps) {
   const t = useTranslations("admin")
   const tCommon = useTranslations("common")
   const router = useRouter()
-  const [deleteTarget, setDeleteTarget] = useState<AdminListRow | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<CollectionRow | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  const siteUrl =
-    typeof window !== "undefined"
-      ? window.location.origin
-      : (process.env.NEXT_PUBLIC_SITE_URL ?? "")
+  const revenueByListId = new Map(revenue.map((r) => [r.id, r.paidRevenue]))
 
-  const revenueByListId = new Map(listRevenue.map((r) => [r.id, r.paidRevenue]))
-
-  const handleCopyLink = async (list: AdminListRow) => {
-    const url = `${siteUrl}/${locale}/l/${list.slug}`
+  const handleCopyLink = async (list: CollectionRow) => {
+    const url = `${window.location.origin}/${locale}/l/${list.slug}`
     await navigator.clipboard.writeText(url)
     toast.success(t("listsPage.linkCopied"))
   }
@@ -66,8 +60,7 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
   const handleDelete = async () => {
     if (!deleteTarget) return
     setIsDeleting(true)
-    const supabase = createClient()
-    const { error } = await supabase.from("lists").delete().eq("id", deleteTarget.id)
+    const { error } = await deleteCollection(deleteTarget.id)
     if (error) {
       toast.error(t("listsPage.deleteError"))
     } else {
@@ -80,7 +73,7 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
 
   return (
     <div className="space-y-4">
-      {lists.length === 0 ? (
+      {collections.length === 0 ? (
         <p className="text-sm text-muted-foreground py-8 text-center">{t("listsPage.empty")}</p>
       ) : (
         <div className="rounded-lg border overflow-hidden">
@@ -100,11 +93,11 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
               </TableRow>
             </TableHeader>
             <TableBody>
-              {lists.map((list) => (
+              {collections.map((list) => (
                 <TableRow key={list.id}>
                   <TableCell>
                     <Link
-                      href={`/${locale}/admin/lists/${list.id}`}
+                      href={`/admin/lists/${list.id}`}
                       className="font-medium text-sm hover:underline"
                     >
                       {list.name}
@@ -174,14 +167,14 @@ export function AdminListsTable({ lists, listRevenue, locale }: AdminListsTableP
                           {t("listsPage.edit")}
                         </DropdownMenuLinkItem>
                         {list.is_public && (
-                          <DropdownMenuItem onSelect={() => handleCopyLink(list)}>
+                          <DropdownMenuItem onClick={() => handleCopyLink(list)}>
                             <Link2 className="h-4 w-4 mr-2" />
                             {t("listsPage.copyLink")}
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem
                           className="text-destructive focus:text-destructive"
-                          onSelect={() => setDeleteTarget(list)}
+                          onClick={() => setDeleteTarget(list)}
                         >
                           <Trash2 className="h-4 w-4 mr-2" />
                           {tCommon("delete")}

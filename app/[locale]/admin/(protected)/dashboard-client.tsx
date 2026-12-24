@@ -19,12 +19,8 @@ import {
   MessageSquare,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type {
-  DashboardStats,
-  FollowUpBuckets,
-  FollowUpRecord,
-  ListRevenue,
-} from "@/lib/admin/queries"
+import type { CollectionRevenue } from "@/features/collections/queries"
+import type { DashboardStats, FollowUpBuckets, FollowUpRecord } from "@/lib/admin/queries"
 import { useState, useTransition } from "react"
 import { useRouter } from "@/i18n/navigation"
 import { setFulfillmentStatus, setPaymentStatus } from "@/lib/admin/requests"
@@ -339,7 +335,7 @@ function FollowUpSection({
 interface DashboardClientProps {
   stats: DashboardStats
   followUp: FollowUpBuckets
-  listRevenue: ListRevenue[]
+  listRevenue: CollectionRevenue[]
   locale: string
 }
 

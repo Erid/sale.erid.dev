@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 import { getAdminItem } from "@/lib/admin/queries"
 import { getCategories, getTags } from "@/lib/catalog/queries"
-import { getAdminLists } from "@/lib/admin/queries"
+import { getCollections } from "@/features/collections/queries"
 import { ItemForm } from "@/components/admin/item-form"
 
 type Props = {
@@ -17,7 +17,7 @@ export default async function EditItemPage({ params }: Props) {
     getAdminItem(id),
     getCategories(),
     getTags(),
-    getAdminLists(),
+    getCollections(),
     getTranslations({ locale, namespace: "admin.itemForm" }),
   ])
 

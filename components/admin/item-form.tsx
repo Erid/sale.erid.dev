@@ -9,9 +9,10 @@ import { toast } from "sonner"
 import { Check, ChevronsUpDown, X, ChevronDown, ChevronUp } from "lucide-react"
 import { saveItem } from "@/lib/admin/save-item"
 import { uploadItemPhoto, photoErrorMessage } from "@/lib/admin/item-photo"
-import { itemSchema, type ItemInput, slugify } from "@/lib/admin/schemas"
+import { itemSchema, type ItemInput } from "@/lib/admin/schemas"
+import { slugify } from "@/lib/slug"
 import type { AdminItemRow } from "@/lib/admin/queries"
-import type { AdminListRow } from "@/lib/admin/queries"
+import type { CollectionRow } from "@/features/collections/queries"
 import type { Category, Tag } from "@/lib/catalog/types"
 import { cn } from "@/lib/utils"
 import {
@@ -52,7 +53,7 @@ interface ItemFormProps {
   initial?: AdminItemRow
   categories: Category[]
   tags: Tag[]
-  lists: AdminListRow[]
+  lists: CollectionRow[]
   locale: string
 }
 

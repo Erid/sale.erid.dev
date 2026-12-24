@@ -1,21 +1,7 @@
 import { z } from "zod"
+import { slugSchema } from "@/lib/slug"
 
 // Messages are keys of `validation` in messages/*.json. FormMessage translates them.
-
-// ---------------------------------------------------------------------------
-// Slug helpers
-// ---------------------------------------------------------------------------
-
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/[\s]+/g, "-")
-    .replace(/-+/g, "-")
-}
 
 // ---------------------------------------------------------------------------
 // Login
@@ -35,10 +21,7 @@ export type LoginInput = z.infer<typeof loginSchema>
 export const itemSchema = z.object({
   name: z.string().min(1, "nameRequired").max(200, "nameTooLong"),
   name_en: z.string().max(200, "nameTooLong").nullable().optional(),
-  slug: z
-    .string()
-    .min(1, "slugRequired")
-    .regex(/^[a-z0-9-]+$/, "slugInvalid"),
+  slug: slugSchema,
   description: z.string().nullable().optional(),
   description_en: z.string().nullable().optional(),
   price: z.preprocess(
@@ -68,35 +51,13 @@ export const itemSchema = z.object({
 export type ItemInput = z.infer<typeof itemSchema>
 
 // ---------------------------------------------------------------------------
-// List
-// ---------------------------------------------------------------------------
-
-export const listSchema = z.object({
-  name: z.string().min(1, "nameRequired"),
-  slug: z
-    .string()
-    .min(1, "slugRequired")
-    .regex(/^[a-z0-9-]+$/, "slugInvalid"),
-  description: z.string().nullable().optional(),
-  is_public: z.boolean().default(false),
-  show_sold_items: z.boolean().default(true),
-  whatsapp_phone: z.string().regex(/^\+[0-9]{7,15}$/, "phoneInvalid"),
-  item_ids: z.array(z.string().uuid()).default([]),
-})
-
-export type ListInput = z.infer<typeof listSchema>
-
-// ---------------------------------------------------------------------------
 // Taxonomy (categories and tags)
 // ---------------------------------------------------------------------------
 
 export const taxonomySchema = z.object({
   name: z.string().min(1, "spanishNameRequired").max(200, "nameTooLong"),
   name_en: z.string().trim().max(200, "nameTooLong"),
-  slug: z
-    .string()
-    .min(1, "slugRequired")
-    .regex(/^[a-z0-9-]+$/, "slugInvalid"),
+  slug: slugSchema,
 })
 
 export type TaxonomyInput = z.infer<typeof taxonomySchema>

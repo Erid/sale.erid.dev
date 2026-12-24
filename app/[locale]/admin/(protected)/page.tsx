@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server"
-import { getDashboardStats, getFollowUpItems, getListRevenue } from "@/lib/admin/queries"
+import { getCollectionRevenue } from "@/features/collections/queries"
+import { getDashboardStats, getFollowUpItems } from "@/lib/admin/queries"
 import { DashboardClient } from "./dashboard-client"
 
 type Props = {
@@ -13,7 +14,7 @@ export default async function AdminDashboardPage({ params }: Props) {
   const [stats, followUp, listRevenue] = await Promise.all([
     getDashboardStats(),
     getFollowUpItems(),
-    getListRevenue(),
+    getCollectionRevenue(),
   ])
 
   return (

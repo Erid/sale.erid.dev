@@ -26,25 +26,22 @@ Sellers group items into collections and share each one as a link. Buyers see pu
 
 ## Where it lives
 
-| Part                 | Location                                                                                                                                                    |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Routes               | `/admin/lists`, `/admin/lists/new`, `/admin/lists/[id]`                                                                                                     |
-| Save action          | [actions.ts](../../features/collections/actions.ts)                                                                                                         |
-| Screens              | [list-editor.tsx](../../components/admin/list-editor.tsx), [lists-table.tsx](../../components/admin/lists-table.tsx), until they move to the feature folder |
-| Tables and functions | [lists](../../supabase/schemas/07_lists.sql), [list_items](../../supabase/schemas/08_list_items.sql), [save_list](../../supabase/schemas/15_save_list.sql)  |
+| Part                 | Location                                                                                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Routes               | `/admin/lists`, `/admin/lists/new`, `/admin/lists/[id]`                                                                                                                                                                       |
+| Screens              | [collections-table.tsx](../../features/collections/collections-table.tsx), [collection-editor.tsx](../../features/collections/collection-editor.tsx), [collection-items.tsx](../../features/collections/collection-items.tsx) |
+| Reads and writes     | [queries.ts](../../features/collections/queries.ts), [actions.ts](../../features/collections/actions.ts), [schema.ts](../../features/collections/schema.ts)                                                                   |
+| Tables and functions | [lists](../../supabase/schemas/07_lists.sql), [list_items](../../supabase/schemas/08_list_items.sql), [save_list](../../supabase/schemas/15_save_list.sql)                                                                    |
 
 ## Tests
 
 | Rule                                           | Covered by                                                     |
 | ---------------------------------------------- | -------------------------------------------------------------- |
-| COLLECTIONS-1, 4, 5, 7                         | [collections.spec.ts](../../tests/collections.spec.ts)         |
+| COLLECTIONS-1, 2, 4, 5, 7, 8, 9                | [collections.spec.ts](../../tests/collections.spec.ts)         |
 | COLLECTIONS-3 (starts private)                 | [collections.spec.ts](../../tests/collections.spec.ts)         |
 | COLLECTIONS-6 (list and count)                 | [catalog-filters.spec.ts](../../tests/catalog-filters.spec.ts) |
-| COLLECTIONS-9 (preview image)                  | [collections.spec.ts](../../tests/collections.spec.ts)         |
 | Anonymous access to the number and `save_list` | [catalog.spec.ts](../../tests/catalog.spec.ts)                 |
-| COLLECTIONS-2, 8                               | Not covered                                                    |
-
-Dragging itself has no test; the order is tested by removing and adding items.
+| COLLECTIONS-3 (home page)                      | Not covered                                                    |
 
 ## Known gaps
 
@@ -56,3 +53,4 @@ Dragging itself has no test; the order is tested by removing and adding items.
 | ---------- | ------------------------------------------------------------------------ | --------- |
 | 2026-12-24 | A save is all or nothing; before, a failed save could empty a collection |           |
 | 2026-12-24 | Shared links show a preview image                                        |           |
+| 2026-12-24 | "Copy public link" and "Delete" in the table menu work again             |           |

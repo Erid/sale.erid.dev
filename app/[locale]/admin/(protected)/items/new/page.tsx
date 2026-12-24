@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getCategories, getTags } from "@/lib/catalog/queries"
-import { getAdminLists } from "@/lib/admin/queries"
+import { getCollections } from "@/features/collections/queries"
 import { ItemForm } from "@/components/admin/item-form"
 
 type Props = {
@@ -14,7 +14,7 @@ export default async function NewItemPage({ params }: Props) {
   const [categories, tags, lists, t] = await Promise.all([
     getCategories(),
     getTags(),
-    getAdminLists(),
+    getCollections(),
     getTranslations({ locale, namespace: "admin.itemForm" }),
   ])
 

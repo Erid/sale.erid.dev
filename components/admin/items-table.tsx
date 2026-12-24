@@ -254,7 +254,7 @@ export function AdminItemsTable({
                       )}
                       <DropdownMenuItem
                         className="text-destructive focus:text-destructive"
-                        onSelect={() => setDeleteTarget(item)}
+                        onClick={() => setDeleteTarget(item)}
                       >
                         <Trash2 className="h-4 w-4 mr-2" />
                         {tCommon("delete")}
@@ -370,7 +370,7 @@ export function AdminItemsTable({
                             )}
                             <DropdownMenuItem
                               className="text-destructive focus:text-destructive"
-                              onSelect={() => setDeleteTarget(item)}
+                              onClick={() => setDeleteTarget(item)}
                             >
                               <Trash2 className="h-4 w-4 mr-2" />
                               {tCommon("delete")}

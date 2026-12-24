@@ -1,17 +1,6 @@
 import "server-only"
 import { createClient } from "@/lib/supabase/server"
-import type {
-  Item,
-  ItemImage,
-  Tag,
-  Category,
-  List,
-  Currency,
-  CustomerItem,
-} from "@/lib/catalog/types"
-
-const ADMIN_LIST_COLUMNS =
-  "id, name, slug, description, is_public, show_sold_items, created_at, updated_at"
+import type { Item, ItemImage, Tag, Category, Currency, CustomerItem } from "@/lib/catalog/types"
 
 // ---------------------------------------------------------------------------
 // Types returned by admin queries
@@ -23,14 +12,6 @@ export interface AdminItemRow extends Item {
   category: Category | null
   list_ids: string[]
   activeRecord?: CustomerItem | null
-}
-
-export interface AdminListRow extends List {
-  item_count: number
-}
-
-export interface AdminListDetails extends AdminListRow {
-  whatsapp_phone: string
 }
 
 export interface CurrencyTotals {
@@ -73,13 +54,6 @@ export interface FollowUpBuckets {
   awaitingPayment: FollowUpRecord[]
   paidAwaitingDelivery: FollowUpRecord[]
   requestedNoAction: FollowUpRecord[]
-}
-
-export interface ListRevenue {
-  id: string
-  name: string
-  slug: string
-  paidRevenue: Record<Currency, number>
 }
 
 // ---------------------------------------------------------------------------
@@ -391,75 +365,12 @@ export async function getAdminItem(id: string): Promise<AdminItemRow | null> {
 }
 
 // ---------------------------------------------------------------------------
-// Lists
-// ---------------------------------------------------------------------------
-
-export async function getAdminLists(): Promise<AdminListRow[]> {
-  const supabase = await createClient()
-
-  const { data: lists, error } = await supabase
-    .from("lists")
-    .select(ADMIN_LIST_COLUMNS)
-    .order("created_at", { ascending: false })
-
-  if (error) throw error
-  if (!lists || lists.length === 0) return []
-
-  const supabase2 = await createClient()
-  const enriched = await Promise.all(
-    lists.map(async (list: List) => {
-      const { count } = await supabase2
-        .from("list_items")
-        .select("*", { count: "exact", head: true })
-        .eq("list_id", list.id)
-      return { ...list, item_count: count ?? 0 } as AdminListRow
-    }),
-  )
-
-  return enriched
-}
-
-/** One collection with its phone number, which only sellers can read. */
-export async function getAdminList(id: string): Promise<AdminListDetails | null> {
-  const supabase = await createClient()
-
-  const { data: list, error } = await supabase.from("lists").select("*").eq("id", id).single()
-
-  if (error || !list) return null
-
-  const { count } = await supabase
-    .from("list_items")
-    .select("*", { count: "exact", head: true })
-    .eq("list_id", id)
-
-  return { ...list, item_count: count ?? 0 }
-}
-
-export async function getListItemIds(listId: string): Promise<string[]> {
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from("list_items")
-    .select("item_id")
-    .eq("list_id", listId)
-    .order("sort_order")
-  return (data ?? []).map((r: { item_id: string }) => r.item_id)
-}
-
-// ---------------------------------------------------------------------------
 // Slug uniqueness checks
 // ---------------------------------------------------------------------------
 
 export async function isItemSlugTaken(slug: string, excludeId?: string): Promise<boolean> {
   const supabase = await createClient()
   let query = supabase.from("items").select("id").eq("slug", slug)
-  if (excludeId) query = query.neq("id", excludeId)
-  const { data } = await query.limit(1)
-  return (data?.length ?? 0) > 0
-}
-
-export async function isListSlugTaken(slug: string, excludeId?: string): Promise<boolean> {
-  const supabase = await createClient()
-  let query = supabase.from("lists").select("id").eq("slug", slug)
   if (excludeId) query = query.neq("id", excludeId)
   const { data } = await query.limit(1)
   return (data?.length ?? 0) > 0
@@ -578,61 +489,4 @@ export async function getFollowUpItems(): Promise<FollowUpBuckets> {
     paidAwaitingDelivery: sold.filter((record) => record.payment_status === "paid"),
     requestedNoAction: data.filter((record) => record.state === "open"),
   }
-}
-
-// ---------------------------------------------------------------------------
-// Per-list paid revenue for dashboard and lists page
-// ---------------------------------------------------------------------------
-
-export async function getListRevenue(): Promise<ListRevenue[]> {
-  const supabase = await createClient()
-
-  const { data: lists, error: listsError } = await supabase
-    .from("lists")
-    .select("id, name, slug")
-    .order("created_at", { ascending: false })
-
-  if (listsError) throw listsError
-  if (!lists || lists.length === 0) return []
-
-  const { data: soldItems, error: soldError } = await supabase
-    .from("list_items")
-    .select("list_id, items(id, price, currency, customer_items(state, payment_status))")
-
-  if (soldError) throw soldError
-
-  type SoldRow = {
-    list_id: string
-    items: {
-      id: string
-      price: number
-      currency: string
-      customer_items: { state: string; payment_status: string }[]
-    } | null
-  }
-
-  const revenueByList = new Map<string, Record<Currency, number>>()
-  for (const list of lists) {
-    revenueByList.set(list.id, { USD: 0, CRC: 0 })
-  }
-
-  for (const row of (soldItems ?? []) as unknown as SoldRow[]) {
-    const item = row.items
-    if (!item) continue
-    const currency: Currency = item.currency === "CRC" ? "CRC" : "USD"
-    const hasPaidSale = item.customer_items?.some(
-      (ci) => ci.state === "sold" && ci.payment_status === "paid",
-    )
-    if (hasPaidSale) {
-      const bucket = revenueByList.get(row.list_id)
-      if (bucket) bucket[currency] += Number(item.price)
-    }
-  }
-
-  return lists.map((list) => ({
-    id: list.id,
-    name: list.name,
-    slug: list.slug,
-    paidRevenue: revenueByList.get(list.id) ?? { USD: 0, CRC: 0 },
-  }))
 }
