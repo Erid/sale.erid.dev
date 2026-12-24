@@ -19,12 +19,29 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-vars": "off",
       "unused-imports/no-unused-imports": "error",
       "unused-imports/no-unused-vars": [
-        "warn",
+        "error",
         {
           vars: "all",
           varsIgnorePattern: "^_",
           args: "after-used",
           argsIgnorePattern: "^_",
+        },
+      ],
+    },
+  },
+  {
+    // One import style: `@/` across folders, `./` within one.
+    files: ["{app,components,features,lib}/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^\\.\\./",
+              message: "Import from another folder through `@/`, e.g. `@/lib/utils`.",
+            },
+          ],
         },
       ],
     },
@@ -42,6 +59,8 @@ const eslintConfig = defineConfig([
     // CLI-managed local Supabase runtime state, not project source.
     "supabase/.temp/**",
     "supabase/.branches/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ])
 

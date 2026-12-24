@@ -31,8 +31,9 @@ pnpm-debug.log*
 .pnpm-store/
 
 
-# TypeScript
+# TypeScript, and types that Next.js generates
 tsconfig.tsbuildinfo
+next-env.d.ts
 
 # SST and OpenNext generated deployment state
 .sst/

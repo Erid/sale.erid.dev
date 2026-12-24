@@ -16,8 +16,8 @@ With local Supabase running, run:
 
 ```sh
 pnpm exec sst install
-pnpm build:aws:local
-pnpm test:e2e
+pnpm build:aws
+pnpm e2e
 ```
 
 The adapter build creates ignored deployment bundles in `.open-next/`. It uses local Supabase keys. A successful build verifies packaging. A hosted preview verifies AWS runtime behavior.

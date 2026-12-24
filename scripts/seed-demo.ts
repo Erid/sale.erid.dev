@@ -1,6 +1,6 @@
 /**
  * Demo seed script — creates a public "demo" list with 8 sample items.
- * Run with: pnpm seed:local, which supplies the local Supabase credentials.
+ * Run with: pnpm db:seed, which supplies the local Supabase credentials.
  * Refuses any other database, because it deletes rows before inserting them.
  *
  * Idempotent: deletes items with slug prefix "demo-" and the "demo" list first.
@@ -16,7 +16,7 @@ if (
   !supabaseUrl ||
   !["127.0.0.1", "localhost", "[::1]"].includes(new URL(supabaseUrl).hostname)
 ) {
-  throw new Error("The demo seed only runs on local Supabase. Use pnpm seed:local.")
+  throw new Error("The demo seed only runs on local Supabase. Use pnpm db:seed.")
 }
 
 const demoPhone = process.env.WHATSAPP_PHONE?.trim()

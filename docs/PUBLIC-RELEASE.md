@@ -26,7 +26,7 @@ exposes prior GitHub Actions logs.
    found in earlier commits or logs, rotate it before publishing.
 4. Install and run the documented [local setup](../README.md#getting-started).
    Create a seller in local Supabase Studio, verify the buyer and seller flows,
-   and run `pnpm test:e2e` against the local stack. Use the
+   and run `pnpm e2e` against the local stack. Use the
    [CI workflow](../.github/workflows/ci.yml) for the type generation, typecheck,
    lint, and production build commands. The build needs access to Google Fonts.
 5. Initialize Git in the export and configure a GitHub-provided `noreply`

@@ -10,7 +10,7 @@ A bilingual garage-sale catalog and seller dashboard. Buyers browse curated coll
 - **Sales lifecycle.** Postgres keeps customer requests and sales in `customer_items`. A trigger derives the availability shown in the catalog, and an atomic database function saves an item together with its tags and photo metadata.
 - **Data access.** Postgres row-level security governs catalog and seller access. Column grants keep seller contact numbers out of anonymous catalog reads. The checkout endpoint resolves the relevant contact server-side and returns a WhatsApp link containing the number after a valid guest request. See [chat requests and planned seller workflows](docs/CHAT-REQUESTS.md).
 
-See the [architecture decisions](docs/DECISIONS.md) and [database schema](docs/SCHEMA.md) for the design trade-offs.
+See [what each feature does](docs/features/README.md), the [architecture decisions](docs/DECISIONS.md) and [database schema](docs/SCHEMA.md) for the design trade-offs.
 
 ---
 
@@ -36,7 +36,7 @@ With Docker or OrbStack running, use these commands from the repository root.
 
 ```sh
 pnpm db:start
-pnpm seed:local  # optional, creates the eight-item demo collection
+pnpm db:seed  # optional, creates the eight-item demo collection
 pnpm dev
 ```
 
@@ -49,14 +49,17 @@ The optional seed downloads sample photos from [Lorem Picsum](https://picsum.pho
 | Develop with hot reload | `pnpm dev` |
 | Build and serve a production preview | `pnpm preview` |
 | Recreate the local database from migrations and reference seed data | `pnpm db:reset` |
-| Restore demo listings after a reset | `pnpm seed:local` |
+| Restore demo listings after a reset | `pnpm db:seed` |
 | Stop Supabase and retain its data | `pnpm db:stop` |
+| Fix lint problems and formatting | `pnpm fix` |
+| Run every check except the browser tests | `pnpm check` |
+| Run the browser tests | `pnpm e2e` |
 
 Use Ctrl+C in the app terminal to stop dev or preview. Both default to port 3000. To use a second port, run `PORT=3001 pnpm dev`. Stop a running production preview before rebuilding it.
 
 All local commands use this repository’s Supabase configuration. Older `SUPABASE_WORKDIR` exports are ignored. The Docker project identifier retains its original preview name to preserve existing local data. The local app commands read keys from the running local stack. They never use hosted credentials, and the demo seed refuses any database that isn't local. The local demo seed uses a fictional contact number unless you explicitly supply `WHATSAPP_PHONE` in the shell.
 
-**Resetting erases local accounts, listings, and sales.** Run `pnpm db:reset` with the stack running, then optionally run `pnpm seed:local` and recreate your seller in Studio.
+**Resetting erases local accounts, listings, and sales.** Run `pnpm db:reset` with the stack running, then optionally run `pnpm db:seed` and recreate your seller in Studio.
 
 ## Database
 
@@ -122,7 +125,8 @@ supabase/
   schemas/            # Declarative schema, source of truth (one file per table + its RLS policies)
   migrations/         # Generated migrations (do not hand-edit once applied)
 docs/
-  PROJECT.md          # Canonical spec and data model
+  features/           # What each feature does: rules, code, tests, history
+  PROJECT.md          # Data model reference
   PROGRESS.md         # Phase checklist
   DECISIONS.md        # Architecture decision records
 proxy.ts              # next-intl + Supabase auth proxy (Next.js 16)
@@ -167,7 +171,7 @@ Every authenticated Supabase user has seller access (ADR-003). Disable public si
 
 ### Browser tests
 
-Start local Supabase, run `pnpm exec playwright install chromium`, then `pnpm test:e2e`.
+Start local Supabase, run `pnpm e2e:install` once, then `pnpm e2e`.
 The suite uses temporary local accounts and listings and starts Next.js on port 3100.
 See [the public release plan](docs/PUBLIC-RELEASE.md) for the publication checklist.
 
@@ -179,5 +183,5 @@ See [the public release plan](docs/PUBLIC-RELEASE.md) for the publication checkl
 
 See [the SST deployment guide](docs/DEPLOYMENT.md) for local adapter builds, stage secrets, hosted previews, Cloudflare DNS, and production setup.
 
-`pnpm build:aws:local` checks the AWS adapter against local Supabase.
+`pnpm build:aws` checks the AWS adapter against local Supabase.
 `pnpm run deploy --stage preview` deploys using the selected AWS profile and the preview stage’s hosted Supabase secrets.
