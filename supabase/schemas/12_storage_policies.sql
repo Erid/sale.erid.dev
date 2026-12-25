@@ -15,14 +15,13 @@
 -- here, add the same change to the new migration by hand.
 -- =============================================================================
 
--- Public read for anonymous users (folder-scoped to avoid bucket listing)
-create policy "item_images_public_read"
+-- Visitors have no policy, so they can't list photos, which would reveal those of private items.
+-- They still see the catalog's photos, because a public bucket serves a file by its address without
+-- asking these policies. Sellers need to read in order to replace and delete files.
+create policy "item_images_authenticated_select"
   on storage.objects for select
-  to anon, authenticated
-  using (
-    bucket_id = 'item-images'
-    and (storage.foldername(name))[1] is not null
-  );
+  to authenticated
+  using (bucket_id = 'item-images');
 
 create policy "item_images_authenticated_insert"
   on storage.objects for insert

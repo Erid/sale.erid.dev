@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { buyer, expect, test } from "./support"
+import { admin, buyer, expect, test } from "./support"
 
 test("public registration is closed (ACCOUNTS-6)", { tag: "@smoke" }, async () => {
   const result = await buyer.auth.signUp({
@@ -29,3 +29,21 @@ test(
       expect(result.error?.code).toBe("42501")
   },
 )
+
+test("visitors cannot list photos, only open one whose address they have", async ({
+  request,
+  workspace,
+}) => {
+  const privateItem = await workspace.item("Lamp")
+  await workspace.photo(privateItem.id)
+  const bucket = buyer.storage.from("item-images")
+
+  // Someone allowed to list finds the photo, so an empty answer means it was hidden.
+  const visible = await admin.storage.from("item-images").list(privateItem.id)
+  expect(visible.data).toHaveLength(1)
+  for (const folder of ["", privateItem.id])
+    expect(await bucket.list(folder)).toEqual({ data: [], error: null })
+
+  const { data } = bucket.getPublicUrl(`${privateItem.id}/0.png`)
+  expect((await request.get(data.publicUrl)).status()).toBe(200)
+})

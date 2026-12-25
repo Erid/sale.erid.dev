@@ -1,6 +1,7 @@
 -- Fails when visitors who haven't signed in can reach more, or less, than the catalog needs.
 -- Run it on the hosted project after every push: that project gives `anon` access to new tables and
 -- functions by default and the local one doesn't, so only the hosted answer counts (ADR-012).
+-- It covers the public schema and the policies on photo files.
 --   pnpm db:check            local
 --   pnpm db:check --remote   the linked hosted project; reads only
 with expected(access) as (
@@ -38,6 +39,13 @@ actual(access) as (
   where pronamespace = 'public'::regnamespace
     and prorettype <> 'trigger'::regtype
     and has_function_privilege('anon', oid, 'execute')
+  union all
+  -- Supabase grants anon the table itself, so only the lack of a policy keeps visitors from listing
+  -- photos. A policy for public applies to anon too.
+  select format('policy %s on storage.objects', policyname)
+  from pg_policies
+  where schemaname = 'storage' and tablename = 'objects'
+    and roles && array['anon', 'public']::name[]
 ),
 differences as (
   select case when expected.access is null then 'should not have ' else 'is missing ' end

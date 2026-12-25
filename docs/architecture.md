@@ -54,17 +54,17 @@ Photos are in the public bucket `item-images`, as `<item id>/<random name>`. [co
 
 There are visitors, who are signed out, and sellers. Every signed-in account is a seller.
 
-| Data                          | Visitors                                          | Sellers    |
-| ----------------------------- | ------------------------------------------------- | ---------- |
-| Categories and tags           | Read                                              | Everything |
-| Collections                   | Read the public ones, without the WhatsApp number | Everything |
-| Items, their photos and tags  | Read those in a public collection                 | Everything |
-| Customers, requests and sales | Nothing                                           | Everything |
-| Photo files                   | Read any, if they know the address                | Everything |
+| Data                          | Visitors                                             | Sellers    |
+| ----------------------------- | ---------------------------------------------------- | ---------- |
+| Categories and tags           | Read                                                 | Everything |
+| Collections                   | Read the public ones, without the WhatsApp number    | Everything |
+| Items, their photos and tags  | Read those in a public collection                    | Everything |
+| Customers, requests and sales | Nothing                                              | Everything |
+| Photo files                   | Open one if they know its address, but not list them | Everything |
 
 Two layers enforce this. **Grants** say which tables and columns a role reaches; **row-level security** then says which rows. A table without grants stays closed however open its policies are, and a grant on the whole table overrides one on some columns.
 
-A new table or function in the hosted project is open to visitors by default; in the local one it is closed. So every schema file starts with `revoke all … from anon`, and [anon-access.sql](../supabase/checks/anon-access.sql) lists what visitors may reach. `pnpm db:check` compares it with the local database, and `pnpm db:check --remote` with the hosted one.
+A new table or function in the hosted project is open to visitors by default; in the local one it is closed. So every schema file starts with `revoke all … from anon`, and [anon-access.sql](../supabase/checks/anon-access.sql) lists what visitors may reach. It also fails if a policy lets them list photo files. `pnpm db:check` compares it with the local database, and `pnpm db:check --remote` with the hosted one.
 
 ## Change the schema
 
@@ -99,7 +99,7 @@ A family runs the sale, so roles would add work and protect nothing. The price i
 
 ### ADR-004: Photos are public
 
-They load straight from Supabase, without a signed address for each. Anyone who has a photo's address can open it, even if its item is private.
+They load straight from Supabase, without a signed address for each. Anyone who has a photo's address can open it, even if its item is private. Visitors can't list the files, and the names are random, so an address can't be found by looking or guessing.
 
 ### ADR-006: The WhatsApp number belongs to the collection and stays on the server
 
