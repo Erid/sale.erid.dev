@@ -35,7 +35,7 @@ What buyers see: the home page with public collections, a collection with its se
 
 ## Rules and limits
 
-- **Access:** row-level security lets visitors read public collections and the items in them. A signed-in seller can read everything, so `search_items` also checks that a collection is public.
+- **Access:** row-level security lets visitors read public collections and the items in them. A signed-in seller can read everything, so `search_items` also checks that a collection is public. Visitors can't list photo files, but [anyone with a photo's address can open it](../architecture.md#adr-004-photos-are-public).
 - **Sold items:** a collection can hide them (COLLECTIONS-6). Their own page still opens from a link.
 - **Limits:** the database returns at most 1,000 items for a collection. Category and tag filters apply to those.
 - **Failures:** an unknown or private address shows "not found". If the database can't answer, the page shows an error with a retry. If only the related items fail, the item still opens without them.
@@ -91,6 +91,7 @@ Not covered:
 
 | Date       | Change                                                                                                | Reference |
 | ---------- | ----------------------------------------------------------------------------------------------------- | --------- |
+| 2026-12-24 | Visitors can no longer list the photo files, which included those of private items                    | #1        |
 | 2026-12-24 | The names of requested and sold items are no longer faded, and screen readers name the Filters button |           |
 | 2026-12-24 | Cards show the name and price; before, cards with a photo cut them off                                |           |
 | 2026-12-24 | Items follow the seller's order; before, the newest came first and those without a photo last         |           |
