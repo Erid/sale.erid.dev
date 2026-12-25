@@ -31,6 +31,8 @@ Three things take another path. Sign-in and photo uploads go from the browser st
 | [client.ts](../lib/supabase/client.ts) | The visitor or the seller   | Sign-in, sign-out and photo uploads                                |
 | [admin.ts](../lib/supabase/admin.ts)   | The service role, no limits | Checkout only, to read the WhatsApp number after checking the cart |
 
+[next.config.ts](../next.config.ts) adds security headers to every answer: browsers must use https, may not guess a file's type, send other sites only our domain as the referrer, and may not show the site inside another one's frame. In production, files that come straight from S3 (`/_next/static` and `public/`) don't have them.
+
 ## Data
 
 [supabase/schemas/](../supabase/schemas) is the source of truth: one file per table, with its access rules below it. Read them in order.
