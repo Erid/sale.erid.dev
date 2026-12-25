@@ -71,7 +71,7 @@ The user stays in control at each step. Claude Code users can follow the `work-o
 - Implement in review-sized sub-steps and stop after each one. The user reviews and commits; don't commit unless asked.
 - When the user says the work is ready, push the branch and open a pull request with `Closes #<issue>`. Include a summary, the changes grouped by intent, the feature rules added or changed, the checks that ran, the remaining gaps and screenshots of visible changes made with dummy data.
 
-Pushing to `main` deploys production, but not database migrations; those go first ([deploy.md](docs/deploy.md)). Never push, deploy, or change hosted Supabase or AWS without the user's explicit go-ahead.
+Pushing to `main` deploys production, but not database migrations; those go first, and a deploy stops if one is missing ([deploy.md](docs/deploy.md)). Never push, deploy, or change hosted Supabase or AWS without the user's explicit go-ahead.
 
 ## Finish a change
 

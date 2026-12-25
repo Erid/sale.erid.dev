@@ -8,7 +8,7 @@ Production is one site, `https://sale.erid.dev`. There is no preview site: try c
 | Domain                     | Cloudflare DNS, zone `erid.dev`           | [sst.config.ts](../sst.config.ts)                                          |
 | Database, users and photos | A hosted Supabase project                 | [supabase/](../supabase); its Auth settings only in the Supabase dashboard |
 
-Every push to `main` deploys once its checks pass. **Database changes don't go with it**: run them [first](#1-update-the-database-if-it-changed).
+Every push to `main` deploys once its checks pass. **Database changes don't go with it**: run them [first](#1-update-the-database-if-it-changed). A deploy stops if one is missing.
 
 ## Release
 
@@ -18,11 +18,20 @@ Follow [Update the hosted database](#update-the-hosted-database) before pushing 
 
 ### 2. Push to `main`
 
-[ci.yml](../.github/workflows/ci.yml) runs `check` and `e2e`, and then `deploy`, which runs [scripts/deploy.sh](../scripts/deploy.sh): it deploys with SST, then checks that the home page answers and that the app can read the database. Follow it with `gh run watch`.
+[ci.yml](../.github/workflows/ci.yml) runs `check` and `e2e`, and then `deploy`, which runs [scripts/deploy.sh](../scripts/deploy.sh): it checks that the hosted database has every migration, deploys with SST, then checks that the home page answers and that the app can read the database. Follow it with `gh run watch`.
 
 Runs on `main` take turns. If several pushes wait, GitHub keeps only the newest, which includes the others.
 
 The last step proves only that the site is up. After a larger change, sign in, open an item and send a request from the cart.
+
+### If the migration check stops the deploy
+
+Nothing was deployed, and the site still runs the previous version. The log says why:
+
+- **The hosted database lacks a migration.** The log names it. [Update the hosted database](#update-the-hosted-database), then rerun the `deploy` job.
+- **Supabase refused the token.** It has probably expired. [Create a new one](#migration-check-token), replace it in GitHub and in `.env.deploy`, then rerun the `deploy` job.
+- **A setting is missing, or Supabase answered 404.** Check `SUPABASE_PROJECT_REF` and the token [in GitHub](#github), then rerun the `deploy` job.
+- **Supabase had another problem.** Rerun the `deploy` job later.
 
 ### If GitHub Actions can't deploy
 
@@ -46,7 +55,7 @@ Revert the commit on `main` and push. That runs the checks and deploys, and the 
 
 If that takes too long, open an earlier successful CI run under **Actions**, up to 30 days old, and rerun only its `deploy` job. It deploys that commit again. Revert on `main` as well, because the next push deploys whatever is there.
 
-Neither changes the database or the photos.
+Neither changes the database or the photos. The migration check allows a database that is ahead of the code.
 
 ## One-time setup
 
@@ -66,6 +75,20 @@ Every signed-in account is a seller with full access ([ADR-003](architecture.md#
 1. Under **Authentication → Sign In / Providers → User Signups**, turn off **Allow new users to sign up** and **Allow anonymous sign-ins**. Keep the email provider on.
 2. Under **Authentication → Users**, use **Add user → Create new user** for each seller, and confirm the account. Remove any account you don't recognise.
 
+#### Migration check token
+
+A deploy reads the list of applied migrations with a token that can do nothing else. In the Supabase dashboard, under **Account → Access Tokens**, create one with:
+
+- access to this project only;
+- the permission **Migrations: Read only**, and no other;
+- the latest expiry date it offers, which is at most a year away. Deploys stop when it expires, so set a reminder.
+
+Save it as `SUPABASE_MIGRATIONS_TOKEN`, [in GitHub](#github) and [on your machine](#deploy-from-your-machine). To try it without deploying:
+
+```sh
+(set -a; . ./.env.deploy; node scripts/check-migrations.mts)
+```
+
 ### SST secrets
 
 SST keeps the app's three keys, encrypted, in AWS. Each command asks for the value, so it stays out of your shell history:
@@ -83,7 +106,9 @@ A changed secret takes effect with the next deploy. The first two are public by 
 The `production` environment allows only `main` to deploy, and holds:
 
 - the variable `AWS_DEPLOY_ROLE_ARN`, the role below;
-- the secret `CLOUDFLARE_API_TOKEN`, limited to the `erid.dev` zone with DNS Edit and Zone Read.
+- the variable `SUPABASE_PROJECT_REF`, the project's reference, as in `https://<project-ref>.supabase.co`;
+- the secret `CLOUDFLARE_API_TOKEN`, limited to the `erid.dev` zone with DNS Edit and Zone Read;
+- the secret `SUPABASE_MIGRATIONS_TOKEN`, the [migration check token](#migration-check-token).
 
 The AWS role `sale-erid-dev-github-production` was created outside SST. GitHub gets temporary credentials for it, so no AWS key is stored. It trusts `repo:Erid/sale.erid.dev:environment:production` with the audience `sts.amazonaws.com`, so renaming the repository or the environment breaks deploys.
 
@@ -108,7 +133,7 @@ aws iam put-role-policy --profile default \
 
 ### Deploy from your machine
 
-Copy `.env.deploy.example` to `.env.deploy`, which Git ignores, and set an AWS profile and a Cloudflare token. `aws sts get-caller-identity --profile <profile>` shows whether the profile works.
+Copy `.env.deploy.example` to `.env.deploy`, which Git ignores, and set an AWS profile, a Cloudflare token, the Supabase project reference and the [migration check token](#migration-check-token). `aws sts get-caller-identity --profile <profile>` shows whether the profile works.
 
 To see what a deploy would change in AWS without changing it, load that file and run `sst diff`:
 
