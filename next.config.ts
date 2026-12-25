@@ -18,12 +18,23 @@ function supabaseImagePattern(): RemotePattern | null {
 
 const storage = supabaseImagePattern()
 
+const securityHeaders = [
+  // Browsers ignore this one over plain http, so it doesn't affect local development.
+  { key: "Strict-Transport-Security", value: "max-age=63072000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Only this directive for now: the theme script runs inline, which a full policy would block.
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+]
+
 const nextConfig: NextConfig = {
   // A build folder of their own lets the browser tests run while `pnpm dev` is open.
   ...(process.env.E2E && {
     distDir: ".next-e2e",
     typescript: { tsconfigPath: "tsconfig.e2e.json" },
   }),
+  poweredByHeader: false,
+  headers: () => [{ source: "/:path*", headers: securityHeaders }],
   experimental: {
     useTypeScriptCli: false,
   },

@@ -15,6 +15,25 @@ test("the health check reaches the database and reveals nothing else", async ({ 
   expect(await response.json()).toEqual({ ok: true })
 })
 
+test("public and seller pages send the security headers", async ({ request, sellerPage }) => {
+  // `request` isn't signed in, unlike the seller's page.
+  const responses = [await request.get("/en"), await sellerPage.goto("/en/admin/items")]
+  expect(responses.map((response) => new URL(response!.url()).pathname)).toEqual([
+    "/en",
+    "/en/admin/items",
+  ])
+  for (const response of responses) {
+    const headers = response!.headers()
+    expect(headers).toMatchObject({
+      "strict-transport-security": "max-age=63072000",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "content-security-policy": "frame-ancestors 'none'",
+    })
+    expect(headers).not.toHaveProperty("x-powered-by")
+  }
+})
+
 test(
   "anonymous buyers cannot read customers, read list phones, or save items or lists",
   { tag: "@smoke" },
