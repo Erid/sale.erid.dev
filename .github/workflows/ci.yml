@@ -40,8 +40,9 @@ jobs:
       - name: Start local Supabase
         run: pnpm db:start > /dev/null
       - run: pnpm e2e
-      - name: Keep the report of failed tests
-        if: failure()
+      # Also after success, because a test that only passed when tried again leaves its trace here.
+      - name: Keep the report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report

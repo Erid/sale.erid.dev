@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs"
-import type { Page } from "@playwright/test"
-import { admin, expect, test } from "./support"
+import { admin, expect, fillName, test } from "./support"
 
 const bucket = admin.storage.from("item-images")
 const picture = readFileSync("public/logo.png")
@@ -217,15 +216,6 @@ test("on a phone, every photo action fits its card", async ({ sellerPage: page, 
 })
 
 /** Fills the name once the page reacts, which shows when the details open. Leaves them closed. */
-async function fillName(page: Page, name: string) {
-  await expect(async () => {
-    await page.getByRole("button", { name: "Show more details" }).click()
-    await expect(page.getByLabel("Slug")).toBeVisible({ timeout: 1000 })
-  }).toPass()
-  await page.getByLabel("Name *").fill(name)
-  await page.getByRole("button", { name: "Hide details" }).click()
-}
-
 async function photosOf(itemId: string) {
   const { data } = await admin
     .from("item_images")

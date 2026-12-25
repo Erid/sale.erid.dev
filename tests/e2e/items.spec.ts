@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs"
-import type { Page } from "@playwright/test"
-import { admin, expect, test } from "./support"
+import { admin, expect, importCsv, test } from "./support"
 
 const bucket = admin.storage.from("item-images")
 
@@ -132,7 +131,7 @@ test(
   { tag: "@smoke" },
   async ({ sellerPage: page, workspace, baseURL }) => {
     const name = `${workspace.tag} Mesa`
-    await importCsv(page, [
+    await importCsv(page, "en", [
       "name,description,price,currency,quantity,condition,location_area,comparison_url,image_url",
       `${name},"Oak, solid",25.50,CRC,2,like_new,Garage,https://example.com/a,${baseURL}/opengraph-image`,
       `${name},,abc,,,,,,`,
@@ -179,7 +178,7 @@ test("a long CSV file is imported completely (ITEMS-5)", async ({
   workspace,
 }) => {
   const rows = Array.from({ length: 510 }, (_, index) => `${workspace.tag} ${index},5`)
-  await importCsv(page, ["name,price", ...rows])
+  await importCsv(page, "en", ["name,price", ...rows])
 
   await expect(page.getByText("510 items imported.")).toBeVisible({ timeout: 45_000 })
   const { count } = await admin
@@ -190,21 +189,6 @@ test("a long CSV file is imported completely (ITEMS-5)", async ({
   expect(count).toBe(510)
 })
 
-async function importCsv(page: Page, lines: string[]) {
-  await page.goto("/en/admin/items/import")
-  const upload = page.getByRole("button", { name: "Import" })
-  // Choosing the file does nothing until the page is ready, so choose it again if needed.
-  await expect(async () => {
-    await page.locator("input[type=file]").setInputFiles({
-      name: "items.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from(lines.join("\n")),
-    })
-    await expect(upload).toBeEnabled({ timeout: 1000 })
-  }).toPass()
-  await upload.click()
-}
-
 test("an import that loses the connection says where it stopped (ITEMS-7)", async ({
   sellerPage: page,
   workspace,
@@ -214,7 +198,7 @@ test("an import that loses the connection says where it stopped (ITEMS-7)", asyn
     route.request().method() === "POST" && ++batches === 2 ? route.abort() : route.fallback(),
   )
   const rows = Array.from({ length: 25 }, (_, index) => `${workspace.tag} ${index}`)
-  await importCsv(page, ["name", ...rows])
+  await importCsv(page, "en", ["name", ...rows])
 
   await expect(page.getByText("10 items imported.")).toBeVisible()
   await expect(page.getByText("Row 12: The import stopped here.")).toBeVisible()

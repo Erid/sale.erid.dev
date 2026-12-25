@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test"
-import { admin, expect, test } from "./support"
+import { admin, expect, importCsv, test } from "./support"
 
 test("each language sets the page language, and switching updates it (LOCALE-1, LOCALE-3, LOCALE-6)", async ({
   page,
@@ -104,13 +104,7 @@ test("seller screens and their errors are in Spanish (LOCALE-4)", async ({
   await page.getByRole("button", { name: "Guardar" }).click()
   await expect(page.getByText("El nombre es obligatorio.")).toBeVisible()
 
-  await page.goto("/es/admin/items/import")
-  await page.locator("input[type=file]").setInputFiles({
-    name: "items.csv",
-    mimeType: "text/csv",
-    buffer: Buffer.from("name,price,currency\nSilla,5,EUR\n"),
-  })
-  await page.getByRole("button", { name: "Importar" }).click()
+  await importCsv(page, "es", ["name,price,currency", "Silla,5,EUR"])
   await expect(page.getByText("La moneda debe ser USD o CRC.")).toBeVisible()
 })
 

@@ -57,6 +57,16 @@ test(
   },
 )
 
+test("the cart can be opened while a message shows", async ({ page, workspace }) => {
+  const list = await workspace.list()
+  const lamp = await workspace.item("Lamp", {}, list.id)
+
+  await addToCart(page, lamp.slug)
+  // A message under the pointer stays, so one that covers the cart button would block it for good.
+  await page.getByText("Added to cart.").hover()
+  await expect(await openCart(page)).toContainText(lamp.name)
+})
+
 test("a blocked new tab opens the chat in the same one (CART-10, CART-11)", async ({
   page,
   workspace,

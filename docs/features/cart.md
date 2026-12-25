@@ -70,12 +70,13 @@ Not covered:
 
 ## History
 
-| Date       | Change                                                                | Reference |
-| ---------- | --------------------------------------------------------------------- | --------- |
-| 2026-12-24 | The cart shows English names on English pages                         |           |
-| 2026-12-24 | A cart whose items are all gone lists them; before, it loaded forever |           |
-| 2026-12-24 | Two open tabs no longer overwrite each other's cart                   |           |
-| 2026-12-24 | An item in several collections fits a cart from any of them           |           |
-| 2026-12-24 | The chat opens even when the browser blocks new tabs                  |           |
-| 2026-12-24 | A failed request says so; before, it said items were unavailable      |           |
-| 2026-12-24 | Requested items can no longer be added, since checkout refuses them   |           |
+| Date       | Change                                                                            | Reference |
+| ---------- | --------------------------------------------------------------------------------- | --------- |
+| 2026-12-24 | Messages appear below the header; before, they covered the cart button on a phone | #26       |
+| 2026-12-24 | The cart shows English names on English pages                                     |           |
+| 2026-12-24 | A cart whose items are all gone lists them; before, it loaded forever             |           |
+| 2026-12-24 | Two open tabs no longer overwrite each other's cart                               |           |
+| 2026-12-24 | An item in several collections fits a cart from any of them                       |           |
+| 2026-12-24 | The chat opens even when the browser blocks new tabs                              |           |
+| 2026-12-24 | A failed request says so; before, it said items were unavailable                  |           |
+| 2026-12-24 | Requested items can no longer be added, since checkout refuses them               |           |

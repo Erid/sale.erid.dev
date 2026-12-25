@@ -1,4 +1,4 @@
-import { admin, buyer, connect, expect, test } from "./support"
+import { admin, buyer, connect, expect, fillName, test } from "./support"
 
 test(
   "a seller publishes an item with a photo, and a buyer asks for it (ITEMS-8, ITEMS-11, CATALOG-10, CART-9, CART-12, LOCALE-5)",
@@ -7,7 +7,7 @@ test(
     const list = await workspace.list()
     const { tag } = workspace
     await page.goto("/en/admin/items/new")
-    await page.locator("[name=name]").fill(tag)
+    await fillName(page, tag)
     await page.locator("[name=price]").fill("12")
     await page.getByLabel("Images").setInputFiles("app/icon.png")
     await page.getByRole("button", { name: "Select collections" }).click()

@@ -99,8 +99,13 @@ export default async function LocaleLayout({ children, params }: Props) {
               </header>
             </PublicHeaderGuard>
             <main className="flex-1">{children}</main>
-            {/* At the bottom, messages would cover the cart's send button and the sellers' tabs. */}
-            <Toaster position="top-center" />
+            {/* At the bottom, messages would cover the cart's send button and the sellers' tabs, and
+                at the very top the cart button. */}
+            <Toaster
+              position="top-center"
+              offset={{ top: "4.5rem" }}
+              mobileOffset={{ top: "4.5rem" }}
+            />
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

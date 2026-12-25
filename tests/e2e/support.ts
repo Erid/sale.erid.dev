@@ -141,6 +141,32 @@ export async function typeWithoutPausing(input: Locator, text: string) {
   await clock.resume()
 }
 
+/** Names a new item, once opening the details shows that the form is ready to be used. */
+export async function fillName(page: Page, name: string) {
+  await expect(async () => {
+    await page.getByRole("button", { name: "Show more details" }).click()
+    await expect(page.getByLabel("Slug")).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await page.getByLabel("Name *").fill(name)
+  await page.getByRole("button", { name: "Hide details" }).click()
+}
+
+/** Imports a CSV file with these lines on the seller's import page. */
+export async function importCsv(page: Page, locale: "en" | "es", lines: string[]) {
+  await page.goto(`/${locale}/admin/items/import`)
+  const upload = page.getByRole("button", { name: locale === "en" ? "Import" : "Importar" })
+  // Choosing the file does nothing until the page is ready, so choose it again if needed.
+  await expect(async () => {
+    await page.locator("input[type=file]").setInputFiles({
+      name: "items.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(lines.join("\n")),
+    })
+    await expect(upload).toBeEnabled({ timeout: 1000 })
+  }).toPass()
+  await upload.click()
+}
+
 /** A Costa Rican number, stored as "+506" and eight digits. */
 export function uniquePhone() {
   return "+506" + randomInt(20_000_000, 90_000_000)
