@@ -7,7 +7,7 @@ Sellers keep the inventory: what is for sale, in what condition and at what pric
 ## Behaviour
 
 - **ITEMS-1** The table shows items newest first, 50 per page, with price, status, condition and category. It names the customer with an open request or, without one, the one who bought the item last.
-- **ITEMS-2** A seller filters by part of the name or address (slug), by category and by status, all together. The filters are part of the page's address, so reloading keeps them.
+- **ITEMS-2** A seller filters by part of the name or address (slug), by category and by status, all together, also when choosing them in quick succession. The filters are part of the page's address, so reloading keeps them.
 - **ITEMS-3** Deleting an item, after confirming, also deletes its photos, requests and sales and removes it from its collections. When it has requests or sales, the seller first sees how many.
 - **ITEMS-4** A seller imports items from a CSV file with a header row, and can download a template. Only the name is required; an empty price is 0, quantity 1, currency USD and condition good.
 - **ITEMS-5** The import creates every valid row and lists the others with their row number and the reason. Several rows can have the same name; each gets its own address.
@@ -80,6 +80,7 @@ Not covered:
 
 | Date       | Change                                                                                        | Reference |
 | ---------- | --------------------------------------------------------------------------------------------- | --------- |
+| 2026-12-24 | Filters chosen in quick succession all apply; before, the second undid the first              | #26       |
 | 2026-12-24 | Files over 500 rows are imported completely; before, the rest was dropped without a message   |           |
 | 2026-12-24 | Imported photos keep their real file type                                                     |           |
 | 2026-12-24 | Deleting an item warns about its requests and sales                                           |           |

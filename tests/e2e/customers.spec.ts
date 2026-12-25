@@ -1,4 +1,4 @@
-import { admin, expect, test, uniquePhone } from "./support"
+import { admin, expect, test, typeWithoutPausing, uniquePhone } from "./support"
 
 test(
   "a seller creates and edits a customer (CUSTOMERS-1)",
@@ -94,7 +94,7 @@ test("typing a search asks the server once (CUSTOMERS-3)", async ({
     if (query) searches.add(query)
   })
 
-  await search.pressSequentially(workspace.tag, { delay: 20 })
+  await typeWithoutPausing(search, workspace.tag)
   await expect(page).toHaveURL(new RegExp(`q=${workspace.tag}$`))
   await expect(page.getByRole("row", { name: workspace.tag })).toBeVisible()
   expect([...searches]).toEqual([workspace.tag])

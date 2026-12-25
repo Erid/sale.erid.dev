@@ -27,9 +27,8 @@ jobs:
         run: pnpm exec playwright install --only-shell --with-deps chromium
       - run: pnpm check
 
-  # Pull requests run the main journeys, main runs every browser test before deploying.
+  # Runs every browser test on pull requests too, so a failure shows before merging, not after.
   e2e:
-    name: ${{ github.event_name == 'pull_request' && 'e2e (smoke)' || 'e2e' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -40,12 +39,7 @@ jobs:
       # Discards the output, which includes the local keys.
       - name: Start local Supabase
         run: pnpm db:start > /dev/null
-      - name: pnpm e2e --grep @smoke
-        if: github.event_name == 'pull_request'
-        run: pnpm e2e --grep @smoke
-      - name: pnpm e2e
-        if: github.event_name != 'pull_request'
-        run: pnpm e2e
+      - run: pnpm e2e
       - name: Keep the report of failed tests
         if: failure()
         uses: actions/upload-artifact@v7
