@@ -14,6 +14,8 @@ const quantity = z.coerce
 const condition = z.enum(CONDITIONS, "conditionInvalid")
 const currency = z.enum(CURRENCIES, "currencyInvalid")
 const empty = z.literal("")
+// The item page links to it, so a scheme that runs code, such as `javascript:`, must not get in.
+const webAddress = z.url({ protocol: /^https?$/, error: "urlInvalid" })
 
 /** The item form. Optional fields the seller leaves out are empty text. */
 export const itemSchema = z.object({
@@ -28,7 +30,7 @@ export const itemSchema = z.object({
   condition,
   category_id: z.uuid().nullable(),
   location_area: z.string(),
-  comparison_url: z.union([empty, z.url("urlInvalid")], "urlInvalid"),
+  comparison_url: z.union([empty, webAddress], "urlInvalid"),
   comparison_price: z.union([empty, price], "priceInvalid"),
   tag_ids: z.array(z.uuid()),
   list_ids: z.array(z.uuid()),
@@ -57,7 +59,7 @@ export const csvRowSchema = z.preprocess(
     quantity: quantity.default(1),
     condition: condition.default("good"),
     location_area: z.string().optional(),
-    comparison_url: z.url("urlInvalid").optional(),
+    comparison_url: webAddress.optional(),
     /** Addresses of photos, separated by "|". */
     image_url: z.string().default(""),
   }),

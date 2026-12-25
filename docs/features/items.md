@@ -30,6 +30,7 @@ Sellers keep the inventory: what is for sale, in what condition and at what pric
 - **Photos:** JPEG, PNG, WebP or GIF, up to 10 MB. An imported photo has 8 seconds to download. The browser sends the other photos straight to storage.
 - **Importing a file twice** creates its items twice.
 - **Prices and quantity:** 0 or more; an empty one is saved as 0. An empty comparison price means there is none.
+- **Comparison link:** only an `http` or `https` address, in the form and the import. Others, such as `javascript:`, are refused as an invalid URL.
 - **Failures:** if an item can't be deleted, it keeps its photos. If it can't be saved, the seller sees "Failed to save item." and the form keeps what they typed.
 
 ## Where it lives
@@ -80,6 +81,7 @@ Not covered:
 
 | Date       | Change                                                                                        | Reference |
 | ---------- | --------------------------------------------------------------------------------------------- | --------- |
+| 2026-12-25 | A comparison link must be `http` or `https`; before, any scheme was accepted                  | #3        |
 | 2026-12-24 | Filters chosen in quick succession all apply; before, the second undid the first              | #26       |
 | 2026-12-24 | Files over 500 rows are imported completely; before, the rest was dropped without a message   |           |
 | 2026-12-24 | Imported photos keep their real file type                                                     |           |

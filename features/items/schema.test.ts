@@ -36,6 +36,8 @@ describe("a row of a CSV file", () => {
     [{ name: "Lamp", currency: "EUR" }, "currencyInvalid"],
     [{ name: "Lamp", condition: "broken" }, "conditionInvalid"],
     [{ name: "Lamp", comparison_url: "example" }, "urlInvalid"],
+    [{ name: "Lamp", comparison_url: "javascript:alert(1)" }, "urlInvalid"],
+    [{ name: "Lamp", comparison_url: "data:text/html,hi" }, "urlInvalid"],
   ])("%j is refused with %s (ITEMS-5)", (row, message) => {
     expect(csvRowSchema.safeParse(row).error?.issues.map((issue) => issue.message)).toEqual([
       message,
@@ -51,3 +53,19 @@ test("the comparison in the item form can be left empty, but not wrong", () => {
   expect(comparison_url.parse("")).toBe("")
   expect(comparison_url.safeParse("example").success).toBe(false)
 })
+
+test.each(["javascript:alert(1)", "JavaScript:alert(1)", "data:text/html,hi", "ftp://example.com"])(
+  "the item form refuses %s as a comparison link",
+  (url) => {
+    const result = itemSchema.shape.comparison_url.safeParse(url)
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual(["urlInvalid"])
+  },
+)
+
+test.each(["http://example.com/lamp", "https://example.com/lamp?color=red"])(
+  "the item form and the import accept %s as a comparison link",
+  (url) => {
+    expect(itemSchema.shape.comparison_url.parse(url)).toBe(url)
+    expect(csvRowSchema.parse({ name: "Lamp", comparison_url: url }).comparison_url).toBe(url)
+  },
+)
