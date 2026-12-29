@@ -24,6 +24,20 @@ Runs on `main` take turns. If several pushes wait, GitHub keeps only the newest,
 
 The last step proves only that the site is up. After a larger change, sign in, open an item and send a request from the cart.
 
+#### Check the checkout limit
+
+After changing how visitors reach the server (the CloudFront function in `sst.config.ts`, or the domain), check that the limit still works ([CART-13](features/cart.md)). Without the address from CloudFront there is no limit, and nothing else shows it. Take the slug of a public collection and the id of one of its items:
+
+```sh
+for i in $(seq 21); do
+  curl -s -o /dev/null -w '%{http_code}\n' https://sale.erid.dev/api/whatsapp \
+    -H 'Content-Type: application/json' -H "x-visitor-address: 203.0.113.$i" \
+    -d '{"listSlug":"<slug>","itemIds":["<item id>"]}'
+done
+```
+
+The last answer must be `429`, or an earlier one if you checked out before in the same hour. Only `200` means that CloudFront doesn't replace the made-up address. If the hour changes meanwhile, run it again. Your own connection can't check out until the next hour.
+
 ### If the migration check stops the deploy
 
 Nothing was deployed, and the site still runs the previous version. The log says why:
