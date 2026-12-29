@@ -3,8 +3,9 @@
 # maintainer's machine and by the deploy job in .github/workflows/ci.yml, after the checks have
 # passed. Stops at the first failing step.
 #
-# Needs AWS credentials (AWS_PROFILE locally, the deploy role in CI) and CLOUDFLARE_API_TOKEN. It
-# doesn't touch the hosted database: run `pnpm db:push` first if there are new migrations.
+# Needs AWS credentials (AWS_PROFILE locally, the deploy role in CI), CLOUDFLARE_API_TOKEN, and
+# SUPABASE_PROJECT_REF with SUPABASE_MIGRATIONS_TOKEN. It doesn't change the hosted database, and
+# stops before deploying if that lacks a migration: run `pnpm db:push` first.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -17,7 +18,13 @@ main() {
   aws sts get-caller-identity > /dev/null ||
     fail "Sign in to AWS: AWS_PROFILE in .env.deploy locally, the AWS_DEPLOY_ROLE_ARN variable in GitHub."
 
-  echo "Deploying $(git rev-parse --short HEAD): $(git log -1 --format=%s)"
+  echo "==> Checking the hosted database"
+  node scripts/check-migrations.mts
+  # The build and the deploy have no use for it.
+  unset SUPABASE_MIGRATIONS_TOKEN
+
+  echo
+  echo "==> Deploying $(git rev-parse --short HEAD): $(git log -1 --format=%s)"
   pnpm exec sst deploy --stage production
   echo
   echo "==> Checking the site"

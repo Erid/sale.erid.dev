@@ -9,7 +9,7 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "unit", include: ["{features,i18n,lib,messages}/**/*.test.ts"] },
+        test: { name: "unit", include: ["{features,i18n,lib,messages,scripts}/**/*.test.ts"] },
       },
       storybookProject("light"),
       storybookProject("dark"),
