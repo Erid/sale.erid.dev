@@ -67,6 +67,8 @@ export function CartContents({ onDone }: CartContentsProps) {
 
     if (!checkout) {
       toast.error(t("sendFailed"))
+    } else if (checkout === "limited") {
+      toast.error(t("tooManyRequests"))
     } else if (!checkout.url) {
       toast.error(t("noAvailableItems"))
       await loadItems()

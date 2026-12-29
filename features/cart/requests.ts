@@ -11,14 +11,18 @@ export async function loadCartItems({ listSlug, itemIds }: Selection): Promise<C
   return answerFrom(fetch(`/api/cart?${params}`))
 }
 
-/** The link to the chat and what had to be left out, or null if the server didn't answer. */
-export async function requestCheckout(input: CheckoutInput): Promise<Checkout | null> {
-  return answerFrom(
+/**
+ * The link to the chat and what had to be left out, "limited" if this visitor has checked out too
+ * often, or null if the server didn't answer.
+ */
+export async function requestCheckout(input: CheckoutInput): Promise<Checkout | "limited" | null> {
+  return answerFrom<Checkout | "limited">(
     fetch("/api/whatsapp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     }),
+    (response) => (response.status === 429 ? "limited" : null),
   )
 }
 
@@ -29,11 +33,15 @@ export function openChat(url: string) {
   else window.location.assign(url)
 }
 
-async function answerFrom<T>(request: Promise<Response>): Promise<T | null> {
+async function answerFrom<T>(
+  request: Promise<Response>,
+  whenRefused: (response: Response) => T | null = () => null,
+): Promise<T | null> {
   try {
     const response = await request
     if (response.ok) return await response.json()
     console.error("The cart request was refused", response.status)
+    return whenRefused(response)
   } catch (error) {
     console.error("The server could not be reached", error)
   }

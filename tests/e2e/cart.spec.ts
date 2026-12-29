@@ -281,6 +281,32 @@ test("a visitor's 21st checkout in an hour is refused, but not another visitor's
   expect((await checkOut(request, randomAddress(), selection)).status()).toBe(200)
 })
 
+test("a buyer at the limit is told so in their language and keeps the cart (CART-13)", async ({
+  page,
+  context,
+  request,
+  workspace,
+}) => {
+  const list = await workspace.list()
+  const lamp = await workspace.item("Lamp", {}, list.id)
+  const visitor = await visitorAtLimit(request, { listSlug: list.slug, itemIds: [lamp.id] })
+  // CloudFront adds this header in production.
+  await context.route("**/api/whatsapp", (route) =>
+    route.continue({ headers: { ...route.request().headers(), "x-visitor-address": visitor } }),
+  )
+
+  await addToCart(page, lamp.slug)
+  const cart = await openCart(page)
+  await cart.getByRole("button", { name: "Send WhatsApp Request" }).click()
+  await expect(page.getByText(/^Too many requests from your connection/)).toBeVisible()
+  await expect(cart.getByText(lamp.name)).toBeVisible()
+
+  await page.goto(`/es/i/${lamp.slug}`)
+  await page.getByRole("button", { name: "Consultar por WhatsApp sobre este artículo" }).click()
+  await expect(page.getByText(/^Demasiadas solicitudes desde tu conexión/)).toBeVisible()
+  expect(context.pages()).toHaveLength(1)
+})
+
 interface CheckoutRequest {
   listSlug: string
   itemIds: string[]

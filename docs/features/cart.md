@@ -23,7 +23,7 @@ Buyers collect items from one collection and send the seller a WhatsApp message 
 - **CART-10** "Ask about this item on WhatsApp" on an item's page sends the same draft for that item alone and leaves the cart as it is.
 - **CART-11** If the browser blocks the new tab, the chat opens in the current one.
 - **CART-12** The cart keeps its items after the chat opens, because the buyer may not have sent the message.
-- **CART-13** One visitor can check out 20 times in each hour of the clock, from the cart and item pages together. After that the server refuses, without giving out the number. A visitor is one internet address; for IPv6, one connection's range of addresses.
+- **CART-13** One visitor can check out 20 times in each hour of the clock, from the cart and item pages together. After that the server refuses, without giving out the number, and the buyer is asked to try again in an hour. The cart stays as it was. A visitor is one internet address; for IPv6, one connection's range of addresses.
 
 ## Rules and limits
 
@@ -59,7 +59,7 @@ Buyers collect items from one collection and send the seller a WhatsApp message 
 | CART-10 | [cart.spec.ts](../../tests/e2e/cart.spec.ts)                                                                                                                                           |
 | CART-11 | [cart.spec.ts](../../tests/e2e/cart.spec.ts)                                                                                                                                           |
 | CART-12 | [journey.spec.ts](../../tests/e2e/journey.spec.ts)                                                                                                                                     |
-| CART-13 | [cart.spec.ts](../../tests/e2e/cart.spec.ts), [visitor.test.ts](../../features/cart/visitor.test.ts)                                                                                   |
+| CART-13 | [cart.spec.ts](../../tests/e2e/cart.spec.ts), [visitor.test.ts](../../features/cart/visitor.test.ts), [cart-contents.stories.tsx](../../features/cart/cart-contents.stories.tsx)       |
 
 Also tested: the seller's number stays hidden, invalid requests are refused ([cart.spec.ts](../../tests/e2e/cart.spec.ts)), and a cart holds at most 50 items ([store.test.ts](../../features/cart/store.test.ts)).
 

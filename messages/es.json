@@ -133,6 +133,7 @@
     "remove": "Eliminar",
     "open": "Carrito{count, plural, =0 {} one {, # artículo} other {, # artículos}}",
     "sendFailed": "No se pudo abrir WhatsApp. Intenta de nuevo.",
+    "tooManyRequests": "Demasiadas solicitudes desde tu conexión. Intenta de nuevo en una hora.",
     "loadFailed": "No se pudo cargar tu carrito.",
     "tryAgain": "Intentar de nuevo",
     "gone": "Ya no está disponible",
