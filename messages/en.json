@@ -135,6 +135,7 @@
     "add": "Add to Cart",
     "ask": "Ask about this item on WhatsApp",
     "sendFailed": "Couldn't open WhatsApp. Please try again.",
+    "tooManyRequests": "Too many requests from your connection. Please try again in an hour.",
     "loadFailed": "Couldn't load your cart.",
     "tryAgain": "Try again",
     "gone": "No longer available",

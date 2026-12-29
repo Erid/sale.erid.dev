@@ -41,6 +41,12 @@ export default $config({
         openNextVersion: "4.3.1",
         server: { runtime: "nodejs24.x" },
         domain: { name: DOMAIN, dns: sst.cloudflare.dns({ proxy: false }) },
+        // Checkout limits each visitor by this address (CART-13). It replaces a value the visitor sent.
+        edge: {
+          viewerRequest: {
+            injection: `event.request.headers["x-visitor-address"] = { value: event.viewer.ip };`,
+          },
+        },
         environment: {
           NEXT_PUBLIC_SUPABASE_URL: supabaseUrl.value,
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey.value,

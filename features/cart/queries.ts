@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import { buildChatUrl } from "./message"
 import type { CheckoutInput, Selection } from "./schema"
+import { visitorHash } from "./visitor"
 
 /** An item as the cart shows it. One that was deleted or left the collection has no details. */
 export interface CartItem {
@@ -48,8 +49,17 @@ export async function getCartItems({ listSlug, itemIds }: Selection): Promise<Ca
   return [...new Set(itemIds)].map((id) => ({ id, details: found.get(id) ?? null }))
 }
 
-/** Checks the items again and writes the message. Nothing is reserved or stored. */
-export async function prepareCheckout({ locale, ...selection }: CheckoutInput): Promise<Checkout> {
+/**
+ * Checks the items again and writes the message. Nothing is reserved. Counts the request first, so
+ * that every way to reach a seller shares the limit. Without an address, as in local development,
+ * there is none.
+ */
+export async function prepareCheckout(
+  { locale, ...selection }: CheckoutInput,
+  address: string | null,
+): Promise<Checkout | "limited"> {
+  if (address && !(await countCheckout(address))) return "limited"
+
   const items = await getCartItems(selection)
   const available = items.flatMap(({ details }) =>
     details?.availability_status === "available" ? [details] : [],
@@ -63,6 +73,15 @@ export async function prepareCheckout({ locale, ...selection }: CheckoutInput): 
     items: available.map((item) => ({ ...item, name: pickLocalized(item, locale) })),
   })
   return { url, unavailable }
+}
+
+/** Whether the visitor is still within the limit. */
+async function countCheckout(address: string): Promise<boolean> {
+  const { data, error } = await createAdminClient().rpc("count_checkout", {
+    p_visitor: visitorHash(address, process.env.SUPABASE_SERVICE_ROLE_KEY!),
+  })
+  if (error) throw error
+  return data
 }
 
 /** Visitors can't read this column, so it takes the client that skips row-level security. */

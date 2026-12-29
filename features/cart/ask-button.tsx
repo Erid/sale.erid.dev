@@ -26,6 +26,8 @@ export function AskButton({ itemId, listSlug, isAvailable }: AskButtonProps) {
 
     if (!checkout) {
       toast.error(t("sendFailed"))
+    } else if (checkout === "limited") {
+      toast.error(t("tooManyRequests"))
     } else if (!checkout.url) {
       toast.error(t("itemUnavailable"))
     } else {

@@ -72,6 +72,20 @@ export const Review: Story = {
   },
 }
 
+/** A buyer who has checked out too often is asked to wait, and keeps the cart (CART-13). */
+export const Limited: Story = {
+  beforeEach: () => fill(lampInCart),
+  play: async ({ args, canvas, userEvent }) => {
+    mocked(requestCheckout).mockResolvedValue("limited")
+    await canvas.findByText("Floor lamp")
+    await userEvent.click(canvas.getByRole("button", { name: "Send WhatsApp Request" }))
+    await expect(await screen.findByText(/^Too many requests/)).toBeVisible()
+    await expect(openChat).not.toHaveBeenCalled()
+    await expect(args.onDone).not.toHaveBeenCalled()
+    await expect(canvas.getByText("Floor lamp")).toBeVisible()
+  },
+}
+
 export const FailedToLoad: Story = {
   beforeEach: () => {
     fill(lampInCart)
