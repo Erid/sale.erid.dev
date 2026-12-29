@@ -10,5 +10,11 @@ export async function POST(request: Request) {
   if (!input.success) {
     return Response.json({ error: "invalid_input" }, { status: 400, headers: PRIVATE })
   }
-  return Response.json(await prepareCheckout(input.data), { headers: PRIVATE })
+
+  // CloudFront sets this one (sst.config.ts). Visitors can fake the start of X-Forwarded-For.
+  const checkout = await prepareCheckout(input.data, request.headers.get("x-visitor-address"))
+  if (checkout === "limited") {
+    return Response.json({ error: "too_many_requests" }, { status: 429, headers: PRIVATE })
+  }
+  return Response.json(checkout, { headers: PRIVATE })
 }

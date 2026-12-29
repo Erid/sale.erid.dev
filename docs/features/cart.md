@@ -23,23 +23,25 @@ Buyers collect items from one collection and send the seller a WhatsApp message 
 - **CART-10** "Ask about this item on WhatsApp" on an item's page sends the same draft for that item alone and leaves the cart as it is.
 - **CART-11** If the browser blocks the new tab, the chat opens in the current one.
 - **CART-12** The cart keeps its items after the chat opens, because the buyer may not have sent the message.
+- **CART-13** One visitor can check out 20 times in each hour of the clock, from the cart and item pages together. After that the server refuses, without giving out the number. A visitor is one internet address; for IPv6, one connection's range of addresses.
 
 ## Rules and limits
 
-- **Access:** anyone can check out. Nothing is reserved, and no buyer details are stored.
+- **Access:** anyone can check out. Nothing is reserved. To count checkouts, the server stores a keyed hash of the buyer's address, never the address, and a checkout deletes those from earlier hours.
 - **WhatsApp number:** it never appears in a page. The server gives it out only inside the chat link, for an available item in a public collection. That answer must not be stored or indexed.
-- **Limits:** a cart holds up to 50 items. There is no limit on how often someone can check out.
+- **Limits:** a cart holds up to 50 items. The limit on checkouts (CART-13) counts valid requests only. It slows down someone who collects sellers' numbers, but doesn't prevent it: each allowed checkout still gives one out. It is generous because phone networks put many buyers behind one address. Locally there is no limit, because CloudFront provides the address.
 - **Failures:** if the cart can't load, the buyer can try again or send anyway. If checkout fails, they are told, and the cart stays as it was.
 
 ## Where it lives
 
-| Part            | Location                                                                                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Routes          | [`/api/cart`](../../app/api/cart/route.ts), [`/api/whatsapp`](../../app/api/whatsapp/route.ts)                                                               |
-| Cart            | [cart-button.tsx](../../features/cart/cart-button.tsx), [cart-contents.tsx](../../features/cart/cart-contents.tsx), [store.ts](../../features/cart/store.ts) |
-| Item page       | [add-to-cart-button.tsx](../../features/cart/add-to-cart-button.tsx), [ask-button.tsx](../../features/cart/ask-button.tsx)                                   |
-| Server          | [queries.ts](../../features/cart/queries.ts), [message.ts](../../features/cart/message.ts), [schema.ts](../../features/cart/schema.ts)                       |
-| Browser storage | `sell-erid-cart-v1`, which holds only item ids and the collection's slug                                                                                     |
+| Part               | Location                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Routes             | [`/api/cart`](../../app/api/cart/route.ts), [`/api/whatsapp`](../../app/api/whatsapp/route.ts)                                                                                       |
+| Cart               | [cart-button.tsx](../../features/cart/cart-button.tsx), [cart-contents.tsx](../../features/cart/cart-contents.tsx), [store.ts](../../features/cart/store.ts)                         |
+| Item page          | [add-to-cart-button.tsx](../../features/cart/add-to-cart-button.tsx), [ask-button.tsx](../../features/cart/ask-button.tsx)                                                           |
+| Server             | [queries.ts](../../features/cart/queries.ts), [message.ts](../../features/cart/message.ts), [visitor.ts](../../features/cart/visitor.ts), [schema.ts](../../features/cart/schema.ts) |
+| Table and function | `checkout_counts` and `count_checkout`, in [17_checkout_limit.sql](../../supabase/schemas/17_checkout_limit.sql)                                                                     |
+| Browser storage    | `sell-erid-cart-v1`, which holds only item ids and the collection's slug                                                                                                             |
 
 ## Tests
 
@@ -57,12 +59,14 @@ Buyers collect items from one collection and send the seller a WhatsApp message 
 | CART-10 | [cart.spec.ts](../../tests/e2e/cart.spec.ts)                                                                                                                                           |
 | CART-11 | [cart.spec.ts](../../tests/e2e/cart.spec.ts)                                                                                                                                           |
 | CART-12 | [journey.spec.ts](../../tests/e2e/journey.spec.ts)                                                                                                                                     |
+| CART-13 | [cart.spec.ts](../../tests/e2e/cart.spec.ts), [visitor.test.ts](../../features/cart/visitor.test.ts)                                                                                   |
 
 Also tested: the seller's number stays hidden, invalid requests are refused ([cart.spec.ts](../../tests/e2e/cart.spec.ts)), and a cart holds at most 50 items ([store.test.ts](../../features/cart/store.test.ts)).
 
 Not covered:
 
 - CART-10: the cart stays as it is after asking about one item.
+- CART-13: that CloudFront passes on the visitor's real address. Only a check in production can show it.
 
 ## Known gaps
 
@@ -72,6 +76,7 @@ Not covered:
 
 | Date       | Change                                                                            | Reference |
 | ---------- | --------------------------------------------------------------------------------- | --------- |
+| 2026-12-28 | A visitor can check out 20 times an hour; before, there was no limit              | #5        |
 | 2026-12-24 | Messages appear below the header; before, they covered the cart button on a phone | #26       |
 | 2026-12-24 | The cart shows English names on English pages                                     |           |
 | 2026-12-24 | A cart whose items are all gone lists them; before, it loaded forever             |           |

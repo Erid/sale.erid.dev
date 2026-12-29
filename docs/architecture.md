@@ -25,11 +25,11 @@ What the features share: how a request travels, where data lives, who may read i
 
 Three things take another path. Sign-in and photo uploads go from the browser straight to Supabase. The cart asks `/api/cart` and `/api/whatsapp`, so that a page opened before a deploy keeps working after it.
 
-| Client                                 | Runs as                     | Used for                                                           |
-| -------------------------------------- | --------------------------- | ------------------------------------------------------------------ |
-| [server.ts](../lib/supabase/server.ts) | The visitor or the seller   | Pages and server actions                                           |
-| [client.ts](../lib/supabase/client.ts) | The visitor or the seller   | Sign-in, sign-out and photo uploads                                |
-| [admin.ts](../lib/supabase/admin.ts)   | The service role, no limits | Checkout only, to read the WhatsApp number after checking the cart |
+| Client                                 | Runs as                     | Used for                                                                                 |
+| -------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------- |
+| [server.ts](../lib/supabase/server.ts) | The visitor or the seller   | Pages and server actions                                                                 |
+| [client.ts](../lib/supabase/client.ts) | The visitor or the seller   | Sign-in, sign-out and photo uploads                                                      |
+| [admin.ts](../lib/supabase/admin.ts)   | The service role, no limits | Checkout only, to count requests and to read the WhatsApp number after checking the cart |
 
 [next.config.ts](../next.config.ts) adds security headers to every answer: browsers must use https, may not guess a file's type, send other sites only our domain as the referrer, and may not show the site inside another one's frame. In production, files that come straight from S3 (`/_next/static` and `public/`) don't have them.
 
@@ -47,6 +47,7 @@ tags ── item_tags      ├── list_items ── lists          a collecti
 - **`lists`** are called collections in the interface.
 - **`customer_items`** has one row for each time an item is requested or sold, with its state (`open`, `sold`, `cancelled` or `refunded`), payment, delivery and dates. An item has at most one `open` row. A sale can have no customer.
 - **`items.availability_status`** follows from those rows. A trigger keeps it right, so never write it.
+- **`checkout_counts`** stands apart: how often each visitor checked out this hour, under a hash of their address. Only the server reaches it.
 - **Several tables at once** are saved by database functions, so that everything is stored or nothing is: `save_item`, `save_list` and `request_item`.
 - **Generated types** in `lib/supabase/types.ts` come from the local database.
 
@@ -62,6 +63,7 @@ There are visitors, who are signed out, and sellers. Every signed-in account is 
 | Collections                   | Read the public ones, without the WhatsApp number    | Everything |
 | Items, their photos and tags  | Read those in a public collection                    | Everything |
 | Customers, requests and sales | Nothing                                              | Everything |
+| Checkout counts               | Nothing                                              | Nothing    |
 | Photo files                   | Open one if they know its address, but not list them | Everything |
 
 Two layers enforce this. **Grants** say which tables and columns a role reaches; **row-level security** then says which rows. A table without grants stays closed however open its policies are, and a grant on the whole table overrides one on some columns.
@@ -105,7 +107,7 @@ They load straight from Supabase, without a signed address for each. Anyone who 
 
 ### ADR-006: The WhatsApp number belongs to the collection and stays on the server
 
-Visitors can't read the column, and no page contains the number. Checkout returns it inside the WhatsApp link, after a request for an available item in a public collection. That keeps it from crawlers, not from someone who completes a checkout.
+Visitors can't read the column, and no page contains the number. Checkout returns it inside the WhatsApp link, after a request for an available item in a public collection. That keeps it from crawlers, not from someone who completes a checkout. A limit per visitor ([CART-13](features/cart.md)) slows down a script that collects numbers. It is a counter in Postgres, because AWS runs several copies of the server, and AWS WAF costs a monthly fee and only limits approximately.
 
 ### ADR-007: Photos go from the browser straight to storage
 

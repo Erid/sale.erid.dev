@@ -28,6 +28,25 @@ export type Database = {
         }
         Relationships: []
       }
+      checkout_counts: {
+        Row: {
+          hour: string
+          requests: number
+          visitor: string
+        }
+        ComputedFields: never
+        Insert: {
+          hour: string
+          requests: number
+          visitor: string
+        }
+        Update: {
+          hour?: string
+          requests?: number
+          visitor?: string
+        }
+        Relationships: []
+      }
       customer_items: {
         Row: {
           cancelled_at: string | null
@@ -366,6 +385,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      count_checkout: { Args: { p_visitor: string }; Returns: boolean }
       dashboard_totals: {
         Args: Record<PropertyKey, never>
         Returns: {

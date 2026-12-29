@@ -1,4 +1,5 @@
-import type { Page } from "@playwright/test"
+import type { APIRequestContext, Page } from "@playwright/test"
+import { randomBytes } from "node:crypto"
 import { admin, expect, test } from "./support"
 
 test.beforeEach(async ({ context }) => {
@@ -262,6 +263,58 @@ test("the seller's number stays hidden until a valid request", async ({ request,
   }
   expect((await request.get("/api/whatsapp")).status()).toBe(405)
 })
+
+test("a visitor's 21st checkout in an hour is refused, but not another visitor's (CART-13)", async ({
+  request,
+  workspace,
+}) => {
+  const list = await workspace.list()
+  const lamp = await workspace.item("Lamp", {}, list.id)
+  const selection = { listSlug: list.slug, itemIds: [lamp.id] }
+
+  const visitor = await visitorAtLimit(request, selection)
+  const refused = await checkOut(request, visitor, selection)
+  expect(refused.status()).toBe(429)
+  expect(await refused.text()).not.toContain("wa.me")
+  expect(refused.headers()["cache-control"]).toContain("no-store")
+
+  expect((await checkOut(request, randomAddress(), selection)).status()).toBe(200)
+})
+
+interface CheckoutRequest {
+  listSlug: string
+  itemIds: string[]
+}
+
+/** The address of a visitor who has just used up the 20 checkouts of this hour. */
+async function visitorAtLimit(request: APIRequestContext, selection: CheckoutRequest) {
+  await awaitSteadyHour()
+  const address = randomAddress()
+  const answers = await Promise.all(
+    Array.from({ length: 20 }, () => checkOut(request, address, selection)),
+  )
+  expect(answers.map((answer) => answer.status())).toEqual(Array(20).fill(200))
+  return address
+}
+
+/** Counting starts again every hour, so a test must not run across the turn of one. */
+async function awaitSteadyHour() {
+  const HOUR = 3_600_000
+  const left = HOUR - (Date.now() % HOUR)
+  if (left > 30_000) return
+  test.setTimeout(120_000)
+  await new Promise((resolve) => setTimeout(resolve, left + 1000))
+}
+
+function checkOut(request: APIRequestContext, address: string, data: CheckoutRequest) {
+  return request.post("/api/whatsapp", { data, headers: { "x-visitor-address": address } })
+}
+
+/** From the IPv6 range that is reserved for examples. */
+function randomAddress() {
+  const [a, b] = randomBytes(4).toString("hex").match(/.{4}/g)!
+  return `2001:db8:${a}:${b}::1`
+}
 
 async function addToCart(page: Page, slug: string) {
   await page.goto(`/en/i/${slug}`)
