@@ -3,15 +3,9 @@ import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { ThemeProvider } from "next-themes"
 import { notFound } from "next/navigation"
-import Image from "next/image"
 import { fontVariables } from "@/app/fonts"
-import { Link } from "@/i18n/navigation"
 import { routing } from "@/i18n/routing"
-import { LocaleSwitcher } from "@/components/locale-switcher"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { CartButton } from "@/features/cart/cart-button"
 import { Toaster } from "@/components/ui/sonner"
-import { PublicHeaderGuard } from "@/components/public-header-guard"
 
 import "@/app/globals.css"
 
@@ -57,7 +51,6 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   setRequestLocale(locale)
 
-  const t = await getTranslations("common")
   const messages = (await import(`../../messages/${locale}.json`)).default
 
   return (
@@ -70,35 +63,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           disableTransitionOnChange
         >
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <PublicHeaderGuard>
-              <header className="sticky top-0 z-50 border-b border-border/40 bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75">
-                <div className="container mx-auto flex h-16 items-center justify-between px-4 gap-4">
-                  {/* Brand */}
-                  <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-                    <Image
-                      src="/logo.png"
-                      alt=""
-                      width={32}
-                      height={32}
-                      className="rounded-xl"
-                      preload
-                    />
-                    <span className="font-serif font-semibold text-base tracking-tight text-foreground">
-                      {t("appName")}
-                    </span>
-                  </Link>
-
-                  {/* Controls cluster */}
-                  <div className="flex items-center gap-1 rounded-full border border-border/50 bg-card px-1.5 py-1 shadow-soft">
-                    <CartButton />
-                    <div className="h-4 w-px bg-border/60" />
-                    <LocaleSwitcher />
-                    <ThemeToggle />
-                  </div>
-                </div>
-              </header>
-            </PublicHeaderGuard>
-            <main className="flex-1">{children}</main>
+            {children}
             {/* At the bottom, messages would cover the cart's send button and the sellers' tabs, and
                 at the very top the cart button. */}
             <Toaster

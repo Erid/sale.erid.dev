@@ -69,6 +69,7 @@ test("unknown addresses are not found, in the visitor's language (LOCALE-4, LOCA
     await page.goto(path)
     await expect(page.getByRole("heading", { name: text })).toBeVisible()
     await expect(page.locator("html")).toHaveAttribute("lang", path.slice(1, 3))
+    await expect(page.getByRole("banner")).toBeVisible()
   }
   expect((await page.request.get("/es/no-existe/nada")).status()).toBe(404)
   expect((await page.request.get("/missing.png")).status()).toBe(404)

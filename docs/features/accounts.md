@@ -13,6 +13,7 @@ Sellers sign in to manage the sale; everyone else stays out. Buyers never need a
 - **ACCOUNTS-5** Signing out ends the session on that device only. If it fails, the seller is told and stays signed in.
 - **ACCOUNTS-6** There is no sign-up, for people or anonymously. Accounts are created in Supabase.
 - **ACCOUNTS-7** Every seller screen is in the menu, and the current one is marked. On a phone, the most used are tabs and the rest are under "More".
+- **ACCOUNTS-8** The sign-in page, seller screens and unknown addresses under `/admin` don't show the shop's header.
 
 ## Rules and limits
 
@@ -24,7 +25,7 @@ Sellers sign in to manage the sale; everyone else stays out. Buyers never need a
 
 | Part                 | Location                                                                                                                                          |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Routes               | `/admin/login`, and `app/[locale]/admin/(protected)/layout.tsx` around every other page under `/admin`                                            |
+| Routes               | `/admin/login`, and `app/[locale]/admin/(protected)/layout.tsx` around every seller screen                                                        |
 | Session and redirect | [proxy.ts](../../proxy.ts), [queries.ts](../../features/accounts/queries.ts)                                                                      |
 | Sign-in              | [login-form.tsx](../../features/accounts/login-form.tsx), [schema.ts](../../features/accounts/schema.ts)                                          |
 | Menu and sign-out    | [seller-shell.tsx](../../features/accounts/seller-shell.tsx), [screens.ts](../../features/accounts/screens.ts)                                    |
@@ -41,6 +42,7 @@ Sellers sign in to manage the sale; everyone else stays out. Buyers never need a
 | ACCOUNTS-5 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
 | ACCOUNTS-6 | [access.spec.ts](../../tests/e2e/access.spec.ts)                                                                               |
 | ACCOUNTS-7 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
+| ACCOUNTS-8 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
 
 Not covered:
 

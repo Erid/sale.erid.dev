@@ -114,10 +114,50 @@ test("on a phone, every seller screen is reachable and marked (ACCOUNTS-7)", asy
   await expect(menu).toHaveCount(0)
 })
 
+test("seller pages don't show the shop's header, even before scripts run (ACCOUNTS-8)", async ({
+  sellerPage,
+  browser,
+  baseURL,
+}) => {
+  const storageState = await sellerPage.context().storageState()
+  const seller = await browser.newContext({ baseURL, storageState, javaScriptEnabled: false })
+  const visitor = await browser.newContext({ baseURL, javaScriptEnabled: false })
+  const [sellerScreen, visitorPage] = [await seller.newPage(), await visitor.newPage()]
+
+  // Finding the cart here shows that its absence below means something.
+  await visitorPage.goto("/en")
+  await expect(cartButton(visitorPage)).toBeVisible()
+
+  await visitorPage.goto("/en/admin/login")
+  await expect(visitorPage.getByLabel("Password")).toBeVisible()
+  await expect(cartButton(visitorPage)).toHaveCount(0)
+
+  await sellerScreen.goto("/en/admin/items")
+  await expect(sellerScreen.getByRole("link", { name: "Customers" }).first()).toBeVisible()
+  await expect(cartButton(sellerScreen)).toHaveCount(0)
+
+  await seller.close()
+  await visitor.close()
+})
+
+test("unknown addresses under /admin are not found, without the shop's header (ACCOUNTS-8)", async ({
+  sellerPage: page,
+}) => {
+  const response = await page.goto("/es/admin/no-existe")
+  expect(response!.status()).toBe(404)
+  await expect(page.getByRole("heading", { name: "Página no encontrada" })).toBeVisible()
+  await expect(page.getByRole("banner")).toHaveCount(0)
+})
+
 async function signIn(page: Page, email: string, password: string) {
   await page.getByLabel("Email").fill(email)
   await page.getByLabel("Password").fill(password)
   await page.getByRole("button", { name: "Sign In" }).click()
+}
+
+/** Only the shop's header has one. */
+function cartButton(page: Page) {
+  return page.getByRole("button", { name: /^Cart/ })
 }
 
 /** Makes the saved session look an hour old, so the next request has to renew it. */
