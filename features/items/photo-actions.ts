@@ -1,7 +1,8 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
 import type { ItemImage } from "@/lib/domain"
+import { failed } from "@/lib/failed"
+import { refreshPages } from "@/lib/refresh-pages"
 import { createClient } from "@/lib/supabase/server"
 import { photoSchema, type PhotoInput } from "./schema"
 
@@ -33,7 +34,7 @@ export async function addPhoto(
     .single()
   if (error) return failed("Adding a photo failed", error)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return { photo }
 }
 
@@ -45,7 +46,7 @@ export async function describePhoto(id: string, altText: string): Promise<Result
     .eq("id", id)
   if (error) return failed("Describing a photo failed", error)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -67,7 +68,7 @@ export async function setMainPhoto(id: string): Promise<Result> {
     .neq("id", id)
   if (othersError) return failed("Unsetting the old main photo failed", othersError)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -80,7 +81,7 @@ export async function sortPhotos(ids: string[]): Promise<Result> {
   const error = results.find((result) => result.error)?.error
   if (error) return failed("Sorting photos failed", error)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -112,11 +113,6 @@ export async function deletePhoto(id: string): Promise<Result> {
     .remove([photo.storage_path])
   if (fileError) console.error("Deleting a photo's file failed", fileError)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
-}
-
-function failed(message: string, error: unknown): { error: "failed" } {
-  console.error(message, error)
-  return { error: "failed" }
 }

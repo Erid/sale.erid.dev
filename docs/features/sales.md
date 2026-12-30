@@ -58,7 +58,6 @@ Sellers record who asked for an item and follow it until it is paid and delivere
 
 Not covered:
 
-- SALES-1: a second request for the same item is refused.
 - SALES-5: cancelling a sale that is unpaid or undelivered.
 - SALES-8: newest first, and no payment or delivery on a cancelled record.
 
@@ -70,6 +69,7 @@ Not covered:
 
 | Date       | Change                                                                                                           | Reference |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- | --------- |
+| 2026-12-29 | A phone that another seller registers at the same moment no longer gets that customer renamed                    | #7        |
 | 2026-12-24 | Cancelled records on the sales page no longer show faded payment and delivery badges                             |           |
 | 2026-12-24 | The "Refunded" badge is readable in dark mode                                                                    |           |
 | 2026-12-24 | An outdated page can no longer cancel or change a completed sale                                                 |           |

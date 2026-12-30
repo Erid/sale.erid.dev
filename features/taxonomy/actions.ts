@@ -1,6 +1,7 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { failed } from "@/lib/failed"
+import { refreshPages } from "@/lib/refresh-pages"
 import { createClient } from "@/lib/supabase/server"
 import { taxonomyKindSchema, termSchema, type TaxonomyKind, type TermInput } from "./schema"
 
@@ -22,11 +23,10 @@ export async function saveTerm(
     : await supabase.from(table).insert(parsed.data)
   if (error) {
     if (error.code === "23505") return { error: "slugTaken" }
-    console.error(`Saving to ${table} failed`, error)
-    return { error: "failed" }
+    return failed(`Saving to ${table} failed`, error)
   }
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -35,11 +35,8 @@ export async function deleteTerm(kind: TaxonomyKind, id: string): Promise<{ erro
   const table = taxonomyKindSchema.parse(kind)
   const supabase = await createClient()
   const { error } = await supabase.from(table).delete().eq("id", id)
-  if (error) {
-    console.error(`Deleting from ${table} failed`, error)
-    return { error: "failed" }
-  }
+  if (error) return failed(`Deleting from ${table} failed`, error)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }

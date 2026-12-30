@@ -1,6 +1,7 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { failed } from "@/lib/failed"
+import { refreshPages } from "@/lib/refresh-pages"
 import { createClient } from "@/lib/supabase/server"
 import { getCustomerOptions, type CustomerOption } from "./queries"
 import { customerSchema, type CustomerInput } from "./schema"
@@ -26,11 +27,10 @@ export async function saveCustomer(
     .single()
   if (error) {
     if (error.code === "23505") return { error: "phoneTaken" }
-    console.error("Saving a customer failed", error)
-    return { error: "failed" }
+    return failed("Saving a customer failed", error)
   }
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return { id: data.id }
 }
 
@@ -40,11 +40,10 @@ export async function deleteCustomer(id: string): Promise<{ error?: "hasHistory"
   const { error } = await supabase.from("customers").delete().eq("id", id)
   if (error) {
     if (error.code === "23503") return { error: "hasHistory" }
-    console.error("Deleting a customer failed", error)
-    return { error: "failed" }
+    return failed("Deleting a customer failed", error)
   }
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 

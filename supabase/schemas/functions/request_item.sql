@@ -1,21 +1,6 @@
--- request_item: atomically upsert a customer (by phone) then open a
--- customer_items row. security definer so the caller only needs EXECUTE, not
--- direct INSERT on customers/customer_items.
---
--- Fix vs. the original migration: an explicit REVOKE + GRANT replaces the
--- implicit PUBLIC execute grant every Postgres function gets by default. Only
--- `authenticated` may call this — it is invoked exclusively from
--- features/sales/actions.ts, which first checks that nobody has the phone,
--- because this function renames an existing customer.
---
--- Revoking from `public` is not enough: Supabase also gives `anon` and
--- `authenticated` an *explicit* EXECUTE grant on each new function, separate
--- from the implicit PUBLIC one. An older local database may lack it, so
--- `pnpm db:check --remote` is what catches a mistake, after a push.
---
--- An empty search_path and names written with their schema keep a caller from
--- pointing this function at other tables. That matters most here, because it
--- runs with its owner's rights (security definer).
+-- Store a new customer together with their request for an item: both are saved, or neither is.
+-- A phone that is already registered and an item that already has an open request both fail with
+-- 23505. features/sales/actions.ts tells them apart by the constraint's name.
 create or replace function public.request_item(
   p_item_id    uuid,
   p_phone      text,
@@ -25,7 +10,7 @@ create or replace function public.request_item(
 )
 returns uuid
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
@@ -34,8 +19,6 @@ declare
 begin
   insert into public.customers (name, phone, notes)
     values (p_name, p_phone, p_notes)
-  on conflict (phone) do update
-    set name = excluded.name
   returning id into v_customer_id;
 
   insert into public.customer_items (item_id, customer_id, notes)

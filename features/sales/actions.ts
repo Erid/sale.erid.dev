@@ -1,7 +1,8 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
 import type { CustomerItem, FulfillmentStatus, PaymentStatus } from "@/lib/domain"
+import { failed } from "@/lib/failed"
+import { refreshPages } from "@/lib/refresh-pages"
 import { createClient } from "@/lib/supabase/server"
 import { isComplete } from "./progress"
 import { requestSchema, type RequestInput, type SaleError } from "./schema"
@@ -26,17 +27,6 @@ export async function requestItem(input: RequestInput): Promise<Result> {
   if (itemError) return failed("Reading the requested item failed", itemError)
   if (item.availability_status === "sold") return outdated("alreadySold")
 
-  if (!("id" in customer)) {
-    // request_item renames whoever has the phone, so make sure nobody does.
-    const { data: owner, error } = await supabase
-      .from("customers")
-      .select("id")
-      .eq("phone", customer.phone)
-      .maybeSingle()
-    if (error) return failed("Looking up a phone failed", error)
-    if (owner) return { error: "phoneTaken" }
-  }
-
   const { error } =
     "id" in customer
       ? await supabase
@@ -49,10 +39,14 @@ export async function requestItem(input: RequestInput): Promise<Result> {
           p_notes: customer.notes || undefined,
           p_req_notes: notes || undefined,
         })
-  if (error?.code === "23505") return outdated("alreadyRequested")
+  if (error?.code === "23505") {
+    // Only the message says which constraint refused.
+    if (error.message.includes("customers_phone_unique")) return { error: "phoneTaken" }
+    return outdated("alreadyRequested")
+  }
   if (error) return failed("Requesting an item failed", error)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -136,7 +130,7 @@ export async function sellWithoutCustomer(itemId: string): Promise<Result> {
   })
   if (error) return failed("Selling an item without a customer failed", error)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -175,7 +169,7 @@ async function updateSale(
   if (error) return failed("Updating a sale failed", error)
   if (updated.length === 0) return outdated("changed")
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -185,11 +179,6 @@ function isActive(sale: Sale) {
 
 /** Reports that the screen was outdated, and refreshes it. */
 function outdated(error: SaleError): Result {
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return { error }
-}
-
-function failed(message: string, error: unknown): Result {
-  console.error(message, error)
-  return { error: "failed" }
 }
