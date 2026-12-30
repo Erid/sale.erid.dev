@@ -1,3 +1,8 @@
+import { z } from "zod"
+
+/** A number with its country code, as the database stores it. */
+export const phoneSchema = z.string().regex(/^\+[0-9]{7,15}$/, "phoneInvalid")
+
 // Convert ISO2 country code to flag emoji (e.g. "cr" → "🇨🇷")
 // Regional indicator A starts at U+1F1E6, so offset from 'A' (0x41).
 export function isoToFlag(iso2: string): string {
