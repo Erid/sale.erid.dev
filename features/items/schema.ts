@@ -2,7 +2,7 @@ import { z } from "zod"
 import { CONDITIONS, CURRENCIES } from "@/lib/domain"
 import { slugSchema } from "@/lib/slug"
 
-// Messages are keys of `validation` in messages/*.json. FormMessage translates them.
+// Messages are keys of `validation` in messages/*.json. Field translates them.
 
 const name = z.string("nameRequired").min(1, "nameRequired").max(200, "nameTooLong")
 // Inputs hold text, so numbers may arrive as text. An empty one counts as 0.

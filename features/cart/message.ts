@@ -1,6 +1,7 @@
 import type { Locale } from "next-intl"
 import type { Item } from "@/lib/domain"
 import { formatPrice } from "@/lib/format-price"
+import { whatsappUrl } from "@/lib/whatsapp"
 
 interface ChatMessage {
   phone: string
@@ -25,7 +26,7 @@ export function buildChatUrl({ phone, locale, items }: ChatMessage): string {
     "",
     footer,
   ].join("\n")
-  return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`
+  return whatsappUrl(phone, text)
 }
 
 /** Prices are never converted, so each currency has its own total. */

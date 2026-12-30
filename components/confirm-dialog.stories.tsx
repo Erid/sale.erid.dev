@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, fn, screen } from "storybook/test"
+import { expect, fn, mocked, screen, waitFor } from "storybook/test"
 import { ConfirmDialog } from "./confirm-dialog"
 
 const meta = {
@@ -34,5 +34,24 @@ export const WithDetails: Story = {
     await userEvent.keyboard("{Escape}")
     await expect(args.onClose).toHaveBeenCalledOnce()
     await expect(args.onConfirm).not.toHaveBeenCalled()
+  },
+}
+
+/** It waits for the action: neither Escape nor a second click does anything until it ends. */
+export const Deleting: Story = {
+  args: { destructive: true },
+  play: async ({ args, userEvent }) => {
+    const action = Promise.withResolvers<void>()
+    mocked(args.onConfirm).mockReturnValue(action.promise)
+    await userEvent.click(await screen.findByRole("button", { name: "Delete" }))
+    await expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled()
+    await expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled()
+    await userEvent.keyboard("{Escape}")
+    await expect(args.onClose).not.toHaveBeenCalled()
+
+    action.resolve()
+    await waitFor(() => expect(args.onClose).toHaveBeenCalledOnce())
+    await expect(args.onConfirm).toHaveBeenCalledOnce()
+    await expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled()
   },
 }

@@ -13,17 +13,9 @@ import { saveCollection } from "./actions"
 import { CollectionItems } from "./collection-items"
 import type { CollectionDetails } from "./queries"
 import { collectionSchema, type CollectionInput } from "./schema"
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Field } from "@/components/field"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
@@ -82,135 +74,88 @@ export function CollectionEditor({ collection, items }: CollectionEditorProps) {
   }
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {/* Basic fields */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">{t("details")}</h2>
-          <Separator />
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.name")}</FormLabel>
-                <FormControl>
-                  <Input {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="slug"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.slug")}</FormLabel>
-                <FormControl>
-                  <Input {...field} />
-                </FormControl>
-                <FormDescription>{t("fields.slugHint")}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="description"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.description")}</FormLabel>
-                <FormControl>
-                  <Textarea rows={3} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </section>
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      {/* Basic fields */}
+      <section className="space-y-4">
+        <h2 className="text-base font-semibold">{t("details")}</h2>
+        <Separator />
+        <Field control={form.control} name="name" label={t("fields.name")}>
+          {(field) => <Input {...field} />}
+        </Field>
+        <Field
+          control={form.control}
+          name="slug"
+          label={t("fields.slug")}
+          hint={t("fields.slugHint")}
+        >
+          {(field) => <Input {...field} />}
+        </Field>
+        <Field control={form.control} name="description" label={t("fields.description")}>
+          {(field) => <Textarea rows={3} {...field} />}
+        </Field>
+      </section>
 
-        {/* Visibility */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">{t("visibility")}</h2>
-          <Separator />
-          <FormField
-            control={form.control}
-            name="is_public"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                <div className="space-y-0.5">
-                  <FormLabel className="text-base">{t("fields.isPublic")}</FormLabel>
-                  <FormDescription>{t("fields.isPublicHint")}</FormDescription>
-                </div>
-                <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
-                </FormControl>
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="show_sold_items"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                <div className="space-y-0.5">
-                  <FormLabel className="text-base">{t("fields.showSoldItems")}</FormLabel>
-                  <FormDescription>{t("fields.showSoldItemsHint")}</FormDescription>
-                </div>
-                <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
-                </FormControl>
-              </FormItem>
-            )}
-          />
-        </section>
+      {/* Visibility */}
+      <section className="space-y-4">
+        <h2 className="text-base font-semibold">{t("visibility")}</h2>
+        <Separator />
+        <Field
+          control={form.control}
+          name="is_public"
+          label={t("fields.isPublic")}
+          hint={t("fields.isPublicHint")}
+          inline
+        >
+          {({ value, onChange, ...field }) => (
+            <Switch checked={value} onCheckedChange={onChange} {...field} />
+          )}
+        </Field>
+        <Field
+          control={form.control}
+          name="show_sold_items"
+          label={t("fields.showSoldItems")}
+          hint={t("fields.showSoldItemsHint")}
+          inline
+        >
+          {({ value, onChange, ...field }) => (
+            <Switch checked={value} onCheckedChange={onChange} {...field} />
+          )}
+        </Field>
+      </section>
 
-        {/* WhatsApp phone */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">WhatsApp</h2>
-          <Separator />
-          <FormField
-            control={form.control}
-            name="whatsapp_phone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.whatsappPhone")}</FormLabel>
-                <FormControl>
-                  <PhoneInput
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    disabled={field.disabled}
-                  />
-                </FormControl>
-                <FormDescription>{t("fields.whatsappPhoneHint")}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </section>
+      {/* WhatsApp phone */}
+      <section className="space-y-4">
+        <h2 className="text-base font-semibold">WhatsApp</h2>
+        <Separator />
+        <Field
+          control={form.control}
+          name="whatsapp_phone"
+          label={t("fields.whatsappPhone")}
+          hint={t("fields.whatsappPhoneHint")}
+        >
+          {(field) => <PhoneInput {...field} />}
+        </Field>
+      </section>
 
-        {/* Items */}
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">{t("fields.items")}</h2>
-          <Separator />
-          <CollectionItems items={items} selectedIds={itemIds} onChange={setItemIds} />
-        </section>
+      {/* Items */}
+      <section className="space-y-4">
+        <h2 className="text-base font-semibold">{t("fields.items")}</h2>
+        <Separator />
+        <CollectionItems items={items} selectedIds={itemIds} onChange={setItemIds} />
+      </section>
 
-        <div className="flex gap-3">
-          <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? t("saving") : t("save")}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push(`/admin/lists` as Parameters<typeof router.push>[0])}
-          >
-            {tCommon("cancel")}
-          </Button>
-        </div>
-      </form>
-    </Form>
+      <div className="flex gap-3">
+        <Button type="submit" disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting ? t("saving") : t("save")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => router.push(`/admin/lists` as Parameters<typeof router.push>[0])}
+        >
+          {tCommon("cancel")}
+        </Button>
+      </div>
+    </form>
   )
 }

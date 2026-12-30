@@ -1,6 +1,7 @@
 import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
+import { PageHeader } from "@/components/page-header"
 import { getItem } from "@/features/items/queries"
 import { getCategories, getTags } from "@/features/taxonomy/queries"
 import { getCollections } from "@/features/collections/queries"
@@ -26,7 +27,7 @@ export default async function EditItemPage({ params }: Props) {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("editTitle")}</h1>
+      <PageHeader title={t("editTitle")} />
       <ItemForm item={item} categories={categories} tags={tags} collections={collections} />
     </div>
   )

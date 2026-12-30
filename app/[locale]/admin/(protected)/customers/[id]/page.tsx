@@ -5,6 +5,7 @@ import { CustomerActivity } from "@/features/customers/customer-activity"
 import { CustomerForm } from "@/features/customers/customer-form"
 import { getCustomer } from "@/features/customers/queries"
 import { Link } from "@/i18n/navigation"
+import { PageHeader } from "@/components/page-header"
 import { PhoneDisplay } from "@/components/ui/phone-display"
 import { ArrowLeft } from "lucide-react"
 
@@ -33,14 +34,7 @@ export default async function AdminCustomerDetailPage({ params }: Props) {
         {t("back")}
       </Link>
 
-      <div>
-        <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
-          {customer.name}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          <PhoneDisplay phone={customer.phone} />
-        </p>
-      </div>
+      <PageHeader title={customer.name} description={<PhoneDisplay phone={customer.phone} />} />
 
       <section>
         <h2 className="text-sm font-semibold mb-3">{t("details")}</h2>

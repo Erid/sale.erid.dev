@@ -6,19 +6,11 @@ import { orFailed } from "@/lib/or-failed"
 import { useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
 import { Pencil, Trash2, Plus } from "lucide-react"
+import { ConfirmDialog } from "@/components/confirm-dialog"
+import { PageHeader } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import {
   Table,
   TableBody,
@@ -45,7 +37,6 @@ export function TaxonomyManager({ kind, terms }: TaxonomyManagerProps) {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<TermRow | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<TermRow | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
 
   const handleFormSuccess = () => {
     setDialogOpen(false)
@@ -55,10 +46,7 @@ export function TaxonomyManager({ kind, terms }: TaxonomyManagerProps) {
 
   const handleDelete = async () => {
     if (!deleteTarget) return
-    setIsDeleting(true)
     const { error } = await orFailed(deleteTerm(kind, deleteTarget.id))
-    setIsDeleting(false)
-    setDeleteTarget(null)
     if (error) {
       toast.error(t("deleteError"))
       return
@@ -69,20 +57,22 @@ export function TaxonomyManager({ kind, terms }: TaxonomyManagerProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
-        <Button
-          onClick={() => {
-            setEditTarget(null)
-            setDialogOpen(true)
-          }}
-          size="sm"
-          className="gap-1.5"
-        >
-          <Plus className="h-4 w-4" />
-          {t("new")}
-        </Button>
-      </div>
+      <PageHeader
+        title={t("title")}
+        action={
+          <Button
+            onClick={() => {
+              setEditTarget(null)
+              setDialogOpen(true)
+            }}
+            size="sm"
+            className="gap-1.5"
+          >
+            <Plus className="h-4 w-4" />
+            {t("new")}
+          </Button>
+        }
+      />
 
       {terms.length === 0 ? (
         <p className="text-muted-foreground text-sm py-8 text-center">{t("empty")}</p>
@@ -166,33 +156,21 @@ export function TaxonomyManager({ kind, terms }: TaxonomyManagerProps) {
       </Dialog>
 
       {/* Delete confirmation */}
-      <AlertDialog
+      <ConfirmDialog
+        destructive
         open={!!deleteTarget}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null)
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {deleteTarget && deleteTarget.item_count > 0
-                ? t("deleteInUseWarning", { count: deleteTarget.item_count })
-                : t("deleteConfirm", { name: deleteTarget?.name ?? "" })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {isDeleting ? t("deleting") : t("delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title={t("deleteTitle")}
+        description={
+          deleteTarget &&
+          (deleteTarget.item_count > 0
+            ? t("deleteInUseWarning", { count: deleteTarget.item_count })
+            : t("deleteConfirm", { name: deleteTarget.name }))
+        }
+        confirmLabel={t("delete")}
+        cancelLabel={t("cancel")}
+        onConfirm={handleDelete}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }

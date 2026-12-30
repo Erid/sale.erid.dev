@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDate } from "@/lib/format-date"
+import { whatsappUrl } from "@/lib/whatsapp"
 import type { CustomerRow } from "./queries"
 
 interface CustomersTableProps {
@@ -80,7 +81,7 @@ export function CustomersTable({ customers, search }: CustomersTableProps) {
                             <Phone className="h-3 w-3" />
                           </a>
                           <a
-                            href={`https://wa.me/${customer.phone.replace(/\D/g, "")}`}
+                            href={whatsappUrl(customer.phone)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-[#25D366] hover:text-[#25D366]/80 transition-colors"
@@ -103,7 +104,7 @@ export function CustomersTable({ customers, search }: CustomersTableProps) {
                         {t("call")}
                       </a>
                       <a
-                        href={`https://wa.me/${customer.phone.replace(/\D/g, "")}`}
+                        href={whatsappUrl(customer.phone)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 rounded-md border border-[#25D366]/40 px-1.5 py-0.5 text-xs hover:bg-[#25D366]/10 transition-colors"

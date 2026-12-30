@@ -2,6 +2,7 @@ import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getItems, ITEMS_PAGE_SIZE, type ItemFilters } from "@/features/items/queries"
 import { getCategories } from "@/features/taxonomy/queries"
+import { PageHeader } from "@/components/page-header"
 import { buttonVariants } from "@/components/ui/button"
 import { Plus, Upload } from "lucide-react"
 import { ItemsTable } from "@/features/items/items-table"
@@ -39,22 +40,24 @@ export default async function AdminItemsPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("itemsPage.title")}</h1>
-        <div className="flex items-center gap-2">
-          <Link
-            href={"/admin/items/import"}
-            className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
-          >
-            <Upload className="h-4 w-4" />
-            {t("itemsImport.title")}
-          </Link>
-          <Link href="/admin/items/new" className={cn(buttonVariants(), "gap-1.5")}>
-            <Plus className="h-4 w-4" />
-            {t("itemsPage.new")}
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title={t("itemsPage.title")}
+        action={
+          <div className="flex items-center gap-2">
+            <Link
+              href={"/admin/items/import"}
+              className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
+            >
+              <Upload className="h-4 w-4" />
+              {t("itemsImport.title")}
+            </Link>
+            <Link href="/admin/items/new" className={cn(buttonVariants(), "gap-1.5")}>
+              <Plus className="h-4 w-4" />
+              {t("itemsPage.new")}
+            </Link>
+          </div>
+        }
+      />
 
       <ItemsTable
         items={result.items}

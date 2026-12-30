@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl"
 import { ExternalLink, MessageCircle, Phone } from "lucide-react"
 import { PhoneDisplay } from "@/components/ui/phone-display"
 import { Link } from "@/i18n/navigation"
+import { whatsappUrl } from "@/lib/whatsapp"
 import type { ItemSale } from "./queries"
 
 interface ItemPanelCustomerProps {
@@ -33,7 +34,7 @@ export function ItemPanelCustomer({ customer, notes }: ItemPanelCustomerProps) {
           {t("call")}
         </a>
         <a
-          href={`https://wa.me/${customer.phone.replace(/\D/g, "")}`}
+          href={whatsappUrl(customer.phone)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#25D366]/40 bg-card px-2 py-1.5 text-xs font-medium hover:bg-[#25D366]/10 transition-colors"

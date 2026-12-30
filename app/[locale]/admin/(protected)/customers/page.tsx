@@ -3,6 +3,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server"
 import { CustomersTable } from "@/features/customers/customers-table"
 import { getCustomers } from "@/features/customers/queries"
 import { Link } from "@/i18n/navigation"
+import { PageHeader } from "@/components/page-header"
 import { buttonVariants } from "@/components/ui/button"
 import { UserPlus } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -24,23 +25,19 @@ export default async function AdminCustomersPage({ params, searchParams }: Props
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
-            {t("title")}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t("count", { count: customers.length })}
-          </p>
-        </div>
-        <Link
-          href={"/admin/customers/new"}
-          className={cn(buttonVariants({ variant: "pill" }), "gap-1.5")}
-        >
-          <UserPlus className="h-4 w-4" />
-          {t("new")}
-        </Link>
-      </div>
+      <PageHeader
+        title={t("title")}
+        description={t("count", { count: customers.length })}
+        action={
+          <Link
+            href={"/admin/customers/new"}
+            className={cn(buttonVariants({ variant: "pill" }), "gap-1.5")}
+          >
+            <UserPlus className="h-4 w-4" />
+            {t("new")}
+          </Link>
+        }
+      />
 
       <CustomersTable customers={customers} search={q} />
     </div>

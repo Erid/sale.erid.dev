@@ -6,7 +6,7 @@ export const taxonomyKindSchema = z.enum(["categories", "tags"])
 
 export type TaxonomyKind = z.infer<typeof taxonomyKindSchema>
 
-// Messages are keys of `validation` in messages/*.json. FormMessage translates them.
+// Messages are keys of `validation` in messages/*.json. Field translates them.
 export const termSchema = z.object({
   name: z.string().min(1, "spanishNameRequired").max(200, "nameTooLong"),
   name_en: z.string().trim().max(200, "nameTooLong"),

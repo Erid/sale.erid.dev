@@ -36,8 +36,9 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
       // Don't include dial code in inputValue — show it in the trigger instead
       disableDialCodeAndPrefix: true,
       onChange: (data) => onChange?.(data.phone),
-      inputRef: ref as React.MutableRefObject<HTMLInputElement | null>,
     })
+    // The library needs a ref object of its own, and a form may pass a function.
+    React.useImperativeHandle(ref, () => inputRef.current!, [inputRef])
 
     return (
       <div className="flex">

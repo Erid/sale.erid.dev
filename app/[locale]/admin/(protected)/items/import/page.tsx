@@ -1,5 +1,6 @@
 import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
+import { PageHeader } from "@/components/page-header"
 import { buttonVariants } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
 import { Link } from "@/i18n/navigation"
@@ -26,9 +27,7 @@ export default async function AdminItemsImportPage({ params }: Props) {
         </Link>
       </div>
 
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("itemsImport.title")}</h1>
-      </div>
+      <PageHeader title={t("itemsImport.title")} />
 
       <ItemsImport />
     </div>

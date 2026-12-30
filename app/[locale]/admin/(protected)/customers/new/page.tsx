@@ -1,5 +1,6 @@
 import type { Locale } from "next-intl"
 import { setRequestLocale, getTranslations } from "next-intl/server"
+import { PageHeader } from "@/components/page-header"
 import { CustomerForm } from "@/features/customers/customer-form"
 import { Link } from "@/i18n/navigation"
 import { ArrowLeft } from "lucide-react"
@@ -23,9 +24,7 @@ export default async function NewCustomerPage({ params }: Props) {
         <ArrowLeft className="h-3.5 w-3.5" />
         {t("back")}
       </Link>
-      <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
-        {t("newTitle")}
-      </h1>
+      <PageHeader title={t("newTitle")} />
       <CustomerForm />
     </div>
   )

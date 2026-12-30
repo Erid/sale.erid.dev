@@ -6,16 +6,8 @@ import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
+import { Field } from "@/components/field"
 import { Button } from "@/components/ui/button"
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -108,204 +100,158 @@ export function ItemForm({ item, categories, tags, collections }: ItemFormProps)
   }
 
   return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit, (errors) => {
-          if (Object.keys(errors).some(isDetail)) setDetailsOpen(true)
-        })}
-        className="space-y-6 pb-24 lg:pb-0"
-      >
-        {!item && (
-          <div className="space-y-2">
-            <Label htmlFor="item-photos">{t("images")}</Label>
-            <Input
-              id="item-photos"
-              type="file"
-              multiple
-              disabled={form.formState.isSubmitting}
-              accept={PHOTO_TYPES}
-              onChange={(event) => setNewPhotos(Array.from(event.target.files ?? []))}
-            />
-          </div>
+    <form
+      onSubmit={form.handleSubmit(onSubmit, (errors) => {
+        if (Object.keys(errors).some(isDetail)) setDetailsOpen(true)
+      })}
+      className="space-y-6 pb-24 lg:pb-0"
+    >
+      {!item && (
+        <div className="space-y-2">
+          <Label htmlFor="item-photos">{t("images")}</Label>
+          <Input
+            id="item-photos"
+            type="file"
+            multiple
+            disabled={form.formState.isSubmitting}
+            accept={PHOTO_TYPES}
+            onChange={(event) => setNewPhotos(Array.from(event.target.files ?? []))}
+          />
+        </div>
+      )}
+
+      {/* Name */}
+      <Field control={form.control} name="name" label={`${t("fields.name")} *`}>
+        {(field) => (
+          <Input className="text-base h-11" placeholder={t("fields.namePlaceholder")} {...field} />
         )}
+      </Field>
 
-        {/* Name */}
-        <FormField
+      {/* Price + Currency inline */}
+      <div className="flex gap-3">
+        <Field
           control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-base">{t("fields.name")} *</FormLabel>
-              <FormControl>
-                <Input
-                  className="text-base h-11"
-                  placeholder={t("fields.namePlaceholder")}
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          name="price"
+          label={`${t("fields.price")} *`}
+          className="flex-1"
+        >
+          {(field) => (
+            <Input type="number" min={0} step="0.01" className="h-11 text-base" {...field} />
           )}
-        />
-
-        {/* Price + Currency inline */}
-        <div className="flex gap-3">
-          <FormField
-            control={form.control}
-            name="price"
-            render={({ field }) => (
-              <FormItem className="flex-1">
-                <FormLabel>{t("fields.price")} *</FormLabel>
-                <FormControl>
-                  <Input type="number" min={0} step="0.01" className="h-11 text-base" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="currency"
-            render={({ field }) => (
-              <FormItem className="w-28">
-                <FormLabel>{t("fields.currency")}</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="h-11">
-                      <SelectValue />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {CURRENCIES.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        {/* Condition + Category */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="condition"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.condition")}</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="h-11">
-                      <SelectValue>{tItem(`condition.${field.value}`)}</SelectValue>
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {CONDITIONS.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {tItem(`condition.${c}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="category_id"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.category")}</FormLabel>
-                <Select
-                  value={field.value ?? "none"}
-                  onValueChange={(v) => field.onChange(v === "none" ? null : v)}
-                >
-                  <FormControl>
-                    <SelectTrigger className="h-11">
-                      <SelectValue placeholder={t("fields.noCategory")}>
-                        {field.value === null || field.value === undefined
-                          ? t("fields.noCategory")
-                          : (categories.find((c) => c.id === field.value)?.name ??
-                            t("fields.noCategory"))}
-                      </SelectValue>
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="none">{t("fields.noCategory")}</SelectItem>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <FormField
-          control={form.control}
-          name="list_ids"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("fields.lists")}</FormLabel>
-              <FormDescription>{t("fields.listsHint")}</FormDescription>
-              <OptionPicker
-                options={collections.map(({ id, name, is_public }) => ({
-                  id,
-                  name,
-                  note: is_public ? undefined : t("privateCollection"),
-                }))}
-                selectedIds={field.value}
-                onChange={field.onChange}
-                label={t("selectCollections")}
-                searchLabel={t("searchCollections")}
-                emptyLabel={t("noCollections")}
-              />
-              <FormMessage />
-            </FormItem>
+        </Field>
+        <Field control={form.control} name="currency" label={t("fields.currency")} className="w-28">
+          {({ value, onChange, ...field }) => (
+            <Select value={value} onValueChange={onChange}>
+              <SelectTrigger className="h-11" {...field}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CURRENCIES.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
-        />
+        </Field>
+      </div>
 
-        <ItemFormDetails
-          control={form.control}
-          tags={tags}
-          hasTranslation={!!(item?.name_en || item?.description_en)}
-          open={detailsOpen}
-          onOpenChange={setDetailsOpen}
-        />
-
-        {item && <PhotoEditor itemId={item.id} initialPhotos={item.images} />}
-
-        {/* Sticky save bar */}
-        <div className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom,0))] inset-x-0 z-20 lg:static lg:bottom-auto lg:inset-x-auto bg-background/95 backdrop-blur border-t border-border/40 px-4 py-3 lg:bg-transparent lg:backdrop-blur-0 lg:border-0 lg:p-0 lg:pt-2">
-          <div className="flex gap-3 max-w-5xl mx-auto lg:mx-0">
-            <Button
-              type="submit"
-              disabled={form.formState.isSubmitting}
-              className="flex-1 lg:flex-none h-11 lg:h-auto"
+      {/* Condition + Category */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Field control={form.control} name="condition" label={t("fields.condition")}>
+          {({ value, onChange, ...field }) => (
+            <Select value={value} onValueChange={onChange}>
+              <SelectTrigger className="h-11" {...field}>
+                <SelectValue>{tItem(`condition.${value}`)}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {CONDITIONS.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {tItem(`condition.${c}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </Field>
+        <Field control={form.control} name="category_id" label={t("fields.category")}>
+          {({ value, onChange, ...field }) => (
+            <Select
+              value={value ?? "none"}
+              onValueChange={(id) => onChange(id === "none" ? null : id)}
             >
-              {form.formState.isSubmitting ? t("saving") : t("save")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1 lg:flex-none h-11 lg:h-auto"
-              onClick={() => router.push("/admin/items")}
-            >
-              {tCommon("cancel")}
-            </Button>
-          </div>
+              <SelectTrigger className="h-11" {...field}>
+                <SelectValue>
+                  {categories.find((c) => c.id === value)?.name ?? t("fields.noCategory")}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">{t("fields.noCategory")}</SelectItem>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </Field>
+      </div>
+
+      <Field
+        control={form.control}
+        name="list_ids"
+        label={t("fields.lists")}
+        hint={t("fields.listsHint")}
+      >
+        {({ value, onChange }) => (
+          <OptionPicker
+            options={collections.map(({ id, name, is_public }) => ({
+              id,
+              name,
+              note: is_public ? undefined : t("privateCollection"),
+            }))}
+            selectedIds={value}
+            onChange={onChange}
+            label={t("selectCollections")}
+            searchLabel={t("searchCollections")}
+            emptyLabel={t("noCollections")}
+          />
+        )}
+      </Field>
+
+      <ItemFormDetails
+        control={form.control}
+        tags={tags}
+        hasTranslation={!!(item?.name_en || item?.description_en)}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+      />
+
+      {item && <PhotoEditor itemId={item.id} initialPhotos={item.images} />}
+
+      {/* Sticky save bar */}
+      <div className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom,0))] inset-x-0 z-20 lg:static lg:bottom-auto lg:inset-x-auto bg-background/95 backdrop-blur border-t border-border/40 px-4 py-3 lg:bg-transparent lg:backdrop-blur-0 lg:border-0 lg:p-0 lg:pt-2">
+        <div className="flex gap-3 max-w-5xl mx-auto lg:mx-0">
+          <Button
+            type="submit"
+            disabled={form.formState.isSubmitting}
+            className="flex-1 lg:flex-none h-11 lg:h-auto"
+          >
+            {form.formState.isSubmitting ? t("saving") : t("save")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="flex-1 lg:flex-none h-11 lg:h-auto"
+            onClick={() => router.push("/admin/items")}
+          >
+            {tCommon("cancel")}
+          </Button>
         </div>
-      </form>
-    </Form>
+      </div>
+    </form>
   )
 }
 
