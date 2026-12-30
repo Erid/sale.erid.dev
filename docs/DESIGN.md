@@ -238,7 +238,7 @@ Subtle and purposeful. Every animation has a reason.
 | Card hover lift                       | `hover:-translate-y-1 transition-all duration-300`                  |
 | Image zoom on card hover              | `group-hover:scale-[1.04] transition-transform duration-500`        |
 | Condition badge fade-in on card hover | `opacity-0 group-hover:opacity-100 transition-opacity duration-200` |
-| Drawer / sheet open                   | Handled by shadcn/vaul — do not override                            |
+| Sheet open                            | Handled by `components/ui/sheet.tsx` — do not override              |
 | Skeleton loading                      | `animate-pulse` via the `<Skeleton>` component                      |
 
 **Avoid:** `animate-bounce`, `animate-spin` on content (only on loading spinners), CSS keyframe animations for layout shifts, or any motion with a duration > 600ms.
