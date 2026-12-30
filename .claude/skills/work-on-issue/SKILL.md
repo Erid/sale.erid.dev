@@ -33,7 +33,8 @@ After each review-sized sub-step:
 1. Update the feature page if behaviour changed, so it is reviewed with the code, and name the rules each new test proves in its title.
 2. Run `pnpm fix` and the smallest relevant tests.
 3. Report what changed, what ran and any gaps.
-4. Stop and wait for the user to review, commit and say continue.
+4. End the report with a commit message in a code block, as AGENTS.md describes ("Suggest a commit message"). Read `git diff` and `git status` first, so it matches what the user is about to commit.
+5. Stop and wait for the user to review, commit and say continue.
 
 Before the last sub-step ends, run `pnpm check`. Run `pnpm e2e` when the change crosses the browser, API or database boundary. It starts local Supabase if needed. If anything is missing, run `pnpm run setup`.
 
@@ -41,15 +42,23 @@ If the change includes a migration, tell the user it must reach the hosted datab
 
 ## 4. Screenshots for visible changes
 
-Capture before and after where it helps, at narrow and wide widths. Use the demo collection or other dummy data, in both languages when text changed, and never real customers, phone numbers or emails. Save the images in the session scratchpad and give the user their full absolute paths. `gh` can't upload images, so the user drags them into the PR description. Leave a placeholder line for each one.
+Capture before and after where it helps, at narrow and wide widths. Use the demo collection or other dummy data, in both languages when text changed, and never real customers, phone numbers or emails. `gh` can't upload images, so the user drags them into the PR description and then deletes the folder. Make that easy:
+
+- Capture in the session scratchpad. Copy only the images meant for the PR to `~/Downloads/sale-pr-<n>/`, where `<n>` is the issue number.
+- Number the files in the order of the PR and name what they show: `01-home-phone-before.png`, `02-home-phone-after.png`, `03-sign-in-wide-es.png`.
+- Look at each image before copying it. It must show the right screen and only dummy data.
+- Keep nothing else in the folder. If it already holds files you didn't put there, ask before replacing them.
+- In the PR body, give each image its own line with the file name and what it shows, in the same order.
 
 ## 5. Open the pull request, when the user says it's ready
 
 ```sh
 git status --short                 # nothing uncommitted that belongs in the PR
 git push -u origin HEAD
-gh pr create --base main --title "<imperative summary>" --body-file <scratchpad>/pr-<n>.md
+gh pr create --base main --title "<type>(<scope>): <subject>" --body-file <scratchpad>/pr-<n>.md
 ```
+
+The title becomes the commit on `main`, so it follows "Suggest a commit message" in AGENTS.md and covers the whole branch, for example `refactor(shop): give the shop its own layout`. Take the type from what the branch does as a whole: a feature that needed a refactor first is still `feat`.
 
 Use this body:
 
@@ -70,9 +79,11 @@ Closes #<n>
 
 ## Screenshots
 
-<!-- drag images here -->
+<!-- Drag each image over its file name -->
 
-- <what each image shows>
+**<what the image shows>**
+
+`01-<name>.png`
 
 ## Verification
 
@@ -83,4 +94,12 @@ Closes #<n>
 - <what isn't covered, or "None">
 ```
 
-End it with the attribution line from the system instructions, if one is given. Give the user the PR URL, and the screenshot paths again.
+End it with the attribution line from the system instructions, if one is given. If nothing visible changed, write "None, nothing visible changes." under Screenshots.
+
+Then open the folder, so it is ready beside the PR:
+
+```sh
+open ~/Downloads/sale-pr-<n>       # macOS; elsewhere give the path
+```
+
+Give the user the PR URL and the folder's path, say how many images it holds, and remind them that they can delete it after uploading.
