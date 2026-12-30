@@ -7,12 +7,10 @@
 -- pg-delta rejects data statements (insert/update/delete) in declarative
 -- schema files, so it can't be created here.
 --
--- These four policies are also NOT picked up by `db schema declarative sync`
--- even with `--schema public,storage` — storage.objects policies are a
--- documented pg-delta/migra gap (see supabase/cli#3919). This file is the
--- readable source of truth for what the policies should be, but the version
--- that actually runs is hand-appended to the migrations. If you change a policy
--- here, add the same change to the new migration by hand.
+-- `pnpm db:generate` includes changes to these policies (checked with CLI
+-- 3.8.0). Earlier versions left them out without a warning
+-- (supabase/cli#3919), which is why older migrations add them by hand. After
+-- changing a policy here, check that the new migration has it.
 -- =============================================================================
 
 -- Visitors have no policy, so they can't list photos, which would reveal those of private items.

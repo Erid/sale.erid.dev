@@ -6,7 +6,7 @@
 -- customer_items rows over its lifetime (requested, cancelled, sold again),
 -- so per-sale payment/fulfillment state belongs on that row, not on the item.
 -- availability_status stays here as a read-optimized cache, kept in sync by
--- the sync_item_availability trigger defined on customer_items.
+-- the sync_item_availability trigger in tables/customer_items.sql.
 -- =============================================================================
 create table public.items (
   id                    uuid        primary key default gen_random_uuid(),
@@ -45,18 +45,16 @@ create index items_created_at_idx    on public.items (created_at desc);
 
 alter table public.items enable row level security;
 
--- See the note in schemas/02_categories.sql — anon's excess default grant
+-- See the note in tables/categories.sql — anon's excess default grant
 -- must be explicitly revoked before granting back only what's intended.
 -- anon gets read-only, and RLS further restricts which rows come back (only
--- items in a public list, via the anon_read_via_public_list policy below).
+-- items in a public list, see policies/item_public_read.sql).
 revoke all on public.items from anon;
 grant select on public.items to anon;
 grant select, insert, update, delete on public.items to authenticated;
 
--- The anon "read via public list" policy needs public.list_items and
--- public.lists to exist first (RLS policy expressions are validated against
--- real tables at CREATE POLICY time, unlike plpgsql function bodies) — see
--- schemas/09_item_public_read_policies.sql, created right after list_items.
+-- Only the sellers' policy is here. What anon may read is in
+-- policies/item_public_read.sql, together with the same rule for photos and tags.
 create policy "items_authenticated_all"
   on public.items for all
   to authenticated

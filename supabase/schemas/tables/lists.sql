@@ -32,9 +32,9 @@ create index lists_public_slug_idx
   on public.lists (slug)
   where is_public = true;
 
--- Server-side table access is granted in 14_service_access.sql.
+-- Server-side table access is granted in grants/service_access.sql.
 -- Hosted Supabase auto-grants full table access to anon/authenticated on new
--- tables by default (see the note in schemas/02_categories.sql) — revoke
+-- tables by default (see the note in tables/categories.sql) — revoke
 -- everything first, since a bare "revoke select" (the original form of this
 -- statement) left anon's other default privileges (insert/update/delete/...)
 -- untouched and, more importantly, left a *table-level* select grant that

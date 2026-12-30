@@ -25,17 +25,24 @@ What the features share: how a request travels, where data lives, who may read i
 
 Three things take another path. Sign-in and photo uploads go from the browser straight to Supabase. The cart asks `/api/cart` and `/api/whatsapp`, so that a page opened before a deploy keeps working after it.
 
-| Client                                 | Runs as                     | Used for                                                                                 |
-| -------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------- |
-| [server.ts](../lib/supabase/server.ts) | The visitor or the seller   | Pages and server actions                                                                 |
-| [client.ts](../lib/supabase/client.ts) | The visitor or the seller   | Sign-in, sign-out and photo uploads                                                      |
-| [admin.ts](../lib/supabase/admin.ts)   | The service role, no limits | Checkout only, to count requests and to read the WhatsApp number after checking the cart |
+| Client                                 | Runs as                                          | Used for                                                                                 |
+| -------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| [server.ts](../lib/supabase/server.ts) | The visitor or the seller                        | Pages and server actions                                                                 |
+| [client.ts](../lib/supabase/client.ts) | The visitor or the seller                        | Sign-in, sign-out and photo uploads                                                      |
+| [admin.ts](../lib/supabase/admin.ts)   | The service role, which skips row-level security | Checkout only, to count requests and to read the WhatsApp number after checking the cart |
 
 [next.config.ts](../next.config.ts) adds security headers to every answer: browsers must use https, may not guess a file's type, send other sites only our domain as the referrer, and may not show the site inside another one's frame. In production, files that come straight from S3 (`/_next/static` and `public/`) don't have them.
 
 ## Data
 
-[supabase/schemas/](../supabase/schemas) is the source of truth: one file per table, with its access rules below it. Read them in order.
+[supabase/schemas/](../supabase/schemas) is the source of truth: files named after what they hold, in any order.
+
+| Folder                                      | Holds                                                                            |
+| ------------------------------------------- | -------------------------------------------------------------------------------- |
+| [tables/](../supabase/schemas/tables)       | One file per table, with its constraints, indexes, triggers, grants and policies |
+| [functions/](../supabase/schemas/functions) | One file per function, with who may call it                                      |
+| [policies/](../supabase/schemas/policies)   | Rules that are clearer together: what visitors read of an item, and photo files  |
+| [grants/](../supabase/schemas/grants)       | Grants on many tables at once, for `service_role`                                |
 
 ```
 categories ─┐
@@ -55,28 +62,75 @@ Photos are in the public bucket `item-images`, as `<item id>/<random name>`. [co
 
 ## Who can read what
 
-There are visitors, who are signed out, and sellers. Every signed-in account is a seller.
+Postgres decides, by the role a request runs as. Supabase creates the roles; the grants and policies in [supabase/schemas/](../supabase/schemas) say what each may do.
 
-| Data                          | Visitors                                             | Sellers    |
-| ----------------------------- | ---------------------------------------------------- | ---------- |
-| Categories and tags           | Read                                                 | Everything |
-| Collections                   | Read the public ones, without the WhatsApp number    | Everything |
-| Items, their photos and tags  | Read those in a public collection                    | Everything |
-| Customers, requests and sales | Nothing                                              | Everything |
-| Checkout counts               | Nothing                                              | Nothing    |
-| Photo files                   | Open one if they know its address, but not list them | Everything |
+| Who               | Role            | How a request gets it                                                                                                                                            |
+| ----------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visitor           | `anon`          | It carries the publishable key and no session.                                                                                                                   |
+| Seller            | `authenticated` | It also carries a valid session. Every account is a seller, so sign-up and anonymous sign-in stay off ([ADR-003](#adr-003-every-signed-in-account-is-a-seller)). |
+| Trusted operation | `service_role`  | Our server uses the secret key, through [admin.ts](../lib/supabase/admin.ts).                                                                                    |
 
-Two layers enforce this. **Grants** say which tables and columns a role reaches; **row-level security** then says which rows. A table without grants stays closed however open its policies are, and a grant on the whole table overrides one on some columns.
+Running on the server doesn't make a request trusted. Pages and actions use [server.ts](../lib/supabase/server.ts), which passes on the caller's session, so the seller's dashboard runs as `authenticated`. So does [client.ts](../lib/supabase/client.ts) in a seller's browser.
 
-A new table or function in the hosted project is open to visitors by default; in the local one it is closed. So every schema file starts with `revoke all … from anon`, and [anon-access.sql](../supabase/checks/anon-access.sql) lists what visitors may reach. It also fails if a policy lets them list photo files. `pnpm db:check` compares it with the local database, and `pnpm db:check --remote` with the hosted one.
+Two layers apply. **Grants** say which tables, columns and functions a role reaches; **row-level security** then says which rows. A table without grants stays closed however open its policies are. `service_role` skips row-level security, but needs the grants.
+
+### Tables and photos
+
+"Everything" means read, add, change and delete. The links lead to the rules.
+
+| Data                                                                                                                                                                  | Visitor                                                                                | Seller     | Trusted operation |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------- | ----------------- |
+| [Categories](../supabase/schemas/tables/categories.sql) and [tags](../supabase/schemas/tables/tags.sql)                                                               | Read                                                                                   | Everything | Everything        |
+| [Collections](../supabase/schemas/tables/lists.sql)                                                                                                                   | Read the public ones, without the WhatsApp number                                      | Everything | Everything        |
+| [Which items a collection has](../supabase/schemas/tables/list_items.sql)                                                                                             | Read for public collections                                                            | Everything | Everything        |
+| [Items](../supabase/schemas/tables/items.sql), their [photo details](../supabase/schemas/tables/item_images.sql) and [tags](../supabase/schemas/tables/item_tags.sql) | Read those [in a public collection](../supabase/schemas/policies/item_public_read.sql) | Everything | Everything        |
+| [Customers](../supabase/schemas/tables/customers.sql), and [requests and sales](../supabase/schemas/tables/customer_items.sql)                                        | Nothing                                                                                | Everything | Everything        |
+| [Checkout counts](../supabase/schemas/tables/checkout_counts.sql)                                                                                                     | Nothing                                                                                | Nothing    | Everything        |
+| [Photo files](../supabase/schemas/policies/storage.sql)                                                                                                               | Open one if they know its address, but not list them                                   | Everything | Everything        |
+
+The last column is what the role may do. The app uses it only for checkout; the demo data and the browser tests use it too. Its grants are in [service_access.sql](../supabase/schemas/grants/service_access.sql), except the one for checkout counts.
+
+### Functions
+
+| Function                                                               | Visitor | Seller | Trusted operation      | The app calls it for                       |
+| ---------------------------------------------------------------------- | ------- | ------ | ---------------------- | ------------------------------------------ |
+| [search_items](../supabase/schemas/functions/search_items.sql)         | Yes     | Yes    | Yes, but unused        | The catalog, related items and the sitemap |
+| [save_item](../supabase/schemas/functions/save_item.sql)               | No      | Yes    | By default, but unused | Saving an item                             |
+| [save_list](../supabase/schemas/functions/save_list.sql)               | No      | Yes    | By default, but unused | Saving a collection                        |
+| [request_item](../supabase/schemas/functions/request_item.sql)         | No      | Yes    | By default, but unused | A request from a new customer              |
+| [dashboard_totals](../supabase/schemas/functions/dashboard_totals.sql) | No      | Yes    | By default, but unused | The dashboard                              |
+| [count_checkout](../supabase/schemas/functions/count_checkout.sql)     | No      | No     | Yes                    | Checkout                                   |
+
+- **`PUBLIC` means every role.** Postgres lets it execute each new function, so a function that isn't for visitors revokes that as well as `anon`. `search_items` keeps it.
+- **"By default"** is a grant from Supabase that our files neither give nor revoke. It depends on [the database](#default-access). No check covers it.
+- **Permissions inside a function** are the caller's, so row-level security still applies. `search_items` also checks that the collection is public, because a seller may read private ones. `request_item` is the exception: it runs as its owner.
+- **Trigger functions** are not in the table because nobody can call them: Postgres runs [set_updated_at](../supabase/schemas/functions/set_updated_at.sql) and [sync_item_availability](../supabase/schemas/functions/sync_item_availability.sql) when a row changes. The second runs as its owner, so an item's status is right whoever changed the sale.
+
+### Three rules to follow through the code
+
+**A collection hides its number.** In [lists.sql](../supabase/schemas/tables/lists.sql), `anon` gets a grant on each column except `whatsapp_phone`. Then the policy `lists_anon_read_public` leaves only rows with `is_public`. A policy can't hide a column, and a grant on the whole table would override the one on columns, so never add one.
+
+**Checkout is the exception that reads it.** `POST /api/whatsapp` calls `prepareCheckout` in [queries.ts](../features/cart/queries.ts):
+
+1. If CloudFront sent the visitor's address, `count_checkout` counts the request as `service_role`. Over the limit, it stops here ([CART-13](features/cart.md)). Without an address, as in local development, nothing is counted.
+2. It checks the items as the caller, and only in a public collection.
+3. If at least one is available, it reads that public collection's number as `service_role`. Otherwise it never looks it up.
+
+**A photo has two doors.** Opening a file by its address asks no policy, because the bucket is public ([config.toml](../supabase/config.toml), and a setting in the hosted project). Listing, adding, replacing and deleting files go through the policies in [storage.sql](../supabase/schemas/policies/storage.sql), and visitors have none ([ADR-004](#adr-004-photos-are-public)).
+
+### Default access
+
+A new local database opens each new table and function to all three roles. The hosted project does so at least for visitors and sellers. A local database created before the move to version 3 of the CLI, in December 2026, may still keep new tables closed until `pnpm db:reset` builds it again, which erases its data.
+
+So don't rely on a default. Every table file starts its grants with `revoke all … from anon`, and a function that isn't for visitors has `revoke all … from public, anon`. [anon-access.sql](../supabase/checks/anon-access.sql) lists what visitors may reach, and also fails if a policy lets them list photo files. `pnpm db:check` compares it with the local database, and `pnpm db:check --remote` with the hosted one. Only the second proves what visitors can reach on the site ([ADR-012](#adr-012-test-access-against-the-hosted-project)). Neither checks the other two roles.
 
 ## Change the schema
 
 1. Edit the files in `supabase/schemas/`.
 2. Run `pnpm db:generate <name>`, for example `pnpm db:generate add_shelf_code`. It writes a migration with the difference and changes nothing else.
-3. Read the migration and add by hand what the generator leaves out:
-   - Changes to `storage.objects` policies. [12_storage_policies.sql](../supabase/schemas/12_storage_policies.sql) explains why.
-   - `revoke … from anon` on a new function. `anon` has no access locally, so the generator sees no difference.
+3. Read the migration. Check two things that earlier versions of the CLI left out without a warning, and add them by hand if they are missing:
+   - Changes to `storage.objects` policies, from [policies/storage.sql](../supabase/schemas/policies/storage.sql).
+   - `revoke … from anon` on a new function.
 4. Run `pnpm db:migrate`. It applies the migration to the local database, keeps your data and updates the generated types.
 5. If visitors should reach something new, add it to `supabase/checks/anon-access.sql`. Run `pnpm db:check`.
 6. Before the code that needs it is deployed, [update the hosted database](deploy.md#update-the-hosted-database).
@@ -127,7 +181,7 @@ Reading fifteen migrations in order to learn what a table looks like was too slo
 
 ### ADR-012: Test access against the hosted project
 
-The production project was created new in August 2026. Pushing to it showed that visitors could read the WhatsApp number and call `request_item`, although every local test passed, because of the defaults described [above](#who-can-read-what). A check that runs only locally can't prove this.
+The production project was created new in August 2026. Pushing to it showed that visitors could read the WhatsApp number and call `request_item`, although every local test passed, because of the [default access](#default-access) there, which the local database didn't have then. A check that runs only locally can't prove this.
 
 ### ADR-015: Code is grouped by feature
 

@@ -17,14 +17,14 @@ create index item_images_item_id_sort_idx on public.item_images (item_id, sort_o
 
 alter table public.item_images enable row level security;
 
--- See the note in schemas/02_categories.sql and schemas/04_items.sql — anon's
+-- See the note in tables/categories.sql — anon's
 -- excess default grant must be explicitly revoked before granting read-only.
 revoke all on public.item_images from anon;
 grant select on public.item_images to anon;
 grant select, insert, update, delete on public.item_images to authenticated;
 
--- The anon "read via public list" policy is deferred to
--- schemas/09_item_public_read_policies.sql — see the note in 04_items.sql.
+-- What anon may read is in policies/item_public_read.sql, together with the
+-- same rule for the other item tables.
 create policy "item_images_authenticated_all"
   on public.item_images for all
   to authenticated

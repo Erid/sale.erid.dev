@@ -40,7 +40,7 @@ Buyers collect items from one collection and send the seller a WhatsApp message 
 | Cart               | [cart-button.tsx](../../features/cart/cart-button.tsx), [cart-contents.tsx](../../features/cart/cart-contents.tsx), [store.ts](../../features/cart/store.ts)                         |
 | Item page          | [add-to-cart-button.tsx](../../features/cart/add-to-cart-button.tsx), [ask-button.tsx](../../features/cart/ask-button.tsx)                                                           |
 | Server             | [queries.ts](../../features/cart/queries.ts), [message.ts](../../features/cart/message.ts), [visitor.ts](../../features/cart/visitor.ts), [schema.ts](../../features/cart/schema.ts) |
-| Table and function | `checkout_counts` and `count_checkout`, in [17_checkout_limit.sql](../../supabase/schemas/17_checkout_limit.sql)                                                                     |
+| Table and function | [checkout_counts](../../supabase/schemas/tables/checkout_counts.sql), [count_checkout](../../supabase/schemas/functions/count_checkout.sql)                                          |
 | Browser storage    | `sell-erid-cart-v1`, which holds only item ids and the collection's slug                                                                                                             |
 
 ## Tests

@@ -61,7 +61,7 @@ pnpm db:push             # asks before applying them; the default answer is no
 pnpm db:check --remote   # reads only; fails if visitors can reach too much or too little
 ```
 
-Run the last command even when the local check passes, because the hosted project [opens new tables and functions by default](architecture.md#who-can-read-what).
+Run the last command even when the local check passes, because the hosted project [opens new tables and functions by default](architecture.md#default-access).
 
 ## Roll back
 

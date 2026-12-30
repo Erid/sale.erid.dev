@@ -1,9 +1,9 @@
 -- =============================================================================
 -- Anon read policies for items / item_images / item_tags via a public list
 -- =============================================================================
--- Split into their own file because each references public.list_items and
--- public.lists, so they must run after both those tables exist (schemas/04,
--- 05, 06 create items/item_images/item_tags before list_items exists yet).
+-- One rule for three tables: a visitor sees an item, its photos and its tags
+-- when the item is in a public list. Kept together so that they stay the same.
+-- The grants and the sellers' policies are with each table in tables/.
 -- =============================================================================
 
 create policy "items_anon_read_via_public_list"

@@ -29,16 +29,16 @@ Sellers record who asked for an item and follow it until it is paid and delivere
 
 ## Where it lives
 
-| Part            | Location                                                                                                                                                                                  |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Routes          | `/admin/sales`, and the panel and history on `/i/[itemSlug]`                                                                                                                              |
-| Sales page      | [sales-table.tsx](../../features/sales/sales-table.tsx)                                                                                                                                   |
-| Item page       | [item-panel.tsx](../../features/sales/item-panel.tsx), [item-panel-customer.tsx](../../features/sales/item-panel-customer.tsx), [item-history.tsx](../../features/sales/item-history.tsx) |
-| Requesting      | [request-dialog.tsx](../../features/sales/request-dialog.tsx), [customer-picker.tsx](../../features/sales/customer-picker.tsx)                                                            |
-| Shared pieces   | [sale-actions.tsx](../../features/sales/sale-actions.tsx), [sale-badges.tsx](../../features/sales/sale-badges.tsx), [use-sale-action.ts](../../features/sales/use-sale-action.ts)         |
-| Status rules    | [progress.ts](../../features/sales/progress.ts), [actions.ts](../../features/sales/actions.ts), [sync_item_availability](../../supabase/schemas/01_functions.sql)                         |
-| Reads and input | [queries.ts](../../features/sales/queries.ts), [schema.ts](../../features/sales/schema.ts)                                                                                                |
-| Table           | [customer_items](../../supabase/schemas/10_customers_and_customer_items.sql)                                                                                                              |
+| Part               | Location                                                                                                                                                                                  |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Routes             | `/admin/sales`, and the panel and history on `/i/[itemSlug]`                                                                                                                              |
+| Sales page         | [sales-table.tsx](../../features/sales/sales-table.tsx)                                                                                                                                   |
+| Item page          | [item-panel.tsx](../../features/sales/item-panel.tsx), [item-panel-customer.tsx](../../features/sales/item-panel-customer.tsx), [item-history.tsx](../../features/sales/item-history.tsx) |
+| Requesting         | [request-dialog.tsx](../../features/sales/request-dialog.tsx), [customer-picker.tsx](../../features/sales/customer-picker.tsx)                                                            |
+| Shared pieces      | [sale-actions.tsx](../../features/sales/sale-actions.tsx), [sale-badges.tsx](../../features/sales/sale-badges.tsx), [use-sale-action.ts](../../features/sales/use-sale-action.ts)         |
+| Status rules       | [progress.ts](../../features/sales/progress.ts), [actions.ts](../../features/sales/actions.ts), [sync_item_availability](../../supabase/schemas/functions/sync_item_availability.sql)     |
+| Reads and input    | [queries.ts](../../features/sales/queries.ts), [schema.ts](../../features/sales/schema.ts)                                                                                                |
+| Table and function | [customer_items](../../supabase/schemas/tables/customer_items.sql), [request_item](../../supabase/schemas/functions/request_item.sql)                                                     |
 
 ## Tests
 

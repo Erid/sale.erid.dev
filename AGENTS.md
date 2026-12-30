@@ -8,7 +8,7 @@ Start with README.md for setup, `docs/features/README.md` for what each feature 
 
 After imports and essential types, put the main exported component or function first. Follow it with private helpers in the order the reader meets them, so a file reads top to bottom without jumping around. For example, use `PriceSummaryProps`, then `export function PriceSummary`, then `function groupByCurrency` if only PriceSummary needs it.
 
-Prefer function declarations for helpers called before their definition. Keep a dependency above its first use when module initialization requires it, such as a schema built from another schema. Keep helpers that capture component state inside the component. Comments explain why, not what; `supabase/schemas/*.sql` shows the style.
+Prefer function declarations for helpers called before their definition. Keep a dependency above its first use when module initialization requires it, such as a schema built from another schema. Keep helpers that capture component state inside the component. Comments explain why, not what; `supabase/schemas/**/*.sql` shows the style.
 
 ## Project layout
 
@@ -38,9 +38,9 @@ Put new code where its kind already lives, so every folder means one thing.
 
 **Database**
 
-- `supabase/schemas/*.sql` is the source of truth. Edit it, then run `pnpm db:generate <name>`, read the migration and run `pnpm db:migrate`, as `docs/architecture.md` describes. Never edit an applied migration. `pnpm db:reset` erases the user's local data, so ask first.
-- A new table needs explicit grants as well as RLS policies. RLS only filters rows a role can already reach. Start with `revoke all on <table> from anon`, because the hosted project grants `anon` everything by default and the local one grants nothing. `supabase/checks/anon-access.sql` lists what signed-out visitors may reach; update it with the grants and run `pnpm db:check`. Only `pnpm db:check --remote`, after a push, proves the hosted project is right (ADR-012).
-- `storage.objects` policies are not picked up when a migration is generated. After changing `12_storage_policies.sql`, add the same change to the new migration by hand.
+- `supabase/schemas/**/*.sql` is the source of truth. Edit it, then run `pnpm db:generate <name>`, read the migration and run `pnpm db:migrate`, as `docs/architecture.md` describes. Never edit an applied migration. `pnpm db:reset` erases the user's local data, so ask first.
+- A new table needs explicit grants as well as RLS policies. RLS only filters rows a role can already reach. Start with `revoke all on <table> from anon`, because the hosted project and a new local database grant `anon` everything by default. `supabase/checks/anon-access.sql` lists what signed-out visitors may reach; update it with the grants and run `pnpm db:check`. Only `pnpm db:check --remote`, after a push, proves the hosted project is right (ADR-012).
+- After changing `policies/storage.sql` or a function's grants, check that the generated migration includes the change. Earlier versions of the CLI left out `storage.objects` policies and `revoke … from anon` without a warning.
 - `pnpm db:migrate` also updates the generated types; fix the errors that reveals. Check constraints come back as plain `string`, so cast rows to the domain types from `lib/domain.ts` at the query, not further in.
 
 **Access**

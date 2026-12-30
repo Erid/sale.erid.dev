@@ -31,7 +31,7 @@ Sellers group items into collections and share each one as a link. Buyers see pu
 | Routes               | `/admin/lists`, `/admin/lists/new`, `/admin/lists/[id]`                                                                                                                                                                       |
 | Screens              | [collections-table.tsx](../../features/collections/collections-table.tsx), [collection-editor.tsx](../../features/collections/collection-editor.tsx), [collection-items.tsx](../../features/collections/collection-items.tsx) |
 | Reads and writes     | [queries.ts](../../features/collections/queries.ts), [actions.ts](../../features/collections/actions.ts), [schema.ts](../../features/collections/schema.ts)                                                                   |
-| Tables and functions | [lists](../../supabase/schemas/07_lists.sql), [list_items](../../supabase/schemas/08_list_items.sql), [save_list](../../supabase/schemas/15_save_list.sql)                                                                    |
+| Tables and functions | [lists](../../supabase/schemas/tables/lists.sql), [list_items](../../supabase/schemas/tables/list_items.sql), [save_list](../../supabase/schemas/functions/save_list.sql)                                                     |
 
 ## Tests
 

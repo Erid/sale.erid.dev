@@ -13,7 +13,7 @@ create index list_items_item_idx      on public.list_items (item_id);
 
 alter table public.list_items enable row level security;
 
--- See the note in schemas/02_categories.sql and schemas/04_items.sql — anon's
+-- See the note in tables/categories.sql — anon's
 -- excess default grant must be explicitly revoked before granting read-only.
 revoke all on public.list_items from anon;
 grant select on public.list_items to anon;
