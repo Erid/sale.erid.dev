@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-/** A number with its country code, as the database stores it. */
+/** A number with its country code and nothing else but digits, such as "+50688880000". */
 export const phoneSchema = z.string().regex(/^\+[0-9]{7,15}$/, "phoneInvalid")
 
 // Convert ISO2 country code to flag emoji (e.g. "cr" → "🇨🇷")

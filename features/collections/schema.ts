@@ -2,7 +2,7 @@ import { z } from "zod"
 import { phoneSchema } from "@/lib/phone-utils"
 import { slugSchema } from "@/lib/slug"
 
-// Messages are keys of `validation` in messages/*.json. FormMessage translates them.
+// Messages are keys of `validation` in messages/*.json. Field translates them.
 export const collectionSchema = z.object({
   name: z.string().min(1, "nameRequired"),
   slug: slugSchema,
