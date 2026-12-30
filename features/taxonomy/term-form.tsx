@@ -7,15 +7,7 @@ import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { orFailed } from "@/lib/or-failed"
 import { Button } from "@/components/ui/button"
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
+import { Field } from "@/components/field"
 import { Input } from "@/components/ui/input"
 import { slugify } from "@/lib/slug"
 import { saveTerm } from "./actions"
@@ -60,60 +52,32 @@ export function TermForm({ kind, term, onSaved, onCancel }: TermFormProps) {
   }
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("fields.name")}</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <details open={term?.name_en ? true : undefined}>
-          <summary className="cursor-pointer">{t("translation")}</summary>
-          <FormField
-            control={form.control}
-            name="name_en"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.nameEn")}</FormLabel>
-                <FormControl>
-                  <Input {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </details>
-        <FormField
-          control={form.control}
-          name="slug"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("fields.slug")}</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormDescription>{t("fields.slugHint")}</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div className="flex gap-2 justify-end pt-2">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-            {t("cancel")}
-          </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? t("saving") : t("save")}
-          </Button>
-        </div>
-      </form>
-    </Form>
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <Field control={form.control} name="name" label={t("fields.name")}>
+        {(field) => <Input {...field} />}
+      </Field>
+      <details open={term?.name_en ? true : undefined}>
+        <summary className="cursor-pointer">{t("translation")}</summary>
+        <Field control={form.control} name="name_en" label={t("fields.nameEn")}>
+          {(field) => <Input {...field} />}
+        </Field>
+      </details>
+      <Field
+        control={form.control}
+        name="slug"
+        label={t("fields.slug")}
+        hint={t("fields.slugHint")}
+      >
+        {(field) => <Input {...field} />}
+      </Field>
+      <div className="flex gap-2 justify-end pt-2">
+        <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? t("saving") : t("save")}
+        </Button>
+      </div>
+    </form>
   )
 }

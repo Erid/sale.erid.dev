@@ -6,14 +6,7 @@ import { isAuthRetryableFetchError } from "@supabase/supabase-js"
 import { useTranslations } from "next-intl"
 import { useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
+import { Field } from "@/components/field"
 import { Input } from "@/components/ui/input"
 import { useRouter } from "@/i18n/navigation"
 import { createClient } from "@/lib/supabase/client"
@@ -35,46 +28,24 @@ export function LoginForm() {
     else router.replace("/admin")
   }
 
+  // If the browser submits this before the page is ready, "post" keeps the password out of the
+  // address, the history and the server's logs.
   return (
-    <Form {...form}>
-      {/* If the browser submits this before the page is ready, "post" keeps the password out of
-          the address, the history and the server's logs. */}
-      <form method="post" onSubmit={form.handleSubmit(signIn)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("email")}</FormLabel>
-              <FormControl>
-                <Input type="email" autoComplete="email" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("password")}</FormLabel>
-              <FormControl>
-                <Input type="password" autoComplete="current-password" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        {problem && (
-          <p role="alert" className="text-sm font-medium text-destructive">
-            {t(problem)}
-          </p>
-        )}
-        <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? t("submitting") : t("submit")}
-        </Button>
-      </form>
-    </Form>
+    <form method="post" onSubmit={form.handleSubmit(signIn)} className="space-y-4">
+      <Field control={form.control} name="email" label={t("email")}>
+        {(field) => <Input type="email" autoComplete="email" {...field} />}
+      </Field>
+      <Field control={form.control} name="password" label={t("password")}>
+        {(field) => <Input type="password" autoComplete="current-password" {...field} />}
+      </Field>
+      {problem && (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {t(problem)}
+        </p>
+      )}
+      <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+        {form.formState.isSubmitting ? t("submitting") : t("submit")}
+      </Button>
+    </form>
   )
 }

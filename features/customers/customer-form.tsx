@@ -8,14 +8,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { Loader2, Trash2 } from "lucide-react"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
+import { Field } from "@/components/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
@@ -72,82 +65,45 @@ export function CustomerForm({ customer }: CustomerFormProps) {
 
   return (
     <>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <Separator />
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.name")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("fields.namePlaceholder")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <Separator />
+        <Field control={form.control} name="name" label={t("fields.name")}>
+          {(field) => <Input placeholder={t("fields.namePlaceholder")} {...field} />}
+        </Field>
+        <Field control={form.control} name="phone" label={t("fields.phone")}>
+          {(field) => <PhoneInput {...field} />}
+        </Field>
+        <Field control={form.control} name="notes" label={t("fields.notes")}>
+          {(field) => <Textarea rows={3} placeholder={t("fields.notesPlaceholder")} {...field} />}
+        </Field>
+        <div className="flex items-center gap-3">
+          <Button type="submit" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                {t("saving")}
+              </>
+            ) : (
+              t("save")
             )}
-          />
-          <FormField
-            control={form.control}
-            name="phone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.phone")}</FormLabel>
-                <FormControl>
-                  <PhoneInput
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    disabled={field.disabled}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="notes"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("fields.notes")}</FormLabel>
-                <FormControl>
-                  <Textarea rows={3} placeholder={t("fields.notesPlaceholder")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <div className="flex items-center gap-3">
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {t("saving")}
-                </>
-              ) : (
-                t("save")
-              )}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => router.push("/admin/customers")}>
+            {t("cancel")}
+          </Button>
+          {customer && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="ml-auto text-muted-foreground hover:text-destructive"
+              aria-label={t("delete")}
+              onClick={() => setShowDeleteConfirm(true)}
+            >
+              <Trash2 className="h-4 w-4" />
             </Button>
-            <Button type="button" variant="outline" onClick={() => router.push("/admin/customers")}>
-              {t("cancel")}
-            </Button>
-            {customer && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="ml-auto text-muted-foreground hover:text-destructive"
-                aria-label={t("delete")}
-                onClick={() => setShowDeleteConfirm(true)}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-        </form>
-      </Form>
+          )}
+        </div>
+      </form>
 
       <ConfirmDialog
         destructive

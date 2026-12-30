@@ -13,14 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
+import { Field } from "@/components/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { PhoneInput } from "@/components/ui/phone-input"
@@ -104,51 +97,15 @@ function RequestForm({ itemId, onClose }: Pick<RequestDialogProps, "itemId" | "o
                 {t("selectExisting")}
               </button>
             </div>
-            <Form {...form}>
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("name")}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={t("namePlaceholder")} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("phone")}</FormLabel>
-                    <FormControl>
-                      <PhoneInput
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="notes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("customerNotes")}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={t("customerNotesPlaceholder")} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </Form>
+            <Field control={form.control} name="name" label={t("name")}>
+              {(field) => <Input placeholder={t("namePlaceholder")} {...field} />}
+            </Field>
+            <Field control={form.control} name="phone" label={t("phone")}>
+              {(field) => <PhoneInput {...field} />}
+            </Field>
+            <Field control={form.control} name="notes" label={t("customerNotes")}>
+              {(field) => <Input placeholder={t("customerNotesPlaceholder")} {...field} />}
+            </Field>
           </div>
         ) : (
           <div className="space-y-2">
