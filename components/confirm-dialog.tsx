@@ -1,3 +1,5 @@
+import { useState } from "react"
+import { Loader2 } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -8,14 +10,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { cn } from "@/lib/utils"
 
 interface ConfirmDialogProps {
   open: boolean
   title: string
-  description: string
+  description: React.ReactNode
   confirmLabel: string
   cancelLabel: string
-  onConfirm: () => void
+  /** Marks the action as one that deletes something. */
+  destructive?: boolean
+  /** If it returns a promise, the dialog stays open and busy until the promise settles. */
+  onConfirm: () => void | Promise<void>
   /** Called when the dialog should close, whether or not the person confirmed. */
   onClose: () => void
   /** More detail under the description, such as a list of what is affected. */
@@ -29,12 +35,25 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   cancelLabel,
+  destructive,
   onConfirm,
   onClose,
   children,
 }: ConfirmDialogProps) {
+  const [isBusy, setIsBusy] = useState(false)
+
+  async function confirm() {
+    setIsBusy(true)
+    try {
+      await onConfirm()
+    } finally {
+      setIsBusy(false)
+      onClose()
+    }
+  }
+
   return (
-    <AlertDialog open={open} onOpenChange={(open) => !open && onClose()}>
+    <AlertDialog open={open} onOpenChange={(open) => !open && !isBusy && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
@@ -42,13 +61,16 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>
-          <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogCancel disabled={isBusy}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
-            onClick={() => {
-              onClose()
-              onConfirm()
-            }}
+            onClick={confirm}
+            disabled={isBusy}
+            aria-busy={isBusy}
+            className={cn(
+              destructive && "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+            )}
           >
+            {isBusy && <Loader2 className="animate-spin" />}
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

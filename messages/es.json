@@ -12,7 +12,6 @@
     "close": "Cerrar",
     "actions": "Acciones",
     "clearSearch": "Limpiar búsqueda",
-    "deleting": "Eliminando…",
     "pageRange": "{from}–{to} de {total}",
     "backToCollections": "Volver a las colecciones",
     "notFoundHint": "El enlace puede ser incorrecto o la página pudo haber cambiado de lugar."
@@ -393,7 +392,6 @@
       "saving": "Guardando...",
       "cancel": "Cancelar",
       "delete": "Eliminar",
-      "deleting": "Eliminando...",
       "fields": {
         "name": "Nombre (español)",
         "nameEn": "Nombre (inglés)",
@@ -427,7 +425,6 @@
       "saving": "Guardando...",
       "cancel": "Cancelar",
       "delete": "Eliminar",
-      "deleting": "Eliminando...",
       "fields": {
         "name": "Nombre (español)",
         "nameEn": "Nombre (inglés)",

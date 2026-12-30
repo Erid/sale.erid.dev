@@ -20,16 +20,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { PhoneInput } from "@/components/ui/phone-input"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Separator } from "@/components/ui/separator"
 import { customerSchema, type CustomerInput } from "./schema"
 import { deleteCustomer, saveCustomer } from "./actions"
@@ -44,7 +35,6 @@ export function CustomerForm({ customer }: CustomerFormProps) {
   const t = useTranslations("admin.customerForm")
   const router = useRouter()
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
 
   const form = useForm<CustomerInput>({
     resolver: zodResolver(customerSchema),
@@ -71,10 +61,7 @@ export function CustomerForm({ customer }: CustomerFormProps) {
 
   const handleDelete = async () => {
     if (!customer) return
-    setIsDeleting(true)
     const { error } = await orFailed(deleteCustomer(customer.id))
-    setIsDeleting(false)
-    setShowDeleteConfirm(false)
     if (error) {
       toast.error(error === "hasHistory" ? t("hasHistory") : t("error"))
       return
@@ -162,27 +149,16 @@ export function CustomerForm({ customer }: CustomerFormProps) {
         </form>
       </Form>
 
-      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("deleteConfirmTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("deleteConfirmDescription", { name: customer?.name ?? "" })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {t("delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        destructive
+        open={showDeleteConfirm}
+        title={t("deleteConfirmTitle")}
+        description={t("deleteConfirmDescription", { name: customer?.name ?? "" })}
+        confirmLabel={t("delete")}
+        cancelLabel={t("cancel")}
+        onConfirm={handleDelete}
+        onClose={() => setShowDeleteConfirm(false)}
+      />
     </>
   )
 }

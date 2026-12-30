@@ -19,16 +19,7 @@ import {
 } from "@dnd-kit/sortable"
 import { toast } from "sonner"
 import { Upload } from "lucide-react"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import type { ItemImage } from "@/lib/domain"
 import { orFailed } from "@/lib/or-failed"
 import { cn } from "@/lib/utils"
@@ -99,7 +90,6 @@ export function PhotoEditor({ itemId, initialPhotos }: PhotoEditorProps) {
     const next = is_primary
       ? rest.map((photo, index) => ({ ...photo, is_primary: index === 0 }))
       : rest
-    setDeleteTarget(null)
     change(next, () => deletePhoto(id))
   }
 
@@ -172,18 +162,16 @@ export function PhotoEditor({ itemId, initialPhotos }: PhotoEditorProps) {
         </DndContext>
       )}
 
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("delete")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("deleteConfirm")}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{tCommon("cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>{tCommon("delete")}</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        destructive
+        open={!!deleteTarget}
+        title={t("delete")}
+        description={t("deleteConfirm")}
+        confirmLabel={tCommon("delete")}
+        cancelLabel={tCommon("cancel")}
+        onConfirm={handleDelete}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }

@@ -5,20 +5,11 @@ import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { User } from "lucide-react"
 import { orFailed } from "@/lib/or-failed"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { ConditionBadge } from "@/components/condition-badge"
 import { ItemStatusBadge } from "@/components/item-status-badge"
 import { Price } from "@/components/price"
 import { Pagination } from "@/components/pagination"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import {
   Table,
@@ -54,7 +45,6 @@ export function ItemsTable({ items, total, page, pageSize, filters, categories }
   // Shows a choice at once, and keeps it when another one follows before the server answers.
   const [shownFilters, showFilters] = useOptimistic(filters)
   const [deleteTarget, setDeleteTarget] = useState<ItemRow | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
   const isFiltered = filters.q || filters.category || filters.availability !== "all"
 
   // Every filter lives in the address, so a filtered table can be reloaded or shared.
@@ -73,12 +63,9 @@ export function ItemsTable({ items, total, page, pageSize, filters, categories }
 
   async function handleDelete() {
     if (!deleteTarget) return
-    setIsDeleting(true)
     const { error } = await orFailed(deleteItem(deleteTarget.id))
     if (error) toast.error(t("deleteError"))
     else toast.success(t("deleted"))
-    setIsDeleting(false)
-    setDeleteTarget(null)
   }
 
   return (
@@ -129,31 +116,27 @@ export function ItemsTable({ items, total, page, pageSize, filters, categories }
         onPageChange={(page) => show({ page })}
       />
 
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {deleteTarget && t("deleteConfirm", { name: deleteTarget.name })}
-              {deleteTarget && deleteTarget.sales_count > 0 && (
+      <ConfirmDialog
+        destructive
+        open={!!deleteTarget}
+        title={t("deleteTitle")}
+        description={
+          deleteTarget && (
+            <>
+              {t("deleteConfirm", { name: deleteTarget.name })}
+              {deleteTarget.sales_count > 0 && (
                 <strong className="mt-2 block">
                   {t("deleteHistory", { count: deleteTarget.sales_count })}
                 </strong>
               )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{tCommon("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {isDeleting ? tCommon("deleting") : tCommon("delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </>
+          )
+        }
+        confirmLabel={tCommon("delete")}
+        cancelLabel={tCommon("cancel")}
+        onConfirm={handleDelete}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }

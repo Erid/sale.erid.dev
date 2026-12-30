@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { Pencil, Trash2, Link2, MoreHorizontal, Globe, Lock } from "lucide-react"
 import { deleteCollection } from "./actions"
 import type { CollectionRevenue, CollectionRow } from "./queries"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Price } from "@/components/price"
@@ -18,16 +19,6 @@ import {
   DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import {
   Table,
   TableBody,
@@ -48,7 +39,6 @@ export function CollectionsTable({ collections, revenue, locale }: CollectionsTa
   const tCommon = useTranslations("common")
   const router = useRouter()
   const [deleteTarget, setDeleteTarget] = useState<CollectionRow | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
 
   const revenueByListId = new Map(revenue.map((r) => [r.id, r.paidRevenue]))
 
@@ -60,7 +50,6 @@ export function CollectionsTable({ collections, revenue, locale }: CollectionsTa
 
   const handleDelete = async () => {
     if (!deleteTarget) return
-    setIsDeleting(true)
     const { error } = await orFailed(deleteCollection(deleteTarget.id))
     if (error) {
       toast.error(t("listsPage.deleteError"))
@@ -68,8 +57,6 @@ export function CollectionsTable({ collections, revenue, locale }: CollectionsTa
       toast.success(t("listsPage.deleted"))
       router.refresh()
     }
-    setIsDeleting(false)
-    setDeleteTarget(null)
   }
 
   return (
@@ -192,26 +179,16 @@ export function CollectionsTable({ collections, revenue, locale }: CollectionsTa
         </div>
       )}
 
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("listsPage.deleteTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {deleteTarget ? t("listsPage.deleteConfirm", { name: deleteTarget.name }) : ""}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{tCommon("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {isDeleting ? tCommon("deleting") : tCommon("delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        destructive
+        open={!!deleteTarget}
+        title={t("listsPage.deleteTitle")}
+        description={deleteTarget && t("listsPage.deleteConfirm", { name: deleteTarget.name })}
+        confirmLabel={tCommon("delete")}
+        cancelLabel={tCommon("cancel")}
+        onConfirm={handleDelete}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }
