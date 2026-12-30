@@ -2,7 +2,7 @@ import { expect, test as base, type Locator, type Page } from "@playwright/test"
 import { createClient } from "@supabase/supabase-js"
 import { randomInt, randomUUID } from "node:crypto"
 import { readFileSync } from "node:fs"
-import type { Database } from "@/lib/supabase/types"
+import type { Database } from "@/lib/supabase/database"
 
 /** Bypasses row-level security, to arrange data and read it back. Local Supabase only. */
 export const admin = connect(process.env.SUPABASE_SERVICE_ROLE_KEY!)

@@ -1,6 +1,10 @@
 import { admin, expect, test } from "./support"
 
-const COMPLETED = { state: "sold", payment_status: "paid", fulfillment_status: "delivered" }
+const COMPLETED = {
+  state: "sold",
+  payment_status: "paid",
+  fulfillment_status: "delivered",
+} as const
 
 test("needs follow-up finds an old request behind a page of completed sales (SALES-8)", async ({
   sellerPage: page,

@@ -113,6 +113,7 @@ function photo(n: number, file: keyof typeof SIZES, is_primary = true): ItemImag
     is_primary,
     width,
     height,
+    created_at: created.created_at,
   }
 }
 
