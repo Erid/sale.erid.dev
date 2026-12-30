@@ -1,7 +1,8 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
 import { getTranslations } from "next-intl/server"
+import { failed } from "@/lib/failed"
+import { refreshPages } from "@/lib/refresh-pages"
 import { slugify } from "@/lib/slug"
 import { createClient } from "@/lib/supabase/server"
 import { importPhoto } from "./import-photo"
@@ -43,11 +44,10 @@ export async function saveItem(input: ItemInput, existingId?: string): Promise<S
   })
   if (error) {
     if (error.code === "23505") return { error: "slugTaken" }
-    console.error("Saving an item failed", error)
-    return { error: "failed" }
+    return failed("Saving an item failed", error)
   }
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return { id }
 }
 
@@ -61,10 +61,7 @@ export async function deleteItem(id: string): Promise<{ error?: "failed" }> {
   const { error } = readError
     ? { error: readError }
     : await supabase.from("items").delete().eq("id", id)
-  if (error) {
-    console.error("Deleting an item failed", error)
-    return { error: "failed" }
-  }
+  if (error) return failed("Deleting an item failed", error)
 
   // Files go last: a leftover file is harmless, but an item that lost its photos is not.
   if (images?.length) {
@@ -74,7 +71,7 @@ export async function deleteItem(id: string): Promise<{ error?: "failed" }> {
     if (filesError) console.error("Deleting an item's photos failed", filesError)
   }
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -103,7 +100,7 @@ export async function importItems(rows: CsvRow[]): Promise<ImportedRow[]> {
     }),
   )
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return results
 }
 

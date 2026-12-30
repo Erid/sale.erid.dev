@@ -1,7 +1,8 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
 import type { CustomerItem, FulfillmentStatus, PaymentStatus } from "@/lib/domain"
+import { failed } from "@/lib/failed"
+import { refreshPages } from "@/lib/refresh-pages"
 import { createClient } from "@/lib/supabase/server"
 import { isComplete } from "./progress"
 import { requestSchema, type RequestInput, type SaleError } from "./schema"
@@ -45,7 +46,7 @@ export async function requestItem(input: RequestInput): Promise<Result> {
   }
   if (error) return failed("Requesting an item failed", error)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -129,7 +130,7 @@ export async function sellWithoutCustomer(itemId: string): Promise<Result> {
   })
   if (error) return failed("Selling an item without a customer failed", error)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -168,7 +169,7 @@ async function updateSale(
   if (error) return failed("Updating a sale failed", error)
   if (updated.length === 0) return outdated("changed")
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
 
@@ -178,11 +179,6 @@ function isActive(sale: Sale) {
 
 /** Reports that the screen was outdated, and refreshes it. */
 function outdated(error: SaleError): Result {
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return { error }
-}
-
-function failed(message: string, error: unknown): Result {
-  console.error(message, error)
-  return { error: "failed" }
 }

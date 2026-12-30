@@ -1,6 +1,7 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { failed } from "@/lib/failed"
+import { refreshPages } from "@/lib/refresh-pages"
 import { createClient } from "@/lib/supabase/server"
 import { collectionSchema, type CollectionInput } from "./schema"
 
@@ -27,11 +28,10 @@ export async function saveCollection(
   })
   if (error) {
     if (error.code === "23505") return { error: "slugTaken" }
-    console.error("Saving a collection failed", error)
-    return { error: "failed" }
+    return failed("Saving a collection failed", error)
   }
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return { id }
 }
 
@@ -39,11 +39,8 @@ export async function saveCollection(
 export async function deleteCollection(id: string): Promise<{ error?: "failed" }> {
   const supabase = await createClient()
   const { error } = await supabase.from("lists").delete().eq("id", id)
-  if (error) {
-    console.error("Deleting a collection failed", error)
-    return { error: "failed" }
-  }
+  if (error) return failed("Deleting a collection failed", error)
 
-  revalidatePath("/[locale]", "layout")
+  refreshPages()
   return {}
 }
