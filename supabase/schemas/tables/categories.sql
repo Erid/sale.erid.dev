@@ -12,7 +12,8 @@ create table public.categories (
 alter table public.categories enable row level security;
 
 -- The hosted project gives anon and authenticated full access to every new
--- table; the local one gives nothing (ADR-012 in docs/architecture.md). RLS
+-- table; the local one lets them neither read nor write it (ADR-012 in
+-- docs/architecture.md). RLS
 -- alone would still block anon's writes, because no policy allows them, but
 -- the grants should say what is meant: revoke everything from anon first,
 -- then grant back only what is needed.

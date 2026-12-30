@@ -49,8 +49,8 @@ What buyers see: the home page with public collections, a collection with its se
 | Filters       | [filters.ts](../../features/catalog/filters.ts), [filter-bar.tsx](../../features/catalog/filter-bar.tsx), [filter-panel.tsx](../../features/catalog/filter-panel.tsx)       |
 | Photos        | [item-gallery.tsx](../../features/catalog/item-gallery.tsx), [photo-viewer.tsx](../../features/catalog/photo-viewer.tsx)                                                    |
 | Reads         | [queries.ts](../../features/catalog/queries.ts)                                                                                                                             |
-| Search        | [search_items](../../supabase/schemas/11_search_items.sql)                                                                                                                  |
-| Public access | [items](../../supabase/schemas/09_item_public_read_policies.sql), [lists](../../supabase/schemas/07_lists.sql), [list_items](../../supabase/schemas/08_list_items.sql)      |
+| Search        | [search_items](../../supabase/schemas/functions/search_items.sql)                                                                                                           |
+| Public access | [items](../../supabase/schemas/policies/item_public_read.sql), [lists](../../supabase/schemas/tables/lists.sql), [list_items](../../supabase/schemas/tables/list_items.sql) |
 
 The buttons that request an item belong to [Cart and checkout](cart.md). The seller's panel and request history on the item page belong to [Sales](sales.md).
 

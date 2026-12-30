@@ -32,7 +32,7 @@ Sellers keep the people who ask for or buy items: how to reach them, notes, and 
 | Reads and writes | [queries.ts](../../features/customers/queries.ts), [actions.ts](../../features/customers/actions.ts), [schema.ts](../../features/customers/schema.ts)                                                                                                                              |
 | Status groups    | [activity-group.ts](../../features/customers/activity-group.ts)                                                                                                                                                                                                                    |
 | Sale actions     | [sale-actions.tsx](../../features/sales/sale-actions.tsx), described in [Sales](sales.md)                                                                                                                                                                                          |
-| Tables           | [customers and customer_items](../../supabase/schemas/10_customers_and_customer_items.sql)                                                                                                                                                                                         |
+| Tables           | [customers](../../supabase/schemas/tables/customers.sql), [customer_items](../../supabase/schemas/tables/customer_items.sql)                                                                                                                                                       |
 
 ## Tests
 

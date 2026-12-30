@@ -35,7 +35,7 @@ Three things take another path. Sign-in and photo uploads go from the browser st
 
 ## Data
 
-[supabase/schemas/](../supabase/schemas) is the source of truth: one file per table, with its access rules below it. Read them in order.
+[supabase/schemas/](../supabase/schemas) is the source of truth: one file per table, with its access rules below it, and one per function. The names say what a file holds; their order means nothing.
 
 ```
 categories ─┐
@@ -74,9 +74,9 @@ A new table or function in the hosted project is open to visitors by default; in
 
 1. Edit the files in `supabase/schemas/`.
 2. Run `pnpm db:generate <name>`, for example `pnpm db:generate add_shelf_code`. It writes a migration with the difference and changes nothing else.
-3. Read the migration and add by hand what the generator leaves out:
-   - Changes to `storage.objects` policies. [12_storage_policies.sql](../supabase/schemas/12_storage_policies.sql) explains why.
-   - `revoke … from anon` on a new function. `anon` has no access locally, so the generator sees no difference.
+3. Read the migration. Check two things that earlier versions of the CLI left out without a warning, and add them by hand if they are missing:
+   - Changes to `storage.objects` policies, from [policies/storage.sql](../supabase/schemas/policies/storage.sql).
+   - `revoke … from anon` on a new function.
 4. Run `pnpm db:migrate`. It applies the migration to the local database, keeps your data and updates the generated types.
 5. If visitors should reach something new, add it to `supabase/checks/anon-access.sql`. Run `pnpm db:check`.
 6. Before the code that needs it is deployed, [update the hosted database](deploy.md#update-the-hosted-database).

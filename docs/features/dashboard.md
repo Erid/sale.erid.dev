@@ -28,7 +28,7 @@ The page sellers land on after signing in: what is in stock, what money came in 
 | Screens          | [dashboard.tsx](../../features/dashboard/dashboard.tsx), [total-cards.tsx](../../features/dashboard/total-cards.tsx), [follow-up-section.tsx](../../features/dashboard/follow-up-section.tsx) |
 | Reads            | [queries.ts](../../features/dashboard/queries.ts), and collection revenue in [collections](../../features/collections/queries.ts)                                                             |
 | Follow-up groups | [progress.ts](../../features/sales/progress.ts)                                                                                                                                               |
-| Function         | [dashboard_totals](../../supabase/schemas/16_dashboard_totals.sql)                                                                                                                            |
+| Function         | [dashboard_totals](../../supabase/schemas/functions/dashboard_totals.sql)                                                                                                                     |
 
 ## Tests
 

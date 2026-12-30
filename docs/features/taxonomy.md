@@ -22,12 +22,12 @@ Sellers classify items so buyers can filter a collection and find similar items.
 
 ## Where it lives
 
-| Part             | Location                                                                                                                                                 |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Routes           | `/admin/categories`, `/admin/tags`                                                                                                                       |
-| Screens          | [taxonomy-manager.tsx](../../features/taxonomy/taxonomy-manager.tsx), [term-form.tsx](../../features/taxonomy/term-form.tsx)                             |
-| Reads and writes | [queries.ts](../../features/taxonomy/queries.ts), [actions.ts](../../features/taxonomy/actions.ts), [schema.ts](../../features/taxonomy/schema.ts)       |
-| Tables           | [categories](../../supabase/schemas/02_categories.sql), [tags](../../supabase/schemas/03_tags.sql), [item_tags](../../supabase/schemas/06_item_tags.sql) |
+| Part             | Location                                                                                                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Routes           | `/admin/categories`, `/admin/tags`                                                                                                                                   |
+| Screens          | [taxonomy-manager.tsx](../../features/taxonomy/taxonomy-manager.tsx), [term-form.tsx](../../features/taxonomy/term-form.tsx)                                         |
+| Reads and writes | [queries.ts](../../features/taxonomy/queries.ts), [actions.ts](../../features/taxonomy/actions.ts), [schema.ts](../../features/taxonomy/schema.ts)                   |
+| Tables           | [categories](../../supabase/schemas/tables/categories.sql), [tags](../../supabase/schemas/tables/tags.sql), [item_tags](../../supabase/schemas/tables/item_tags.sql) |
 
 ## Tests
 

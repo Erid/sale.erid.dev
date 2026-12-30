@@ -11,7 +11,7 @@ create table public.tags (
 
 alter table public.tags enable row level security;
 
--- See the note in schemas/02_categories.sql — anon's excess default grant
+-- See the note in tables/categories.sql — anon's excess default grant
 -- must be explicitly revoked before granting back only what's intended.
 revoke all on public.tags from anon;
 grant select on public.tags to anon, authenticated;

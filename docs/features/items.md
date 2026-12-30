@@ -43,7 +43,7 @@ Sellers keep the inventory: what is for sale, in what condition and at what pric
 | Form                 | [item-form.tsx](../../features/items/item-form.tsx), [item-form-details.tsx](../../features/items/item-form-details.tsx), [option-picker.tsx](../../features/items/option-picker.tsx)                                                  |
 | Photos               | [photo-editor.tsx](../../features/items/photo-editor.tsx), [photo-card.tsx](../../features/items/photo-card.tsx), [upload-photo.ts](../../features/items/upload-photo.ts), [photo-actions.ts](../../features/items/photo-actions.ts)   |
 | Reads and writes     | [queries.ts](../../features/items/queries.ts), [actions.ts](../../features/items/actions.ts), [schema.ts](../../features/items/schema.ts)                                                                                              |
-| Tables and functions | [items](../../supabase/schemas/04_items.sql), [item_images](../../supabase/schemas/05_item_images.sql), [save_item](../../supabase/schemas/13_save_item.sql)                                                                           |
+| Tables and functions | [items](../../supabase/schemas/tables/items.sql), [item_images](../../supabase/schemas/tables/item_images.sql), [save_item](../../supabase/schemas/functions/save_item.sql)                                                            |
 
 ## Tests
 
