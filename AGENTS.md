@@ -39,7 +39,7 @@ Put new code where its kind already lives, so every folder means one thing.
 **Database**
 
 - `supabase/schemas/**/*.sql` is the source of truth. Edit it, then run `pnpm db:generate <name>`, read the migration and run `pnpm db:migrate`, as `docs/architecture.md` describes. Never edit an applied migration. `pnpm db:reset` erases the user's local data, so ask first.
-- A new table needs explicit grants as well as RLS policies. RLS only filters rows a role can already reach. Start with `revoke all on <table> from anon`, because the hosted project grants `anon` everything by default and the local one grants nothing. `supabase/checks/anon-access.sql` lists what signed-out visitors may reach; update it with the grants and run `pnpm db:check`. Only `pnpm db:check --remote`, after a push, proves the hosted project is right (ADR-012).
+- A new table needs explicit grants as well as RLS policies. RLS only filters rows a role can already reach. Start with `revoke all on <table> from anon`, because the hosted project and a new local database grant `anon` everything by default. `supabase/checks/anon-access.sql` lists what signed-out visitors may reach; update it with the grants and run `pnpm db:check`. Only `pnpm db:check --remote`, after a push, proves the hosted project is right (ADR-012).
 - After changing `policies/storage.sql` or a function's grants, check that the generated migration includes the change. Earlier versions of the CLI left out `storage.objects` policies and `revoke … from anon` without a warning.
 - `pnpm db:migrate` also updates the generated types; fix the errors that reveals. Check constraints come back as plain `string`, so cast rows to the domain types from `lib/domain.ts` at the query, not further in.
 

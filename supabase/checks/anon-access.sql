@@ -1,6 +1,7 @@
 -- Fails when visitors who haven't signed in can reach more, or less, than the catalog needs.
 -- Run it on the hosted project after every push: that project gives `anon` access to new tables and
--- functions by default and the local one doesn't, so only the hosted answer counts (ADR-012).
+-- functions by default, and an older local database may not, so only the hosted answer counts
+-- (ADR-012, and "Default access" in docs/architecture.md).
 -- It covers the public schema and the policies on photo files.
 --   pnpm db:check            local
 --   pnpm db:check --remote   the linked hosted project; reads only

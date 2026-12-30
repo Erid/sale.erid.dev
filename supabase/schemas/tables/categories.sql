@@ -11,12 +11,11 @@ create table public.categories (
 
 alter table public.categories enable row level security;
 
--- The hosted project gives anon and authenticated full access to every new
--- table; the local one lets them neither read nor write it (ADR-012 in
--- docs/architecture.md). RLS
--- alone would still block anon's writes, because no policy allows them, but
--- the grants should say what is meant: revoke everything from anon first,
--- then grant back only what is needed.
+-- Supabase gives anon and authenticated full access to every new table (see
+-- "Default access" in docs/architecture.md). RLS alone would still block
+-- anon's writes, because no policy allows them, but the grants should say what
+-- is meant: revoke everything from anon first, then grant back only what is
+-- needed.
 revoke all on public.categories from anon;
 grant select on public.categories to anon, authenticated;
 grant insert, update, delete on public.categories to authenticated;

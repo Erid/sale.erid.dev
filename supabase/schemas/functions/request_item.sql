@@ -8,11 +8,10 @@
 -- features/sales/actions.ts, which first checks that nobody has the phone,
 -- because this function renames an existing customer.
 --
--- Revoking from `public` is not enough on a hosted Supabase project: newly
--- created functions there also get an *explicit* EXECUTE grant to `anon` and
--- `authenticated` directly (separate from the implicit PUBLIC grant), which a
--- local CLI stack doesn't reproduce. `pnpm db:check --remote` catches it
--- after a push.
+-- Revoking from `public` is not enough: Supabase also gives `anon` and
+-- `authenticated` an *explicit* EXECUTE grant on each new function, separate
+-- from the implicit PUBLIC one. An older local database may lack it, so
+-- `pnpm db:check --remote` is what catches a mistake, after a push.
 --
 -- An empty search_path and names written with their schema keep a caller from
 -- pointing this function at other tables. That matters most here, because it
