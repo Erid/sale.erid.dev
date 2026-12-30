@@ -1,7 +1,7 @@
 // Fills local Supabase with a demo collection, a few sales and a seller to sign in with.
 // `pnpm db:seed` replaces the demo collection; `pnpm db:seed --keep` leaves an existing one alone.
 import { createClient } from "@supabase/supabase-js"
-import type { Database } from "@/lib/supabase/types"
+import type { Database } from "@/lib/supabase/database"
 import { customers, items, list, seller, type DemoItem } from "./demo-data.mts"
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL

@@ -18,14 +18,12 @@ export const SALES_PAGE_SIZE = 50
 export const NEEDS_FOLLOW_UP =
   "state.eq.open,and(state.eq.sold,or(payment_status.neq.paid,fulfillment_status.neq.delivered))"
 
-type Sale = Omit<CustomerItem, "item" | "customer">
-
-export interface SaleRow extends Sale {
+export interface SaleRow extends CustomerItem {
   customer: Pick<Customer, "id" | "name"> | null
   item: Pick<Item, "name" | "slug" | "price" | "currency">
 }
 
-export interface ItemSale extends Sale {
+export interface ItemSale extends CustomerItem {
   customer: Pick<Customer, "id" | "name" | "phone"> | null
 }
 
@@ -54,7 +52,7 @@ export async function getSales(
   if (error?.code === "PGRST103" && page > 1) return getSales(filter, 1)
   if (error) throw error
 
-  return { sales: data as SaleRow[], total: count ?? 0, page }
+  return { sales: data, total: count ?? 0, page }
 }
 
 /** Every request and sale an item has had, newest request first. Empty for buyers. */
@@ -66,5 +64,5 @@ export async function getItemSales(itemId: string): Promise<ItemSale[]> {
     .eq("item_id", itemId)
     .order("requested_at", { ascending: false })
   if (error) throw error
-  return data as ItemSale[]
+  return data
 }

@@ -74,7 +74,11 @@ test("an outdated screen can't undo a completed sale (SALES-10)", async ({
   const sale = await workspace.sale({ item_id: item.id, customer_id: customer.id })
   await page.goto(`/en/admin/customers/${customer.id}`)
   await expect(page.getByRole("button", { name: "Cancel Request" })).toBeVisible()
-  const completed = { state: "sold", payment_status: "paid", fulfillment_status: "delivered" }
+  const completed = {
+    state: "sold",
+    payment_status: "paid",
+    fulfillment_status: "delivered",
+  } as const
   await admin.from("customer_items").update(completed).eq("id", sale.id).throwOnError()
 
   await page.getByRole("button", { name: "Cancel Request" }).click()

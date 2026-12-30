@@ -1,6 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr"
 
-import type { Database } from "@/lib/supabase/types"
+import type { Database } from "@/lib/supabase/database"
 
 export function createClient() {
   return createBrowserClient<Database>(

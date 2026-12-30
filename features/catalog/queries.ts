@@ -78,7 +78,7 @@ export async function searchItems(
   const { data, error } = await query
   if (error) throw error
 
-  return toCatalogItems(data).filter(
+  return data.filter(
     (item) =>
       (!filters.category || item.category?.slug === filters.category) &&
       filters.tags.every((slug) => item.tags.some((tag) => tag.slug === slug)),
@@ -104,8 +104,7 @@ export const getItemPage = cache(async (slug: string): Promise<ItemPage | null> 
     .eq("lists.is_public", true)
   if (membershipError) throw membershipError
 
-  const [item] = toCatalogItems([data])
-  return { ...item, listSlugs: memberships.map(({ lists }) => lists.slug) }
+  return { ...data, listSlugs: memberships.map(({ lists }) => lists.slug) }
 })
 
 /** Unsold public items ranked by likeness: two points for the same category, one per shared tag. */
@@ -124,7 +123,7 @@ export async function getRelatedItems(item: CatalogItem, limit = 6): Promise<Cat
   }
 
   const tagIds = new Set(item.tags.map((tag) => tag.id))
-  return toCatalogItems(data)
+  return data
     .map((candidate) => {
       const sameCategory = item.category_id && candidate.category_id === item.category_id
       const sharedTags = candidate.tags.filter((tag) => tagIds.has(tag.id)).length
@@ -190,12 +189,4 @@ function priceRange(currency: Currency, min: number | null, max: number | null):
   if (min !== null) parts.push(`price.gte.${min}`)
   if (max !== null) parts.push(`price.lte.${max}`)
   return `and(${parts.join(",")})`
-}
-
-/**
- * Check constraints keep condition, status and currency to the values in Condition,
- * AvailabilityStatus and Currency, but the generated types widen them to `string`.
- */
-function toCatalogItems(rows: unknown[]): CatalogItem[] {
-  return rows as CatalogItem[]
 }
