@@ -40,7 +40,7 @@ test(
   },
 )
 
-test("a request can't rename the customer who has that phone (SALES-2)", async ({
+test("a request can't change the customer who has that phone (SALES-2)", async ({
   sellerPage: page,
   workspace,
 }) => {
@@ -57,12 +57,38 @@ test("a request can't rename the customer who has that phone (SALES-2)", async (
 
   const { data } = await admin
     .from("customers")
-    .select("name")
+    .select()
     .eq("id", customer.id)
     .single()
     .throwOnError()
-  expect(data.name).toBe(customer.name)
+  expect(data).toEqual(customer)
   expect(await salesOf(item.id)).toEqual([])
+})
+
+test("a second request is refused and stores no new customer (SALES-1)", async ({
+  sellerPage: page,
+  workspace,
+}) => {
+  const item = await workspace.item("Lamp")
+  const first = await workspace.customer()
+  const phone = uniquePhone()
+  await openPanel(page, "en", item.slug)
+  await page.getByRole("button", { name: "Requested", exact: true }).click()
+  await page.getByRole("button", { name: "Create new customer" }).click()
+  // Another seller records a request while this form is open.
+  await workspace.sale({ item_id: item.id, customer_id: first.id })
+
+  const dialog = page.getByRole("dialog", { name: "Mark as Requested" })
+  await dialog.getByLabel("Name").fill(`${workspace.tag} second`)
+  await dialog.locator("input[type=tel]").fill(phone.slice(4))
+  await dialog.getByRole("button", { name: "Mark as Requested" }).click()
+  await expect(page.getByText("Item already has an active request.")).toBeVisible()
+
+  expect(await salesOf(item.id)).toMatchObject([
+    { state: "open", customer: { phone: first.phone } },
+  ])
+  const { data } = await admin.from("customers").select("id").eq("phone", phone).throwOnError()
+  expect(data).toEqual([])
 })
 
 test("an outdated screen can't undo a completed sale (SALES-10)", async ({

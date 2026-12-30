@@ -103,7 +103,7 @@ The last column is what the role may do. The app uses it only for checkout; the 
 
 - **`PUBLIC` means every role.** Postgres lets it execute each new function, so a function that isn't for visitors revokes that as well as `anon`. `search_items` keeps it.
 - **"By default"** is a grant from Supabase that our files neither give nor revoke. It depends on [the database](#default-access). No check covers it.
-- **Permissions inside a function** are the caller's, so row-level security still applies. `search_items` also checks that the collection is public, because a seller may read private ones. `request_item` is the exception: it runs as its owner.
+- **Permissions inside a function** are the caller's, so row-level security still applies. `search_items` also checks that the collection is public, because a seller may read private ones.
 - **Trigger functions** are not in the table because nobody can call them: Postgres runs [set_updated_at](../supabase/schemas/functions/set_updated_at.sql) and [sync_item_availability](../supabase/schemas/functions/sync_item_availability.sql) when a row changes. The second runs as its owner, so an item's status is right whoever changed the sale.
 
 ### Three rules to follow through the code
