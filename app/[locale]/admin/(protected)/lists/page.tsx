@@ -2,6 +2,7 @@ import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getCollectionRevenue, getCollections } from "@/features/collections/queries"
 import { Link } from "@/i18n/navigation"
+import { PageHeader } from "@/components/page-header"
 import { buttonVariants } from "@/components/ui/button"
 import { Plus } from "lucide-react"
 import { CollectionsTable } from "@/features/collections/collections-table"
@@ -23,13 +24,15 @@ export default async function AdminListsPage({ params }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("listsPage.title")}</h1>
-        <Link href="/admin/lists/new" className={cn(buttonVariants(), "gap-1.5")}>
-          <Plus className="h-4 w-4" />
-          {t("listsPage.new")}
-        </Link>
-      </div>
+      <PageHeader
+        title={t("listsPage.title")}
+        action={
+          <Link href="/admin/lists/new" className={cn(buttonVariants(), "gap-1.5")}>
+            <Plus className="h-4 w-4" />
+            {t("listsPage.new")}
+          </Link>
+        }
+      />
 
       <CollectionsTable collections={collections} revenue={revenue} locale={locale} />
     </div>

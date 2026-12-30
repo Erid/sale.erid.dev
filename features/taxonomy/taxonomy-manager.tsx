@@ -6,6 +6,7 @@ import { orFailed } from "@/lib/or-failed"
 import { useRouter } from "@/i18n/navigation"
 import { toast } from "sonner"
 import { Pencil, Trash2, Plus } from "lucide-react"
+import { PageHeader } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -69,20 +70,22 @@ export function TaxonomyManager({ kind, terms }: TaxonomyManagerProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
-        <Button
-          onClick={() => {
-            setEditTarget(null)
-            setDialogOpen(true)
-          }}
-          size="sm"
-          className="gap-1.5"
-        >
-          <Plus className="h-4 w-4" />
-          {t("new")}
-        </Button>
-      </div>
+      <PageHeader
+        title={t("title")}
+        action={
+          <Button
+            onClick={() => {
+              setEditTarget(null)
+              setDialogOpen(true)
+            }}
+            size="sm"
+            className="gap-1.5"
+          >
+            <Plus className="h-4 w-4" />
+            {t("new")}
+          </Button>
+        }
+      />
 
       {terms.length === 0 ? (
         <p className="text-muted-foreground text-sm py-8 text-center">{t("empty")}</p>

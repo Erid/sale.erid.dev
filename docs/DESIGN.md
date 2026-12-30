@@ -171,7 +171,7 @@ Primary CTAs on public-facing pages should always use `variant="pill"`. The `def
 />
 ```
 
-Use it for the sections of a public page. Seller screens have a plain serif `h1`.
+Use it for the sections of a public page. Seller pages use `<PageHeader>` from `components/page-header.tsx`: a serif `h1` with an optional description and action.
 
 ---
 
@@ -329,7 +329,7 @@ Always use `<EmptyState>` from `components/empty-state.tsx`. Pass at minimum `ti
 <AdminShell>
   [sidebar: cream bg, rounded-xl nav items, terracotta tint for active]
   [main: p-4 lg:p-6]
-    [page heading: font-serif]
+    [page heading: <PageHeader>]
     [stat cards: rounded-2xl, shadow-soft, icon chip]
     [tables: rounded-2xl, shadow-soft wrapper]
 ```
@@ -380,6 +380,7 @@ All token values have dark mode overrides in `globals.css` under `.dark`. The ge
 | Button             | `components/ui/button.tsx`          |
 | Chip toggle        | `components/ui/chip.tsx`            |
 | Section header     | `components/ui/section-header.tsx`  |
+| Seller page header | `components/page-header.tsx`        |
 | Empty state        | `components/empty-state.tsx`        |
 | Condition badge    | `components/condition-badge.tsx`    |
 | Availability badge | `components/item-status-badge.tsx`  |

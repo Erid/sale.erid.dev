@@ -13,6 +13,7 @@ import {
   Truck,
   Users,
 } from "lucide-react"
+import { PageHeader } from "@/components/page-header"
 import { Price } from "@/components/price"
 import { buttonVariants } from "@/components/ui/button"
 import type { CollectionRevenue } from "@/features/collections/queries"
@@ -40,18 +41,18 @@ export function Dashboard({ totals, followUps, revenue }: DashboardProps) {
 
   return (
     <div className="space-y-8 max-w-5xl pb-20 lg:pb-0">
-      <div>
-        <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
-          {t("nav.dashboard")}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {t("stats.itemSummary", { count: totals.items })} ·{" "}
-          {t("stats.byCurrencyCount", {
-            usd: totals.itemsByCurrency.USD,
-            crc: totals.itemsByCurrency.CRC,
-          })}
-        </p>
-      </div>
+      <PageHeader
+        title={t("nav.dashboard")}
+        description={
+          <>
+            {t("stats.itemSummary", { count: totals.items })} ·{" "}
+            {t("stats.byCurrencyCount", {
+              usd: totals.itemsByCurrency.USD,
+              crc: totals.itemsByCurrency.CRC,
+            })}
+          </>
+        }
+      />
 
       <section>
         <SectionTitle>{td("inventory")}</SectionTitle>

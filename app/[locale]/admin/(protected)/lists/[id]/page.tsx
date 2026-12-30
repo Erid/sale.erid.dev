@@ -1,6 +1,7 @@
 import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
+import { PageHeader } from "@/components/page-header"
 import { CollectionEditor } from "@/features/collections/collection-editor"
 import { getCollection } from "@/features/collections/queries"
 import { getItemOptions } from "@/features/items/queries"
@@ -23,7 +24,7 @@ export default async function EditListPage({ params }: Props) {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("editTitle")}</h1>
+      <PageHeader title={t("editTitle")} />
       <CollectionEditor collection={collection} items={items} />
     </div>
   )
