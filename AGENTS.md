@@ -41,7 +41,7 @@ Put new code where its kind already lives, so every folder means one thing.
 - `supabase/schemas/**/*.sql` is the source of truth. Edit it, then run `pnpm db:generate <name>`, read the migration and run `pnpm db:migrate`, as `docs/architecture.md` describes. Never edit an applied migration. `pnpm db:reset` erases the user's local data, so ask first.
 - A new table needs explicit grants as well as RLS policies. RLS only filters rows a role can already reach. Start with `revoke all on <table> from anon`, because the hosted project and a new local database grant `anon` everything by default. `supabase/checks/anon-access.sql` lists what signed-out visitors may reach; update it with the grants and run `pnpm db:check`. Only `pnpm db:check --remote`, after a push, proves the hosted project is right (ADR-012).
 - After changing `policies/storage.sql` or a function's grants, check that the generated migration includes the change. Earlier versions of the CLI left out `storage.objects` policies and `revoke … from anon` without a warning.
-- `pnpm db:migrate` also updates the generated types; fix the errors that reveals. Check constraints come back as plain `string`, so cast rows to the domain types from `lib/domain.ts` at the query, not further in.
+- `pnpm db:migrate` also updates the generated types; fix the errors that reveals. Queries return typed rows, so don't cast them: a cast hides a column that `select` forgot. The generated types say `string` where a check constraint allows a few values. For such a column, list the values in `lib/domain.ts` and name the column in `FIXED_VALUES` in `lib/supabase/database.ts`. Import `Database` from there, not from `types.ts`.
 
 **Access**
 

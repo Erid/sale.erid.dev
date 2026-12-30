@@ -41,9 +41,7 @@ export async function getCartItems({ listSlug, itemIds }: Selection): Promise<Ca
   const found = new Map(
     data.map(({ id, images, name, name_en, price, currency, availability_status }) => {
       const photo = mainPhoto(images) ?? null
-      const details = { name, name_en, price, currency, availability_status, photo }
-      // Check constraints keep currency and status to their types; the generated ones say string.
-      return [id, details as CartItem["details"]]
+      return [id, { name, name_en, price, currency, availability_status, photo }]
     }),
   )
   return [...new Set(itemIds)].map((id) => ({ id, details: found.get(id) ?? null }))

@@ -4,11 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import type { TaxonomyKind } from "./schema"
 
 /** One category or tag, with how many items use it. */
-export interface TermRow {
-  id: string
-  name: string
-  name_en: string
-  slug: string
+export interface TermRow extends Category {
   item_count: number
 }
 

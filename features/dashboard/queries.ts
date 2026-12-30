@@ -58,5 +58,5 @@ export async function getFollowUps(): Promise<SaleRow[]> {
     .or(NEEDS_FOLLOW_UP)
     .order("requested_at")
   if (error) throw error
-  return data as SaleRow[]
+  return data
 }

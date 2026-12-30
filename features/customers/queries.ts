@@ -15,7 +15,7 @@ export interface CustomerRow extends CustomerOption {
 }
 
 /** One item the customer requested or bought, with what the customer's page shows about it. */
-export type CustomerRecord = Omit<CustomerItem, "item" | "customer"> & {
+export interface CustomerRecord extends CustomerItem {
   item: Pick<Item, "name" | "slug" | "price" | "currency">
 }
 
@@ -39,7 +39,7 @@ export async function getCustomers(search: string): Promise<CustomerRow[]> {
   if (error) throw error
 
   return data.map(({ customer_items, ...customer }) => {
-    const groups = (customer_items as CustomerItem[]).map(activityGroup)
+    const groups = customer_items.map(activityGroup)
     return {
       ...customer,
       active_count: groups.filter((group) => group === "active").length,
@@ -60,7 +60,7 @@ export async function getCustomer(id: string): Promise<CustomerDetails | null> {
     .single()
   if (error) return null
 
-  return data as CustomerDetails
+  return data
 }
 
 /** The first customers that match, for choosing one while requesting an item. */

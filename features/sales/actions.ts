@@ -151,17 +151,16 @@ type Sale = Pick<
  */
 async function updateSale(
   id: string,
-  change: (sale: Sale, now: string) => Partial<Omit<CustomerItem, "item" | "customer">> | null,
+  change: (sale: Sale, now: string) => Partial<CustomerItem> | null,
 ): Promise<Result> {
   const supabase = await createClient()
-  const { data, error: readError } = await supabase
+  const { data: sale, error: readError } = await supabase
     .from("customer_items")
     .select("state, payment_status, fulfillment_status, paid_at, delivered_at")
     .eq("id", id)
     .maybeSingle()
   if (readError) return failed("Reading a sale failed", readError)
 
-  const sale = data as Sale | null
   const values = sale && change(sale, new Date().toISOString())
   if (!values) return outdated("changed")
 

@@ -61,7 +61,7 @@ export async function getCollectionRevenue(): Promise<CollectionRevenue[]> {
       const isPaid = item.customer_items.some(
         (sale) => sale.state === "sold" && sale.payment_status === "paid",
       )
-      if (isPaid) paidRevenue[item.currency as Currency] += Number(item.price)
+      if (isPaid) paidRevenue[item.currency] += Number(item.price)
     }
     return { id, name, paidRevenue }
   })

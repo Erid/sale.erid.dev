@@ -70,7 +70,7 @@ export async function getItems(
   const items = data.map(({ sales, ...item }) => {
     const current =
       sales.find((sale) => sale.state === "open") ?? sales.find((sale) => sale.state === "sold")
-    return { ...item, customer: current?.customer ?? null, sales_count: sales.length } as ItemRow
+    return { ...item, customer: current?.customer ?? null, sales_count: sales.length }
   })
   return { items, total: count ?? 0, page }
 }
@@ -86,7 +86,7 @@ export async function getItem(id: string): Promise<ItemDetails | null> {
   if (error) return null
 
   const { list_items, ...item } = data
-  return { ...item, list_ids: list_items.map((row) => row.list_id) } as ItemDetails
+  return { ...item, list_ids: list_items.map((row) => row.list_id) }
 }
 
 /** Items a seller can add to a collection, newest first. The API returns at most 1,000. */
@@ -98,5 +98,5 @@ export async function getItemOptions(): Promise<ItemOption[]> {
     .order("created_at", { ascending: false })
     .order("sort_order", { referencedTable: "item_images" })
   if (error) throw error
-  return data as ItemOption[]
+  return data
 }

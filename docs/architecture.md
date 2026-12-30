@@ -56,7 +56,7 @@ tags ── item_tags      ├── list_items ── lists          a collecti
 - **`items.availability_status`** follows from those rows. A trigger keeps it right, so never write it.
 - **`checkout_counts`** stands apart: how often each visitor checked out this hour, under a hash of their address. Only the server reaches it.
 - **Several tables at once** are saved by database functions, so that everything is stored or nothing is: `save_item`, `save_list` and `request_item`.
-- **Generated types** in `lib/supabase/types.ts` come from the local database.
+- **Generated types** in `lib/supabase/types.ts` come from the local database. [database.ts](../lib/supabase/database.ts) narrows the columns that allow only a few values, and the types in [domain.ts](../lib/domain.ts) derive from it.
 
 Photos are in the public bucket `item-images`, as `<item id>/<random name>`. [config.toml](../supabase/config.toml) sets its size and types for local use.
 
@@ -131,7 +131,7 @@ So don't rely on a default. Every table file starts its grants with `revoke all 
 3. Read the migration. Check two things that earlier versions of the CLI left out without a warning, and add them by hand if they are missing:
    - Changes to `storage.objects` policies, from [policies/storage.sql](../supabase/schemas/policies/storage.sql).
    - `revoke … from anon` on a new function.
-4. Run `pnpm db:migrate`. It applies the migration to the local database, keeps your data and updates the generated types.
+4. Run `pnpm db:migrate`. It applies the migration to the local database, keeps your data and updates the generated types. If a check constraint limits a column to a few values, list them in `lib/domain.ts` and name the column in `FIXED_VALUES` in `lib/supabase/database.ts`. `pnpm test` fails if the two disagree.
 5. If visitors should reach something new, add it to `supabase/checks/anon-access.sql`. Run `pnpm db:check`.
 6. Before the code that needs it is deployed, [update the hosted database](deploy.md#update-the-hosted-database).
 
