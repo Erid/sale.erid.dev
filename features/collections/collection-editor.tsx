@@ -19,7 +19,7 @@ import { Field } from "@/components/field"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
-import { PhoneInput } from "@/components/ui/phone-input"
+import { PhoneInput } from "@/components/phone-input"
 
 interface CollectionEditorProps {
   /** The collection to edit. Without one, the form creates a collection. */

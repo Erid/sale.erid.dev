@@ -5,7 +5,6 @@ import { expect } from "storybook/test"
 import { z } from "zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { PhoneInput } from "@/components/ui/phone-input"
 import {
   Select,
   SelectContent,
@@ -17,6 +16,7 @@ import { Switch } from "@/components/ui/switch"
 import { CURRENCIES } from "@/lib/domain"
 import { phoneSchema } from "@/lib/phone-utils"
 import { Field } from "./field"
+import { PhoneInput } from "./phone-input"
 
 const schema = z.object({
   name: z.string().min(1, "nameRequired"),

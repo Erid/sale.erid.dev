@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl"
 import { ExternalLink, MessageCircle, Phone } from "lucide-react"
-import { PhoneDisplay } from "@/components/ui/phone-display"
+import { PhoneDisplay } from "@/components/phone-display"
 import { Link } from "@/i18n/navigation"
 import { whatsappUrl } from "@/lib/whatsapp"
 import type { ItemSale } from "./queries"

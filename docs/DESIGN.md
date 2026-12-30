@@ -143,7 +143,7 @@ Primary CTAs on public-facing pages should always use `variant="pill"`. The `def
 
 ## The `<Chip>` Component
 
-`components/ui/chip.tsx` is the unified pill toggle for filter bars, category rails, and tag rows.
+`components/chip.tsx` is the unified pill toggle for filter bars, category rails, and tag rows.
 
 ```tsx
 <Chip active={filters.category === c.slug} onClick={() => onChange(c.slug)}>
@@ -160,7 +160,7 @@ Primary CTAs on public-facing pages should always use `variant="pill"`. The `def
 
 ## The `<SectionHeader>` Component
 
-`components/ui/section-header.tsx` handles eyebrow + serif title + optional description + optional action.
+`components/section-header.tsx` handles eyebrow + serif title + optional description + optional action.
 
 ```tsx
 <SectionHeader
@@ -378,8 +378,8 @@ All token values have dark mode overrides in `globals.css` under `.dark`. The ge
 | Font setup         | `app/fonts/index.ts`                |
 | Badge              | `components/ui/badge.tsx`           |
 | Button             | `components/ui/button.tsx`          |
-| Chip toggle        | `components/ui/chip.tsx`            |
-| Section header     | `components/ui/section-header.tsx`  |
+| Chip toggle        | `components/chip.tsx`               |
+| Section header     | `components/section-header.tsx`     |
 | Seller page header | `components/page-header.tsx`        |
 | Empty state        | `components/empty-state.tsx`        |
 | Condition badge    | `components/condition-badge.tsx`    |

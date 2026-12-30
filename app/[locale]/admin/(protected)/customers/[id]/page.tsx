@@ -6,7 +6,7 @@ import { CustomerForm } from "@/features/customers/customer-form"
 import { getCustomer } from "@/features/customers/queries"
 import { Link } from "@/i18n/navigation"
 import { PageHeader } from "@/components/page-header"
-import { PhoneDisplay } from "@/components/ui/phone-display"
+import { PhoneDisplay } from "@/components/phone-display"
 import { ArrowLeft } from "lucide-react"
 
 type Props = {
