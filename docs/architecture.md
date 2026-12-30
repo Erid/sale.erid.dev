@@ -19,7 +19,7 @@ What the features share: how a request travels, where data lives, who may read i
 ## How a request travels
 
 1. [proxy.ts](../proxy.ts) runs before every page. It renews the session, sends visitors away from `/admin` and picks a language.
-2. A page in `app/` calls a feature's `queries.ts` and passes the data to that feature's screen.
+2. A page in `app/` calls a feature's `queries.ts` and passes the data to that feature's screen. Buyers' pages are in `app/[locale]/(shop)/` and sellers' in `app/[locale]/admin/`, each with its own layout, error page and not-found page.
 3. A change calls a server action in `actions.ts`. It checks the input with zod, writes, and refreshes the pages that show it.
 4. Postgres decides whether the read or write is allowed. The app's own checks only decide what to show.
 

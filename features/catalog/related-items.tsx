@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl"
-import { SectionHeader } from "@/components/ui/section-header"
+import { SectionHeader } from "@/components/section-header"
 import { ItemCard } from "./item-card"
 import type { CatalogItem } from "./queries"
 

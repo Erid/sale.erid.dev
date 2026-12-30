@@ -3,7 +3,7 @@
 import { useId } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { X } from "lucide-react"
-import { Chip } from "@/components/ui/chip"
+import { Chip } from "@/components/chip"
 import { Input } from "@/components/ui/input"
 import { AVAILABILITY_STATUSES, CONDITIONS } from "@/lib/domain"
 import { pickLocalized } from "@/i18n/localized"

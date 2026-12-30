@@ -5,7 +5,7 @@ import { Link, useRouter } from "@/i18n/navigation"
 import { User, Phone, MessageCircle } from "lucide-react"
 import { SearchBox } from "@/components/search-box"
 import { Badge } from "@/components/ui/badge"
-import { PhoneDisplay } from "@/components/ui/phone-display"
+import { PhoneDisplay } from "@/components/phone-display"
 import {
   Table,
   TableBody,

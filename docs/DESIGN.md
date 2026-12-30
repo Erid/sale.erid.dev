@@ -143,7 +143,7 @@ Primary CTAs on public-facing pages should always use `variant="pill"`. The `def
 
 ## The `<Chip>` Component
 
-`components/ui/chip.tsx` is the unified pill toggle for filter bars, category rails, and tag rows.
+`components/chip.tsx` is the unified pill toggle for filter bars, category rails, and tag rows.
 
 ```tsx
 <Chip active={filters.category === c.slug} onClick={() => onChange(c.slug)}>
@@ -160,7 +160,7 @@ Primary CTAs on public-facing pages should always use `variant="pill"`. The `def
 
 ## The `<SectionHeader>` Component
 
-`components/ui/section-header.tsx` handles eyebrow + serif title + optional description + optional action.
+`components/section-header.tsx` handles eyebrow + serif title + optional description + optional action.
 
 ```tsx
 <SectionHeader
@@ -238,7 +238,7 @@ Subtle and purposeful. Every animation has a reason.
 | Card hover lift                       | `hover:-translate-y-1 transition-all duration-300`                  |
 | Image zoom on card hover              | `group-hover:scale-[1.04] transition-transform duration-500`        |
 | Condition badge fade-in on card hover | `opacity-0 group-hover:opacity-100 transition-opacity duration-200` |
-| Drawer / sheet open                   | Handled by shadcn/vaul — do not override                            |
+| Sheet open                            | Handled by `components/ui/sheet.tsx` — do not override              |
 | Skeleton loading                      | `animate-pulse` via the `<Skeleton>` component                      |
 
 **Avoid:** `animate-bounce`, `animate-spin` on content (only on loading spinners), CSS keyframe animations for layout shifts, or any motion with a duration > 600ms.
@@ -378,8 +378,8 @@ All token values have dark mode overrides in `globals.css` under `.dark`. The ge
 | Font setup         | `app/fonts/index.ts`                |
 | Badge              | `components/ui/badge.tsx`           |
 | Button             | `components/ui/button.tsx`          |
-| Chip toggle        | `components/ui/chip.tsx`            |
-| Section header     | `components/ui/section-header.tsx`  |
+| Chip toggle        | `components/chip.tsx`               |
+| Section header     | `components/section-header.tsx`     |
 | Seller page header | `components/page-header.tsx`        |
 | Empty state        | `components/empty-state.tsx`        |
 | Condition badge    | `components/condition-badge.tsx`    |

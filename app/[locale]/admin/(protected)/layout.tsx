@@ -9,7 +9,7 @@ type Props = {
   params: Promise<{ locale: string }>
 }
 
-export default async function AdminLayout({ children, params }: Props) {
+export default async function SellerLayout({ children, params }: Props) {
   // The root layout has already turned away anything that isn't a language.
   const locale = (await params).locale as Locale
   setRequestLocale(locale)

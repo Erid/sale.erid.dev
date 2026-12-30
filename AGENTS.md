@@ -68,8 +68,8 @@ The user stays in control at each step. Claude Code users can follow the `work-o
 
 - Read the issue and its comments with `gh`, read the pages of the features it touches, explore the code and agree a plan before editing.
 - Once the plan is approved, post it as a comment on the issue and create a branch `<issue>-<short-slug>` from an up-to-date `main`.
-- Implement in review-sized sub-steps and stop after each one. The user reviews and commits; don't commit unless asked.
-- When the user says the work is ready, push the branch and open a pull request with `Closes #<issue>`. Include a summary, the changes grouped by intent, the feature rules added or changed, the checks that ran, the remaining gaps and screenshots of visible changes made with dummy data.
+- Implement in review-sized sub-steps and stop after each one with a [commit message](#suggest-a-commit-message) to use. The user reviews and commits; don't commit unless asked.
+- When the user says the work is ready, push the branch and open a pull request with `Closes #<issue>` and a title in the format of a [commit subject](#suggest-a-commit-message). Include a summary, the changes grouped by intent, the feature rules added or changed, the checks that ran, the remaining gaps and screenshots of visible changes made with dummy data. Put the screenshots in a folder the user can open and delete, not a temporary one.
 
 Pushing to `main` deploys production, but not database migrations; those go first, and a deploy stops if one is missing ([deploy.md](docs/deploy.md)). Never push, deploy, or change hosted Supabase or AWS without the user's explicit go-ahead.
 
@@ -81,6 +81,25 @@ Pushing to `main` deploys production, but not database migrations; those go firs
 - In a browser test, create data through the `workspace` fixture, which gives it a unique name and removes it. Never count or change data the test didn't create. Tag a test `@smoke` only if it covers a main journey; `pnpm e2e --grep @smoke` has to stay quick.
 - Update the feature page, and keep README instructions executable.
 - Report what changed, what ran and any remaining gaps. Keep these instructions in AGENTS.md so every assistant receives the same guidance.
+
+## Suggest a commit message
+
+Whenever you stop with changes for the user to commit, end the report with a message in a code block, ready to paste:
+
+```
+feat(cart): add a button that empties the cart
+
+- Ask for confirmation before removing the items
+- Keep the buyer's name and note for the next request
+- Cover it with a story and a browser test (CART-14)
+```
+
+- **Type:** `feat` for new behaviour, `fix` for wrong behaviour, `refactor` when behaviour stays the same, `test`, `docs`, or `chore` for tools and dependencies. If several fit, use the one that explains why the change was made.
+- **Scope:** the folder in `features/`, or for anything else a short name of the area, such as `shop`, `ui`, `db`, `e2e` or `agents`.
+- **Subject:** what the commit does, in the imperative, lower case, without a full stop and within about 72 characters.
+- **List:** what was done and, where it isn't obvious, why. One line per intent, not per file. Leave the list out when the subject says it all.
+- Describe only what the diff contains. If it holds unrelated changes, suggest one commit for each and name its files.
+- **Pull request titles** use the same `type(scope): subject`, because merging squashes the branch into one commit with that title. Describe the whole pull request, not its last commit, and leave out the number, which GitHub adds.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

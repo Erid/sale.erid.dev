@@ -9,7 +9,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import { PhoneDisplay } from "@/components/ui/phone-display"
+import { PhoneDisplay } from "@/components/phone-display"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { searchCustomers } from "@/features/customers/actions"
 import type { CustomerOption } from "@/features/customers/queries"

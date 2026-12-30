@@ -16,7 +16,7 @@ import {
 import { Field } from "@/components/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { PhoneInput } from "@/components/ui/phone-input"
+import { PhoneInput } from "@/components/phone-input"
 import { Textarea } from "@/components/ui/textarea"
 import type { CustomerOption } from "@/features/customers/queries"
 import { customerSchema, type CustomerInput } from "@/features/customers/schema"
