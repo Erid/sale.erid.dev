@@ -115,6 +115,10 @@ pnpm exec sst secret set SupabaseServiceRoleKey --stage production
 
 A changed secret takes effect with the next deploy. The first two are public by design. The service-role key bypasses every access rule and stays on the server.
 
+### Exchange rate
+
+`CRC_PER_USD` in [sst.config.ts](../sst.config.ts) is how many colones the shop's price filter counts for a dollar. It isn't secret, and no price or total uses it ([ADR-002](architecture.md#adr-002-dollars-and-colones-never-converted)). When it drifts far from the real rate, change it there and deploy. Without a valid value the app uses 450.
+
 ### GitHub
 
 The `production` environment allows only `main` to deploy, and holds:

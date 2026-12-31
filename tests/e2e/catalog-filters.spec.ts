@@ -1,4 +1,4 @@
-import { admin, card, cards, expect, test, typeWithoutPausing } from "./support"
+import { admin, card, cards, expect, test } from "./support"
 
 test("search finds the start of a word and ignores accents (CATALOG-5)", async ({
   page,
@@ -14,14 +14,10 @@ test("search finds the start of a word and ignores accents (CATALOG-5)", async (
     await expect(cards(page)).toHaveAttribute("href", /-lamp$/)
   }
   await page.goto(`/en/l/${list.slug}?q=${encodeURIComponent("' & ( \\ :* !")}`)
-  await expect(page.getByText("No items match your filters.")).toBeVisible()
+  await expect(page.getByText("No items match these filters")).toBeVisible()
 })
 
-test("switching category shows only that category (CATALOG-6)", async ({
-  page,
-  isMobile,
-  workspace,
-}) => {
+test("switching category shows only that category (CATALOG-6)", async ({ page, workspace }) => {
   const list = await workspace.list()
   await workspace.item("Robot", { category_id: await categoryId("toys") }, list.id)
   await workspace.item("Novel", { category_id: await categoryId("books") }, list.id)
@@ -31,8 +27,6 @@ test("switching category shows only that category (CATALOG-6)", async ({
   await expect(card(page, "Robot")).toBeVisible()
   await expect(card(page, "Novel")).toHaveCount(0)
 
-  // A phone has no room for the categories beside the search box.
-  if (isMobile) await page.getByRole("button", { name: "Filters", exact: true }).click()
   await page.getByRole("button", { name: "Books", exact: true }).click()
   await expect(card(page, "Novel")).toBeVisible()
   await expect(card(page, "Robot")).toHaveCount(0)
@@ -60,6 +54,7 @@ test(
     await page.goto(`/en/l/${list.slug}?tags=wooden&maxUsd=50`)
     await expect(card(page, "Train")).toBeVisible()
     await expect(card(page, "Castle")).toHaveCount(0)
+    await expect(page.getByText("2 of 3 items")).toBeVisible()
 
     const search = page.getByPlaceholder("Search items...")
     // Slower than the search delay, so results arrive while the buyer is still typing.
@@ -71,7 +66,7 @@ test(
     await expect(search).toBeFocused()
 
     await search.fill("nothing-like-this")
-    await expect(page.getByText("No items match your filters.")).toBeVisible()
+    await expect(page.getByText("No items match these filters")).toBeVisible()
     await page.getByRole("button", { name: "Clear filters" }).last().click()
     await expect(card(page, "Castle")).toBeVisible()
     await expect(search).toHaveValue("")
@@ -104,44 +99,59 @@ test("every filter is reachable (CATALOG-6)", async ({ page, workspace }) => {
   await panel.getByRole("button", { name: "Wooden", exact: true }).click()
   await expect(page).toHaveURL(/tags=wooden/)
   await expect(cards(page)).toHaveCount(1)
-  await panel.getByRole("button", { name: "Clear filters" }).click()
+  await expect(panel.getByRole("button", { name: "Show 1 item" })).toBeVisible()
+  await panel.getByRole("button", { name: "Clear all" }).click()
   await expect(cards(page)).toHaveCount(2)
 
   await panel.getByRole("button", { name: "Available", exact: true }).click()
   await expect(cards(page)).toHaveCount(1)
-  await panel.getByRole("button", { name: "Clear filters" }).click()
-  await expect(cards(page)).toHaveCount(2)
-
-  const loads: string[] = []
-  page.on("request", (request) => {
-    if (request.url().includes("minUsd=")) loads.push(request.url())
-  })
-  await typeWithoutPausing(panel.getByLabel("USD price: Min"), "50.5")
-  await expect(cards(page)).toHaveCount(1)
-  await expect(cards(page)).toHaveAttribute("href", /-desk$/)
-  await expect(page).toHaveURL(/minUsd=50.5/)
-  expect(loads.filter((url) => !url.includes("minUsd=50.5"))).toEqual([])
+  await panel.getByRole("button", { name: "Clear all" }).click()
+  await panel.getByRole("button", { name: "Show 2 items" }).click()
+  await expect(panel).toHaveCount(0)
 })
 
-test("a price typed just before closing the panel still applies (CATALOG-6, CATALOG-9)", async ({
+test("a price range covers both currencies until the buyer splits them (CATALOG-6, CATALOG-7, CATALOG-9)", async ({
   page,
   workspace,
 }) => {
   const list = await workspace.list()
   await workspace.item("Lamp", { price: 20 }, list.id)
   await workspace.item("Desk", { price: 90 }, list.id)
+  // About $11 and $100 at the reference rate of 450.
+  await workspace.item("Mug", { price: 5_000, currency: "CRC" }, list.id)
+  await workspace.item("Rug", { price: 45_000, currency: "CRC" }, list.id)
 
   await page.goto(`/en/l/${list.slug}`)
   await page.getByRole("button", { name: "Filters", exact: true }).click()
-  await page.getByLabel("USD price: Max").fill("50")
+  await page.getByRole("button", { name: "Under $30" }).click()
+  await expect(page).toHaveURL(/\?maxPrice=30$/)
+  await expect(cards(page)).toHaveCount(2)
+  await expect(card(page, "Lamp")).toHaveCount(1)
+  await expect(card(page, "Mug")).toHaveCount(1)
+
+  // An arrow key moves a slider one step and applies it at once.
+  await page.getByRole("slider", { name: "Minimum price" }).press("ArrowRight")
+  await expect(page).toHaveURL(/minPrice=5&maxPrice=30$/)
+
+  await page.getByRole("button", { name: "Split USD & CRC" }).click()
+  await expect(page).toHaveURL(/minUsd=5&maxUsd=30&maxCrc=15000$/)
+  await page.getByRole("slider", { name: "Maximum price in USD" }).press("End")
+  await expect(page).toHaveURL(/minUsd=5&maxCrc=15000$/)
+  await expect(card(page, "Desk")).toHaveCount(1)
+  await expect(card(page, "Rug")).toHaveCount(0)
+
   await page.keyboard.press("Escape")
   await expect(page.getByRole("dialog")).toHaveCount(0)
-  await expect(cards(page)).toHaveCount(1)
-  await page.getByRole("button", { name: "Remove Price range filter" }).click()
-  await expect(cards(page)).toHaveCount(2)
+  await page.getByRole("button", { name: "Remove CRC ₡0–₡15k filter" }).click()
+  await expect(cards(page)).toHaveCount(4)
+  await page.getByRole("button", { name: "Clear all" }).click()
+  await expect(page).toHaveURL(new RegExp(`${list.slug}$`))
 })
 
-test("a price range leaves the other currency alone (CATALOG-7)", async ({ page, workspace }) => {
+test("an older link with a range for one currency leaves the other alone (CATALOG-7, CATALOG-8)", async ({
+  page,
+  workspace,
+}) => {
   const list = await workspace.list()
   await workspace.item("Lamp", { price: 20 }, list.id)
   await workspace.item("Desk", { price: 90 }, list.id)

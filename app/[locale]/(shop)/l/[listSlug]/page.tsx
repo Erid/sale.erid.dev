@@ -4,8 +4,13 @@ import { notFound } from "next/navigation"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { CollectionPage } from "@/features/catalog/collection-page"
 import { parseFilters, type RawSearchParams } from "@/features/catalog/filters"
-import { getPublicCollection, searchItems } from "@/features/catalog/queries"
-import { getCategories, getTags } from "@/features/taxonomy/queries"
+import {
+  getCollectionCategories,
+  getPublicCollection,
+  searchItems,
+} from "@/features/catalog/queries"
+import { getTags } from "@/features/taxonomy/queries"
+import { crcPerUsd } from "@/lib/exchange-rate"
 import { SHARE_IMAGE } from "@/lib/share-image"
 
 type Props = {
@@ -40,7 +45,7 @@ export default async function ListPage({ params, searchParams }: Props) {
   const filters = parseFilters(await searchParams)
   const [items, categories, tags] = await Promise.all([
     searchItems(collection, filters),
-    getCategories(),
+    getCollectionCategories(collection),
     getTags(),
   ])
 
@@ -51,6 +56,7 @@ export default async function ListPage({ params, searchParams }: Props) {
       filters={filters}
       categories={categories}
       tags={tags}
+      crcPerUsd={crcPerUsd()}
     />
   )
 }

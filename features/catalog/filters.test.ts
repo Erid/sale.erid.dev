@@ -25,6 +25,13 @@ test("one tag in the address is a list of one (CATALOG-8)", () => {
   expect(parseFilters({ tags: "wooden" }).tags).toEqual(["wooden"])
 })
 
+test("a range for both currencies replaces those for one (CATALOG-7)", () => {
+  expect(parseFilters({ minPrice: "15", maxUsd: "50", maxCrc: "9000" })).toEqual({
+    ...NO_FILTERS,
+    minPrice: 15,
+  })
+})
+
 test("several tags count as one filter, and so do several prices", () => {
   expect(countActiveFilters(NO_FILTERS)).toBe(0)
   expect(

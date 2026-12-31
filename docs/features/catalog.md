@@ -14,12 +14,12 @@ What buyers see: the home page with public collections, a collection with its se
 **Collection**
 
 - **CATALOG-3** Items appear in the seller's order (COLLECTIONS-4), whether or not they have a photo.
-- **CATALOG-4** A card shows the item's main photo, name and price, and says when the item is requested or sold.
+- **CATALOG-4** A card shows the item's main photo, name, price, condition and category, and whether it is available, requested or sold. Without a photo it shows part of the description.
 - **CATALOG-5** Search looks in names and descriptions, in both languages. Every word typed must be the start of a word in the item. Accents and capitals don't matter. The best matches come first.
-- **CATALOG-6** Buyers can filter by one category, availability, one condition, several tags and a price range in each currency. An item has to match every filter, and have every chosen tag.
-- **CATALOG-7** A price range applies to its own currency only. Items priced in the other currency stay visible.
+- **CATALOG-6** Buyers can filter by one category, availability, one condition, several tags and a price range. The categories offered are those of the items in the collection. An item has to match every filter, and have every chosen tag.
+- **CATALOG-7** A price range covers both currencies. Prices in colones are compared with it at a [reference rate](../deploy.md#exchange-rate), which the filter shows. Buyers can split it into a range for each currency, and then a currency without a range stays visible. An item's own price is never converted.
 - **CATALOG-8** The address holds the filters, so a filtered collection can be shared or bookmarked. A value that makes no sense turns off that filter only.
-- **CATALOG-9** Every filter in use can be removed on its own, or all of them together.
+- **CATALOG-9** Every filter in use can be removed on its own, or all of them together with the search. The collection says how many of its items match.
 
 **Item**
 
@@ -44,20 +44,23 @@ What buyers see: the home page with public collections, a collection with its se
 
 - CATALOG-1: the order of the collections, their descriptions and when they last changed.
 - CATALOG-5: searching descriptions, and the best matches first.
-- CATALOG-6: filtering by condition.
+- CATALOG-6: filtering by condition, and that only the collection's own categories are offered.
 - CATALOG-10: the area and the quantity.
 - CATALOG-13: at most six related items, without sold ones, the most alike first.
 - CATALOG-14: a visitor who opens the page of an item outside public collections.
 
 ## Known gaps
 
-- A collection's cards appear only once the page's JavaScript has run, because the column layout needs the screen width ([#22](https://github.com/Erid/sale.erid.dev/issues/22)).
+- On a screen wider than a phone, a collection's cards appear only once the page's JavaScript has run, because the column layout needs the screen width ([#22](https://github.com/Erid/sale.erid.dev/issues/22)).
+- The reference rate for the price filter is set by hand ([#42](https://github.com/Erid/sale.erid.dev/issues/42)).
 
 ## History
 
 | Date       | Change                                                                                                | Reference                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | 2026-12-31 | The home page opens with the collections instead of a banner, and says when each last changed         | [#16](https://github.com/Erid/sale.erid.dev/issues/16) |
+| 2026-12-31 | One price range covers both currencies, and can be split; before, there was always one for each       | [#16](https://github.com/Erid/sale.erid.dev/issues/16) |
+| 2026-12-31 | Cards always show the condition and category; before, the condition appeared only under a mouse       | [#16](https://github.com/Erid/sale.erid.dev/issues/16) |
 | 2026-12-24 | Visitors can no longer list the photo files, which included those of private items                    | [#1](https://github.com/Erid/sale.erid.dev/issues/1)   |
 | 2026-12-24 | The names of requested and sold items are no longer faded, and screen readers name the Filters button |                                                        |
 | 2026-12-24 | Cards show the name and price; before, cards with a photo cut them off                                |                                                        |

@@ -210,22 +210,20 @@
   }
 }
 
-@layer utilities {
-  /* A small label above a group of fields, filters or amounts */
-  .label-mono {
-    font-family: var(--font-geist-mono);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-  }
-  /* Hide scrollbar while keeping scroll functionality */
-  .no-scrollbar::-webkit-scrollbar {
+/* A small label above a group of fields, filters or amounts */
+@utility label-mono {
+  font-family: var(--font-geist-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Hides the scrollbar of something that still scrolls */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
     display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
   }
 }

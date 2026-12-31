@@ -31,7 +31,7 @@ test(
   },
 )
 
-test("a card shows its whole name and price under the photo (CATALOG-4)", async ({
+test("a card shows its whole name, price and condition under the photo (CATALOG-4)", async ({
   page,
   workspace,
 }) => {
@@ -42,6 +42,8 @@ test("a card shows its whole name and price under the photo (CATALOG-4)", async 
   await page.goto(`/en/l/${list.slug}`)
   const price = cards(page).getByText("$25")
   await expect(price).toBeVisible()
+  await expect(cards(page).getByText("Available")).toBeVisible()
+  await expect(cards(page).getByText("Good")).toBeVisible()
   // Text cut off by the card still counts as visible, so compare it with whatever would cut it.
   const cutOff = await price.evaluate((element) => {
     const { bottom } = element.getBoundingClientRect()
@@ -68,7 +70,7 @@ test("a collection that hides sold items never shows or counts them (COLLECTIONS
   await expect(page.getByText("1 item", { exact: true })).toBeVisible()
 
   await page.goto(`/en/l/${list.slug}?availability=sold`)
-  await expect(page.getByText("No items match your filters.")).toBeVisible()
+  await expect(page.getByText("No items match these filters")).toBeVisible()
 })
 
 test("a collection that shows sold items includes them (COLLECTIONS-6)", async ({
@@ -103,18 +105,6 @@ test("a home page cover skips items without a photo (CATALOG-1, CATALOG-2)", asy
   const collection = page.getByRole("link", { name: list.name })
   await expect(collection.getByAltText(list.name)).toHaveCount(1)
   await expect(collection.getByText("4 items")).toBeVisible()
-})
-
-test("filtering doesn't change the cover photos at the top (CATALOG-2)", async ({
-  page,
-  workspace,
-}) => {
-  const list = await workspace.list()
-  await workspace.photo((await workspace.item("Lamp", { price: 20 }, list.id)).id)
-
-  await page.goto(`/en/l/${list.slug}?minUsd=50`)
-  await expect(page.getByText("No items match your filters.")).toBeVisible()
-  await expect(page.getByAltText(list.name)).toHaveCount(1)
 })
 
 test("shared links have a preview image", async ({ request }) => {

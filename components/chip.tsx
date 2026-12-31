@@ -16,7 +16,7 @@ export function Chip({ active, className, children, ...props }: ChipProps) {
       type="button"
       aria-pressed={active}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors duration-150 shrink-0 cursor-pointer",
+        "inline-flex items-center gap-1.5 rounded-full border h-8 px-3 text-xs font-semibold transition-colors duration-150 shrink-0 cursor-pointer",
         "disabled:pointer-events-none disabled:opacity-50",
         active
           ? "bg-primary text-primary-foreground border-primary"

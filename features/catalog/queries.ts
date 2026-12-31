@@ -1,9 +1,11 @@
 import "server-only"
 import { cache } from "react"
 import type { Category, Currency, Item, ItemImage, List, Tag } from "@/lib/domain"
+import { crcPerUsd } from "@/lib/exchange-rate"
 import { mainPhoto } from "@/lib/photos"
 import { createClient } from "@/lib/supabase/server"
-import type { Filters } from "./filters"
+import { hasLinkedPrice, type Filters } from "./filters"
+import { toColones, type PriceRange } from "./price-range"
 
 export interface Collection extends List {
   /** How many of its items a buyer can see. */
@@ -74,7 +76,7 @@ export async function searchItems(
   if (!list.show_sold_items) query = query.neq("availability_status", "sold")
   if (filters.availability) query = query.eq("availability_status", filters.availability)
   if (filters.condition) query = query.eq("condition", filters.condition)
-  const price = priceCondition(filters)
+  const price = priceCondition(filters, crcPerUsd())
   if (price) query = query.or(price)
 
   const { data, error } = await query
@@ -85,6 +87,23 @@ export async function searchItems(
       (!filters.category || item.category?.slug === filters.category) &&
       filters.tags.every((slug) => item.tags.some((tag) => tag.slug === slug)),
   )
+}
+
+/** The categories a buyer can filter a collection by: those of the items they can see in it. */
+export async function getCollectionCategories(
+  list: Pick<List, "id" | "show_sold_items">,
+): Promise<Category[]> {
+  const supabase = await createClient()
+  let query = supabase
+    .from("categories")
+    .select("id, name, name_en, slug, items!inner(list_items!inner(list_id))")
+    .eq("items.list_items.list_id", list.id)
+    .order("name")
+  if (!list.show_sold_items) query = query.neq("items.availability_status", "sold")
+
+  const { data, error } = await query
+  if (error) throw error
+  return data.map(({ id, name, name_en, slug }) => ({ id, name, name_en, slug }))
 }
 
 /** Null when there is no such item or the visitor can't see it. Cached like the collection. */
@@ -185,16 +204,19 @@ async function toCollection(list: List): Promise<Collection> {
   }
 }
 
-/** A price range applies to its own currency only; items in the other currency stay visible. */
-function priceCondition({ minUsd, maxUsd, minCrc, maxCrc }: Filters): string | null {
-  const usd = priceRange("USD", minUsd, maxUsd)
-  const crc = priceRange("CRC", minCrc, maxCrc)
-  if (!usd && !crc) return null
-  return `${usd ?? "currency.eq.USD"},${crc ?? "currency.eq.CRC"}`
+/** One range for both currencies, or one for each, where a currency without a range shows it all. */
+function priceCondition(filters: Filters, crcPerUsd: number): string | null {
+  const linked = { min: filters.minPrice, max: filters.maxPrice }
+  const usd = hasLinkedPrice(filters) ? linked : { min: filters.minUsd, max: filters.maxUsd }
+  const crc = hasLinkedPrice(filters)
+    ? toColones(linked, crcPerUsd)
+    : { min: filters.minCrc, max: filters.maxCrc }
+  const isOpen = ({ min, max }: PriceRange) => min === null && max === null
+  if (isOpen(usd) && isOpen(crc)) return null
+  return `${within("USD", usd)},${within("CRC", crc)}`
 }
 
-function priceRange(currency: Currency, min: number | null, max: number | null): string | null {
-  if (min === null && max === null) return null
+function within(currency: Currency, { min, max }: PriceRange): string {
   const parts = [`currency.eq.${currency}`]
   if (min !== null) parts.push(`price.gte.${min}`)
   if (max !== null) parts.push(`price.lte.${max}`)

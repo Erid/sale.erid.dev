@@ -1,15 +1,26 @@
 "use client"
 
-import { useLocale, useTranslations } from "next-intl"
 import { SlidersHorizontal, X } from "lucide-react"
-import { SearchBox } from "@/components/search-box"
-import { Badge } from "@/components/ui/badge"
+import { useLocale, useTranslations } from "next-intl"
 import { Chip } from "@/components/chip"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import type { Category, Tag } from "@/lib/domain"
+import { SearchBox } from "@/components/search-box"
+import { Button } from "@/components/ui/button"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { pickLocalized } from "@/i18n/localized"
+import type { Category, Tag } from "@/lib/domain"
+import { useMediaQuery } from "@/lib/use-media-query"
+import { cn } from "@/lib/utils"
+import { ActiveFilters } from "./active-filters"
 import { FilterPanel } from "./filter-panel"
-import { countActiveFilters, hasPriceFilter, NO_PRICES, type Filters } from "./filters"
+import { countActiveFilters, type Filters } from "./filters"
 
 export interface FilterProps {
   filters: Filters
@@ -17,132 +28,104 @@ export interface FilterProps {
   tags: Tag[]
   /** Whether the collection includes sold items, and so can be filtered by them. */
   showsSold: boolean
+  crcPerUsd: number
+  /** How many items match. */
+  matches: number
   onChange: (patch: Partial<Filters>) => void
   onClear: () => void
 }
 
-/** Search and the first categories are always at hand; the panel holds every filter. */
+/** Search stays on screen while scrolling, with the button to a panel that holds every filter. */
 export function FilterBar(props: FilterProps) {
   const { filters, categories, onChange } = props
   const t = useTranslations("catalog")
   const locale = useLocale()
-  const activeCount = countActiveFilters(filters)
 
   return (
-    <div className="space-y-2.5">
-      <div className="flex items-center gap-2">
+    <>
+      <div className="sticky top-13.5 z-30 -mx-3 flex items-center gap-2 bg-header-bg px-3 py-2 backdrop-blur-md md:top-15 lg:-mx-11 lg:px-11">
         <SearchBox placeholder={t("search")} value={filters.q} onSearch={(q) => onChange({ q })} />
-
-        <div className="hidden md:flex items-center gap-2 overflow-x-auto no-scrollbar">
-          {categories.slice(0, 4).map(({ slug, ...category }) => {
-            const active = filters.category === slug
-            return (
-              <Chip
-                key={slug}
-                active={active}
-                onClick={() => onChange({ category: active ? "" : slug })}
-              >
-                {pickLocalized(category, locale)}
-              </Chip>
-            )
-          })}
-        </div>
-
-        <Sheet onOpenChange={(open) => !open && finishTyping()}>
-          <SheetTrigger className="relative inline-flex items-center justify-center gap-1.5 h-9 w-9 md:w-auto md:px-3.5 rounded-full border border-border bg-card text-sm font-medium hover:bg-muted transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-            <SlidersHorizontal className="h-4 w-4" />
-            <span className="sr-only md:not-sr-only">{t("filters")}</span>
-            {activeCount > 0 && (
-              // The pills below say which ones.
-              <Badge
-                aria-hidden
-                className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full p-0 flex items-center justify-center text-[9px] bg-primary text-primary-foreground border-0 leading-none"
-              >
-                {activeCount}
-              </Badge>
-            )}
-          </SheetTrigger>
-          <SheetContent side="right" className="w-80 overflow-y-auto">
-            <SheetHeader>
-              <SheetTitle>{t("filters")}</SheetTitle>
-            </SheetHeader>
-            <FilterPanel {...props} />
-          </SheetContent>
-        </Sheet>
+        <FilterSheet {...props} />
       </div>
 
-      <ActiveFilters {...props} />
-    </div>
+      <div className="mb-3 space-y-2">
+        {categories.length > 0 && (
+          // The padding leaves room for the focus ring, which the scrolling would cut off.
+          <div className="-mx-3 no-scrollbar flex gap-1.5 overflow-x-auto px-3 py-1 lg:-mx-11 lg:px-11">
+            <Chip active={filters.category === ""} onClick={() => onChange({ category: "" })}>
+              {t("all")}
+            </Chip>
+            {categories.map((category) => {
+              const active = filters.category === category.slug
+              return (
+                <Chip
+                  key={category.id}
+                  active={active}
+                  onClick={() => onChange({ category: active ? "" : category.slug })}
+                >
+                  {pickLocalized(category, locale)}
+                </Chip>
+              )
+            })}
+          </div>
+        )}
+        <ActiveFilters {...props} />
+      </div>
+    </>
   )
 }
 
-/** The panel disappears without a blur event, which is what sends a price still being typed. */
-function finishTyping() {
-  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-}
-
-/** One removable pill for each filter in use. The search box already shows the search. */
-function ActiveFilters({ filters, categories, tags, onChange, onClear }: FilterProps) {
+/** From the bottom on a phone, where a thumb reaches, and from the side on a desktop. */
+function FilterSheet(props: FilterProps) {
   const t = useTranslations("catalog")
-  const tItem = useTranslations("item")
-  const locale = useLocale()
-
-  const active: { key: string; label: string; without: Partial<Filters> }[] = []
-  const category = categories.find(({ slug }) => slug === filters.category)
-  if (category) {
-    active.push({
-      key: "category",
-      label: pickLocalized(category, locale),
-      without: { category: "" },
-    })
-  }
-  if (filters.condition) {
-    const label = tItem(`condition.${filters.condition}`)
-    active.push({ key: "condition", label, without: { condition: null } })
-  }
-  if (filters.availability) {
-    const label = tItem(`availability.${filters.availability}`)
-    active.push({ key: "availability", label, without: { availability: null } })
-  }
-  for (const tag of tags.filter(({ slug }) => filters.tags.includes(slug))) {
-    active.push({
-      key: `tag-${tag.slug}`,
-      label: pickLocalized(tag, locale),
-      without: { tags: filters.tags.filter((slug) => slug !== tag.slug) },
-    })
-  }
-  if (hasPriceFilter(filters)) {
-    active.push({ key: "price", label: t("priceRange"), without: NO_PRICES })
-  }
-  if (active.length === 0) return null
+  const tCommon = useTranslations("common")
+  const isDesktop = useMediaQuery("(min-width: 1024px)")
+  // The search box shows the search, so the button counts only what the panel holds.
+  const count = countActiveFilters({ ...props.filters, q: "" })
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      {active.map(({ key, label, without }) => (
-        <span
-          key={key}
-          className="inline-flex items-center gap-1 rounded-full bg-primary/8 text-primary border border-primary/15 px-2.5 py-0.5 text-xs font-medium"
-        >
-          {label}
-          <button
-            type="button"
-            onClick={() => onChange(without)}
-            className="ml-0.5 hover:opacity-70 transition-opacity"
-            aria-label={t("removeFilter", { name: label })}
+    <Sheet>
+      <SheetTrigger
+        render={
+          <Button
+            variant={count > 0 ? "default" : "outline"}
+            className="h-10.5 px-3.5 text-[13px]"
+          />
+        }
+      >
+        <SlidersHorizontal />
+        {count > 0 ? t("filtersCount", { count }) : t("filters")}
+      </SheetTrigger>
+      <SheetContent
+        side={isDesktop ? "right" : "bottom"}
+        showCloseButton={false}
+        className={cn("gap-0", isDesktop ? "w-[390px]! max-w-none!" : "max-h-[85dvh]")}
+      >
+        {!isDesktop && (
+          <div aria-hidden className="mx-auto mt-3 h-1 w-9.5 rounded-full bg-border-strong" />
+        )}
+        <SheetHeader className="mx-4 flex-row items-center gap-2 border-b border-border px-0 py-3">
+          <SheetTitle className="flex-1">{t("filters")}</SheetTitle>
+          {countActiveFilters(props.filters) > 0 && (
+            <Button variant="ghost" size="sm" className="underline" onClick={props.onClear}>
+              {t("clearAll")}
+            </Button>
+          )}
+          <SheetClose
+            render={<Button variant="ghost" size="icon-sm" aria-label={tCommon("close")} />}
           >
-            <X className="h-3 w-3" />
-          </button>
-        </span>
-      ))}
-      {active.length > 1 && (
-        <button
-          type="button"
-          onClick={onClear}
-          className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-        >
-          {t("clearFilters")}
-        </button>
-      )}
-    </div>
+            <X />
+          </SheetClose>
+        </SheetHeader>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <FilterPanel {...props} />
+        </div>
+        <SheetFooter className="pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <SheetClose render={<Button className="h-11 w-full" aria-live="polite" />}>
+            {t("showMatches", { count: props.matches })}
+          </SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   )
 }
