@@ -16,7 +16,8 @@
     "notFoundHint": "The link may be wrong, or the page may have moved."
   },
   "nav": {
-    "switchLanguage": "Español"
+    "otherLanguage": "Español",
+    "switchLanguage": "Cambiar a español"
   },
   "home": {
     "title": "Érid Sale — Personal Home Sale",
@@ -181,20 +182,33 @@
   "admin": {
     "title": "Admin",
     "dashboard": {
-      "inventory": "Inventory",
-      "financial": "Financial Summary",
-      "followUp": "Needs Follow-up",
-      "followUpEmpty": "All caught up!",
-      "paidAwaitingDelivery": "Paid, awaiting delivery",
-      "paidAwaitingDeliveryDesc": "Payment confirmed — these items still need to be handed over.",
-      "requestedNoAction": "Requested, pending action",
-      "requestedNoActionDesc": "New requests without payment or delivery yet. Don't let these sit too long.",
-      "listRevenue": "Revenue by List",
+      "title": "Seller Follow-up",
+      "description": "Longest waiting first · Mark paid or delivered in one tap",
+      "tabs": {
+        "all": "All",
+        "payment": "Unpaid",
+        "delivery": "To deliver",
+        "answer": "New"
+      },
+      "steps": {
+        "payment": "Awaiting payment",
+        "delivery": "Paid · Deliver",
+        "answer": "New request"
+      },
+      "waitingDays": "Waiting {count, plural, one {# day} other {# days}}",
+      "waitingHours": "Waiting {count, plural, =0 {less than an hour} one {# hour} other {# hours}}",
+      "since": {
+        "requested": "Requested {date}",
+        "sold": "Sold {date}",
+        "paid": "Paid {date}",
+        "delivered": "Delivered {date}"
+      },
+      "allCaughtUp": "All caught up! Every open request and sale is complete.",
+      "noneInTab": "Nothing is waiting here.",
+      "financial": "Financial totals (separate)",
+      "status": "Status",
+      "listRevenue": "Revenue by collection",
       "listRevenueEmpty": "No paid sales recorded yet.",
-      "viewAll": "View all",
-      "awaitingPayment": "Awaiting payment",
-      "awaitingPaymentDesc": "Sold or delivered, but not paid yet.",
-      "allClear": "All clear",
       "markedPaid": "Marked as paid",
       "markedDelivered": "Marked as delivered",
       "markedSold": "Marked as sold"
@@ -208,28 +222,21 @@
       "unreachable": "Couldn't reach the server. Please try again.",
       "submitting": "Signing in…"
     },
-    "signOut": "Sign Out",
+    "signOut": "Sign out",
     "signedOut": "Signed out.",
     "stats": {
-      "totalItems": "Total Items",
       "available": "Available",
       "requested": "Requested",
       "sold": "Sold",
-      "totalCustomers": "Customers",
-      "needsFollowUp": "Needs Follow-up",
-      "paidRevenue": "Collected",
-      "toCollect": "To Collect",
-      "toDeliver": "To Deliver",
-      "byCurrencyCount": "{usd} USD · {crc} CRC",
-      "itemSummary": "{count, plural, one {# item} other {# items}}",
-      "paidRevenueHint": "Sold items with payment confirmed",
-      "toCollectHint": "Sold or delivered, but not paid yet",
-      "toDeliverHint": "Paid but not yet handed over"
+      "collected": "Collected",
+      "toCollect": "To collect",
+      "toDeliver": "To deliver",
+      "summary": "{items, plural, one {# item} other {# items}} ({usd} USD · {crc} CRC) · {customers, plural, one {# customer} other {# customers}}"
     },
     "nav": {
       "dashboard": "Dashboard",
       "items": "Items",
-      "lists": "Lists",
+      "lists": "Collections",
       "categories": "Categories",
       "tags": "Tags",
       "customers": "Customers",
@@ -586,7 +593,7 @@
       },
       "count": "{count, plural, one {# record} other {# records}}"
     },
-    "viewPublicSite": "View Public Site",
+    "viewPublicSite": "View public shop",
     "saleErrors": {
       "alreadyRequested": "Item already has an active request.",
       "alreadySold": "This item is already sold. Return it to stock first.",

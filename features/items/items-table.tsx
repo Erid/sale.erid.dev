@@ -78,12 +78,12 @@ export function ItemsTable({ items, total, page, pageSize, filters, categories }
         </p>
       ) : (
         <>
-          <div className="md:hidden rounded-2xl border border-border overflow-hidden shadow-soft divide-y divide-border">
+          <div className="md:hidden rounded-2xl border border-border bg-card overflow-hidden shadow-soft divide-y divide-border">
             {items.map((item) => (
               <MobileItem key={item.id} item={item} onDelete={() => setDeleteTarget(item)} />
             ))}
           </div>
-          <div className="hidden md:block rounded-2xl border border-border overflow-hidden shadow-soft">
+          <div className="hidden md:block rounded-2xl border border-border bg-card overflow-hidden shadow-soft">
             <Table>
               <TableHeader>
                 <TableRow>

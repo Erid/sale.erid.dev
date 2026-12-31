@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import type { Locale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
+import { BrandMark } from "@/components/brand-mark"
 import { LocaleSwitcher } from "@/components/locale-switcher"
 import { LoginForm } from "@/features/accounts/login-form"
 import { isSeller } from "@/features/accounts/queries"
@@ -24,10 +25,11 @@ export default async function AdminLoginPage({ params }: Props) {
   const t = await getTranslations("admin.signIn")
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm text-center">
-        <h1 className="mb-8 text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <div className="mb-4 rounded-xl border bg-card p-6 text-left shadow-soft">
+        <BrandMark size={28} className="mb-6 justify-center" />
+        <h1 className="mb-6 text-2xl font-extrabold tracking-tight">{t("title")}</h1>
+        <div className="mb-4 rounded-2xl border border-border bg-card p-6 text-left shadow-soft">
           <LoginForm />
         </div>
         <LocaleSwitcher />

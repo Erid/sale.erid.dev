@@ -131,7 +131,7 @@ test("a sale without a customer counts as revenue until it is refunded (SALES-7,
 
   await page.goto("/en/admin/sales")
   await expect(page.getByRole("row", { name: item.name })).toContainText("No customer recorded")
-  const earnings = page.locator("div", { hasText: /^e2e-.*\$45$/ })
+  const earnings = page.getByRole("listitem").filter({ hasText: /^e2e-.*\$45$/ })
   await page.goto("/en/admin")
   await expect(earnings.filter({ hasText: list.name }).last()).toBeVisible()
 
@@ -140,7 +140,7 @@ test("a sale without a customer counts as revenue until it is refunded (SALES-7,
   await page.getByRole("alertdialog").getByRole("button", { name: "Refund" }).click()
   await expect(page.getByText("Sale refunded. Item returned to stock.")).toBeVisible()
   await page.goto("/en/admin")
-  await expect(page.getByRole("heading", { name: "Revenue by List" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Revenue by collection" })).toBeVisible()
   await expect(page.getByRole("link", { name: list.name })).toHaveCount(0)
 })
 

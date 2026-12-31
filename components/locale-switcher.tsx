@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils"
 
 interface LocaleSwitcherProps {
   className?: string
-  /** An icon before the name of the language. Without one the button shows only its code. */
-  children?: React.ReactNode
+  /** Shows what the button does. Otherwise it shows only the language's code. */
+  long?: boolean
 }
 
 /** Shows the same page in the other language, with its filters and scroll position. */
-export function LocaleSwitcher({ className, children }: LocaleSwitcherProps) {
+export function LocaleSwitcher({ className, long = false }: LocaleSwitcherProps) {
   const t = useTranslations("nav")
   const locale = useLocale()
   const pathname = usePathname()
@@ -24,14 +24,19 @@ export function LocaleSwitcher({ className, children }: LocaleSwitcherProps) {
     <Button
       variant="ghost"
       lang={other}
-      aria-label={t("switchLanguage")}
-      className={cn(!children && "px-2.5 uppercase", className)}
+      className={cn(!long && "px-2.5 uppercase", className)}
       onClick={() =>
         router.replace(pathname + window.location.search, { locale: other, scroll: false })
       }
     >
-      {children}
-      {children ? t("switchLanguage") : other}
+      {long ? (
+        t("switchLanguage")
+      ) : (
+        <>
+          {other}
+          <span className="sr-only"> {t("otherLanguage")}</span>
+        </>
+      )}
     </Button>
   )
 }

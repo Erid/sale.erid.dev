@@ -1,4 +1,5 @@
 import "server-only"
+import { waitingSince } from "@/features/sales/progress"
 import { NEEDS_FOLLOW_UP, type SaleRow } from "@/features/sales/queries"
 import type { Currency } from "@/lib/domain"
 import { createClient } from "@/lib/supabase/server"
@@ -58,5 +59,5 @@ export async function getFollowUps(): Promise<SaleRow[]> {
     .or(NEEDS_FOLLOW_UP)
     .order("requested_at")
   if (error) throw error
-  return data
+  return data.toSorted((a, b) => (waitingSince(a).at < waitingSince(b).at ? -1 : 1))
 }

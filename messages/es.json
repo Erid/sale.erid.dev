@@ -16,7 +16,8 @@
     "notFoundHint": "El enlace puede ser incorrecto o la página pudo haber cambiado de lugar."
   },
   "nav": {
-    "switchLanguage": "English"
+    "otherLanguage": "English",
+    "switchLanguage": "Switch to English"
   },
   "home": {
     "title": "Érid Sale — Venta Personal de Hogar",
@@ -181,20 +182,33 @@
   "admin": {
     "title": "Admin",
     "dashboard": {
-      "inventory": "Inventario",
-      "financial": "Resumen financiero",
-      "followUp": "Requiere atención",
-      "followUpEmpty": "¡Todo al día!",
-      "paidAwaitingDelivery": "Pagado, esperando entrega",
-      "paidAwaitingDeliveryDesc": "Pago confirmado — estos artículos aún deben entregarse.",
-      "requestedNoAction": "Reservado, sin acción",
-      "requestedNoActionDesc": "Nuevas solicitudes sin pago ni entrega. No las dejes esperando demasiado.",
+      "title": "Seguimiento del vendedor",
+      "description": "Más antiguos primero · Marca pagado o entregado con un toque",
+      "tabs": {
+        "all": "Todos",
+        "payment": "Por cobrar",
+        "delivery": "Por entregar",
+        "answer": "Nuevos"
+      },
+      "steps": {
+        "payment": "Esperando pago",
+        "delivery": "Pagado · Entregar",
+        "answer": "Nueva solicitud"
+      },
+      "waitingDays": "Esperando {count, plural, one {# día} other {# días}}",
+      "waitingHours": "Esperando {count, plural, =0 {menos de una hora} one {# hora} other {# horas}}",
+      "since": {
+        "requested": "Solicitado: {date}",
+        "sold": "Vendido: {date}",
+        "paid": "Pagado: {date}",
+        "delivered": "Entregado: {date}"
+      },
+      "allCaughtUp": "¡Todo al día! No quedan solicitudes ni ventas pendientes.",
+      "noneInTab": "No hay nada pendiente aquí.",
+      "financial": "Resumen financiero (separado)",
+      "status": "Estado",
       "listRevenue": "Ingresos por colección",
       "listRevenueEmpty": "Aún no hay ventas pagadas registradas.",
-      "viewAll": "Ver todo",
-      "awaitingPayment": "Esperando pago",
-      "awaitingPaymentDesc": "Vendidos o entregados, pero aún sin pagar.",
-      "allClear": "Todo al día",
       "markedPaid": "Marcado como pagado",
       "markedDelivered": "Marcado como entregado",
       "markedSold": "Marcado como vendido"
@@ -211,20 +225,13 @@
     "signOut": "Cerrar sesión",
     "signedOut": "Sesión cerrada.",
     "stats": {
-      "totalItems": "Total de artículos",
       "available": "Disponibles",
       "requested": "Reservados",
       "sold": "Vendidos",
-      "totalCustomers": "Clientes",
-      "needsFollowUp": "Requiere atención",
-      "paidRevenue": "Cobrado",
+      "collected": "Cobrado",
       "toCollect": "Por cobrar",
       "toDeliver": "Por entregar",
-      "byCurrencyCount": "{usd} USD · {crc} CRC",
-      "itemSummary": "{count, plural, one {# artículo} other {# artículos}}",
-      "paidRevenueHint": "Artículos vendidos con pago confirmado",
-      "toCollectHint": "Vendidos o entregados, pero aún sin pagar",
-      "toDeliverHint": "Pagados pero aún sin entregar"
+      "summary": "{items, plural, one {# artículo} other {# artículos}} ({usd} USD · {crc} CRC) · {customers, plural, one {# cliente} other {# clientes}}"
     },
     "nav": {
       "dashboard": "Panel",
@@ -586,7 +593,7 @@
       },
       "count": "{count, plural, one {# registro} other {# registros}}"
     },
-    "viewPublicSite": "Ver sitio público",
+    "viewPublicSite": "Ver catálogo público",
     "saleErrors": {
       "alreadyRequested": "El artículo ya tiene una solicitud activa.",
       "alreadySold": "Este artículo ya está vendido. Devuélvelo primero al inventario.",

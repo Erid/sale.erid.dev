@@ -92,7 +92,7 @@ export function CollectionItems({ items, selectedIds, onChange }: CollectionItem
           render={
             <button
               type="button"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1 text-sm font-medium transition-colors hover:bg-muted"
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm font-medium transition-colors hover:bg-muted"
             />
           }
         >

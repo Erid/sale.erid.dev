@@ -43,7 +43,7 @@ export function CustomersTable({ customers, search }: CustomersTableProps) {
           {search ? t("noResults") : t("empty")}
         </p>
       ) : (
-        <div className="rounded-2xl border border-border overflow-hidden shadow-soft">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-soft">
           <Table>
             <TableHeader>
               <TableRow>
