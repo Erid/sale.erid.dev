@@ -20,14 +20,15 @@ test(
     }
 
     await page.goto(`/en/l/${list.slug}`)
-    await expect(cards(page)).toHaveCount(3)
-    const byPosition = await cards(page).evaluateAll((links) =>
-      links
-        .map((link) => ({ box: link.getBoundingClientRect(), href: link.getAttribute("href")! }))
-        .sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left)
-        .map(({ href }) => href.split("-").pop()),
-    )
-    expect(byPosition).toEqual(["lamp", "desk", "rug"])
+    const byPosition = () =>
+      cards(page).evaluateAll((links) =>
+        links
+          .map((link) => ({ box: link.getBoundingClientRect(), href: link.getAttribute("href")! }))
+          .sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left)
+          .map(({ href }) => href.split("-").pop()),
+      )
+    // The cards move once the page has measured how many columns fit.
+    await expect.poll(byPosition).toEqual(["lamp", "desk", "rug"])
   },
 )
 
