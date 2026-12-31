@@ -16,7 +16,7 @@ export function ActivityRecord({ record }: { record: CustomerRecord }) {
   const { item } = record
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card p-4 space-y-3">
+    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <Package className="h-4 w-4 text-muted-foreground shrink-0" />

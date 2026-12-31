@@ -43,7 +43,7 @@ export function CartLine({ item: { details }, onRemove }: CartLineProps) {
       <div className="flex-1 min-w-0">
         {details ? (
           <>
-            <p className="truncate font-serif font-medium text-foreground leading-snug">
+            <p className="truncate font-medium text-foreground leading-snug">
               {pickLocalized(details, locale)}
             </p>
             <div className="flex items-center gap-1.5 mt-1">

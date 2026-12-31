@@ -38,7 +38,7 @@ export function AskButton({ itemId, listSlug, isAvailable }: AskButtonProps) {
 
   return (
     <Button
-      variant="pill-outline"
+      variant="outline"
       size="xl"
       className="w-full"
       disabled={!isAvailable || isSending}
@@ -47,7 +47,7 @@ export function AskButton({ itemId, listSlug, isAvailable }: AskButtonProps) {
       {isSending ? (
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
       ) : (
-        <MessageCircle className="mr-2 h-5 w-5 text-[#25D366]" />
+        <MessageCircle className="mr-2 h-5 w-5 text-channel-wa" />
       )}
       {isSending ? t("sending") : t("ask")}
     </Button>

@@ -37,9 +37,9 @@ export function ItemPanelCustomer({ customer, notes }: ItemPanelCustomerProps) {
           href={whatsappUrl(customer.phone)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#25D366]/40 bg-card px-2 py-1.5 text-xs font-medium hover:bg-[#25D366]/10 transition-colors"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-card px-2 py-1.5 text-xs font-medium hover:bg-muted transition-colors"
         >
-          <MessageCircle className="h-3 w-3 text-[#25D366]" />
+          <MessageCircle className="h-3 w-3 text-channel-wa" />
           {t("whatsapp")}
         </a>
         <Link

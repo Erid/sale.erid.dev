@@ -24,7 +24,7 @@ export function ItemCard({ item }: { item: CatalogItem }) {
       href={`/i/${item.slug}`}
       className={cn(
         "group block overflow-hidden rounded-2xl bg-card",
-        "shadow-card transition-all duration-300 hover:shadow-lift hover:-translate-y-1",
+        "shadow-card transition-all duration-300 hover:shadow-card hover:-translate-y-1",
       )}
     >
       <div className="relative w-full overflow-hidden bg-muted">
@@ -60,9 +60,7 @@ export function ItemCard({ item }: { item: CatalogItem }) {
       </div>
 
       <div className="px-3.5 py-3 space-y-1">
-        <h2 className="font-serif font-medium text-sm leading-snug line-clamp-2 text-foreground">
-          {name}
-        </h2>
+        <h2 className="font-medium text-sm leading-snug line-clamp-2 text-foreground">{name}</h2>
         <div className="flex items-center justify-between gap-2">
           <Price
             amount={item.price}

@@ -119,12 +119,10 @@ test("filtering doesn't change the cover photos at the top (CATALOG-2)", async (
 
 test("shared links have a preview image", async ({ request }) => {
   const home = await (await request.get("/es")).text()
-  expect(home).toMatch(/property="og:image" content="https?:\/\/[^"]+\/opengraph-image/)
-  for (const path of ["/opengraph-image", "/twitter-image"]) {
-    const response = await request.get(path)
-    expect(response.status()).toBe(200)
-    expect(response.headers()["content-type"]).toBe("image/png")
-  }
+  expect(home).toMatch(/property="og:image" content="https?:\/\/[^"]+\/share-image\.png/)
+  const response = await request.get("/share-image.png")
+  expect(response.status()).toBe(200)
+  expect(response.headers()["content-type"]).toBe("image/png")
 })
 
 test("private items stay out of related items and the sitemap, even for a seller (CATALOG-13, CATALOG-15)", async ({

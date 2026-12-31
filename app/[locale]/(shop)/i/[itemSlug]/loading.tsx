@@ -47,7 +47,7 @@ export default function ItemLoading() {
             ))}
           </div>
 
-          <div className="border-t border-border/40" />
+          <div className="border-t border-border" />
 
           {/* CTA */}
           <div className="space-y-3">

@@ -8,7 +8,7 @@ export function RelatedItems({ items }: { items: CatalogItem[] }) {
   if (items.length === 0) return null
 
   return (
-    <section className="border-t border-border/40 pt-10 mt-12">
+    <section className="border-t border-border pt-10 mt-12">
       <SectionHeader eyebrow={t("relatedEyebrow")} title={t("relatedItems")} className="mb-6" />
       <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {items.map((item) => (

@@ -4,7 +4,7 @@ export default function CatalogLoading() {
   return (
     <div>
       {/* List header skeleton */}
-      <div className="bg-linear-to-b from-linen to-background border-b border-border/40">
+      <div className="bg-linear-to-b from-muted to-background border-b border-border">
         <div className="container mx-auto px-4 py-8 sm:py-10">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
             <div className="space-y-3 max-w-xl">

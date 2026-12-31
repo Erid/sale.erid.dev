@@ -232,7 +232,7 @@ export function ItemForm({ item, categories, tags, collections }: ItemFormProps)
       {item && <PhotoEditor itemId={item.id} initialPhotos={item.images} />}
 
       {/* Sticky save bar */}
-      <div className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom,0))] inset-x-0 z-20 lg:static lg:bottom-auto lg:inset-x-auto bg-background/95 backdrop-blur border-t border-border/40 px-4 py-3 lg:bg-transparent lg:backdrop-blur-0 lg:border-0 lg:p-0 lg:pt-2">
+      <div className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom,0))] inset-x-0 z-20 lg:static lg:bottom-auto lg:inset-x-auto bg-background/95 backdrop-blur border-t border-border px-4 py-3 lg:bg-transparent lg:backdrop-blur-0 lg:border-0 lg:p-0 lg:pt-2">
         <div className="flex gap-3 max-w-5xl mx-auto lg:mx-0">
           <Button
             type="submit"

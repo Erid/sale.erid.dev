@@ -6,6 +6,7 @@ import { CollectionPage } from "@/features/catalog/collection-page"
 import { parseFilters, type RawSearchParams } from "@/features/catalog/filters"
 import { getPublicCollection, searchItems } from "@/features/catalog/queries"
 import { getCategories, getTags } from "@/features/taxonomy/queries"
+import { SHARE_IMAGE } from "@/lib/share-image"
 
 type Props = {
   params: Promise<{ locale: Locale; listSlug: string }>
@@ -24,8 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description: description ?? t("subtitle"),
-    openGraph: { title, description, type: "website", images: "/opengraph-image" },
-    twitter: { card: "summary_large_image", title, description, images: "/twitter-image" },
+    openGraph: { title, description, type: "website", images: SHARE_IMAGE },
+    twitter: { card: "summary_large_image", title, description, images: SHARE_IMAGE },
   }
 }
 

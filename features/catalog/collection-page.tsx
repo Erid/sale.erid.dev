@@ -44,7 +44,7 @@ export function CollectionPage({
     <div>
       <CollectionHeader collection={collection} />
       <div className="container mx-auto px-4 py-6">
-        <div className="sticky top-16 z-30 -mx-4 px-4 py-2.5 mb-5 bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75 border-b border-border/30">
+        <div className="sticky top-16 z-30 -mx-4 px-4 py-2.5 mb-5 bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75 border-b border-border">
           <FilterBar
             filters={shownFilters}
             categories={categories}

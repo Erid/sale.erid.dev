@@ -64,7 +64,7 @@ export function FilterBar(props: FilterProps) {
           </SheetTrigger>
           <SheetContent side="right" className="w-80 overflow-y-auto">
             <SheetHeader>
-              <SheetTitle className="font-serif">{t("filters")}</SheetTitle>
+              <SheetTitle>{t("filters")}</SheetTitle>
             </SheetHeader>
             <FilterPanel {...props} />
           </SheetContent>

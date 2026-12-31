@@ -12,7 +12,7 @@ import { formatDate } from "@/lib/format-date"
 import { cn } from "@/lib/utils"
 
 const TONES = {
-  terracotta: { icon: "text-terracotta", count: "bg-terracotta/10 text-terracotta" },
+  primary: { icon: "text-primary", count: "bg-primary-tint text-primary-tint-fg" },
   amber: { icon: "text-amber-warm-fg", count: "bg-amber-warm/10 text-amber-warm-fg" },
   stone: { icon: "text-stone-fg", count: "bg-stone text-stone-fg" },
 }
@@ -31,7 +31,7 @@ export function FollowUpSection({ title, description, sales, tone, icon }: Follo
   const [open, setOpen] = useState(true)
 
   return (
-    <div className="rounded-2xl border border-border/50 bg-card shadow-soft overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card shadow-soft overflow-hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -52,11 +52,11 @@ export function FollowUpSection({ title, description, sales, tone, icon }: Follo
         </span>
       </button>
       {open && (
-        <div className="border-t border-border/40">
+        <div className="border-t border-border">
           <p className="px-4 py-2 text-xs text-muted-foreground bg-muted/30">
             {sales.length > 0 ? description : t("allClear")}
           </p>
-          <ul className="divide-y divide-border/40">
+          <ul className="divide-y divide-border">
             {sales.map((sale) => (
               <FollowUp key={sale.id} sale={sale} />
             ))}

@@ -19,12 +19,12 @@ interface EmptyStateProps {
 function DefaultIcon() {
   return (
     <svg
-      width="48"
-      height="48"
+      width="32"
+      height="32"
       viewBox="0 0 48 48"
       fill="none"
       aria-hidden
-      className="text-primary/40"
+      className="text-muted-foreground"
     >
       <rect x="8" y="18" width="32" height="22" rx="4" stroke="currentColor" strokeWidth="2" />
       <path
@@ -48,13 +48,14 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={cn("flex flex-col items-center justify-center gap-5 py-20 text-center", className)}
+      className={cn(
+        "flex flex-col items-center justify-center gap-4 rounded-2xl border border-border bg-card px-5 py-12 text-center",
+        className,
+      )}
     >
-      <div className="rounded-full bg-muted/60 p-5 ring-1 ring-border/50">
-        {icon ?? <DefaultIcon />}
-      </div>
+      <div className="rounded-full bg-muted p-4">{icon ?? <DefaultIcon />}</div>
       <div className="space-y-2 max-w-xs">
-        <p className="font-serif text-lg font-medium text-foreground">{title}</p>
+        <p className="text-base font-bold text-foreground">{title}</p>
         {description && (
           <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
         )}
@@ -62,17 +63,12 @@ export function EmptyState({
       {(action || secondaryAction) && (
         <div className="flex flex-col sm:flex-row items-center gap-2">
           {action && (
-            <Button variant="pill" size="lg" onClick={action.onClick}>
+            <Button size="lg" onClick={action.onClick}>
               {action.label}
             </Button>
           )}
           {secondaryAction && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={secondaryAction.onClick}
-              className="text-muted-foreground"
-            >
+            <Button variant="ghost" size="sm" onClick={secondaryAction.onClick}>
               {secondaryAction.label}
             </Button>
           )}

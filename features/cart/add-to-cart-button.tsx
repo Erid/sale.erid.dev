@@ -38,7 +38,7 @@ export function AddToCartButton({ itemId, listSlugs, isAvailable }: AddToCartBut
     <>
       <Button
         size="xl"
-        variant={inCart ? "pill-outline" : "pill"}
+        variant={inCart ? "outline" : "default"}
         className="w-full"
         disabled={!isAvailable && !inCart}
         onClick={inCart ? removeItem : addItem}

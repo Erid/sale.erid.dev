@@ -20,8 +20,8 @@ export function CollectionCard({ collection, featured }: CollectionCardProps) {
     <Link
       href={`/l/${collection.slug}`}
       className={cn(
-        "group block self-start overflow-hidden rounded-3xl bg-card border border-border/50",
-        "shadow-card hover:shadow-lift transition-all duration-300 hover:-translate-y-1.5",
+        "group block self-start overflow-hidden rounded-3xl bg-card border border-border",
+        "shadow-card hover:shadow-card transition-all duration-300 hover:-translate-y-1.5",
         featured && "sm:col-span-2",
       )}
     >
@@ -64,7 +64,7 @@ export function CollectionCard({ collection, featured }: CollectionCardProps) {
         <div className="min-w-0">
           <h2
             className={cn(
-              "font-serif font-semibold leading-snug text-foreground",
+              " font-semibold leading-snug text-foreground",
               featured ? "text-xl" : "text-lg",
             )}
           >

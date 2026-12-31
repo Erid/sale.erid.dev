@@ -9,7 +9,7 @@ test("a seller deletes an item with its photos (ITEMS-3)", async ({
 }) => {
   const item = await workspace.item("Lamp")
   const path = `${item.id}/photo.png`
-  await bucket.upload(path, readFileSync("public/logo.png"), { contentType: "image/png" })
+  await bucket.upload(path, readFileSync("app/icon.png"), { contentType: "image/png" })
   await admin
     .from("item_images")
     .insert({ item_id: item.id, storage_path: path, width: 10, height: 10 })
@@ -133,7 +133,7 @@ test(
     const name = `${workspace.tag} Mesa`
     await importCsv(page, "en", [
       "name,description,price,currency,quantity,condition,location_area,comparison_url,image_url",
-      `${name},"Oak, solid",25.50,CRC,2,like_new,Garage,https://example.com/a,${baseURL}/opengraph-image`,
+      `${name},"Oak, solid",25.50,CRC,2,like_new,Garage,https://example.com/a,${baseURL}/share-image.png`,
       `${name},,abc,,,,,,`,
       `${name},,,,,,,,${baseURL}/robots.txt`,
       `${name},,10,,,,,,`,

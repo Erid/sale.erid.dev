@@ -8,9 +8,9 @@ export function Home({ collections }: { collections: Collection[] }) {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-border/30">
+      <section className="relative overflow-hidden border-b border-border">
         <div
-          className="absolute inset-0 bg-linear-to-br from-linen via-background to-background"
+          className="absolute inset-0 bg-linear-to-br from-muted via-background to-background"
           aria-hidden
         />
         <div
@@ -27,7 +27,7 @@ export function Home({ collections }: { collections: Collection[] }) {
               <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
               {t("eyebrow")}
             </div>
-            <h1 className="font-serif text-5xl sm:text-6xl font-semibold tracking-tight leading-[1.1] text-foreground">
+            <h1 className="text-5xl sm:text-6xl font-semibold tracking-tight leading-[1.1] text-foreground">
               {t("publicLists")}
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-xl">

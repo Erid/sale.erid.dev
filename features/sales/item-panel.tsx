@@ -41,7 +41,7 @@ export function ItemPanel({ itemId, availability, sale }: ItemPanelProps) {
   return (
     <>
       <div className="fixed bottom-4 right-4 z-50 w-72 sm:w-80">
-        <div className="rounded-2xl border border-border bg-card shadow-lift overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
           <button
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}

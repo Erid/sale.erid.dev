@@ -76,7 +76,7 @@ export function Dashboard({ totals, followUps, revenue }: DashboardProps) {
             title={t("stats.needsFollowUp")}
             count={followUps.length}
             icon={AlertCircle}
-            tone="terracotta"
+            tone="primary"
           />
         </div>
       </section>
@@ -96,7 +96,7 @@ export function Dashboard({ totals, followUps, revenue }: DashboardProps) {
             amounts={totals.toCollect}
             description={t("stats.toCollectHint")}
             icon={CreditCard}
-            tone="terracotta"
+            tone="primary"
           />
           <AmountCard
             title={t("stats.toDeliver")}
@@ -111,7 +111,7 @@ export function Dashboard({ totals, followUps, revenue }: DashboardProps) {
       <section>
         <SectionTitle>{td("followUp")}</SectionTitle>
         {followUps.length === 0 ? (
-          <div className="rounded-2xl border border-border/50 bg-card shadow-soft px-4 py-6 text-center">
+          <div className="rounded-2xl border border-border bg-card shadow-soft px-4 py-6 text-center">
             <p className="text-sm text-muted-foreground">{td("followUpEmpty")}</p>
           </div>
         ) : (
@@ -120,7 +120,7 @@ export function Dashboard({ totals, followUps, revenue }: DashboardProps) {
               title={td("awaitingPayment")}
               description={td("awaitingPaymentDesc")}
               sales={waitingFor("payment")}
-              tone="terracotta"
+              tone="primary"
               icon={<CreditCard />}
             />
             <FollowUpSection
@@ -152,38 +152,29 @@ export function Dashboard({ totals, followUps, revenue }: DashboardProps) {
       </section>
 
       <section className="flex flex-wrap gap-3">
-        <Link
-          href="/admin/items/new"
-          className={cn(buttonVariants({ variant: "pill" }), "gap-1.5")}
-        >
+        <Link href="/admin/items/new" className={cn(buttonVariants(), "gap-1.5")}>
           <Package className="h-4 w-4" />
           {t("itemsPage.new")}
         </Link>
         <Link
           href="/admin/customers"
-          className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}
+          className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
         >
           <Users className="h-4 w-4" />
           {t("nav.customers")}
         </Link>
-        <Link
-          href="/admin/sales"
-          className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}
-        >
+        <Link href="/admin/sales" className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}>
           <DollarSign className="h-4 w-4" />
           {t("nav.sales")}
         </Link>
-        <Link
-          href="/admin/lists"
-          className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}
-        >
+        <Link href="/admin/lists" className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}>
           <List className="h-4 w-4" />
           {t("nav.lists")}
         </Link>
         <Link
           href="/"
           target="_blank"
-          className={cn(buttonVariants({ variant: "pill-outline" }), "gap-1.5")}
+          className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
         >
           <TrendingUp className="h-4 w-4" />
           {t("viewPublicSite")}
@@ -207,7 +198,7 @@ function CollectionRevenueList({ revenue }: { revenue: CollectionRevenue[] }) {
   const earning = revenue.filter(({ paidRevenue }) => paidRevenue.USD > 0 || paidRevenue.CRC > 0)
 
   return (
-    <div className="rounded-2xl border border-border/50 bg-card shadow-soft divide-y divide-border/40">
+    <div className="rounded-2xl border border-border bg-card shadow-soft divide-y divide-border">
       {earning.length === 0 && (
         <p className="px-4 py-4 text-sm text-muted-foreground">{t("listRevenueEmpty")}</p>
       )}

@@ -80,7 +80,7 @@ export function SalesTable({ sales, total, filter, page, pageSize }: SalesTableP
       {sales.length === 0 ? (
         <p className="text-sm text-muted-foreground py-12 text-center">{t("empty")}</p>
       ) : (
-        <div className="rounded-2xl border border-border/50 overflow-hidden shadow-soft">
+        <div className="rounded-2xl border border-border overflow-hidden shadow-soft">
           <Table>
             <TableHeader>
               <TableRow>

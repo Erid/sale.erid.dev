@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "Venta de Garaje",
     "error": "Algo salió mal",
     "notFound": "Página no encontrada",
     "save": "Guardar",
@@ -20,14 +19,15 @@
     "switchLanguage": "English"
   },
   "home": {
-    "title": "Venta de Garaje",
+    "title": "Érid Sale — Venta Personal de Hogar",
     "subtitle": "Explora los artículos disponibles y envíanos un mensaje de WhatsApp para comprar.",
     "publicLists": "Explorar colecciones",
     "listsEmpty": "Aún no hay colecciones disponibles. ¡Vuelve pronto!",
     "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
     "eyebrow": "Venta de garaje abierta",
     "listsEmptyHint": "Las colecciones aparecerán aquí cuando estén disponibles.",
-    "featured": "Destacada"
+    "featured": "Destacada",
+    "siteName": "Érid Sale"
   },
   "catalog": {
     "search": "Buscar artículos...",
@@ -144,7 +144,8 @@
       "sold": "vendido"
     },
     "add": "Agregar al carrito",
-    "ask": "Consultar por WhatsApp sobre este artículo"
+    "ask": "Consultar por WhatsApp sobre este artículo",
+    "button": "Carrito"
   },
   "admin": {
     "title": "Admin",

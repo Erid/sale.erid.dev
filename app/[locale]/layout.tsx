@@ -5,6 +5,7 @@ import { ThemeProvider } from "next-themes"
 import { notFound } from "next/navigation"
 import { fontVariables } from "@/app/fonts"
 import { routing } from "@/i18n/routing"
+import { SHARE_IMAGE } from "@/lib/share-image"
 import { Toaster } from "@/components/ui/sonner"
 
 import "@/app/globals.css"
@@ -24,20 +25,20 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
 
   const t = await getTranslations({ locale, namespace: "home" })
   const title = t("title")
+  const siteName = t("siteName")
   const description = t("subtitle")
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://sale.erid.dev"),
-    title: { template: `%s | ${title}`, default: title },
+    title: { template: `%s | ${siteName}`, default: title },
     description,
-    // The share images sit above this layout, so its openGraph would replace them if left out.
     openGraph: {
       title,
       description,
       type: "website",
-      siteName: title,
-      images: "/opengraph-image",
+      siteName,
+      images: SHARE_IMAGE,
     },
-    twitter: { card: "summary_large_image", images: "/twitter-image" },
+    twitter: { card: "summary_large_image", images: SHARE_IMAGE },
   }
 }
 

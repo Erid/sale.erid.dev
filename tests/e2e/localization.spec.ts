@@ -6,7 +6,7 @@ test("each language sets the page language, and switching updates it (LOCALE-1, 
 }) => {
   await page.goto("/es")
   await expect(page.locator("html")).toHaveAttribute("lang", "es")
-  await expect(page).toHaveTitle("Venta de Garaje")
+  await expect(page).toHaveTitle("Érid Sale — Venta Personal de Hogar")
   await expect(page.getByText("Venta de garaje abierta")).toBeVisible()
 
   await page.getByRole("button", { name: "Cambiar a modo oscuro" }).click()

@@ -7,14 +7,14 @@ export function CollectionHeader({ collection }: { collection: Collection }) {
   const t = useTranslations("home")
 
   return (
-    <div className="relative overflow-hidden bg-linear-to-b from-linen to-background border-b border-border/40">
+    <div className="relative overflow-hidden bg-linear-to-b from-muted to-background border-b border-border">
       <div className="container mx-auto px-4 py-8 sm:py-10">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">
               {t("itemCount", { count: collection.item_count })}
             </p>
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-foreground">
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-foreground">
               {collection.name}
             </h1>
             {collection.description && (

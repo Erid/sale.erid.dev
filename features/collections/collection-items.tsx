@@ -162,7 +162,7 @@ function SortableItemRow({ item, onRemove }: SortableItemRowProps) {
       style={style}
       className={cn(
         "flex items-center gap-2 rounded-lg border bg-card p-2 text-sm",
-        isDragging && "opacity-50 shadow-lift",
+        isDragging && "opacity-50 shadow-card",
       )}
     >
       {/* Drag handle */}

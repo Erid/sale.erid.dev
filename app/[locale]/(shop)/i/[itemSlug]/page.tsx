@@ -52,7 +52,7 @@ export default async function ItemPage({ params }: Props) {
       <ItemDetails item={item} />
       <RelatedItems items={related} />
       {sales.length > 0 && (
-        <div className="mt-10 border-t border-border/40 pt-8">
+        <div className="mt-10 border-t border-border pt-8">
           <ItemHistory sales={sales} />
         </div>
       )}

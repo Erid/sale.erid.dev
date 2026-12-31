@@ -1,6 +1,6 @@
 import type { Locale } from "next-intl"
-import { getTranslations, setRequestLocale } from "next-intl/server"
-import Image from "next/image"
+import { setRequestLocale } from "next-intl/server"
+import { BrandMark } from "@/components/brand-mark"
 import { LocaleSwitcher } from "@/components/locale-switcher"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { CartButton } from "@/features/cart/cart-button"
@@ -15,26 +15,18 @@ type Props = {
 export default async function ShopLayout({ children, params }: Props) {
   // The root layout has already turned away anything that isn't a language.
   setRequestLocale((await params).locale as Locale)
-  const t = await getTranslations("common")
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4 gap-4">
-          {/* Brand */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <Image src="/logo.png" alt="" width={32} height={32} className="rounded-xl" preload />
-            <span className="font-serif font-semibold text-base tracking-tight text-foreground">
-              {t("appName")}
-            </span>
+      <header className="sticky top-0 z-40 border-b border-border bg-header-bg backdrop-blur-md">
+        <div className="mx-auto flex h-13.5 max-w-[1440px] items-center justify-between gap-3 px-3 md:h-15 lg:px-11">
+          <Link href="/">
+            <BrandMark />
           </Link>
-
-          {/* Controls cluster */}
-          <div className="flex items-center gap-1 rounded-full border border-border/50 bg-card px-1.5 py-1 shadow-soft">
-            <CartButton />
-            <div className="h-4 w-px bg-border/60" />
+          <div className="flex items-center gap-0.5 md:gap-1.5">
             <LocaleSwitcher />
             <ThemeToggle />
+            <CartButton />
           </div>
         </div>
       </header>

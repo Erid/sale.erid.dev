@@ -112,7 +112,7 @@ export function CartContents({ onDone }: CartContentsProps) {
         </ul>
       </div>
 
-      <SheetFooter className="border-t border-border/40 gap-3">
+      <SheetFooter className="border-t border-border gap-3">
         {shown && available && available.length < shown.length && (
           <p className="text-xs text-amber-warm-fg bg-amber-warm/30 rounded-xl px-3 py-2 text-center">
             {t("itemUnavailableWarning")}
@@ -134,7 +134,6 @@ export function CartContents({ onDone }: CartContentsProps) {
           </div>
         )}
         <Button
-          variant="pill"
           size="xl"
           className="w-full"
           disabled={isSending || available?.length === 0}
@@ -143,7 +142,7 @@ export function CartContents({ onDone }: CartContentsProps) {
           {isSending ? (
             <Loader2 className="mr-2 size-4 animate-spin" />
           ) : (
-            <MessageCircle className="mr-2 size-5 text-[#25D366]" />
+            <MessageCircle className="mr-2 size-5 text-channel-wa" />
           )}
           {isSending ? t("sending") : t("checkout")}
         </Button>

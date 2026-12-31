@@ -76,8 +76,8 @@ export class Workspace {
       .insert({
         item_id: itemId,
         storage_path: path,
-        width: 373,
-        height: 373,
+        width: 512,
+        height: 512,
         sort_order: position,
         is_primary: position === 0,
       })

@@ -36,7 +36,7 @@ export function ItemDetails({ item }: { item: ItemPage }) {
             </Badge>
           )}
           {item.location_area && (
-            <Badge variant="terracotta" className={chip}>
+            <Badge variant="stone" className={chip}>
               <MapPin className="h-3 w-3" />
               {item.location_area}
             </Badge>
@@ -45,7 +45,7 @@ export function ItemDetails({ item }: { item: ItemPage }) {
           {!isAvailable && <ItemStatusBadge status={item.availability_status} className={chip} />}
         </div>
 
-        <h1 className="font-serif text-4xl sm:text-5xl font-semibold leading-tight tracking-tight text-foreground">
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-tight tracking-tight text-foreground">
           {name}
         </h1>
 
@@ -53,7 +53,7 @@ export function ItemDetails({ item }: { item: ItemPage }) {
           <Price
             amount={item.price}
             currency={item.currency}
-            className="font-serif text-4xl font-bold text-primary"
+            className="text-4xl font-bold text-primary"
           />
           {item.comparison_price !== null && item.comparison_price > item.price && (
             <Price
@@ -102,7 +102,7 @@ export function ItemDetails({ item }: { item: ItemPage }) {
 
         {item.comparison_url && <ComparisonCard item={item} url={item.comparison_url} />}
 
-        <div className="border-t border-border/40" />
+        <div className="border-t border-border" />
 
         {item.listSlugs.length > 0 ? (
           <div className="flex flex-col gap-3">

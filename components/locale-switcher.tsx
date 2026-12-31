@@ -4,10 +4,11 @@ import { useLocale, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { usePathname, useRouter } from "@/i18n/navigation"
 import { routing } from "@/i18n/routing"
+import { cn } from "@/lib/utils"
 
 interface LocaleSwitcherProps {
   className?: string
-  /** An icon before the name of the language. */
+  /** An icon before the name of the language. Without one the button shows only its code. */
   children?: React.ReactNode
 }
 
@@ -22,15 +23,15 @@ export function LocaleSwitcher({ className, children }: LocaleSwitcherProps) {
   return (
     <Button
       variant="ghost"
-      size="sm"
       lang={other}
-      className={className}
+      aria-label={t("switchLanguage")}
+      className={cn(!children && "px-2.5 uppercase", className)}
       onClick={() =>
         router.replace(pathname + window.location.search, { locale: other, scroll: false })
       }
     >
       {children}
-      {t("switchLanguage")}
+      {children ? t("switchLanguage") : other}
     </Button>
   )
 }

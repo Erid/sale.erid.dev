@@ -78,12 +78,12 @@ export function ItemsTable({ items, total, page, pageSize, filters, categories }
         </p>
       ) : (
         <>
-          <div className="md:hidden rounded-2xl border border-border/50 overflow-hidden shadow-soft divide-y divide-border/40">
+          <div className="md:hidden rounded-2xl border border-border overflow-hidden shadow-soft divide-y divide-border">
             {items.map((item) => (
               <MobileItem key={item.id} item={item} onDelete={() => setDeleteTarget(item)} />
             ))}
           </div>
-          <div className="hidden md:block rounded-2xl border border-border/50 overflow-hidden shadow-soft">
+          <div className="hidden md:block rounded-2xl border border-border overflow-hidden shadow-soft">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -182,7 +182,7 @@ function DesktopItem({ item, onDelete }: ItemProps) {
       <TableCell>
         <Link
           href={`/admin/items/${item.id}`}
-          className="font-serif font-medium text-sm hover:text-primary transition-colors"
+          className="font-medium text-sm hover:text-primary transition-colors"
         >
           {item.name}
         </Link>

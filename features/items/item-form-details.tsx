@@ -43,7 +43,7 @@ export function ItemFormDetails({
   const Chevron = open ? ChevronUp : ChevronDown
 
   return (
-    <div className="rounded-2xl border border-border/50 overflow-hidden">
+    <div className="rounded-2xl border border-border overflow-hidden">
       <button
         type="button"
         aria-expanded={open}

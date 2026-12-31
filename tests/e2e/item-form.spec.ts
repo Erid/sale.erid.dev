@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { admin, expect, fillName, test } from "./support"
 
 const bucket = admin.storage.from("item-images")
-const picture = readFileSync("public/logo.png")
+const picture = readFileSync("app/icon.png")
 
 test("an address already in use is reported where the seller can see it (ITEMS-9, ITEMS-10)", async ({
   sellerPage: page,

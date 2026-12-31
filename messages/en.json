@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "Garage Sale",
     "error": "Something went wrong",
     "notFound": "Page not found",
     "save": "Save",
@@ -20,14 +19,15 @@
     "switchLanguage": "Español"
   },
   "home": {
-    "title": "Garage Sale",
+    "title": "Érid Sale — Personal Home Sale",
     "subtitle": "Browse available items and send us a WhatsApp message to purchase.",
     "publicLists": "Browse Collections",
     "listsEmpty": "No collections available yet. Check back soon!",
     "itemCount": "{count, plural, one {# item} other {# items}}",
     "eyebrow": "Open Garage Sale",
     "listsEmptyHint": "Collections will appear here when they're made available.",
-    "featured": "Featured"
+    "featured": "Featured",
+    "siteName": "Érid Sale"
   },
   "catalog": {
     "search": "Search items...",
@@ -144,7 +144,8 @@
       "available": "available",
       "requested": "requested",
       "sold": "sold"
-    }
+    },
+    "button": "Cart"
   },
   "admin": {
     "title": "Admin",

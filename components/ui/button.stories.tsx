@@ -8,7 +8,6 @@ type Story = StoryObj<typeof meta>
 
 const VARIANTS = [
   "default",
-  "pill",
   "outline",
   "secondary",
   "ghost",

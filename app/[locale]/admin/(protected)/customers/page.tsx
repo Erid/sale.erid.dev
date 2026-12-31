@@ -29,10 +29,7 @@ export default async function AdminCustomersPage({ params, searchParams }: Props
         title={t("title")}
         description={t("count", { count: customers.length })}
         action={
-          <Link
-            href={"/admin/customers/new"}
-            className={cn(buttonVariants({ variant: "pill" }), "gap-1.5")}
-          >
+          <Link href={"/admin/customers/new"} className={cn(buttonVariants(), "gap-1.5")}>
             <UserPlus className="h-4 w-4" />
             {t("new")}
           </Link>
