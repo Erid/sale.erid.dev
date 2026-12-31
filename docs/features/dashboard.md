@@ -29,7 +29,7 @@ The page sellers land on after signing in: what is in stock, what money came in 
 
 ## Known gaps
 
-- Amounts use an item's current price, so changing the price of a sold item changes past revenue.
+- Amounts use an item's current price, so changing the price of a sold item changes past revenue ([#20](https://github.com/Erid/sale.erid.dev/issues/20)).
 
 ## History
 

@@ -28,8 +28,8 @@ Sellers sign in to manage the sale; everyone else stays out. Buyers never need a
 
 ## Known gaps
 
-- After signing in, a seller always lands on the dashboard, not on the page they first asked for.
-- There is no "forgot password". The password is changed in Supabase.
+- After signing in, a seller always lands on the dashboard, not on the page they first asked for ([#13](https://github.com/Erid/sale.erid.dev/issues/13)).
+- There is no "forgot password". The password is changed in Supabase ([#13](https://github.com/Erid/sale.erid.dev/issues/13)).
 
 ## History
 

@@ -34,12 +34,15 @@ Buyers collect items from one collection and send the seller a WhatsApp message 
 
 ## Not covered
 
-- CART-10: the cart stays as it is after asking about one item.
+- CART-9: WhatsApp doesn't open.
+- CART-10: what the draft says, and that the cart stays as it is.
 - CART-13: that CloudFront passes on the visitor's real address. Only a check in production can show it.
+- The WhatsApp number: tests search each page for it in one language only, and none proves that browsing alone never asks for it.
 
 ## Known gaps
 
-- The draft has no link to the item or to the buyer's selection ([plan](../CHAT-REQUESTS.md)).
+- A question about one item has no link to it ([#17](https://github.com/Erid/sale.erid.dev/issues/17)).
+- The cart's draft has no link to the buyer's selection ([#18](https://github.com/Erid/sale.erid.dev/issues/18)).
 
 ## History
 

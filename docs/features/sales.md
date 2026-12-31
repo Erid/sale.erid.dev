@@ -29,7 +29,8 @@ Sellers record who asked for an item and follow it until it is paid and delivere
 
 ## Not covered
 
-- SALES-5: cancelling a sale that is unpaid or undelivered.
+- SALES-5: cancelling a sale that is unpaid or undelivered, and the item's return to stock after any cancellation.
+- SALES-6: another customer requesting an item that returned to stock.
 - SALES-8: newest first, and no payment or delivery on a cancelled record.
 
 ## Known gaps

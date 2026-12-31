@@ -51,7 +51,7 @@ What buyers see: the home page with public collections, a collection with its se
 
 ## Known gaps
 
-- A collection's cards appear only once the page's JavaScript has run, because the column layout needs the screen width.
+- A collection's cards appear only once the page's JavaScript has run, because the column layout needs the screen width ([#22](https://github.com/Erid/sale.erid.dev/issues/22)).
 
 ## History
 

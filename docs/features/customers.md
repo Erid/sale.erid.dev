@@ -29,7 +29,7 @@ Sellers keep the people who ask for or buy items: how to reach them, notes, and 
 
 ## Known gaps
 
-- The list loads up to 1,000 customers and has no pages.
+- The list loads up to 1,000 customers and has no pages ([#22](https://github.com/Erid/sale.erid.dev/issues/22)).
 
 ## History
 
