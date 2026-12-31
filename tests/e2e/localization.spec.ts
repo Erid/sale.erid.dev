@@ -7,7 +7,7 @@ test("each language sets the page language, and switching updates it (LOCALE-1, 
   await page.goto("/es")
   await expect(page.locator("html")).toHaveAttribute("lang", "es")
   await expect(page).toHaveTitle("Érid Sale — Venta Personal de Hogar")
-  await expect(page.getByText("Venta de garaje abierta")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Venta personal de hogar" })).toBeVisible()
 
   await page.getByRole("button", { name: "Cambiar a modo oscuro" }).click()
   await expect(page.locator("html")).toHaveClass(/dark/)
@@ -15,7 +15,7 @@ test("each language sets the page language, and switching updates it (LOCALE-1, 
   await page.getByRole("button", { name: "English" }).click()
   await expect(page).toHaveURL(/\/en$/)
   await expect(page.locator("html")).toHaveAttribute("lang", "en")
-  await expect(page.getByText("Open Garage Sale")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Personal home sale" })).toBeVisible()
   await expect(page.locator("html")).toHaveClass(/dark/)
 })
 

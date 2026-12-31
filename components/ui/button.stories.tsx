@@ -6,14 +6,7 @@ const meta = { component: Button } satisfies Meta<typeof Button>
 export default meta
 type Story = StoryObj<typeof meta>
 
-const VARIANTS = [
-  "default",
-  "outline",
-  "secondary",
-  "ghost",
-  "destructive",
-  "link",
-] as const
+const VARIANTS = ["default", "outline", "secondary", "ghost", "destructive", "link"] as const
 
 export const Variants: Story = {
   render: () => (

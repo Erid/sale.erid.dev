@@ -8,6 +8,8 @@ import type { Filters } from "./filters"
 export interface Collection extends List {
   /** How many of its items a buyer can see. */
   item_count: number
+  /** When the collection or one of those items last changed. */
+  changed_at: string
   /** Up to three, from the first items that have a photo. */
   cover_photos: ItemImage[]
 }
@@ -149,10 +151,13 @@ export async function getPublicPages() {
 
 async function toCollection(list: List): Promise<Collection> {
   const supabase = await createClient()
+  // Counts them all, and returns only the one that changed last.
   let count = supabase
     .from("list_items")
-    .select("items!inner(availability_status)", { count: "exact", head: true })
+    .select("items!inner(availability_status, updated_at)", { count: "exact" })
     .eq("list_id", list.id)
+    .order("items(updated_at)", { ascending: false })
+    .limit(1)
   let covers = supabase
     .from("list_items")
     .select("items!inner(availability_status, images:item_images!inner(*))")
@@ -168,9 +173,14 @@ async function toCollection(list: List): Promise<Collection> {
   const [counted, covered] = await Promise.all([count, covers])
   if (counted.error) throw counted.error
   if (covered.error) throw covered.error
+  const [lastChanged] = counted.data
   return {
     ...list,
     item_count: counted.count ?? 0,
+    changed_at:
+      lastChanged && lastChanged.items.updated_at > list.updated_at
+        ? lastChanged.items.updated_at
+        : list.updated_at,
     cover_photos: covered.data.flatMap(({ items }) => mainPhoto(items.images) ?? []),
   }
 }

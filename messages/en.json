@@ -20,14 +20,15 @@
   },
   "home": {
     "title": "Érid Sale — Personal Home Sale",
-    "subtitle": "Browse available items and send us a WhatsApp message to purchase.",
-    "publicLists": "Browse Collections",
+    "subtitle": "Browse one-off items, collect favorites in your cart, and open a chat draft for the seller to confirm.",
+    "publicLists": "Personal home sale",
     "listsEmpty": "No collections available yet. Check back soon!",
     "itemCount": "{count, plural, one {# item} other {# items}}",
-    "eyebrow": "Open Garage Sale",
     "listsEmptyHint": "Collections will appear here when they're made available.",
-    "featured": "Featured",
-    "siteName": "Érid Sale"
+    "siteName": "Érid Sale",
+    "openCollection": "Open collection",
+    "openCount": "{count, plural, one {# open collection} other {# open collections}}",
+    "updated": "Updated {when}"
   },
   "catalog": {
     "search": "Search items...",
@@ -49,7 +50,8 @@
     "removeFilter": "Remove {name} filter",
     "notFound": "Collection not found",
     "notFoundHint": "This collection may be private or no longer available.",
-    "allStatuses": "Any status"
+    "allStatuses": "Any status",
+    "noPhoto": "No photo yet"
   },
   "item": {
     "condition": {

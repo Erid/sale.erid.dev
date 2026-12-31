@@ -19,6 +19,9 @@ type Story = StoryObj<typeof meta>
 
 export const Collections: Story = {}
 
+/** One collection fills the width on a desktop. */
+export const OneCollection: Story = { args: { collections: [collection] } }
+
 export const Empty: Story = { args: { collections: [] } }
 
 export const InSpanish: Story = { globals: { locale: "es" } }

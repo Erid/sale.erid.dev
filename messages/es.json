@@ -20,14 +20,15 @@
   },
   "home": {
     "title": "Érid Sale — Venta Personal de Hogar",
-    "subtitle": "Explora los artículos disponibles y envíanos un mensaje de WhatsApp para comprar.",
-    "publicLists": "Explorar colecciones",
+    "subtitle": "Explora artículos únicos, agrégalos al carrito y abre un borrador de mensaje para que el vendedor confirme.",
+    "publicLists": "Venta personal de hogar",
     "listsEmpty": "Aún no hay colecciones disponibles. ¡Vuelve pronto!",
     "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
-    "eyebrow": "Venta de garaje abierta",
     "listsEmptyHint": "Las colecciones aparecerán aquí cuando estén disponibles.",
-    "featured": "Destacada",
-    "siteName": "Érid Sale"
+    "siteName": "Érid Sale",
+    "openCollection": "Abrir colección",
+    "openCount": "{count, plural, one {# colección abierta} other {# colecciones abiertas}}",
+    "updated": "Actualizada {when}"
   },
   "catalog": {
     "search": "Buscar artículos...",
@@ -49,7 +50,8 @@
     "removeFilter": "Quitar filtro {name}",
     "notFound": "Colección no encontrada",
     "notFoundHint": "Esta colección puede ser privada o ya no estar disponible.",
-    "allStatuses": "Cualquier estado"
+    "allStatuses": "Cualquier estado",
+    "noPhoto": "Sin foto aún"
   },
   "item": {
     "condition": {

@@ -193,5 +193,6 @@ export const collection = {
   show_sold_items: true,
   ...created,
   item_count: 3,
+  changed_at: created.updated_at,
   cover_photos: items.map((item) => item.images[0]),
 }

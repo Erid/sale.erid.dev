@@ -8,7 +8,7 @@ What buyers see: the home page with public collections, a collection with its se
 
 **Home page**
 
-- **CATALOG-1** The home page shows every public collection, newest first, with its name, description and how many items a buyer can see in it.
+- **CATALOG-1** The home page shows every public collection, newest first, with its name, description, how many items a buyer can see in it and when it or one of them last changed.
 - **CATALOG-2** A collection's cover uses up to three photos, from its first items that have one.
 
 **Collection**
@@ -42,7 +42,7 @@ What buyers see: the home page with public collections, a collection with its se
 
 ## Not covered
 
-- CATALOG-1: the order of the collections, and their descriptions.
+- CATALOG-1: the order of the collections, their descriptions and when they last changed.
 - CATALOG-5: searching descriptions, and the best matches first.
 - CATALOG-6: filtering by condition.
 - CATALOG-10: the area and the quantity.
@@ -55,14 +55,15 @@ What buyers see: the home page with public collections, a collection with its se
 
 ## History
 
-| Date       | Change                                                                                                | Reference                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| 2026-12-24 | Visitors can no longer list the photo files, which included those of private items                    | [#1](https://github.com/Erid/sale.erid.dev/issues/1) |
-| 2026-12-24 | The names of requested and sold items are no longer faded, and screen readers name the Filters button |                                                      |
-| 2026-12-24 | Cards show the name and price; before, cards with a photo cut them off                                |                                                      |
-| 2026-12-24 | Items follow the seller's order; before, the newest came first and those without a photo last         |                                                      |
-| 2026-12-24 | Search finds the start of a word and ignores accents                                                  |                                                      |
-| 2026-12-24 | The filter panel opens on desktop too, and includes availability                                      |                                                      |
-| 2026-12-24 | One invalid filter in the address no longer turns off the others                                      |                                                      |
-| 2026-12-24 | Private items no longer appear among related items or in the sitemap for a signed-in seller           |                                                      |
-| 2026-12-24 | The link to a shop no longer loads its icon from Google                                               |                                                      |
+| Date       | Change                                                                                                | Reference                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 2026-12-31 | The home page opens with the collections instead of a banner, and says when each last changed         | [#16](https://github.com/Erid/sale.erid.dev/issues/16) |
+| 2026-12-24 | Visitors can no longer list the photo files, which included those of private items                    | [#1](https://github.com/Erid/sale.erid.dev/issues/1)   |
+| 2026-12-24 | The names of requested and sold items are no longer faded, and screen readers name the Filters button |                                                        |
+| 2026-12-24 | Cards show the name and price; before, cards with a photo cut them off                                |                                                        |
+| 2026-12-24 | Items follow the seller's order; before, the newest came first and those without a photo last         |                                                        |
+| 2026-12-24 | Search finds the start of a word and ignores accents                                                  |                                                        |
+| 2026-12-24 | The filter panel opens on desktop too, and includes availability                                      |                                                        |
+| 2026-12-24 | One invalid filter in the address no longer turns off the others                                      |                                                        |
+| 2026-12-24 | Private items no longer appear among related items or in the sitemap for a signed-in seller           |                                                        |
+| 2026-12-24 | The link to a shop no longer loads its icon from Google                                               |                                                        |
