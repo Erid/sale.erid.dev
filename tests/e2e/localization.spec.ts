@@ -130,7 +130,7 @@ async function expectNoEnglish(page: Page, tag: string) {
   await expect(page.locator("main h1, main form").first()).toBeVisible()
   // Demo data and other tests' rows are written in English.
   const text = await page.evaluate((tag) => {
-    const rows = document.querySelectorAll<HTMLElement>("tbody tr, main .divide-y > *")
+    const rows = document.querySelectorAll<HTMLElement>("tbody tr, main li, main .divide-y > *")
     return Array.from(rows)
       .map((row) => row.innerText)
       .filter((row) => row && !row.includes(tag))
@@ -140,3 +140,42 @@ async function expectNoEnglish(page: Page, tag: string) {
     /\b(Requested|Sold|Cancelled|Delete|Cancel|Showing|Previous|Next|Item|items|records|Public|Private|Search|Details|Visibility|View|More|Price|all|good)\b/,
   )
 }
+
+test("on a narrow phone, long Spanish names don't make a page scroll sideways", async ({
+  sellerPage: page,
+  workspace,
+}) => {
+  const list = await workspace.list()
+  const item = await workspace.item(
+    "Lamp",
+    {
+      name: `Cafetera espresso de acero inoxidable con molinillo integrado ${workspace.tag}`,
+      condition: "needs_repair",
+      price: 1_185_000,
+      currency: "CRC",
+    },
+    list.id,
+  )
+  const customer = await workspace.customer()
+  await workspace.sale({ item_id: item.id, customer_id: customer.id })
+
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const path of [
+    "",
+    `/l/${list.slug}`,
+    `/i/${item.slug}`,
+    "/admin",
+    "/admin/items",
+    "/admin/sales",
+    "/admin/customers",
+    "/admin/lists",
+    "/admin/items/new",
+  ]) {
+    await page.goto(`/es${path}`)
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow, path).toBeLessThanOrEqual(0)
+  }
+})
