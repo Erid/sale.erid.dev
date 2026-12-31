@@ -1,6 +1,12 @@
 # Features
 
-What each feature does, where its code lives, what tests cover it and how it got here. A page changes in the same commit or pull request as the behaviour it describes ([contributor rules](../../AGENTS.md#keep-the-feature-docs-true)). New pages start from the [template](_template.md).
+What each feature does, rule by rule, what no test covers yet, which gaps are known and how it got here. A page changes in the same commit or pull request as the behaviour it describes ([contributor rules](../../AGENTS.md#keep-the-feature-docs-true)). New pages start from the [template](_template.md).
+
+The code of a page is in the folder of `features/` with the same name; for Localization it is in `i18n/` and `messages/`. Tests name the rules they prove, so a rule's number finds them:
+
+```sh
+git grep -nw CART-7 -- '*.ts' '*.tsx'
+```
 
 | Feature                            | Rule prefix   | Purpose                                                         | Status |
 | ---------------------------------- | ------------- | --------------------------------------------------------------- | ------ |

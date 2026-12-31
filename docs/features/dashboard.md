@@ -20,29 +20,7 @@ The page sellers land on after signing in: what is in stock, what money came in 
 - **Limits:** the follow-up list shows up to 1,000 records.
 - **Failures:** if the totals can't be read, the error page is shown, never wrong numbers.
 
-## Where it lives
-
-| Part             | Location                                                                                                                                                                                      |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Routes           | `/admin`                                                                                                                                                                                      |
-| Screens          | [dashboard.tsx](../../features/dashboard/dashboard.tsx), [total-cards.tsx](../../features/dashboard/total-cards.tsx), [follow-up-section.tsx](../../features/dashboard/follow-up-section.tsx) |
-| Reads            | [queries.ts](../../features/dashboard/queries.ts), and collection revenue in [collections](../../features/collections/queries.ts)                                                             |
-| Follow-up groups | [progress.ts](../../features/sales/progress.ts)                                                                                                                                               |
-| Function         | [dashboard_totals](../../supabase/schemas/functions/dashboard_totals.sql)                                                                                                                     |
-
-## Tests
-
-| Rule        | Tests                                                                                                             |
-| ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| DASHBOARD-1 | [dashboard.stories.tsx](../../features/dashboard/dashboard.stories.tsx)                                           |
-| DASHBOARD-2 | [dashboard.spec.ts](../../tests/e2e/dashboard.spec.ts)                                                            |
-| DASHBOARD-3 | [dashboard.spec.ts](../../tests/e2e/dashboard.spec.ts), [progress.test.ts](../../features/sales/progress.test.ts) |
-| DASHBOARD-4 | [dashboard.spec.ts](../../tests/e2e/dashboard.spec.ts), [sales.spec.ts](../../tests/e2e/sales.spec.ts)            |
-| DASHBOARD-5 | [sale-lifecycle.spec.ts](../../tests/e2e/sale-lifecycle.spec.ts)                                                  |
-
-Also tested: signed-out visitors can't read the totals ([access.spec.ts](../../tests/e2e/access.spec.ts)).
-
-Not covered:
+## Not covered
 
 - DASHBOARD-1: the counts by status, and of customers.
 - DASHBOARD-2: amounts in dollars.
@@ -51,7 +29,7 @@ Not covered:
 
 ## Known gaps
 
-- Amounts use an item's current price, so changing the price of a sold item changes past revenue.
+- Amounts use an item's current price, so changing the price of a sold item changes past revenue ([#20](https://github.com/Erid/sale.erid.dev/issues/20)).
 
 ## History
 

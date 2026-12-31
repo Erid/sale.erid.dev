@@ -8,10 +8,10 @@ A bilingual garage-sale catalog and seller dashboard. Buyers browse curated coll
 
 | Read                                 | To learn                                                              |
 | ------------------------------------ | --------------------------------------------------------------------- |
-| [Features](docs/features/README.md)  | What each feature does, rule by rule, and which tests cover it        |
+| [Features](docs/features/README.md)  | What each feature does, rule by rule, and what no test covers         |
 | [Architecture](docs/architecture.md) | How the app, its data and its access rules fit together, and why      |
 | [Deploy](docs/deploy.md)             | How to release, roll back and set up production                       |
-| [Design](docs/DESIGN.md)             | Colours, type, spacing and which component to use                     |
+| [Design](docs/DESIGN.md)             | How the site should feel and which component to use when              |
 | [AGENTS.md](AGENTS.md)               | Where new code goes and how to work on an issue, for people and tools |
 
 ## Getting started
@@ -37,20 +37,20 @@ There are no environment files to fill in. `pnpm dev`, the demo data and the bro
 
 ### Commands
 
-| Command                  | What it does                                                                         |
-| ------------------------ | ------------------------------------------------------------------------------------ |
-| `pnpm dev`               | Starts the app, and Supabase if it isn't running. `PORT=3001 pnpm dev` moves it.     |
-| `pnpm fix`               | Fixes lint problems and formatting, and updates the tests listed in the feature docs |
-| `pnpm check`             | Runs every check except the browser tests                                            |
-| `pnpm test`              | Runs the unit tests; `pnpm test --watch` reruns them as you edit                     |
-| `pnpm storybook`         | Shows the components on their own at port 6006, without a database                   |
-| `pnpm test:stories`      | Opens every story in light and dark, and fails on accessibility problems             |
-| `pnpm e2e`               | Runs the browser tests on port 3100, also while `pnpm dev` is open                   |
-| `pnpm e2e --grep @smoke` | Runs only the main journeys. `pnpm e2e cart` runs one file.                          |
-| `pnpm preview`           | Builds the app and serves it as in production                                        |
-| `pnpm db:seed`           | Replaces the demo collection with a fresh one                                        |
-| `pnpm db:reset`          | **Erases the local database** and starts again with the demo data                    |
-| `pnpm db:stop`           | Stops Supabase and keeps its data                                                    |
+| Command                  | What it does                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `pnpm dev`               | Starts the app, and Supabase if it isn't running. `PORT=3001 pnpm dev` moves it. |
+| `pnpm fix`               | Fixes lint problems and formatting                                               |
+| `pnpm check`             | Runs every check except the browser tests                                        |
+| `pnpm test`              | Runs the unit tests; `pnpm test --watch` reruns them as you edit                 |
+| `pnpm storybook`         | Shows the components on their own at port 6006, without a database               |
+| `pnpm test:stories`      | Opens every story in light and dark, and fails on accessibility problems         |
+| `pnpm e2e`               | Runs the browser tests on port 3100, also while `pnpm dev` is open               |
+| `pnpm e2e --grep @smoke` | Runs only the main journeys. `pnpm e2e cart` runs one file.                      |
+| `pnpm preview`           | Builds the app and serves it as in production                                    |
+| `pnpm db:seed`           | Replaces the demo collection with a fresh one                                    |
+| `pnpm db:reset`          | **Erases the local database** and starts again with the demo data                |
+| `pnpm db:stop`           | Stops Supabase and keeps its data                                                |
 
 The browser tests start `next dev`; in CI they test a finished build, which `CI=1 pnpm e2e` does on your machine. When a browser test fails, `pnpm exec playwright show-report tests/e2e/playwright-report` shows each step with screenshots.
 

@@ -1,9 +1,9 @@
 // Fails when the docs no longer match the code: a feature folder without a page, a page missing from
-// the index, a rule whose tests aren't the ones its page lists, or, in any document, a link to a
-// file or section that doesn't exist. `--fix` writes the lists of tests. Whether the text is still
-// true is for the reviewer to judge.
-import { existsSync, globSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, join, relative } from "node:path"
+// the index, a rule with neither a test nor an entry under "Not covered", a test that names an
+// unknown rule, or, in any document, a link to a file or section that doesn't exist. Whether the
+// text is still true is for the reviewer to judge.
+import { existsSync, globSync, readdirSync, readFileSync } from "node:fs"
+import { dirname, join } from "node:path"
 import { findRuleTests } from "./rule-tests.mjs"
 
 const root = join(import.meta.dirname, "..")
@@ -17,18 +17,14 @@ const featurePages = pages.filter((page) => !NOT_FEATURES.includes(page))
 const rules = featurePages.flatMap(rulesOf)
 const ruleTests = findRuleTests(root)
 
-if (process.argv.includes("--fix")) {
-  featurePages.forEach(writeTestTable)
-  process.exit()
-}
-
 const problems = [
   ...foldersWithoutPage(),
   ...pagesOutsideIndex(),
   ...globSync(DOCUMENTS, { cwd: root }).flatMap(brokenLinks),
   ...repeatedRules(),
   ...testsOfUnknownRules(),
-  ...featurePages.flatMap(wrongTestSection),
+  ...featurePages.flatMap(rulesWithoutTest),
+  ...featurePages.flatMap(unknownNotCovered),
 ]
 
 if (problems.length > 0) {
@@ -42,33 +38,6 @@ function rulesOf(page) {
   return [...read(page).matchAll(/^- \*\*([A-Z]+-\d+)\*\* (Removed\b)?/gm)].map(
     ([, rule, removed]) => ({ rule, page, removed: Boolean(removed) }),
   )
-}
-
-/** Replaces the table at the start of the page's Tests section. */
-function writeTestTable(page) {
-  const text = read(page)
-  const fixed = text.replace(/^## Tests\n\n(\|.*\n)*\n?/m, () => `## Tests\n\n${testTable(page)}\n`)
-  if (withoutPadding(fixed) !== withoutPadding(text)) writeFileSync(join(docsDir, page), fixed)
-}
-
-function testTable(page) {
-  const rows = rules
-    .filter((entry) => entry.page === page && !entry.removed)
-    .map(({ rule }) => `| ${rule} | ${testsOf(rule).map(link).join(", ") || "None"} |\n`)
-  return `| Rule | Tests |\n| --- | --- |\n${rows.join("")}`
-}
-
-function testsOf(rule) {
-  return ruleTests.filter((test) => test.rule === rule).map((test) => test.file)
-}
-
-function link(file) {
-  return `[${file.split("/").pop()}](${relative(docsDir, join(root, file))})`
-}
-
-/** Prettier aligns the columns of a table, which changes nothing in what it says. */
-function withoutPadding(text) {
-  return text.replace(/^\|.*$/gm, (row) => row.replace(/ +/g, " ").replace(/-{3,}/g, "---"))
 }
 
 function read(page) {
@@ -131,24 +100,29 @@ function testsOfUnknownRules() {
     .map(({ rule, file }) => `${file} names ${rule}, which is not a current rule.`)
 }
 
-function wrongTestSection(page) {
-  const section =
-    withoutPadding(read(page)).match(/^## Tests\n[\s\S]*?(?=^## |(?![\s\S]))/m)?.[0] ?? ""
-  const notCovered = [...section.matchAll(/^- ([A-Z]+-\d+):/gm)].map((match) => match[1])
-  const current = rules.filter((entry) => entry.page === page && !entry.removed)
+function rulesWithoutTest(page) {
+  const listed = notCovered(page)
+  return currentRules(page)
+    .filter((rule) => !ruleTests.some((test) => test.rule === rule) && !listed.includes(rule))
+    .map(
+      (rule) =>
+        `${rule} has no test. Name it in one, or list it as not covered in docs/features/${page}.`,
+    )
+}
 
-  return [
-    ...(section.startsWith(`## Tests\n\n${testTable(page)}\n`)
-      ? []
-      : [`docs/features/${page} lists other tests than the code has. Run \`pnpm fix\`.`]),
-    ...current
-      .filter(({ rule }) => testsOf(rule).length === 0 && !notCovered.includes(rule))
-      .map(
-        ({ rule }) =>
-          `${rule} has no test. Name it in one, or list it as not covered in docs/features/${page}.`,
-      ),
-    ...notCovered
-      .filter((rule) => !current.some((entry) => entry.rule === rule))
-      .map((rule) => `docs/features/${page} lists ${rule} as not covered, but has no such rule.`),
-  ]
+function unknownNotCovered(page) {
+  const current = currentRules(page)
+  return notCovered(page)
+    .filter((rule) => !current.includes(rule))
+    .map((rule) => `docs/features/${page} lists ${rule} as not covered, but has no such rule.`)
+}
+
+/** The rules named in the page's "Not covered" section. */
+function notCovered(page) {
+  const section = read(page).match(/^## Not covered\n[\s\S]*?(?=^## |(?![\s\S]))/m)?.[0] ?? ""
+  return [...section.matchAll(/^- ([A-Z]+-\d+):/gm)].map((match) => match[1])
+}
+
+function currentRules(page) {
+  return rules.filter((entry) => entry.page === page && !entry.removed).map(({ rule }) => rule)
 }

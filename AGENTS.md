@@ -30,9 +30,10 @@ Put new code where its kind already lives, so every folder means one thing.
 
 - Behaviour is written as numbered rules (`SALES-1`). Cite them in issues, tests and reviews. Never renumber or reuse a number; a dropped rule stays on the page as `**SALES-3** Removed.` with the reason.
 - A test names the rules it proves at the end of its title: `"a seller cancels a request (SALES-5)"`. A story does so in its comment, and counts only if its `play` checks something. Name a rule only if the test would fail when the rule breaks.
-- `pnpm fix` writes the table of tests on each page from those names. Keep the "Not covered" list below it by hand, also for the untested part of a rule that has tests.
+- List under "Not covered" each rule that no test proves, and the untested part of a rule that has tests. Don't list tests or files on a page: searching for a rule's number finds its tests.
 - Describe what the code does today. Planned work belongs in a GitHub issue linked under Known gaps.
-- A new folder in `features/` needs a page made from `docs/features/_template.md` and a row in the index. `pnpm docs:check` catches a missing page, a broken link in any document, an outdated table and a rule with neither a test nor an entry under "Not covered", but not text that is wrong.
+- Add a row to History for each change in behaviour, newest first, with a link to its issue or pull request. GitHub doesn't turn a bare `#5` into a link inside a file.
+- A new folder in `features/` needs a page made from `docs/features/_template.md` and a row in the index. `pnpm docs:check` catches a missing page, a broken link in any document and a rule with neither a test nor an entry under "Not covered", but not text that is wrong.
 
 ## Rules that are easy to break
 
@@ -64,12 +65,11 @@ Put new code where its kind already lives, so every folder means one thing.
 
 ## Work on a GitHub issue
 
-The user stays in control at each step. Claude Code users can follow the `work-on-issue` skill in `.claude/skills/`, which has the commands and the PR template.
+The steps, commands and pull request template are in [the `work-on-issue` skill](.claude/skills/work-on-issue/SKILL.md). It is plain Markdown, so read it whichever assistant you are. The user stays in control at each step:
 
-- Read the issue and its comments with `gh`, read the pages of the features it touches, explore the code and agree a plan before editing.
-- Once the plan is approved, post it as a comment on the issue and create a branch `<issue>-<short-slug>` from an up-to-date `main`.
-- Implement in review-sized sub-steps and stop after each one with a [commit message](#suggest-a-commit-message) to use. The user reviews and commits; don't commit unless asked.
-- When the user says the work is ready, push the branch and open a pull request with `Closes #<issue>` and a title in the format of a [commit subject](#suggest-a-commit-message). Include a summary, the changes grouped by intent, the feature rules added or changed, the checks that ran, the remaining gaps and screenshots of visible changes made with dummy data. Put the screenshots in a folder the user can open and delete, not a temporary one.
+- Agree a plan before editing, then post it on the issue and create a branch.
+- Stop after each review-sized sub-step with a [commit message](#suggest-a-commit-message) to use. The user reviews and commits; don't commit unless asked.
+- Push the branch and open the pull request only when the user says the work is ready.
 
 Pushing to `main` deploys production, but not database migrations; those go first, and a deploy stops if one is missing ([deploy.md](docs/deploy.md)). Never push, deploy, or change hosted Supabase or AWS without the user's explicit go-ahead.
 

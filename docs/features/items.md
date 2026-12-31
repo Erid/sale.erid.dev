@@ -33,39 +33,7 @@ Sellers keep the inventory: what is for sale, in what condition and at what pric
 - **Comparison link:** only an `http` or `https` address, in the form and the import. Others, such as `javascript:`, are refused as an invalid URL.
 - **Failures:** if an item can't be deleted, it keeps its photos. If it can't be saved, the seller sees "Failed to save item." and the form keeps what they typed.
 
-## Where it lives
-
-| Part                 | Location                                                                                                                                                                                                                               |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Routes               | `/admin/items`, `/admin/items/import`, `/admin/items/new`, `/admin/items/[id]`                                                                                                                                                         |
-| Table                | [items-table.tsx](../../features/items/items-table.tsx), [item-filters.tsx](../../features/items/item-filters.tsx), [item-menu.tsx](../../features/items/item-menu.tsx), [item-thumbnail.tsx](../../features/items/item-thumbnail.tsx) |
-| Import               | [items-import.tsx](../../features/items/items-import.tsx), [import-photo.ts](../../features/items/import-photo.ts), [template](../../public/admin/items-template.csv)                                                                  |
-| Form                 | [item-form.tsx](../../features/items/item-form.tsx), [item-form-details.tsx](../../features/items/item-form-details.tsx), [option-picker.tsx](../../features/items/option-picker.tsx)                                                  |
-| Photos               | [photo-editor.tsx](../../features/items/photo-editor.tsx), [photo-card.tsx](../../features/items/photo-card.tsx), [upload-photo.ts](../../features/items/upload-photo.ts), [photo-actions.ts](../../features/items/photo-actions.ts)   |
-| Reads and writes     | [queries.ts](../../features/items/queries.ts), [actions.ts](../../features/items/actions.ts), [schema.ts](../../features/items/schema.ts)                                                                                              |
-| Tables and functions | [items](../../supabase/schemas/tables/items.sql), [item_images](../../supabase/schemas/tables/item_images.sql), [save_item](../../supabase/schemas/functions/save_item.sql)                                                            |
-
-## Tests
-
-| Rule     | Tests                                                                                                                                                                            |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ITEMS-1  | [items.spec.ts](../../tests/e2e/items.spec.ts)                                                                                                                                   |
-| ITEMS-2  | [items.spec.ts](../../tests/e2e/items.spec.ts)                                                                                                                                   |
-| ITEMS-3  | [items.spec.ts](../../tests/e2e/items.spec.ts), [items-table.stories.tsx](../../features/items/items-table.stories.tsx)                                                          |
-| ITEMS-4  | [items.spec.ts](../../tests/e2e/items.spec.ts), [schema.test.ts](../../features/items/schema.test.ts)                                                                            |
-| ITEMS-5  | [items.spec.ts](../../tests/e2e/items.spec.ts), [schema.test.ts](../../features/items/schema.test.ts), [items-import.stories.tsx](../../features/items/items-import.stories.tsx) |
-| ITEMS-6  | [items.spec.ts](../../tests/e2e/items.spec.ts)                                                                                                                                   |
-| ITEMS-7  | [items.spec.ts](../../tests/e2e/items.spec.ts)                                                                                                                                   |
-| ITEMS-8  | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts), [journey.spec.ts](../../tests/e2e/journey.spec.ts)                                                                       |
-| ITEMS-9  | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts)                                                                                                                           |
-| ITEMS-10 | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts), [item-form.stories.tsx](../../features/items/item-form.stories.tsx)                                                      |
-| ITEMS-11 | [journey.spec.ts](../../tests/e2e/journey.spec.ts)                                                                                                                               |
-| ITEMS-12 | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts)                                                                                                                           |
-| ITEMS-13 | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts)                                                                                                                           |
-| ITEMS-14 | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts), [photos.test.ts](../../lib/photos.test.ts)                                                                               |
-| ITEMS-15 | [item-form.spec.ts](../../tests/e2e/item-form.spec.ts), [photo-editor.stories.tsx](../../features/items/photo-editor.stories.tsx)                                                |
-
-Not covered:
+## Not covered
 
 - ITEMS-1: the order, and 50 items per page.
 - ITEMS-4: downloading the template.
@@ -79,13 +47,13 @@ Not covered:
 
 ## History
 
-| Date       | Change                                                                                        | Reference |
-| ---------- | --------------------------------------------------------------------------------------------- | --------- |
-| 2026-12-25 | A comparison link must be `http` or `https`; before, any scheme was accepted                  | #3        |
-| 2026-12-24 | Filters chosen in quick succession all apply; before, the second undid the first              | #26       |
-| 2026-12-24 | Files over 500 rows are imported completely; before, the rest was dropped without a message   |           |
-| 2026-12-24 | Imported photos keep their real file type                                                     |           |
-| 2026-12-24 | Deleting an item warns about its requests and sales                                           |           |
-| 2026-12-24 | An address already in use is shown when creating an item; before, saving seemed to do nothing |           |
-| 2026-12-24 | Photos can be sorted by touch and keyboard, and deleting one asks first                       |           |
-| 2026-12-24 | Photo changes that fail are reported and undone; before, the page showed them as saved        |           |
+| Date       | Change                                                                                        | Reference                                              |
+| ---------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 2026-12-25 | A comparison link must be `http` or `https`; before, any scheme was accepted                  | [#3](https://github.com/Erid/sale.erid.dev/issues/3)   |
+| 2026-12-24 | Filters chosen in quick succession all apply; before, the second undid the first              | [#26](https://github.com/Erid/sale.erid.dev/issues/26) |
+| 2026-12-24 | Files over 500 rows are imported completely; before, the rest was dropped without a message   |                                                        |
+| 2026-12-24 | Imported photos keep their real file type                                                     |                                                        |
+| 2026-12-24 | Deleting an item warns about its requests and sales                                           |                                                        |
+| 2026-12-24 | An address already in use is shown when creating an item; before, saving seemed to do nothing |                                                        |
+| 2026-12-24 | Photos can be sorted by touch and keyboard, and deleting one asks first                       |                                                        |
+| 2026-12-24 | Photo changes that fail are reported and undone; before, the page showed them as saved        |                                                        |

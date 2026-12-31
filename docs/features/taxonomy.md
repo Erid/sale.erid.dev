@@ -20,27 +20,7 @@ Sellers classify items so buyers can filter a collection and find similar items.
 - **Shared links:** catalog filters use the address, so changing it breaks links that filter by the old one.
 - **Failures:** the seller sees that it couldn't be saved or deleted, and nothing changes.
 
-## Where it lives
-
-| Part             | Location                                                                                                                                                             |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Routes           | `/admin/categories`, `/admin/tags`                                                                                                                                   |
-| Screens          | [taxonomy-manager.tsx](../../features/taxonomy/taxonomy-manager.tsx), [term-form.tsx](../../features/taxonomy/term-form.tsx)                                         |
-| Reads and writes | [queries.ts](../../features/taxonomy/queries.ts), [actions.ts](../../features/taxonomy/actions.ts), [schema.ts](../../features/taxonomy/schema.ts)                   |
-| Tables           | [categories](../../supabase/schemas/tables/categories.sql), [tags](../../supabase/schemas/tables/tags.sql), [item_tags](../../supabase/schemas/tables/item_tags.sql) |
-
-## Tests
-
-| Rule       | Tests                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| TAXONOMY-1 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts)                                                                                 |
-| TAXONOMY-2 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts)                                                                                 |
-| TAXONOMY-3 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts)                                                                                 |
-| TAXONOMY-4 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts)                                                                                 |
-| TAXONOMY-5 | [taxonomy.spec.ts](../../tests/e2e/taxonomy.spec.ts)                                                                                 |
-| TAXONOMY-6 | [localized.test.ts](../../i18n/localized.test.ts), [collection-page.stories.tsx](../../features/catalog/collection-page.stories.tsx) |
-
-Not covered:
+## Not covered
 
 - TAXONOMY-3: a category and a tag with the same address.
 
