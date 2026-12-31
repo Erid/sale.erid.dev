@@ -30,9 +30,10 @@ Put new code where its kind already lives, so every folder means one thing.
 
 - Behaviour is written as numbered rules (`SALES-1`). Cite them in issues, tests and reviews. Never renumber or reuse a number; a dropped rule stays on the page as `**SALES-3** Removed.` with the reason.
 - A test names the rules it proves at the end of its title: `"a seller cancels a request (SALES-5)"`. A story does so in its comment, and counts only if its `play` checks something. Name a rule only if the test would fail when the rule breaks.
-- `pnpm fix` writes the table of tests on each page from those names. Keep the "Not covered" list below it by hand, also for the untested part of a rule that has tests.
+- List under "Not covered" each rule that no test proves, and the untested part of a rule that has tests. Don't list tests or files on a page: searching for a rule's number finds its tests.
 - Describe what the code does today. Planned work belongs in a GitHub issue linked under Known gaps.
-- A new folder in `features/` needs a page made from `docs/features/_template.md` and a row in the index. `pnpm docs:check` catches a missing page, a broken link in any document, an outdated table and a rule with neither a test nor an entry under "Not covered", but not text that is wrong.
+- Add a row to History for each change in behaviour, newest first, with a link to its issue or pull request. GitHub doesn't turn a bare `#5` into a link inside a file.
+- A new folder in `features/` needs a page made from `docs/features/_template.md` and a row in the index. `pnpm docs:check` catches a missing page, a broken link in any document and a rule with neither a test nor an entry under "Not covered", but not text that is wrong.
 
 ## Rules that are easy to break
 

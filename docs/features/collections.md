@@ -24,32 +24,7 @@ Sellers group items into collections and share each one as a link. Buyers see pu
 - **Failures:** the seller sees "Failed to save collection." and the form keeps what they typed. This includes saving with an item that another seller has just deleted; reload the page to continue.
 - **Two sellers at once:** the last save wins, so it can remove an item the other seller has just added.
 
-## Where it lives
-
-| Part                 | Location                                                                                                                                                                                                                      |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Routes               | `/admin/lists`, `/admin/lists/new`, `/admin/lists/[id]`                                                                                                                                                                       |
-| Screens              | [collections-table.tsx](../../features/collections/collections-table.tsx), [collection-editor.tsx](../../features/collections/collection-editor.tsx), [collection-items.tsx](../../features/collections/collection-items.tsx) |
-| Reads and writes     | [queries.ts](../../features/collections/queries.ts), [actions.ts](../../features/collections/actions.ts), [schema.ts](../../features/collections/schema.ts)                                                                   |
-| Tables and functions | [lists](../../supabase/schemas/tables/lists.sql), [list_items](../../supabase/schemas/tables/list_items.sql), [save_list](../../supabase/schemas/functions/save_list.sql)                                                     |
-
-## Tests
-
-| Rule          | Tests                                                                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| COLLECTIONS-1 | [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                                                                            |
-| COLLECTIONS-2 | [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                                                                            |
-| COLLECTIONS-3 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts), [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                        |
-| COLLECTIONS-4 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts), [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                        |
-| COLLECTIONS-5 | [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                                                                            |
-| COLLECTIONS-6 | [catalog.spec.ts](../../tests/e2e/catalog.spec.ts)                                                                                                    |
-| COLLECTIONS-7 | [collections.spec.ts](../../tests/e2e/collections.spec.ts), [collection-editor.stories.tsx](../../features/collections/collection-editor.stories.tsx) |
-| COLLECTIONS-8 | [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                                                                            |
-| COLLECTIONS-9 | [collections.spec.ts](../../tests/e2e/collections.spec.ts)                                                                                            |
-
-Also tested: signed-out visitors can't read the WhatsApp number or call `save_list` ([access.spec.ts](../../tests/e2e/access.spec.ts)).
-
-Not covered:
+## Not covered
 
 - COLLECTIONS-3: the home page leaves out private collections.
 - COLLECTIONS-6: cover photos without sold items.

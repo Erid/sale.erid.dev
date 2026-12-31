@@ -17,34 +17,11 @@ Sellers sign in to manage the sale; everyone else stays out. Buyers never need a
 
 ## Rules and limits
 
-- **Access:** every account is a seller with full access; there are no roles ([ADR-003](../architecture.md#adr-003-every-signed-in-account-is-a-seller)). Row-level security enforces it in the database. The redirect only decides what to show.
+- **Access:** every account is a seller with full access; there are no roles ([ADR-003](../architecture.md#adr-003-every-signed-in-account-is-a-seller)). Row-level security enforces it in the database. The redirect only decides what to show. The hosted project has [its own settings](../deploy.md#seller-account-access) for sign-up.
 - **Passwords** go from the browser straight to Supabase. They never appear in an address, even if the form is sent before the page is ready.
 - **Search engines:** the sign-in page asks not to be indexed, and `robots.txt` excludes `/admin/`.
 
-## Where it lives
-
-| Part                 | Location                                                                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Routes               | `/admin/login`, and `app/[locale]/admin/(protected)/layout.tsx` around every seller screen                                                        |
-| Session and redirect | [proxy.ts](../../proxy.ts), [queries.ts](../../features/accounts/queries.ts)                                                                      |
-| Sign-in              | [login-form.tsx](../../features/accounts/login-form.tsx), [schema.ts](../../features/accounts/schema.ts)                                          |
-| Menu and sign-out    | [seller-shell.tsx](../../features/accounts/seller-shell.tsx), [screens.ts](../../features/accounts/screens.ts)                                    |
-| Settings             | `[auth]` in [config.toml](../../supabase/config.toml) for local use; the hosted project has its own ([guide](../deploy.md#seller-account-access)) |
-
-## Tests
-
-| Rule       | Tests                                                                                                                          |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| ACCOUNTS-1 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
-| ACCOUNTS-2 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts), [login-form.stories.tsx](../../features/accounts/login-form.stories.tsx) |
-| ACCOUNTS-3 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
-| ACCOUNTS-4 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
-| ACCOUNTS-5 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
-| ACCOUNTS-6 | [access.spec.ts](../../tests/e2e/access.spec.ts)                                                                               |
-| ACCOUNTS-7 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
-| ACCOUNTS-8 | [accounts.spec.ts](../../tests/e2e/accounts.spec.ts)                                                                           |
-
-Not covered:
+## Not covered
 
 - ACCOUNTS-1: someone already signed in skips the sign-in page.
 - ACCOUNTS-6: anonymous sign-in is off.

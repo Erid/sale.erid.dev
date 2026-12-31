@@ -17,22 +17,9 @@ Numbered rules, each one a statement that can be checked in the running app. Nev
 - **Limits:** sizes, counts, formats.
 - **Failures:** what the person sees when it goes wrong, and what state the data is left in.
 
-## Where it lives
+## Not covered
 
-| Part                 | Location |
-| -------------------- | -------- |
-| Routes               |          |
-| Code                 |          |
-| Tables and functions |          |
-
-## Tests
-
-`pnpm fix` writes this table from the rule numbers in test names. List by hand what no test proves; a rule without any test has to be there.
-
-| Rule | Tests |
-| ---- | ----- |
-
-Not covered:
+What no test proves. A rule without any test has to be here; so does the untested part of a rule that has some. Write "None." if there is nothing.
 
 - NAME-1: the part that no test proves.
 
@@ -42,6 +29,6 @@ Not covered:
 
 ## History
 
-| Date       | Change | Reference |
-| ---------- | ------ | --------- |
-| YYYY-MM-DD |        | #issue    |
+| Date       | Change | Reference                                            |
+| ---------- | ------ | ---------------------------------------------------- |
+| YYYY-MM-DD |        | [#0](https://github.com/Erid/sale.erid.dev/issues/0) |

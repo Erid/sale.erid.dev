@@ -20,30 +20,7 @@ The whole site works in English and Spanish, for buyers and sellers.
 - **Not translated:** a collection's name and description have one language.
 - **Checks:** `pnpm typecheck` fails when a screen uses a message that doesn't exist or when one language lacks a message the other has. It can't tell whether a translation is right, or see validation messages, whose names come from the schemas.
 
-## Where it lives
-
-| Part                | Location                                                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Languages and links | [routing.ts](../../i18n/routing.ts), [navigation.ts](../../i18n/navigation.ts), [proxy.ts](../../proxy.ts) |
-| Texts               | [en.json](../../messages/en.json), [es.json](../../messages/es.json)                                       |
-| Type checks         | [types.ts](../../i18n/types.ts)                                                                            |
-| Sellers' texts      | [localized.ts](../../i18n/localized.ts)                                                                    |
-| Language button     | [locale-switcher.tsx](../../components/locale-switcher.tsx)                                                |
-
-## Tests
-
-| Rule     | Tests                                                                                                             |
-| -------- | ----------------------------------------------------------------------------------------------------------------- |
-| LOCALE-1 | [localization.spec.ts](../../tests/e2e/localization.spec.ts)                                                      |
-| LOCALE-2 | [localization.spec.ts](../../tests/e2e/localization.spec.ts)                                                      |
-| LOCALE-3 | [localization.spec.ts](../../tests/e2e/localization.spec.ts)                                                      |
-| LOCALE-4 | [localization.spec.ts](../../tests/e2e/localization.spec.ts), [messages.test.ts](../../messages/messages.test.ts) |
-| LOCALE-5 | [journey.spec.ts](../../tests/e2e/journey.spec.ts), [localized.test.ts](../../i18n/localized.test.ts)             |
-| LOCALE-6 | [localization.spec.ts](../../tests/e2e/localization.spec.ts)                                                      |
-
-Also tested: how prices and dates are written ([format-price.test.ts](../../lib/format-price.test.ts), [format-date.test.ts](../../lib/format-date.test.ts)).
-
-Not covered:
+## Not covered
 
 - LOCALE-2: a browser in any other language gets English.
 
