@@ -4,6 +4,15 @@ A bilingual garage-sale catalog with a seller dashboard: Next.js 16, Supabase, n
 
 Start with README.md for setup, `docs/features/README.md` for what each feature does and `docs/architecture.md` for how it fits together and why. Check the working tree before editing.
 
+## Treat this repository as public
+
+Assume anyone can read the Git history, issues, pull requests, Actions logs and test reports.
+
+- Use invented buyer and seller details in examples, fixtures, screenshots and traces. Check attachments before sharing them.
+- Keep production credentials in the stores described in [Deploy](docs/deploy.md). Never put secrets in `NEXT_PUBLIC_*`, print the environment or paste raw logs into an issue or PR.
+- Before committing, check the staged diff and new files for credentials and personal data. Before uploading a CI artifact, check what it contains. Run PR checks with local services and keep production credentials confined to the deploy job.
+- If you find an exposed secret, tell the owner privately where it appeared without repeating its value. Revoke or rotate it first, then clean up the exposed copies. Removing a line from the latest commit leaves earlier copies accessible.
+
 ## Write files in reading order
 
 After imports and essential types, put the main exported component or function first. Follow it with private helpers in the order the reader meets them, so a file reads top to bottom without jumping around. For example, use `PriceSummaryProps`, then `export function PriceSummary`, then `function groupByCurrency` if only PriceSummary needs it.

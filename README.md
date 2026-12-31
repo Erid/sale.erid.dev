@@ -64,6 +64,10 @@ Every signed-in Supabase user is a seller with full access, so nobody can sign u
 
 Every push to `main` deploys to [sale.erid.dev](https://sale.erid.dev) once its checks pass. Database changes go first and by hand. See [Deploy](docs/deploy.md) for releases, rolling back and the one-time setup.
 
+## Sharing code and reports
+
+I built Érid Sale for personal use and to show how I work. Treat everything in this repository as public, including issues, pull requests and CI output. Use the local demo data to reproduce problems. Check screenshots, traces and logs for credentials, phone numbers and other personal details before sharing them. See the [guidelines for working in public](AGENTS.md#treat-this-repository-as-public).
+
 ## License
 
-[MIT](LICENSE)
+Copyright © 2026 Erid. [All rights reserved](LICENSE). Please ask permission before reusing the code or documentation. Third-party materials retain their own licenses.
