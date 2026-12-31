@@ -65,12 +65,11 @@ Put new code where its kind already lives, so every folder means one thing.
 
 ## Work on a GitHub issue
 
-The user stays in control at each step. Claude Code users can follow the `work-on-issue` skill in `.claude/skills/`, which has the commands and the PR template.
+The steps, commands and pull request template are in [the `work-on-issue` skill](.claude/skills/work-on-issue/SKILL.md). It is plain Markdown, so read it whichever assistant you are. The user stays in control at each step:
 
-- Read the issue and its comments with `gh`, read the pages of the features it touches, explore the code and agree a plan before editing.
-- Once the plan is approved, post it as a comment on the issue and create a branch `<issue>-<short-slug>` from an up-to-date `main`.
-- Implement in review-sized sub-steps and stop after each one with a [commit message](#suggest-a-commit-message) to use. The user reviews and commits; don't commit unless asked.
-- When the user says the work is ready, push the branch and open a pull request with `Closes #<issue>` and a title in the format of a [commit subject](#suggest-a-commit-message). Include a summary, the changes grouped by intent, the feature rules added or changed, the checks that ran, the remaining gaps and screenshots of visible changes made with dummy data. Put the screenshots in a folder the user can open and delete, not a temporary one.
+- Agree a plan before editing, then post it on the issue and create a branch.
+- Stop after each review-sized sub-step with a [commit message](#suggest-a-commit-message) to use. The user reviews and commits; don't commit unless asked.
+- Push the branch and open the pull request only when the user says the work is ready.
 
 Pushing to `main` deploys production, but not database migrations; those go first, and a deploy stops if one is missing ([deploy.md](docs/deploy.md)). Never push, deploy, or change hosted Supabase or AWS without the user's explicit go-ahead.
 
