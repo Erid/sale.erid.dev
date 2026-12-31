@@ -125,23 +125,18 @@
     "pickupArea": "General pickup area",
     "viewOnMaps": "View area on Maps",
     "exactAddressNote": "Approximate neighborhood only — exact pickup details are shared when confirming.",
-    "askDirectly": "Ask directly about this item only:",
-    "draftNote": "Opens a chat draft — no online payment or automatic reservation."
+    "askDirectly": "Ask directly about this item only:"
   },
   "cart": {
     "title": "Your Cart",
-    "empty": "Your cart is empty.",
+    "empty": "Your cart is empty",
     "total": "Total",
-    "checkout": "Send WhatsApp Request",
-    "itemUnavailableWarning": "Some items in your cart are no longer available.",
+    "itemUnavailableWarning": "One or more items in your cart are no longer available and are excluded from the total.",
     "continueShopping": "Continue shopping",
     "clearCart": "Clear cart",
     "confirmDifferentList": "This item is from a different collection. Clear your current cart and add this item?",
     "confirmDifferentListTitle": "Different collection",
     "clearAndAdd": "Clear and add",
-    "itemsUnavailable": "Some items in your cart are no longer available and will be removed:",
-    "removeUnavailableAndContinue": "Remove and continue",
-    "sending": "Sending...",
     "requestSent": "{app} opened — complete your request there.",
     "noAvailableItems": "All items in your cart are unavailable. Please remove them and try again.",
     "added": "Added to cart.",
@@ -165,7 +160,23 @@
     "askOn": "Ask on {app}",
     "askShort": "Ask",
     "inCart": "In Cart · Remove",
-    "unavailable": "Currently unavailable"
+    "unavailable": "Currently unavailable",
+    "emptyHint": "Add available items from a collection to request them together.",
+    "preview": "Message draft preview",
+    "sendOn": "Open {app} Draft",
+    "review": {
+      "title": "Some items became unavailable",
+      "description": "Remove unavailable items and continue with the available ones?",
+      "confirm": "Remove & open draft",
+      "goBack": "Go back"
+    },
+    "clear": {
+      "title": "Clear your cart?",
+      "description": "This removes all items from your cart. You can add them again anytime.",
+      "confirm": "Yes, clear cart",
+      "cancel": "Cancel"
+    },
+    "draftNote": "Opens a chat draft — no online payment or automatic reservation."
   },
   "admin": {
     "title": "Admin",

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { ShoppingBag } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { CartContents } from "./cart-contents"
@@ -34,16 +33,14 @@ export function CartButton() {
       </Button>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" className="w-full data-[side=right]:w-full sm:max-w-md bg-card">
+        <SheetContent
+          side="right"
+          className="gap-0 bg-card data-[side=right]:w-[92%] data-[side=right]:sm:max-w-[420px]"
+        >
           <SheetHeader className="border-b border-border">
-            <SheetTitle className="flex items-center gap-2 text-lg">
-              <ShoppingBag className="size-5 text-primary" />
+            <SheetTitle className="font-extrabold">
               {t("title")}
-              {count > 0 && (
-                <Badge variant="primary" className="font-mono">
-                  {count}
-                </Badge>
-              )}
+              {count > 0 && ` (${count})`}
             </SheetTitle>
           </SheetHeader>
           <CartContents onDone={() => setOpen(false)} />

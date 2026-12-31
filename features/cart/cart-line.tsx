@@ -20,54 +20,62 @@ export function CartLine({ item: { details }, onRemove }: CartLineProps) {
   const isAvailable = details?.availability_status === "available"
 
   return (
-    <li className="flex items-center gap-3 rounded-2xl px-3 py-2.5 hover:bg-muted/50 transition-colors">
-      <div
-        className={cn(
-          "relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-muted ring-1 ring-border/40",
-          !isAvailable && "opacity-50",
-        )}
-      >
+    <li
+      className={cn(
+        "flex items-center gap-2.5 rounded-xl border border-border p-2.5",
+        isAvailable ? "bg-background" : "bg-muted",
+      )}
+    >
+      <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
         {details?.photo ? (
           <Image
             src={getImagePublicUrl(details.photo.storage_path)}
             alt=""
             fill
-            sizes="64px"
-            className="object-cover"
+            sizes="48px"
+            className={cn("object-cover", !isAvailable && "grayscale-85 opacity-75")}
           />
         ) : (
-          <ShoppingBag className="size-5 text-muted-foreground/30" />
+          <ShoppingBag className="size-4.5 text-muted-foreground/40" />
         )}
       </div>
 
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1">
         {details ? (
           <>
-            <p className="truncate font-medium text-foreground leading-snug">
+            <p
+              className={cn(
+                "line-clamp-2 text-[13px] leading-snug font-bold",
+                !isAvailable && "text-muted-foreground",
+              )}
+            >
               {pickLocalized(details, locale)}
             </p>
-            <div className="flex items-center gap-1.5 mt-1">
+            <div className="mt-1 flex items-center gap-1.5">
               <Price
                 amount={details.price}
                 currency={details.currency}
-                className="font-semibold text-primary"
+                className={cn(
+                  "text-xs font-bold",
+                  !isAvailable && "text-muted-foreground line-through",
+                )}
               />
               {!isAvailable && <ItemStatusBadge status={details.availability_status} />}
             </div>
           </>
         ) : (
-          <p className="text-muted-foreground">{t("gone")}</p>
+          <p className="text-[13px] text-muted-foreground">{t("gone")}</p>
         )}
       </div>
 
       <Button
         variant="ghost"
         size="icon-sm"
-        className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/8"
+        className="shrink-0 text-muted-foreground hover:text-destructive"
         onClick={onRemove}
         aria-label={t("remove")}
       >
-        <Trash2 className="size-3.5" />
+        <Trash2 />
       </Button>
     </li>
   )

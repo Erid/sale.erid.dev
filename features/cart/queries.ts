@@ -1,10 +1,10 @@
 import "server-only"
 import type { Item, ItemImage } from "@/lib/domain"
-import { pickLocalized } from "@/i18n/localized"
 import { mainPhoto } from "@/lib/photos"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
-import { buildChatUrl } from "./message"
+import { whatsappUrl } from "@/lib/whatsapp"
+import { draftText } from "./message"
 import type { CheckoutInput, Selection } from "./schema"
 import { visitorHash } from "./visitor"
 
@@ -14,6 +14,7 @@ export interface CartItem {
   details:
     | (Pick<Item, "name" | "name_en" | "price" | "currency" | "availability_status"> & {
         photo: Pick<ItemImage, "storage_path" | "is_primary"> | null
+        collection_name: string
       })
     | null
 }
@@ -30,7 +31,7 @@ export async function getCartItems({ listSlug, itemIds }: Selection): Promise<Ca
   const { data, error } = await supabase
     .from("items")
     .select(
-      "id, name, name_en, price, currency, availability_status, images:item_images(storage_path, is_primary), list_items!inner(lists!inner(slug))",
+      "id, name, name_en, price, currency, availability_status, images:item_images(storage_path, is_primary), list_items!inner(lists!inner(slug, name))",
     )
     .in("id", itemIds)
     .eq("list_items.lists.slug", listSlug)
@@ -39,9 +40,9 @@ export async function getCartItems({ listSlug, itemIds }: Selection): Promise<Ca
   if (error) throw error
 
   const found = new Map(
-    data.map(({ id, images, name, name_en, price, currency, availability_status }) => {
+    data.map(({ id, images, list_items, ...item }) => {
       const photo = mainPhoto(images) ?? null
-      return [id, { name, name_en, price, currency, availability_status, photo }]
+      return [id, { ...item, photo, collection_name: list_items[0].lists.name }]
     }),
   )
   return [...new Set(itemIds)].map((id) => ({ id, details: found.get(id) ?? null }))
@@ -65,11 +66,8 @@ export async function prepareCheckout(
   const unavailable = items.filter(({ details }) => details?.availability_status !== "available")
   if (available.length === 0) return { url: null, unavailable }
 
-  const url = buildChatUrl({
-    phone: await getSellerPhone(selection.listSlug),
-    locale,
-    items: available.map((item) => ({ ...item, name: pickLocalized(item, locale) })),
-  })
+  const phone = await getSellerPhone(selection.listSlug)
+  const url = whatsappUrl(phone, draftText(available, locale))
   return { url, unavailable }
 }
 

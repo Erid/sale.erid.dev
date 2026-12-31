@@ -125,23 +125,18 @@
     "pickupArea": "Zona general de retiro",
     "viewOnMaps": "Ver zona en mapa",
     "exactAddressNote": "Solo referencia de barrio o distrito — la dirección exacta se coordina por mensaje.",
-    "askDirectly": "Consultar solo por este artículo:",
-    "draftNote": "Abre un borrador de chat — sin pagos en línea ni reserva automática."
+    "askDirectly": "Consultar solo por este artículo:"
   },
   "cart": {
     "title": "Tu Carrito",
-    "empty": "Tu carrito está vacío.",
+    "empty": "Tu carrito está vacío",
     "total": "Total",
-    "checkout": "Enviar solicitud por WhatsApp",
-    "itemUnavailableWarning": "Algunos artículos en tu carrito ya no están disponibles.",
+    "itemUnavailableWarning": "Uno o más artículos de tu carrito ya no están disponibles y no cuentan en el total.",
     "continueShopping": "Seguir comprando",
     "clearCart": "Vaciar carrito",
     "confirmDifferentList": "Este artículo es de una colección diferente. ¿Vaciar el carrito actual y agregar este artículo?",
     "confirmDifferentListTitle": "Colección diferente",
     "clearAndAdd": "Vaciar y agregar",
-    "itemsUnavailable": "Algunos artículos de tu carrito ya no están disponibles y serán eliminados:",
-    "removeUnavailableAndContinue": "Eliminar y continuar",
-    "sending": "Enviando...",
     "requestSent": "{app} abierto — completa tu solicitud allí.",
     "noAvailableItems": "Todos los artículos en tu carrito no están disponibles. Elimínalos e intenta de nuevo.",
     "added": "Agregado al carrito.",
@@ -165,7 +160,23 @@
     "askOn": "Consultar por {app}",
     "askShort": "Consultar",
     "inCart": "En el carrito · Quitar",
-    "unavailable": "No disponible ahora"
+    "unavailable": "No disponible ahora",
+    "emptyHint": "Agrega artículos disponibles para consultar por todos en un solo mensaje.",
+    "preview": "Vista previa del mensaje",
+    "sendOn": "Abrir borrador en {app}",
+    "review": {
+      "title": "Algunos artículos ya no están disponibles",
+      "description": "¿Quitar los no disponibles y continuar con los disponibles?",
+      "confirm": "Quitar y abrir borrador",
+      "goBack": "Volver"
+    },
+    "clear": {
+      "title": "¿Vaciar el carrito?",
+      "description": "Se quitarán todos los artículos de tu carrito. Puedes volver a agregarlos cuando quieras.",
+      "confirm": "Sí, vaciar",
+      "cancel": "Cancelar"
+    },
+    "draftNote": "Abre un borrador de chat — sin pagos en línea ni reserva automática."
   },
   "admin": {
     "title": "Admin",

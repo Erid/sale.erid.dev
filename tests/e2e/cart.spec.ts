@@ -17,12 +17,12 @@ test("the cart shows English names and survives a reload (CART-1, CART-2, CART-4
   await addToCart(page, lamp.slug)
   await page.reload()
   const cart = await openCart(page)
-  await expect(cart.getByText("English lamp")).toBeVisible()
+  await expect(cart.getByText("English lamp", { exact: true })).toBeVisible()
   await expect(cart.getByText("$20").first()).toBeVisible()
 })
 
 test(
-  "checkout keeps the cart's order and each currency apart (CART-6, CART-7)",
+  "checkout keeps the cart's order, each currency apart, and what the cart previews (CART-6, CART-7, CART-15)",
   { tag: "@smoke" },
   async ({ page, context, workspace }) => {
     const list = await workspace.list()
@@ -32,17 +32,18 @@ test(
 
     for (const item of [rug, desk, lamp]) await addToCart(page, item.slug)
     const cart = await openCart(page)
+    const preview = await cart.getByText(/^Hi! I'm interested/).textContent()
     const [chat] = await Promise.all([
       context.waitForEvent("page"),
-      cart.getByRole("button", { name: "Send WhatsApp Request" }).click(),
+      cart.getByRole("button", { name: "Open WhatsApp Draft" }).click(),
     ])
     await chat.waitForURL(/wa\.me/)
     const url = new URL(chat.url())
     expect(url.pathname).toBe("/12025550100")
-    const lines = url.searchParams
-      .get("text")!
-      .replace(/[\u00a0\u202f]/g, " ")
-      .split("\n")
+    const text = url.searchParams.get("text")!
+    expect(text).toBe(preview)
+    expect(text).toContain(`from ${list.name}:`)
+    const lines = text.replace(/[\u00a0\u202f]/g, " ").split("\n")
     expect(lines.filter((line) => line.startsWith("•") || line.startsWith("Total"))).toEqual([
       `• ${rug.name} — $12.50`,
       `• ${desk.name} — ₡5 000`,
@@ -96,9 +97,9 @@ test("an item that is gone is named as such and can be removed (CART-1, CART-5)"
   const cart = await openCart(page)
   await expect(cart.getByText("No longer available", { exact: true })).toBeVisible()
   await expect(cart.getByText(lamp.id)).toHaveCount(0)
-  await expect(cart.getByRole("button", { name: "Send WhatsApp Request" })).toBeDisabled()
+  await expect(cart.getByRole("button", { name: "Open WhatsApp Draft" })).toBeDisabled()
   await cart.getByRole("button", { name: "Remove" }).click()
-  await expect(cart.getByText("Your cart is empty.")).toBeVisible()
+  await expect(cart.getByText("Your cart is empty")).toBeVisible()
 })
 
 test("an item sold after the cart opened is reviewed before sending (CART-8)", async ({
@@ -114,27 +115,45 @@ test("an item sold after the cart opened is reviewed before sending (CART-8)", a
 
   await page.goto(`/es/l/${list.slug}`)
   const cart = await openCart(page, "Carrito")
-  await expect(cart.getByText(desk.name)).toBeVisible()
+  await expect(cart.getByText(desk.name, { exact: true })).toBeVisible()
   const customer = await workspace.customer()
   await workspace.sale({ item_id: desk.id, customer_id: customer.id, state: "sold" })
 
-  const send = cart.getByRole("button", { name: "Enviar solicitud por WhatsApp" })
+  const send = cart.getByRole("button", { name: "Abrir borrador en WhatsApp" })
   await send.click()
   const review = page.getByRole("alertdialog", { name: /ya no están disponibles/ })
   await expect(review.getByText(`${desk.name} (vendido)`)).toBeVisible()
-  await review.getByRole("button", { name: "Seguir comprando" }).click()
-  await expect(cart.getByText(desk.name)).toBeVisible()
+  await review.getByRole("button", { name: "Volver" }).click()
+  await expect(cart.getByText(desk.name, { exact: true })).toBeVisible()
 
   await send.click()
   const [chat] = await Promise.all([
     context.waitForEvent("page"),
-    review.getByRole("button", { name: "Eliminar y continuar" }).click(),
+    review.getByRole("button", { name: "Quitar y abrir borrador" }).click(),
   ])
   await chat.waitForURL(/wa\.me/)
   expect(new URL(chat.url()).searchParams.get("text")).toContain(lamp.name)
   expect(new URL(chat.url()).searchParams.get("text")).not.toContain(desk.name)
   await expect(await openCart(page, "Carrito")).toContainText(lamp.name)
-  await expect(cart.getByText(desk.name)).toHaveCount(0)
+  await expect(cart.getByText(desk.name, { exact: true })).toHaveCount(0)
+})
+
+test("clearing the cart asks first (CART-14)", async ({ page, workspace }) => {
+  const list = await workspace.list()
+  const lamp = await workspace.item("Lamp", {}, list.id)
+  await addToCart(page, lamp.slug)
+  const cart = await openCart(page)
+  await cart.getByRole("button", { name: "Clear cart" }).click()
+  const question = page.getByRole("alertdialog", { name: "Clear your cart?" })
+  await question.getByRole("button", { name: "Cancel" }).click()
+  await expect(cart.getByText(lamp.name, { exact: true })).toBeVisible()
+
+  await cart.getByRole("button", { name: "Clear cart" }).click()
+  await question.getByRole("button", { name: "Yes, clear cart" }).click()
+  await expect(cart.getByText("Your cart is empty")).toBeVisible()
+  // The page behind the drawer still works afterwards.
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("button", { name: "Add to Cart" })).toBeEnabled()
 })
 
 test("a failed checkout says so and can be tried again", async ({ page, context, workspace }) => {
@@ -142,7 +161,7 @@ test("a failed checkout says so and can be tried again", async ({ page, context,
   const lamp = await workspace.item("Lamp", {}, list.id)
   await addToCart(page, lamp.slug)
   const cart = await openCart(page)
-  const send = cart.getByRole("button", { name: "Send WhatsApp Request" })
+  const send = cart.getByRole("button", { name: "Open WhatsApp Draft" })
 
   await context.route("**/api/whatsapp", (route) => route.abort())
   await send.click()
@@ -161,7 +180,7 @@ test("a cart that can't load can be tried again", async ({ page, context, worksp
   await expect(cart.getByText("Couldn't load your cart.")).toBeVisible()
   await context.unroute("**/api/cart?*")
   await cart.getByRole("button", { name: "Try again" }).click()
-  await expect(cart.getByText(lamp.name)).toBeVisible()
+  await expect(cart.getByText(lamp.name, { exact: true })).toBeVisible()
 })
 
 test("two tabs share one cart (CART-2)", async ({ page, context, workspace }) => {
@@ -176,8 +195,8 @@ test("two tabs share one cart (CART-2)", async ({ page, context, workspace }) =>
   await other.getByRole("button", { name: "Add to Cart" }).click()
   await page.reload()
   const cart = await openCart(page)
-  await expect(cart.getByText(lamp.name)).toBeVisible()
-  await expect(cart.getByText(desk.name)).toBeVisible()
+  await expect(cart.getByText(lamp.name, { exact: true })).toBeVisible()
+  await expect(cart.getByText(desk.name, { exact: true })).toBeVisible()
 })
 
 test("a cart holds one collection, and an item in several fits any of them (CART-3)", async ({
@@ -209,8 +228,8 @@ test("a cart holds one collection, and an item in several fits any of them (CART
   await question.getByRole("button", { name: "Clear and add" }).click()
 
   const cart = await openCart(page)
-  await expect(cart.getByText(rug.name)).toBeVisible()
-  await expect(cart.getByText(lamp.name)).toHaveCount(0)
+  await expect(cart.getByText(rug.name, { exact: true })).toBeVisible()
+  await expect(cart.getByText(lamp.name, { exact: true })).toHaveCount(0)
 })
 
 test("only available items can be requested, and any can leave the cart (CART-1)", async ({
@@ -297,9 +316,9 @@ test("a buyer at the limit is told so in their language and keeps the cart (CART
 
   await addToCart(page, lamp.slug)
   const cart = await openCart(page)
-  await cart.getByRole("button", { name: "Send WhatsApp Request" }).click()
+  await cart.getByRole("button", { name: "Open WhatsApp Draft" }).click()
   await expect(page.getByText(/^Too many requests from your connection/)).toBeVisible()
-  await expect(cart.getByText(lamp.name)).toBeVisible()
+  await expect(cart.getByText(lamp.name, { exact: true })).toBeVisible()
 
   await page.goto(`/es/i/${lamp.slug}`)
   await page.getByRole("button", { name: "Consultar por WhatsApp" }).first().click()

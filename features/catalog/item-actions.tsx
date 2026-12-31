@@ -7,7 +7,7 @@ import type { ItemPage } from "./queries"
 
 /** The ways to request an item. A phone shows the cart button in the bar below instead. */
 export function ItemActions({ item, className }: { item: ItemPage; className?: string }) {
-  const t = useTranslations("item")
+  const t = useTranslations()
   const isAvailable = item.availability_status === "available"
 
   return (
@@ -18,9 +18,9 @@ export function ItemActions({ item, className }: { item: ItemPage; className?: s
         isAvailable={isAvailable}
         className="hidden w-full lg:inline-flex"
       />
-      <p className="text-[11.5px] font-semibold text-muted-foreground">{t("askDirectly")}</p>
+      <p className="text-[11.5px] font-semibold text-muted-foreground">{t("item.askDirectly")}</p>
       <AskButtons itemId={item.id} listSlug={item.lists[0].slug} isAvailable={isAvailable} />
-      <p className="text-[11.5px] text-muted-foreground lg:text-center">{t("draftNote")}</p>
+      <p className="text-[11.5px] text-muted-foreground lg:text-center">{t("cart.draftNote")}</p>
     </div>
   )
 }
