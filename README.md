@@ -11,7 +11,7 @@ A bilingual garage-sale catalog and seller dashboard. Buyers browse curated coll
 | [Features](docs/features/README.md)  | What each feature does, rule by rule, and what no test covers         |
 | [Architecture](docs/architecture.md) | How the app, its data and its access rules fit together, and why      |
 | [Deploy](docs/deploy.md)             | How to release, roll back and set up production                       |
-| [Design](docs/DESIGN.md)             | Colours, type, spacing and which component to use                     |
+| [Design](docs/DESIGN.md)             | How the site should feel and which component to use when              |
 | [AGENTS.md](AGENTS.md)               | Where new code goes and how to work on an issue, for people and tools |
 
 ## Getting started
