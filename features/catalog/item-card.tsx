@@ -41,6 +41,7 @@ export function ItemCard({ item, loadsNow = false, onOpen }: ItemCardProps) {
             width={photo.width}
             height={photo.height}
             loading={loadsNow ? "eager" : "lazy"}
+            fetchPriority={loadsNow ? "high" : undefined}
             className={cn(
               "h-auto w-full rounded-md bg-muted",
               isSold && "opacity-65 grayscale-[85%]",
