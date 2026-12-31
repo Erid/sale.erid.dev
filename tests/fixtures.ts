@@ -37,7 +37,7 @@ export const lamp: CatalogItem = {
   condition: "excellent",
   category_id: categories[0].id,
   category: categories[0],
-  location_area: "Sala",
+  location_area: "Guachipelín, Escazú",
   images: lampPhotos,
   tags: [tags[1], tags[2]],
 }

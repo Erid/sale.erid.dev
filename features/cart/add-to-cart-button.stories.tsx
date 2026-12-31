@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>
 export const AddAndRemove: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add to Cart" }))
-    await userEvent.click(await canvas.findByRole("button", { name: "Remove" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "In Cart · Remove" }))
     await expect(canvas.getByRole("button", { name: "Add to Cart" })).toBeVisible()
   },
 }

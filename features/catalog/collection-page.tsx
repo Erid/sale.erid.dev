@@ -1,6 +1,7 @@
 "use client"
 
-import { useOptimistic, useTransition } from "react"
+import { useEffect, useOptimistic, useTransition } from "react"
+import { useLocale } from "next-intl"
 import type { Category, Tag } from "@/lib/domain"
 import { usePathname, useRouter } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
@@ -8,6 +9,7 @@ import { CollectionHeader } from "./collection-header"
 import { FilterBar } from "./filter-bar"
 import { countActiveFilters, filtersToSearchParams, NO_FILTERS, type Filters } from "./filters"
 import { ItemMasonry } from "./item-masonry"
+import { rememberCollection } from "./last-collection"
 import type { CatalogItem, Collection } from "./queries"
 
 interface CollectionPageProps {
@@ -31,15 +33,24 @@ export function CollectionPage({
 }: CollectionPageProps) {
   const router = useRouter()
   const pathname = usePathname()
+  const locale = useLocale()
   const [isPending, startTransition] = useTransition()
   // Shows the choice at once while the server works on the results.
   const [shownFilters, showFilters] = useOptimistic(filters)
 
+  useEffect(() => {
+    rememberCollection({
+      slug: collection.slug,
+      search: toSearch(filters),
+      filterCount: countActiveFilters(filters),
+      locale,
+    })
+  }, [collection.slug, filters, locale])
+
   function applyFilters(next: Filters) {
-    const params = filtersToSearchParams(next).toString()
     startTransition(() => {
       showFilters(next)
-      router.replace(params ? `${pathname}?${params}` : pathname, { scroll: false })
+      router.replace(pathname + toSearch(next), { scroll: false })
     })
   }
 
@@ -67,4 +78,9 @@ export function CollectionPage({
       </div>
     </div>
   )
+}
+
+function toSearch(filters: Filters): string {
+  const params = filtersToSearchParams(filters).toString()
+  return params && `?${params}`
 }

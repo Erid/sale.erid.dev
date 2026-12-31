@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/empty-state"
 import { mainPhoto } from "@/lib/photos"
 import { cn } from "@/lib/utils"
 import { ItemCard } from "./item-card"
+import { rememberOpenedItem } from "./last-collection"
 import type { CatalogItem } from "./queries"
 
 interface ItemMasonryProps {
@@ -43,7 +44,12 @@ export function ItemMasonry({ items, onClearFilters }: ItemMasonryProps) {
         render={{
           // The album only picks the column. A card is taller than its photo and sets its own height.
           photo: (_, { photo, index }) => (
-            <ItemCard key={photo.item.id} item={photo.item} loadsNow={index < 4} />
+            <ItemCard
+              key={photo.item.id}
+              item={photo.item}
+              loadsNow={index < 4}
+              onOpen={() => rememberOpenedItem(photo.item.slug)}
+            />
           ),
         }}
       />

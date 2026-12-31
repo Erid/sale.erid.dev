@@ -62,11 +62,11 @@ export function CartContents({ onDone }: CartContentsProps) {
 
   async function send() {
     setIsSending(true)
-    const checkout = await requestCheckout({ ...selection, locale })
+    const checkout = await requestCheckout("whatsapp", { ...selection, locale })
     setIsSending(false)
 
     if (!checkout) {
-      toast.error(t("sendFailed"))
+      toast.error(t("sendFailed", { app: "WhatsApp" }))
     } else if (checkout === "limited") {
       toast.error(t("tooManyRequests"))
     } else if (!checkout.url) {
@@ -81,7 +81,7 @@ export function CartContents({ onDone }: CartContentsProps) {
 
   function finish(url: string) {
     openChat(url)
-    toast.success(t("requestSent"))
+    toast.success(t("requestSent", { app: "WhatsApp" }))
     onDone()
   }
 

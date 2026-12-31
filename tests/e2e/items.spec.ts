@@ -133,7 +133,7 @@ test(
     const name = `${workspace.tag} Mesa`
     await importCsv(page, "en", [
       "name,description,price,currency,quantity,condition,location_area,comparison_url,image_url",
-      `${name},"Oak, solid",25.50,CRC,2,like_new,Garage,https://example.com/a,${baseURL}/share-image.png`,
+      `${name},"Oak, solid",25.50,CRC,2,like_new,San Rafael,https://example.com/a,${baseURL}/share-image.png`,
       `${name},,abc,,,,,,`,
       `${name},,,,,,,,${baseURL}/robots.txt`,
       `${name},,10,,,,,,`,
@@ -160,7 +160,7 @@ test(
       currency: "CRC",
       quantity: 2,
       condition: "like_new",
-      location_area: "Garage",
+      location_area: "San Rafael",
       comparison_url: "https://example.com/a",
       item_images: [{ is_primary: true }],
     })

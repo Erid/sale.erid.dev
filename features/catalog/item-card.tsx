@@ -15,10 +15,11 @@ interface ItemCardProps {
   item: CatalogItem
   /** For cards on screen when the page opens. The others load their photo as they come near. */
   loadsNow?: boolean
+  onOpen?: () => void
 }
 
 /** Status and category on top, then the photo, and below it the name, price and condition. */
-export function ItemCard({ item, loadsNow = false }: ItemCardProps) {
+export function ItemCard({ item, loadsNow = false, onOpen }: ItemCardProps) {
   const locale = useLocale()
   const name = pickLocalized(item, locale)
   const photo = mainPhoto(item.images)
@@ -27,6 +28,7 @@ export function ItemCard({ item, loadsNow = false }: ItemCardProps) {
   return (
     <Link
       href={`/i/${item.slug}`}
+      onClick={onOpen}
       className="block overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-border-strong"
     >
       <StatusStrip item={item} />

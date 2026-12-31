@@ -85,7 +85,6 @@
       "delivered": "Entregado"
     },
     "quantity": "Cantidad",
-    "area": "Zona / Barrio",
     "category": "Categoría",
     "tags": "Etiquetas",
     "relatedItems": "Artículos relacionados",
@@ -96,16 +95,14 @@
       "prev": "Imagen anterior",
       "close": "Cerrar galería",
       "imageOf": "Imagen {current} de {total}",
-      "enlarge": "Ampliar foto"
+      "enlarge": "Ampliar foto",
+      "enlargeShort": "Ampliar"
     },
-    "noDescription": "Sin descripción disponible.",
     "notFound": "Artículo no encontrado",
     "notFoundHint": "Este artículo puede haber sido eliminado o el enlace es incorrecto.",
     "comparison": {
-      "title": "Comparar con nuevo",
-      "cta": "Ver nuevo en {host}",
+      "title": "Comparar nuevo",
       "save": "Ahorra {percent}%",
-      "ourPrice": "Nuestro precio",
       "newPrice": "Precio nuevo"
     },
     "state": {
@@ -120,7 +117,16 @@
       "cancelled": "cancelado {date}",
       "refunded": "reembolsado {date}"
     },
-    "notPublic": "Los compradores no ven este artículo. Agrégalo a una colección pública para que puedan pedirlo."
+    "notPublic": "Los compradores no ven este artículo. Agrégalo a una colección pública para que puedan pedirlo.",
+    "conditionLabel": "Condición:",
+    "backToCollection": "Volver a {name}",
+    "filtersKept": "{count, plural, one {# filtro activo} other {# filtros activos}}",
+    "listedIn": "En colecciones:",
+    "pickupArea": "Zona general de retiro",
+    "viewOnMaps": "Ver zona en mapa",
+    "exactAddressNote": "Solo referencia de barrio o distrito — la dirección exacta se coordina por mensaje.",
+    "askDirectly": "Consultar solo por este artículo:",
+    "draftNote": "Abre un borrador de chat — sin pagos en línea ni reserva automática."
   },
   "cart": {
     "title": "Tu Carrito",
@@ -136,13 +142,13 @@
     "itemsUnavailable": "Algunos artículos de tu carrito ya no están disponibles y serán eliminados:",
     "removeUnavailableAndContinue": "Eliminar y continuar",
     "sending": "Enviando...",
-    "requestSent": "WhatsApp abierto — completa tu solicitud allí.",
+    "requestSent": "{app} abierto — completa tu solicitud allí.",
     "noAvailableItems": "Todos los artículos en tu carrito no están disponibles. Elimínalos e intenta de nuevo.",
     "added": "Agregado al carrito.",
     "removed": "Eliminado del carrito.",
     "remove": "Eliminar",
     "open": "Carrito{count, plural, =0 {} one {, # artículo} other {, # artículos}}",
-    "sendFailed": "No se pudo abrir WhatsApp. Intenta de nuevo.",
+    "sendFailed": "No se pudo abrir {app}. Intenta de nuevo.",
     "tooManyRequests": "Demasiadas solicitudes desde tu conexión. Intenta de nuevo en una hora.",
     "loadFailed": "No se pudo cargar tu carrito.",
     "tryAgain": "Intentar de nuevo",
@@ -155,8 +161,11 @@
       "sold": "vendido"
     },
     "add": "Agregar al carrito",
-    "ask": "Consultar por WhatsApp sobre este artículo",
-    "button": "Carrito"
+    "button": "Carrito",
+    "askOn": "Consultar por {app}",
+    "askShort": "Consultar",
+    "inCart": "En el carrito · Quitar",
+    "unavailable": "No disponible ahora"
   },
   "admin": {
     "title": "Admin",
@@ -271,6 +280,7 @@
         "lists": "Colecciones",
         "listsHint": "Asigna este artículo a una o más colecciones.",
         "namePlaceholder": "Nombre del artículo",
+        "locationArea": "Zona / Barrio",
         "locationAreaPlaceholder": "ej. Guachipelín, Escazú",
         "comparisonPrice": "Precio de comparación (opcional)",
         "comparisonPricePlaceholder": "Precio nuevo",

@@ -23,11 +23,14 @@ What buyers see: the home page with public collections, a collection with its se
 
 **Item**
 
-- **CATALOG-10** The item page shows its photos, name, price, description, condition, category, tags, area and, above one, quantity. In English, a missing translation falls back to the Spanish text.
-- **CATALOG-11** Buyers can enlarge the photos and move through them with the buttons, the arrow keys or a swipe. Escape closes the enlarged photo.
-- **CATALOG-12** When the seller gave a link to the same thing new, the page links to that shop. With a price as well, it shows both prices and the saving.
+- **CATALOG-10** The item page shows its photos, name, price, status, description, condition, category, tags, area and, above one, quantity. In English, a missing translation falls back to the Spanish text.
+- **CATALOG-11** Buyers can enlarge the photos and move through them with the buttons, the arrow keys or a swipe. The button that enlarges a photo is always visible. Escape closes the enlarged photo.
+- **CATALOG-12** When the seller gave a link to the same thing new, the page links to that shop. With a higher price for the new one, it shows both prices and the saving.
 - **CATALOG-13** Up to six related items follow: unsold, public, and sharing the category or a tag. The most alike come first.
 - **CATALOG-14** An item in no public collection can't be requested. Only a signed-in seller can open its page, which says so.
+- **CATALOG-16** After browsing a collection, the item page leads back to it with its filters and says how many there are. Straight after opening the item, it also returns to the same place on the page.
+- **CATALOG-17** After opening a shared link, the item page links to every public collection the item is in.
+- **CATALOG-18** The area is a neighbourhood, never an address. It opens on a map, and the page says it is approximate.
 
 **Search engines**
 
@@ -45,7 +48,7 @@ What buyers see: the home page with public collections, a collection with its se
 - CATALOG-1: the order of the collections, their descriptions and when they last changed.
 - CATALOG-5: searching descriptions, and the best matches first.
 - CATALOG-6: filtering by condition, and that only the collection's own categories are offered.
-- CATALOG-10: the area and the quantity.
+- CATALOG-10: the quantity.
 - CATALOG-13: at most six related items, without sold ones, the most alike first.
 - CATALOG-14: a visitor who opens the page of an item outside public collections.
 
@@ -59,6 +62,8 @@ What buyers see: the home page with public collections, a collection with its se
 | Date       | Change                                                                                                | Reference                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | 2026-12-31 | The home page opens with the collections instead of a banner, and says when each last changed         | [#16](https://github.com/Erid/sale.erid.dev/issues/16) |
+| 2026-12-31 | The item page leads back to the collection, and shows the area on a map                               | [#16](https://github.com/Erid/sale.erid.dev/issues/16) |
+| 2026-12-31 | On a phone, the price and the buttons to request an item stay at the bottom of its page               | [#16](https://github.com/Erid/sale.erid.dev/issues/16) |
 | 2026-12-31 | One price range covers both currencies, and can be split; before, there was always one for each       | [#16](https://github.com/Erid/sale.erid.dev/issues/16) |
 | 2026-12-31 | Cards always show the condition and category; before, the condition appeared only under a mouse       | [#16](https://github.com/Erid/sale.erid.dev/issues/16) |
 | 2026-12-24 | Visitors can no longer list the photo files, which included those of private items                    | [#1](https://github.com/Erid/sale.erid.dev/issues/1)   |

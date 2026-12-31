@@ -1,5 +1,5 @@
 import type { Locator } from "@playwright/test"
-import { card, expect, test } from "./support"
+import { admin, card, cards, expect, test } from "./support"
 
 test("photos open in a dialog that works from the keyboard (CATALOG-11)", async ({
   page,
@@ -64,6 +64,55 @@ test("related items include ones that only share a tag (CATALOG-13)", async ({
   await page.goto(`/en/i/${item.slug}`)
   await expect(card(page, "Puzzle")).toBeVisible()
   await expect(card(page, "Drill")).toHaveCount(0)
+})
+
+test("the way back keeps the filters and the place on the page (CATALOG-16)", async ({
+  page,
+  workspace,
+}) => {
+  const list = await workspace.list()
+  for (const label of ["Lamp", "Desk", "Rug", "Chair", "Vase", "Stool", "Shelf", "Mirror"]) {
+    const item = await workspace.item(label, { price: 20 }, list.id)
+    await workspace.photo(item.id)
+  }
+
+  await page.goto(`/en/l/${list.slug}?maxPrice=50&condition=good`)
+  const last = cards(page).last()
+  // The cards show once the page has measured how many columns fit.
+  await expect(last).toBeVisible()
+  await last.scrollIntoViewIfNeeded()
+  const place = await page.evaluate(() => window.scrollY)
+  expect(place).toBeGreaterThan(100)
+  await last.click()
+
+  const back = page.getByRole("link", { name: `Back to ${list.name} 2 filters kept` })
+  await back.click()
+  await expect(page).toHaveURL(/\?condition=good&maxPrice=50$|\?maxPrice=50&condition=good$/)
+  await expect(cards(page)).toHaveCount(8)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(place)
+
+  // A page opened again still knows the collection.
+  await cards(page).first().click()
+  await expect(back).toBeVisible()
+  await page.reload()
+  await back.click()
+  await expect(cards(page)).toHaveCount(8)
+})
+
+test("a shared link leads to the item's public collections (CATALOG-17)", async ({
+  page,
+  workspace,
+}) => {
+  const open = await workspace.list()
+  const hidden = await workspace.list({ slug: `${workspace.tag}-b`, is_public: false })
+  const item = await workspace.item("Lamp", {}, open.id)
+  await admin.from("list_items").insert({ list_id: hidden.id, item_id: item.id }).throwOnError()
+
+  await page.goto(`/en/i/${item.slug}`)
+  const collections = page.getByRole("navigation", { name: "Listed in collections:" })
+  await expect(collections.getByRole("link")).toHaveCount(1)
+  await collections.getByRole("link", { name: open.name }).click()
+  await expect(card(page, "Lamp")).toBeVisible()
 })
 
 test("a seller sees why an item outside public collections can't be requested (CATALOG-14)", async ({

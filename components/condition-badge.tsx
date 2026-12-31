@@ -4,12 +4,14 @@ import type { Condition } from "@/lib/domain"
 
 interface ConditionBadgeProps {
   condition: Condition
+  /** Says that the word is the condition, where nothing around it does. */
+  showLabel?: boolean
   className?: string
 }
 
 /** Bars and a word. It has no background, so it can't be mistaken for the item's status. */
-export function ConditionBadge({ condition, className }: ConditionBadgeProps) {
-  const t = useTranslations("item.condition")
+export function ConditionBadge({ condition, showLabel = false, className }: ConditionBadgeProps) {
+  const t = useTranslations("item")
   const filled = FILLED_BARS[condition]
 
   return (
@@ -38,7 +40,8 @@ export function ConditionBadge({ condition, className }: ConditionBadgeProps) {
           />
         ))}
       </svg>
-      {t(condition)}
+      {showLabel && <span className="text-muted-foreground">{t("conditionLabel")}</span>}
+      {t(`condition.${condition}`)}
     </span>
   )
 }

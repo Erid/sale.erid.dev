@@ -79,7 +79,7 @@ test("a blocked new tab opens the chat in the same one (CART-10, CART-11)", asyn
   })
 
   await page.goto(`/en/i/${lamp.slug}`)
-  await page.getByRole("button", { name: "Ask about this item on WhatsApp" }).click()
+  await page.getByRole("button", { name: "Ask on WhatsApp" }).first().click()
   await page.waitForURL(/wa\.me/)
 })
 
@@ -226,11 +226,11 @@ test("only available items can be requested, and any can leave the cart (CART-1)
     await workspace.sale({ item_id: id, customer_id: customer.id, state: "open" })
 
   await page.goto(`/en/i/${lamp.slug}`)
-  await expect(page.getByRole("button", { name: "Add to Cart" })).toBeDisabled()
-  await expect(page.getByRole("button", { name: /Ask about this item/ })).toBeDisabled()
+  await expect(page.getByRole("button", { name: "Currently unavailable" })).toBeDisabled()
+  await expect(page.getByRole("button", { name: "Ask on WhatsApp" }).first()).toBeDisabled()
   await page.goto(`/en/i/${desk.slug}`)
-  await page.getByRole("button", { name: "Remove", exact: true }).click()
-  await expect(page.getByRole("button", { name: "Add to Cart" })).toBeDisabled()
+  await page.getByRole("button", { name: "In Cart · Remove" }).click()
+  await expect(page.getByRole("button", { name: "Currently unavailable" })).toBeDisabled()
 })
 
 test("the seller's number stays hidden until a valid request", async ({ request, workspace }) => {
@@ -302,7 +302,7 @@ test("a buyer at the limit is told so in their language and keeps the cart (CART
   await expect(cart.getByText(lamp.name)).toBeVisible()
 
   await page.goto(`/es/i/${lamp.slug}`)
-  await page.getByRole("button", { name: "Consultar por WhatsApp sobre este artículo" }).click()
+  await page.getByRole("button", { name: "Consultar por WhatsApp" }).first().click()
   await expect(page.getByText(/^Demasiadas solicitudes desde tu conexión/)).toBeVisible()
   expect(context.pages()).toHaveLength(1)
 })
@@ -345,7 +345,7 @@ function randomAddress() {
 async function addToCart(page: Page, slug: string) {
   await page.goto(`/en/i/${slug}`)
   await page.getByRole("button", { name: "Add to Cart" }).click()
-  await expect(page.getByRole("button", { name: "Remove", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "In Cart · Remove" })).toBeVisible()
 }
 
 /** The name starts with this; the number of items may follow. */

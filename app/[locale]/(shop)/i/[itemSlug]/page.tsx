@@ -48,7 +48,7 @@ export default async function ItemPage({ params }: Props) {
   const sales = showSales ? await getItemSales(item.id) : []
 
   return (
-    <div className="container mx-auto px-4 py-8 lg:py-12 max-w-6xl">
+    <div className="mx-auto max-w-[1280px] px-3.25 pt-3 pb-24 lg:px-11 lg:pt-6 lg:pb-14">
       <ItemDetails item={item} />
       <RelatedItems items={related} />
       {sales.length > 0 && (

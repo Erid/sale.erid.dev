@@ -39,7 +39,6 @@ export function ItemFormDetails({
   onOpenChange,
 }: ItemFormDetailsProps) {
   const t = useTranslations("admin.itemForm")
-  const tItem = useTranslations("item")
   const Chevron = open ? ChevronUp : ChevronDown
 
   return (
@@ -106,7 +105,7 @@ export function ItemFormDetails({
 
           {/* Location, comparison */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field control={control} name="location_area" label={tItem("area")}>
+            <Field control={control} name="location_area" label={t("fields.locationArea")}>
               {(field) => <Input placeholder={t("fields.locationAreaPlaceholder")} {...field} />}
             </Field>
             <Field

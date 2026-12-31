@@ -23,8 +23,8 @@ export interface CatalogItem extends Item {
 }
 
 export interface ItemPage extends CatalogItem {
-  /** The public collections it is in. A buyer requests it through one of them. */
-  listSlugs: string[]
+  /** The public collections it is in, newest first. A buyer requests it through one of them. */
+  lists: Pick<List, "slug" | "name">[]
 }
 
 // Visitors can't read every column, so `*` would fail.
@@ -118,14 +118,15 @@ export const getItemPage = cache(async (slug: string): Promise<ItemPage | null> 
   if (error) throw error
   if (!data) return null
 
-  const { data: memberships, error: membershipError } = await supabase
-    .from("list_items")
-    .select("lists!inner(slug)")
-    .eq("item_id", data.id)
-    .eq("lists.is_public", true)
-  if (membershipError) throw membershipError
+  const { data: lists, error: listsError } = await supabase
+    .from("lists")
+    .select("slug, name, list_items!inner(item_id)")
+    .eq("list_items.item_id", data.id)
+    .eq("is_public", true)
+    .order("created_at", { ascending: false })
+  if (listsError) throw listsError
 
-  return { ...data, listSlugs: memberships.map(({ lists }) => lists.slug) }
+  return { ...data, lists: lists.map(({ slug, name }) => ({ slug, name })) }
 })
 
 /** Unsold public items ranked by likeness: two points for the same category, one per shared tag. */

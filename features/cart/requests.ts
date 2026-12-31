@@ -1,3 +1,4 @@
+import type { Channel } from "./channels"
 import type { CartItem, Checkout } from "./queries"
 import type { CheckoutInput, Selection } from "./schema"
 
@@ -15,9 +16,12 @@ export async function loadCartItems({ listSlug, itemIds }: Selection): Promise<C
  * The link to the chat and what had to be left out, "limited" if this visitor has checked out too
  * often, or null if the server didn't answer.
  */
-export async function requestCheckout(input: CheckoutInput): Promise<Checkout | "limited" | null> {
+export async function requestCheckout(
+  channel: Channel,
+  input: CheckoutInput,
+): Promise<Checkout | "limited" | null> {
   return answerFrom<Checkout | "limited">(
-    fetch("/api/whatsapp", {
+    fetch(`/api/${channel}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
