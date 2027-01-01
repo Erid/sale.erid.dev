@@ -158,6 +158,9 @@ test("on a narrow phone, long Spanish names don't make a page scroll sideways", 
   )
   const customer = await workspace.customer()
   await workspace.sale({ item_id: item.id, customer_id: customer.id })
+  // A paid sale puts the collection's name on the dashboard too.
+  const sold = await workspace.item("Desk", { price: 1_185_000, currency: "CRC" }, list.id)
+  await workspace.sale({ item_id: sold.id, state: "sold", payment_status: "paid" })
 
   await page.setViewportSize({ width: 360, height: 740 })
   for (const path of [
