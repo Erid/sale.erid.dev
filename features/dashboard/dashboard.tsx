@@ -41,7 +41,7 @@ export function Dashboard({ totals, followUps, revenue }: DashboardProps) {
       />
       <div className="grid items-start gap-3.5 lg:grid-cols-[1.55fr_1fr] lg:gap-5.5">
         <FollowUpQueue sales={followUps} now={now} />
-        <div className="space-y-3.5">
+        <div className="min-w-0 space-y-3.5">
           <FinancialTotals totals={totals} />
           <RevenueByCollection revenue={revenue} />
         </div>

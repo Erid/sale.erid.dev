@@ -42,7 +42,7 @@ If the change includes a migration, tell the user it must reach the hosted datab
 
 ## 4. Screenshots for visible changes
 
-Capture before and after where it helps, at narrow and wide widths. Use the demo collection or other dummy data, in both languages when text changed, and never real customers, phone numbers or emails. `gh` can't upload images, so the user drags them into the PR description and then deletes the folder. Make that easy:
+Capture before and after where it helps, at narrow and wide widths. Use the demo data or other dummy data, in both languages when text changed, and never real customers, phone numbers or emails. `gh` can't upload images, so the user drags them into the PR description and then deletes the folder. Make that easy:
 
 - Capture in the session scratchpad. Copy only the images meant for the PR to `~/Downloads/sale-pr-<n>/`, where `<n>` is the issue number.
 - Number the files in the order of the PR and name what they show: `01-home-phone-before.png`, `02-home-phone-after.png`, `03-sign-in-wide-es.png`.

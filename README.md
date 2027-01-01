@@ -24,11 +24,11 @@ pnpm run setup
 pnpm dev
 ```
 
-`pnpm run setup` starts local Supabase, applies the migrations, adds a demo collection with a few sales, creates a seller and installs the browser for the tests. Run it again whenever something seems missing; it never erases data. The `run` matters, because `pnpm setup` is a command of pnpm itself.
+`pnpm run setup` starts local Supabase, applies the migrations, adds three demo collections with a few sales, creates a seller and installs the browser for the tests. Run it again whenever something seems missing; it never erases data. The `run` matters, because `pnpm setup` is a command of pnpm itself.
 
 | Open                                                   | To                                                               |
 | ------------------------------------------------------ | ---------------------------------------------------------------- |
-| [The demo collection](http://127.0.0.1:3000/en/l/demo) | Browse as a buyer                                                |
+| [The shop](http://127.0.0.1:3000/en)                   | Browse the demo collections as a buyer                           |
 | [The seller dashboard](http://127.0.0.1:3000/en/admin) | Sign in as `seller@example.com` with the password `local-seller` |
 | [Supabase Studio](http://127.0.0.1:54323)              | Look at the local database                                       |
 | [The health check](http://127.0.0.1:3000/api/health)   | See whether the app reaches the database                         |
@@ -48,7 +48,7 @@ There are no environment files to fill in. `pnpm dev`, the demo data and the bro
 | `pnpm e2e`               | Runs the browser tests on port 3100, also while `pnpm dev` is open               |
 | `pnpm e2e --grep @smoke` | Runs only the main journeys. `pnpm e2e cart` runs one file.                      |
 | `pnpm preview`           | Builds the app and serves it as in production                                    |
-| `pnpm db:seed`           | Replaces the demo collection with a fresh one                                    |
+| `pnpm db:seed`           | Replaces the demo data and resets the demo seller's password                     |
 | `pnpm db:reset`          | **Erases the local database** and starts again with the demo data                |
 | `pnpm db:stop`           | Stops Supabase and keeps its data                                                |
 
