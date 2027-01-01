@@ -122,9 +122,7 @@ export function ItemForm({ item, categories, tags, collections }: ItemFormProps)
 
       {/* Name */}
       <Field control={form.control} name="name" label={`${t("fields.name")} *`}>
-        {(field) => (
-          <Input className="text-base h-11" placeholder={t("fields.namePlaceholder")} {...field} />
-        )}
+        {(field) => <Input placeholder={t("fields.namePlaceholder")} {...field} />}
       </Field>
 
       {/* Price + Currency inline */}
@@ -135,14 +133,12 @@ export function ItemForm({ item, categories, tags, collections }: ItemFormProps)
           label={`${t("fields.price")} *`}
           className="flex-1"
         >
-          {(field) => (
-            <Input type="number" min={0} step="0.01" className="h-11 text-base" {...field} />
-          )}
+          {(field) => <Input type="number" min={0} step="0.01" {...field} />}
         </Field>
         <Field control={form.control} name="currency" label={t("fields.currency")} className="w-28">
           {({ value, onChange, ...field }) => (
             <Select value={value} onValueChange={onChange}>
-              <SelectTrigger className="h-11" {...field}>
+              <SelectTrigger className="w-full" {...field}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -162,7 +158,7 @@ export function ItemForm({ item, categories, tags, collections }: ItemFormProps)
         <Field control={form.control} name="condition" label={t("fields.condition")}>
           {({ value, onChange, ...field }) => (
             <Select value={value} onValueChange={onChange}>
-              <SelectTrigger className="h-11" {...field}>
+              <SelectTrigger className="w-full" {...field}>
                 <SelectValue>{tItem(`condition.${value}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -181,7 +177,7 @@ export function ItemForm({ item, categories, tags, collections }: ItemFormProps)
               value={value ?? "none"}
               onValueChange={(id) => onChange(id === "none" ? null : id)}
             >
-              <SelectTrigger className="h-11" {...field}>
+              <SelectTrigger className="w-full" {...field}>
                 <SelectValue>
                   {categories.find((c) => c.id === value)?.name ?? t("fields.noCategory")}
                 </SelectValue>
@@ -232,19 +228,19 @@ export function ItemForm({ item, categories, tags, collections }: ItemFormProps)
       {item && <PhotoEditor itemId={item.id} initialPhotos={item.images} />}
 
       {/* Sticky save bar */}
-      <div className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom,0))] inset-x-0 z-20 lg:static lg:bottom-auto lg:inset-x-auto bg-background/95 backdrop-blur border-t border-border/40 px-4 py-3 lg:bg-transparent lg:backdrop-blur-0 lg:border-0 lg:p-0 lg:pt-2">
+      <div className="fixed bottom-[calc(3.8125rem+env(safe-area-inset-bottom))] inset-x-0 z-20 lg:static lg:bottom-auto lg:inset-x-auto bg-background/95 backdrop-blur border-t border-border px-3.5 py-3 lg:bg-transparent lg:backdrop-blur-0 lg:border-0 lg:p-0 lg:pt-2">
         <div className="flex gap-3 max-w-5xl mx-auto lg:mx-0">
           <Button
             type="submit"
             disabled={form.formState.isSubmitting}
-            className="flex-1 lg:flex-none h-11 lg:h-auto"
+            className="h-11 flex-1 lg:h-10 lg:flex-none lg:px-5"
           >
             {form.formState.isSubmitting ? t("saving") : t("save")}
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="flex-1 lg:flex-none h-11 lg:h-auto"
+            className="h-11 flex-1 lg:h-10 lg:flex-none lg:px-5"
             onClick={() => router.push("/admin/items")}
           >
             {tCommon("cancel")}

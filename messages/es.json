@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "Venta de Garaje",
     "error": "Algo salió mal",
     "notFound": "Página no encontrada",
     "save": "Guardar",
@@ -17,39 +16,52 @@
     "notFoundHint": "El enlace puede ser incorrecto o la página pudo haber cambiado de lugar."
   },
   "nav": {
-    "switchLanguage": "English"
+    "otherLanguage": "English",
+    "switchLanguage": "Switch to English"
   },
   "home": {
-    "title": "Venta de Garaje",
-    "subtitle": "Explora los artículos disponibles y envíanos un mensaje de WhatsApp para comprar.",
-    "publicLists": "Explorar colecciones",
+    "title": "Érid Sale — Venta Personal de Hogar",
+    "subtitle": "Explora artículos únicos, agrégalos al carrito y abre un borrador de mensaje para que el vendedor confirme.",
+    "publicLists": "Venta personal de hogar",
     "listsEmpty": "Aún no hay colecciones disponibles. ¡Vuelve pronto!",
     "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
-    "eyebrow": "Venta de garaje abierta",
     "listsEmptyHint": "Las colecciones aparecerán aquí cuando estén disponibles.",
-    "featured": "Destacada"
+    "siteName": "Érid Sale",
+    "openCollection": "Abrir colección",
+    "openCount": "{count, plural, one {# colección abierta} other {# colecciones abiertas}}",
+    "updated": "Actualizada {when}"
   },
   "catalog": {
     "search": "Buscar artículos...",
     "filters": "Filtros",
     "category": "Categoría",
-    "allCategories": "Todas las categorías",
     "tags": "Etiquetas",
     "condition": "Condición",
-    "allConditions": "Todas las condiciones",
     "priceRange": "Rango de precio",
-    "priceUsdRange": "Precio USD",
-    "priceCrcRange": "Precio CRC",
-    "minPrice": "Mín",
-    "maxPrice": "Máx",
     "availability": "Disponibilidad",
     "clearFilters": "Limpiar filtros",
-    "noResults": "Ningún artículo coincide con los filtros.",
-    "noResultsHint": "Intenta ajustar tu búsqueda o limpiar los filtros.",
+    "noResults": "Ningún artículo coincide con estos filtros",
+    "noResultsHint": "Prueba ampliar el rango de precio o quitar algún filtro.",
     "removeFilter": "Quitar filtro {name}",
     "notFound": "Colección no encontrada",
     "notFoundHint": "Esta colección puede ser privada o ya no estar disponible.",
-    "allStatuses": "Cualquier estado"
+    "noPhoto": "Sin foto aún",
+    "all": "Todas",
+    "any": "Cualquiera",
+    "clearAll": "Limpiar todo",
+    "filtersCount": "Filtros ({count})",
+    "filteredCount": "{shown} de {total} artículos",
+    "showMatches": "{count, plural, =0 {Sin coincidencias} one {Ver # artículo} other {Ver # artículos}}",
+    "splitCurrencies": "Separar USD y CRC",
+    "linkCurrencies": "Vincular USD y CRC",
+    "linkedPriceHint": "Vinculado a ≈ {rate} / $1 solo para filtrar — cada artículo mantiene su moneda original.",
+    "priceUnder": "Menos de {price}",
+    "minPrice": "Precio mínimo",
+    "maxPrice": "Precio máximo",
+    "minPriceIn": "Precio mínimo en {currency}",
+    "maxPriceIn": "Precio máximo en {currency}",
+    "priceAbout": "{price}, cerca de {converted}",
+    "noLimit": "Sin límite"
   },
   "item": {
     "condition": {
@@ -74,7 +86,6 @@
       "delivered": "Entregado"
     },
     "quantity": "Cantidad",
-    "area": "Zona / Barrio",
     "category": "Categoría",
     "tags": "Etiquetas",
     "relatedItems": "Artículos relacionados",
@@ -85,16 +96,14 @@
       "prev": "Imagen anterior",
       "close": "Cerrar galería",
       "imageOf": "Imagen {current} de {total}",
-      "enlarge": "Ampliar foto"
+      "enlarge": "Ampliar foto",
+      "enlargeShort": "Ampliar"
     },
-    "noDescription": "Sin descripción disponible.",
     "notFound": "Artículo no encontrado",
     "notFoundHint": "Este artículo puede haber sido eliminado o el enlace es incorrecto.",
     "comparison": {
-      "title": "Comparar con nuevo",
-      "cta": "Ver nuevo en {host}",
+      "title": "Comparar nuevo",
       "save": "Ahorra {percent}%",
-      "ourPrice": "Nuestro precio",
       "newPrice": "Precio nuevo"
     },
     "state": {
@@ -109,29 +118,33 @@
       "cancelled": "cancelado {date}",
       "refunded": "reembolsado {date}"
     },
-    "notPublic": "Los compradores no ven este artículo. Agrégalo a una colección pública para que puedan pedirlo."
+    "notPublic": "Los compradores no ven este artículo. Agrégalo a una colección pública para que puedan pedirlo.",
+    "conditionLabel": "Condición:",
+    "backToCollection": "Volver a {name}",
+    "filtersKept": "{count, plural, one {# filtro activo} other {# filtros activos}}",
+    "listedIn": "En colecciones:",
+    "pickupArea": "Zona general de retiro",
+    "viewOnMaps": "Ver zona en mapa",
+    "exactAddressNote": "Solo referencia de barrio o distrito — la dirección exacta se coordina por mensaje.",
+    "askDirectly": "Consultar solo por este artículo:"
   },
   "cart": {
     "title": "Tu Carrito",
-    "empty": "Tu carrito está vacío.",
+    "empty": "Tu carrito está vacío",
     "total": "Total",
-    "checkout": "Enviar solicitud por WhatsApp",
-    "itemUnavailableWarning": "Algunos artículos en tu carrito ya no están disponibles.",
+    "itemUnavailableWarning": "Uno o más artículos de tu carrito ya no están disponibles y no cuentan en el total.",
     "continueShopping": "Seguir comprando",
     "clearCart": "Vaciar carrito",
     "confirmDifferentList": "Este artículo es de una colección diferente. ¿Vaciar el carrito actual y agregar este artículo?",
     "confirmDifferentListTitle": "Colección diferente",
     "clearAndAdd": "Vaciar y agregar",
-    "itemsUnavailable": "Algunos artículos de tu carrito ya no están disponibles y serán eliminados:",
-    "removeUnavailableAndContinue": "Eliminar y continuar",
-    "sending": "Enviando...",
-    "requestSent": "WhatsApp abierto — completa tu solicitud allí.",
+    "requestSent": "{app} abierto — completa tu solicitud allí.",
     "noAvailableItems": "Todos los artículos en tu carrito no están disponibles. Elimínalos e intenta de nuevo.",
     "added": "Agregado al carrito.",
     "removed": "Eliminado del carrito.",
     "remove": "Eliminar",
     "open": "Carrito{count, plural, =0 {} one {, # artículo} other {, # artículos}}",
-    "sendFailed": "No se pudo abrir WhatsApp. Intenta de nuevo.",
+    "sendFailed": "No se pudo abrir {app}. Intenta de nuevo.",
     "tooManyRequests": "Demasiadas solicitudes desde tu conexión. Intenta de nuevo en una hora.",
     "loadFailed": "No se pudo cargar tu carrito.",
     "tryAgain": "Intentar de nuevo",
@@ -144,25 +157,58 @@
       "sold": "vendido"
     },
     "add": "Agregar al carrito",
-    "ask": "Consultar por WhatsApp sobre este artículo"
+    "button": "Carrito",
+    "askOn": "Consultar por {app}",
+    "askShort": "Consultar",
+    "inCart": "En el carrito · Quitar",
+    "unavailable": "No disponible ahora",
+    "emptyHint": "Agrega artículos disponibles para consultar por todos en un solo mensaje.",
+    "preview": "Vista previa del mensaje",
+    "sendOn": "Abrir borrador en {app}",
+    "review": {
+      "title": "Algunos artículos ya no están disponibles",
+      "description": "¿Quitar los no disponibles y continuar con los disponibles?",
+      "confirm": "Quitar y abrir borrador",
+      "goBack": "Volver"
+    },
+    "clear": {
+      "title": "¿Vaciar el carrito?",
+      "description": "Se quitarán todos los artículos de tu carrito. Puedes volver a agregarlos cuando quieras.",
+      "confirm": "Sí, vaciar",
+      "cancel": "Cancelar"
+    },
+    "draftNote": "Abre un borrador de chat — sin pagos en línea ni reserva automática."
   },
   "admin": {
     "title": "Admin",
     "dashboard": {
-      "inventory": "Inventario",
-      "financial": "Resumen financiero",
-      "followUp": "Requiere atención",
-      "followUpEmpty": "¡Todo al día!",
-      "paidAwaitingDelivery": "Pagado, esperando entrega",
-      "paidAwaitingDeliveryDesc": "Pago confirmado — estos artículos aún deben entregarse.",
-      "requestedNoAction": "Reservado, sin acción",
-      "requestedNoActionDesc": "Nuevas solicitudes sin pago ni entrega. No las dejes esperando demasiado.",
+      "title": "Seguimiento del vendedor",
+      "description": "Más antiguos primero · Marca pagado o entregado con un toque",
+      "tabs": {
+        "all": "Todos",
+        "payment": "Por cobrar",
+        "delivery": "Por entregar",
+        "answer": "Nuevos"
+      },
+      "steps": {
+        "payment": "Esperando pago",
+        "delivery": "Pagado · Entregar",
+        "answer": "Nueva solicitud"
+      },
+      "waitingDays": "Esperando {count, plural, one {# día} other {# días}}",
+      "waitingHours": "Esperando {count, plural, =0 {menos de una hora} one {# hora} other {# horas}}",
+      "since": {
+        "requested": "Solicitado: {date}",
+        "sold": "Vendido: {date}",
+        "paid": "Pagado: {date}",
+        "delivered": "Entregado: {date}"
+      },
+      "allCaughtUp": "¡Todo al día! No quedan solicitudes ni ventas pendientes.",
+      "noneInTab": "No hay nada pendiente aquí.",
+      "financial": "Resumen financiero (separado)",
+      "status": "Estado",
       "listRevenue": "Ingresos por colección",
       "listRevenueEmpty": "Aún no hay ventas pagadas registradas.",
-      "viewAll": "Ver todo",
-      "awaitingPayment": "Esperando pago",
-      "awaitingPaymentDesc": "Vendidos o entregados, pero aún sin pagar.",
-      "allClear": "Todo al día",
       "markedPaid": "Marcado como pagado",
       "markedDelivered": "Marcado como entregado",
       "markedSold": "Marcado como vendido"
@@ -179,20 +225,13 @@
     "signOut": "Cerrar sesión",
     "signedOut": "Sesión cerrada.",
     "stats": {
-      "totalItems": "Total de artículos",
       "available": "Disponibles",
       "requested": "Reservados",
       "sold": "Vendidos",
-      "totalCustomers": "Clientes",
-      "needsFollowUp": "Requiere atención",
-      "paidRevenue": "Cobrado",
+      "collected": "Cobrado",
       "toCollect": "Por cobrar",
       "toDeliver": "Por entregar",
-      "byCurrencyCount": "{usd} USD · {crc} CRC",
-      "itemSummary": "{count, plural, one {# artículo} other {# artículos}}",
-      "paidRevenueHint": "Artículos vendidos con pago confirmado",
-      "toCollectHint": "Vendidos o entregados, pero aún sin pagar",
-      "toDeliverHint": "Pagados pero aún sin entregar"
+      "summary": "{items, plural, one {# artículo} other {# artículos}} ({usd} USD · {crc} CRC) · {customers, plural, one {# cliente} other {# clientes}}"
     },
     "nav": {
       "dashboard": "Panel",
@@ -259,6 +298,7 @@
         "lists": "Colecciones",
         "listsHint": "Asigna este artículo a una o más colecciones.",
         "namePlaceholder": "Nombre del artículo",
+        "locationArea": "Zona / Barrio",
         "locationAreaPlaceholder": "ej. Guachipelín, Escazú",
         "comparisonPrice": "Precio de comparación (opcional)",
         "comparisonPricePlaceholder": "Precio nuevo",
@@ -553,7 +593,7 @@
       },
       "count": "{count, plural, one {# registro} other {# registros}}"
     },
-    "viewPublicSite": "Ver sitio público",
+    "viewPublicSite": "Ver catálogo público",
     "saleErrors": {
       "alreadyRequested": "El artículo ya tiene una solicitud activa.",
       "alreadySold": "Este artículo ya está vendido. Devuélvelo primero al inventario.",

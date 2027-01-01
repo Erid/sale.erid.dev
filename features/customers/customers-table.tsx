@@ -43,7 +43,7 @@ export function CustomersTable({ customers, search }: CustomersTableProps) {
           {search ? t("noResults") : t("empty")}
         </p>
       ) : (
-        <div className="rounded-2xl border border-border/50 overflow-hidden shadow-soft">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-soft">
           <Table>
             <TableHeader>
               <TableRow>
@@ -84,7 +84,7 @@ export function CustomersTable({ customers, search }: CustomersTableProps) {
                             href={whatsappUrl(customer.phone)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[#25D366] hover:text-[#25D366]/80 transition-colors"
+                            className="text-channel-wa hover:text-foreground transition-colors"
                             aria-label="WhatsApp"
                           >
                             <MessageCircle className="h-3 w-3" />
@@ -107,9 +107,9 @@ export function CustomersTable({ customers, search }: CustomersTableProps) {
                         href={whatsappUrl(customer.phone)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md border border-[#25D366]/40 px-1.5 py-0.5 text-xs hover:bg-[#25D366]/10 transition-colors"
+                        className="inline-flex items-center gap-1 rounded-md border border-border-strong px-1.5 py-0.5 text-xs hover:bg-muted transition-colors"
                       >
-                        <MessageCircle className="h-3 w-3 text-[#25D366]" />
+                        <MessageCircle className="h-3 w-3 text-channel-wa" />
                         WA
                       </a>
                     </div>

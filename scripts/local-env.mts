@@ -20,6 +20,7 @@ export function localEnv(port: number | string = process.env.PORT || 3000) {
     NEXT_PUBLIC_SUPABASE_URL: status.API_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
     SUPABASE_SERVICE_ROLE_KEY: status.SERVICE_ROLE_KEY,
+    CRC_PER_USD: "450",
   }
 }
 

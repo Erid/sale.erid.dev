@@ -5,80 +5,68 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* ── Core color mappings ─────────────────────────────────────────────── */
+  /* ── Surfaces and text ───────────────────────────────────────────────── */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-header-bg: var(--header-bg);
+  --color-overlay: var(--overlay);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* ── Semantic brand tokens ───────────────────────────────────────────── */
-  --color-terracotta: var(--terracotta);
-  --color-terracotta-fg: var(--terracotta-fg);
+  /* ── Meanings ────────────────────────────────────────────────────────── */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-tint: var(--primary-tint);
+  --color-primary-tint-fg: var(--primary-tint-fg);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-sage: var(--sage);
   --color-sage-fg: var(--sage-fg);
   --color-amber-warm: var(--amber-warm);
   --color-amber-warm-fg: var(--amber-warm-fg);
   --color-stone: var(--stone);
   --color-stone-fg: var(--stone-fg);
-  --color-ink: var(--ink);
-  --color-cream: var(--cream);
-  --color-sand: var(--sand);
-  --color-linen: var(--linen);
-
-  /* ── Charts ──────────────────────────────────────────────────────────── */
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-
-  /* ── Sidebar ─────────────────────────────────────────────────────────── */
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-urgent: var(--urgent);
+  --color-urgent-fg: var(--urgent-fg);
+  --color-bar-empty: var(--bar-empty);
+  --color-channel-wa: var(--channel-wa);
+  --color-channel-tg: var(--channel-tg);
 
   /* ── Shadows ─────────────────────────────────────────────────────────── */
   --shadow-soft: var(--shadow-soft);
-  --shadow-lift: var(--shadow-lift);
   --shadow-card: var(--shadow-card);
 
   /* ── Typography ──────────────────────────────────────────────────────── */
   --font-sans: var(--font-plus-jakarta-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-fraunces);
-  --font-heading: var(--font-fraunces);
+  --font-heading: var(--font-plus-jakarta-sans);
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, Consolas, monospace;
 
-  /* ── Radii ───────────────────────────────────────────────────────────── */
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.5);
-  --radius-2xl: calc(var(--radius) * 2);
-  --radius-3xl: calc(var(--radius) * 2.5);
-  --radius-4xl: calc(var(--radius) * 3);
+  /* ── Corners ─────────────────────────────────────────────────────────── */
+  --radius-sm: 6px;
+  /* Photos inside a card, and thumbnails */
+  --radius-md: 9px;
+  /* Fields and other controls that aren't pills */
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  /* Cards */
+  --radius-2xl: 14px;
+  /* Sheets that rise from the bottom */
+  --radius-3xl: 22px;
 }
 
-/* ── Light mode — boutique warm neutral ───────────────────────────────────── */
 /* For people who ask their device for less motion. Not "none", because code waits for the end. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -90,208 +78,152 @@
   }
 }
 
+/* ── Light mode — cool mist and deep spruce ───────────────────────────────── */
 :root {
-  /* Canvas: warm sand off-white */
-  --background: oklch(0.975 0.012 75);
-  --foreground: oklch(0.18 0.01 50);
+  /* For the few shadcn/ui parts that calculate with it */
+  --radius: 0.875rem;
 
-  /* Cards: light cream, slightly warmer than canvas */
-  --card: oklch(0.995 0.005 80);
-  --card-foreground: oklch(0.18 0.01 50);
+  --background: oklch(0.971 0.003 174);
+  --foreground: oklch(0.23 0.02 185);
 
-  --popover: oklch(0.998 0.003 80);
-  --popover-foreground: oklch(0.18 0.01 50);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
 
-  /* Primary: muted terracotta */
-  --primary: oklch(0.52 0.13 32);
-  --primary-foreground: oklch(0.99 0 0);
+  /* Recessed: behind photos, chips that are off, hover */
+  --muted: oklch(0.946 0.009 180);
+  --muted-foreground: oklch(0.483 0.024 185);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
 
-  /* Secondary: soft warm gray */
-  --secondary: oklch(0.93 0.01 65);
-  --secondary-foreground: oklch(0.28 0.01 50);
+  /* Headers and bars that content scrolls under */
+  --header-bg: oklch(0.971 0.003 174 / 92%);
+  /* Dims the page behind a sheet or dialog */
+  --overlay: oklch(0.144 0.007 184 / 56%);
 
-  /* Muted: light linen */
-  --muted: oklch(0.92 0.008 72);
-  --muted-foreground: oklch(0.5 0.02 60);
+  --border: oklch(0.894 0.014 179);
+  --border-strong: oklch(0.755 0.025 180);
+  --input: var(--border);
+  --ring: var(--primary);
 
-  /* Accent: warm sand */
-  --accent: oklch(0.93 0.012 65);
-  --accent-foreground: oklch(0.24 0.01 50);
+  --primary: oklch(0.442 0.072 179);
+  --primary-hover: oklch(0.384 0.062 179);
+  --primary-foreground: oklch(1 0 0);
+  --primary-tint: oklch(0.941 0.019 180);
+  --primary-tint-fg: oklch(0.37 0.06 178);
 
-  --destructive: oklch(0.52 0.21 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.53 0.169 32);
+  --destructive-foreground: oklch(1 0 0);
 
-  /* Borders: soft beige */
-  --border: oklch(0.9 0.01 70);
-  --input: oklch(0.9 0.01 70);
-  --ring: oklch(0.52 0.13 32);
+  /* Good or done: available, paid, delivered, savings */
+  --sage: oklch(0.941 0.019 180);
+  --sage-fg: oklch(0.37 0.06 178);
+  /* Waiting: requested, to deliver, a warning */
+  --amber-warm: oklch(0.957 0.041 89);
+  --amber-warm-fg: oklch(0.484 0.104 67);
+  /* Over: sold */
+  --stone: oklch(0.927 0.006 183);
+  --stone-fg: oklch(0.451 0.018 186);
+  /* Late: money to collect */
+  --urgent: oklch(0.949 0.023 34);
+  --urgent-fg: oklch(0.467 0.154 32);
 
-  /* Charts */
-  --chart-1: oklch(0.52 0.13 32);
-  --chart-2: oklch(0.62 0.12 155);
-  --chart-3: oklch(0.58 0.14 250);
-  --chart-4: oklch(0.72 0.12 80);
-  --chart-5: oklch(0.52 0.16 300);
+  /* The bars of the condition signal that aren't filled */
+  --bar-empty: oklch(0.865 0.016 182);
 
-  /* Radius — generous, friendly */
-  --radius: 1rem;
+  /* Only on the icons of these apps */
+  --channel-wa: oklch(0.527 0.137 150);
+  --channel-tg: oklch(0.588 0.139 242);
 
-  /* ── Semantic brand tokens ─────────────────────────────────────────── */
-  /* Terracotta — primary accent (badges, CTAs) */
-  --terracotta: oklch(0.52 0.13 32);
-  --terracotta-fg: oklch(0.99 0 0);
-
-  /* Sage — category / location chips */
-  --sage: oklch(0.88 0.06 155);
-  --sage-fg: oklch(0.32 0.08 155);
-
-  /* Amber — requested / pending */
-  --amber-warm: oklch(0.9 0.1 80);
-  --amber-warm-fg: oklch(0.38 0.12 70);
-
-  /* Stone — sold / unavailable */
-  --stone: oklch(0.88 0.004 60);
-  --stone-fg: oklch(0.42 0.008 55);
-
-  /* Ink — deep text */
-  --ink: oklch(0.18 0.01 50);
-
-  /* Cream / Sand / Linen */
-  --cream: oklch(0.995 0.005 80);
-  --sand: oklch(0.975 0.012 75);
-  --linen: oklch(0.96 0.012 72);
-
-  /* Shadows — warm-tinted, low opacity */
-  --shadow-soft: 0 1px 3px 0 oklch(0.3 0.03 60 / 8%), 0 1px 2px -1px oklch(0.3 0.03 60 / 8%);
-  --shadow-lift: 0 8px 24px -4px oklch(0.3 0.05 55 / 14%), 0 4px 8px -2px oklch(0.3 0.05 55 / 8%);
-  --shadow-card: 0 2px 8px -1px oklch(0.3 0.04 60 / 10%), 0 1px 3px -1px oklch(0.3 0.04 60 / 6%);
-
-  /* Sidebar */
-  --sidebar: oklch(0.97 0.01 75);
-  --sidebar-foreground: oklch(0.18 0.01 50);
-  --sidebar-primary: oklch(0.52 0.13 32);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.92 0.01 68);
-  --sidebar-accent-foreground: oklch(0.24 0.01 50);
-  --sidebar-border: oklch(0.9 0.01 70);
-  --sidebar-ring: oklch(0.52 0.13 32);
+  --shadow-soft: 0 1px 3px oklch(0.23 0.02 185 / 6%);
+  --shadow-card: 0 8px 24px oklch(0.23 0.02 185 / 12%);
 }
 
-/* ── Dark mode — warm charcoal ────────────────────────────────────────────── */
+/* ── Dark mode — deep slate, never black ──────────────────────────────────── */
 .dark {
-  --background: oklch(0.15 0.01 240);
-  --foreground: oklch(0.95 0.008 80);
+  --background: oklch(0.185 0.009 184);
+  --foreground: oklch(0.961 0.008 177);
 
-  --card: oklch(0.2 0.01 245);
-  --card-foreground: oklch(0.95 0.008 80);
+  --card: oklch(0.233 0.015 181);
 
-  --popover: oklch(0.22 0.01 245);
-  --popover-foreground: oklch(0.95 0.008 80);
+  --muted: oklch(0.279 0.02 180);
+  --muted-foreground: oklch(0.721 0.028 182);
 
-  /* Brighter terracotta on dark */
-  --primary: oklch(0.7 0.14 34);
-  --primary-foreground: oklch(0.1 0.01 240);
+  --header-bg: oklch(0.185 0.009 184 / 92%);
 
-  --secondary: oklch(0.27 0.01 245);
-  --secondary-foreground: oklch(0.9 0.006 80);
+  --border: oklch(0.318 0.022 182);
+  --border-strong: oklch(0.435 0.031 181);
 
-  --muted: oklch(0.27 0.008 245);
-  --muted-foreground: oklch(0.68 0.01 240);
+  --primary: oklch(0.647 0.105 179);
+  --primary-hover: oklch(0.701 0.11 180);
+  --primary-foreground: oklch(0.197 0.025 182);
+  --primary-tint: oklch(0.647 0.105 179 / 17%);
+  --primary-tint-fg: oklch(0.841 0.098 181);
 
-  --accent: oklch(0.27 0.01 245);
-  --accent-foreground: oklch(0.9 0.006 80);
+  --destructive: oklch(0.711 0.166 22);
+  --destructive-foreground: oklch(0.197 0.025 182);
 
-  --destructive: oklch(0.7 0.19 22);
-  --destructive-foreground: oklch(0.1 0.01 240);
+  --sage: oklch(0.647 0.105 179 / 17%);
+  --sage-fg: oklch(0.841 0.098 181);
+  --amber-warm: oklch(0.795 0.162 86 / 17%);
+  --amber-warm-fg: oklch(0.905 0.166 98);
+  --stone: oklch(0.29 0.016 183);
+  --stone-fg: oklch(0.721 0.018 183);
+  --urgent: oklch(0.711 0.166 22 / 16%);
+  --urgent-fg: oklch(0.808 0.103 20);
 
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.7 0.14 34);
+  --bar-empty: oklch(0.369 0.025 180);
 
-  --chart-1: oklch(0.7 0.14 34);
-  --chart-2: oklch(0.65 0.12 155);
-  --chart-3: oklch(0.6 0.14 250);
-  --chart-4: oklch(0.72 0.12 80);
-  --chart-5: oklch(0.55 0.16 300);
+  --channel-wa: oklch(0.8 0.182 152);
+  --channel-tg: oklch(0.754 0.139 233);
 
-  /* Brand tokens — dark variants */
-  --terracotta: oklch(0.7 0.14 34);
-  --terracotta-fg: oklch(0.1 0.01 240);
-
-  --sage: oklch(0.32 0.07 155);
-  --sage-fg: oklch(0.8 0.08 155);
-
-  --amber-warm: oklch(0.35 0.1 78);
-  --amber-warm-fg: oklch(0.88 0.1 78);
-
-  --stone: oklch(0.3 0.004 60);
-  --stone-fg: oklch(0.76 0.006 55);
-
-  --ink: oklch(0.95 0.008 80);
-  --cream: oklch(0.2 0.01 245);
-  --sand: oklch(0.17 0.01 242);
-  --linen: oklch(0.22 0.01 245);
-
-  --shadow-soft: 0 1px 3px 0 oklch(0 0 0 / 30%), 0 1px 2px -1px oklch(0 0 0 / 20%);
-  --shadow-lift: 0 8px 24px -4px oklch(0 0 0 / 40%), 0 4px 8px -2px oklch(0 0 0 / 25%);
-  --shadow-card: 0 2px 8px -1px oklch(0 0 0 / 35%), 0 1px 3px -1px oklch(0 0 0 / 20%);
-
-  --sidebar: oklch(0.18 0.01 243);
-  --sidebar-foreground: oklch(0.95 0.008 80);
-  --sidebar-primary: oklch(0.7 0.14 34);
-  --sidebar-primary-foreground: oklch(0.1 0.01 240);
-  --sidebar-accent: oklch(0.27 0.01 245);
-  --sidebar-accent-foreground: oklch(0.9 0.006 80);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.7 0.14 34);
+  --shadow-soft: 0 1px 4px oklch(0 0 0 / 35%);
+  --shadow-card: 0 12px 32px oklch(0 0 0 / 55%);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-    font-size: 15px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    @apply border-border;
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   h1,
   h2,
   h3 {
-    @apply font-serif;
+    letter-spacing: -0.02em;
   }
-  /* Smooth scroll */
-  html {
-    scroll-behavior: smooth;
-  }
-  /* Better focus rings */
   :focus-visible {
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
 }
 
-/* ── Utility shadows (accessible via shadow-soft, shadow-lift, shadow-card) ── */
-@layer utilities {
-  .shadow-soft {
-    box-shadow: var(--shadow-soft);
-  }
-  .shadow-lift {
-    box-shadow: var(--shadow-lift);
-  }
-  .shadow-card {
-    box-shadow: var(--shadow-card);
-  }
-  /* Hide scrollbar while keeping scroll functionality */
-  .no-scrollbar::-webkit-scrollbar {
+/* A small label above a group of fields, filters or amounts */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Hides the scrollbar of something that still scrolls */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
     display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
   }
 }

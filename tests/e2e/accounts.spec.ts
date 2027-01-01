@@ -40,7 +40,7 @@ test(
   "signing out ends the session (ACCOUNTS-5)",
   { tag: "@smoke" },
   async ({ sellerPage: page }) => {
-    await page.getByRole("button", { name: "Sign Out" }).click()
+    await page.getByRole("button", { name: "Sign out" }).click()
     await expect(page).toHaveURL(/\/en\/admin\/login$/)
     await page.goto("/en/admin/customers")
     await expect(page).toHaveURL(/\/en\/admin\/login$/)
@@ -51,7 +51,7 @@ test("a sign-out that fails says so and stays signed in (ACCOUNTS-5)", async ({
   sellerPage: page,
 }) => {
   await page.route("**/auth/v1/logout*", (route) => route.abort())
-  await page.getByRole("button", { name: "Sign Out" }).click()
+  await page.getByRole("button", { name: "Sign out" }).click()
   await expect(page.getByText("Couldn't sign out. Please try again.")).toBeVisible()
   await expect(page.getByText("Signed out.")).toHaveCount(0)
   await expect(page).toHaveURL(/\/en\/admin$/)
@@ -69,7 +69,7 @@ test("signing out on one device leaves another signed in (ACCOUNTS-1, ACCOUNTS-5
   await signIn(other, seller.email, seller.password)
   await expect(other).toHaveURL(/\/en\/admin$/)
 
-  await page.getByRole("button", { name: "Sign Out" }).click()
+  await page.getByRole("button", { name: "Sign out" }).click()
   await expect(page).toHaveURL(/login$/)
   await expireSession(other)
   await other.goto("/en/admin/customers")
@@ -108,7 +108,7 @@ test("on a phone, every seller screen is reachable and marked (ACCOUNTS-7)", asy
   )
   await expect(page.getByRole("link", { name: "Categories" })).toHaveCount(0)
   await page.getByRole("button", { name: "More" }).click()
-  const menu = page.getByRole("dialog", { name: "Admin" })
+  const menu = page.getByRole("dialog", { name: "More" })
   await menu.getByRole("link", { name: "Categories" }).click()
   await expect(page).toHaveURL(/\/admin\/categories$/)
   await expect(menu).toHaveCount(0)

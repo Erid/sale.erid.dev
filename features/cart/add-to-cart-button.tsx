@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Check, ShoppingCart } from "lucide-react"
+import { Check, ShoppingBag } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/confirm-dialog"
@@ -14,9 +14,15 @@ interface AddToCartButtonProps {
   /** The public collections the item is in. */
   listSlugs: string[]
   isAvailable: boolean
+  className?: string
 }
 
-export function AddToCartButton({ itemId, listSlugs, isAvailable }: AddToCartButtonProps) {
+export function AddToCartButton({
+  itemId,
+  listSlugs,
+  isAvailable,
+  className,
+}: AddToCartButtonProps) {
   const t = useTranslations("cart")
   const [isAsking, setIsAsking] = useState(false)
   const { entries, add, remove, clear } = useCart()
@@ -38,13 +44,15 @@ export function AddToCartButton({ itemId, listSlugs, isAvailable }: AddToCartBut
     <>
       <Button
         size="xl"
-        variant={inCart ? "pill-outline" : "pill"}
-        className="w-full"
+        variant={inCart ? "outline" : "default"}
+        className={className}
         disabled={!isAvailable && !inCart}
         onClick={inCart ? removeItem : addItem}
       >
-        {inCart ? <Check className="mr-2 h-4 w-4" /> : <ShoppingCart className="mr-2 h-4 w-4" />}
-        {inCart ? t("remove") : t("add")}
+        {inCart ? <Check /> : <ShoppingBag />}
+        <span className="truncate">
+          {inCart ? t("inCart") : isAvailable ? t("add") : t("unavailable")}
+        </span>
       </Button>
 
       <ConfirmDialog

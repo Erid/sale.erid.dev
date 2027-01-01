@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "Garage Sale",
     "error": "Something went wrong",
     "notFound": "Page not found",
     "save": "Save",
@@ -17,39 +16,52 @@
     "notFoundHint": "The link may be wrong, or the page may have moved."
   },
   "nav": {
-    "switchLanguage": "Español"
+    "otherLanguage": "Español",
+    "switchLanguage": "Cambiar a español"
   },
   "home": {
-    "title": "Garage Sale",
-    "subtitle": "Browse available items and send us a WhatsApp message to purchase.",
-    "publicLists": "Browse Collections",
+    "title": "Érid Sale — Personal Home Sale",
+    "subtitle": "Browse one-off items, collect favorites in your cart, and open a chat draft for the seller to confirm.",
+    "publicLists": "Personal home sale",
     "listsEmpty": "No collections available yet. Check back soon!",
     "itemCount": "{count, plural, one {# item} other {# items}}",
-    "eyebrow": "Open Garage Sale",
     "listsEmptyHint": "Collections will appear here when they're made available.",
-    "featured": "Featured"
+    "siteName": "Érid Sale",
+    "openCollection": "Open collection",
+    "openCount": "{count, plural, one {# open collection} other {# open collections}}",
+    "updated": "Updated {when}"
   },
   "catalog": {
     "search": "Search items...",
     "filters": "Filters",
     "category": "Category",
-    "allCategories": "All categories",
     "tags": "Tags",
     "condition": "Condition",
-    "allConditions": "All conditions",
     "priceRange": "Price range",
-    "priceUsdRange": "USD price",
-    "priceCrcRange": "CRC price",
-    "minPrice": "Min",
-    "maxPrice": "Max",
     "availability": "Availability",
     "clearFilters": "Clear filters",
-    "noResults": "No items match your filters.",
-    "noResultsHint": "Try adjusting your search or clearing filters.",
+    "noResults": "No items match these filters",
+    "noResultsHint": "Try widening the price range or clearing a filter.",
     "removeFilter": "Remove {name} filter",
     "notFound": "Collection not found",
     "notFoundHint": "This collection may be private or no longer available.",
-    "allStatuses": "Any status"
+    "noPhoto": "No photo yet",
+    "all": "All",
+    "any": "Any",
+    "clearAll": "Clear all",
+    "filtersCount": "Filters ({count})",
+    "filteredCount": "{shown} of {total} items",
+    "showMatches": "{count, plural, =0 {No matching items} one {Show # item} other {Show # items}}",
+    "splitCurrencies": "Split USD & CRC",
+    "linkCurrencies": "Link USD & CRC",
+    "linkedPriceHint": "Linked at ≈ {rate} / $1 for filtering only — listed prices stay in their original currency.",
+    "priceUnder": "Under {price}",
+    "minPrice": "Minimum price",
+    "maxPrice": "Maximum price",
+    "minPriceIn": "Minimum price in {currency}",
+    "maxPriceIn": "Maximum price in {currency}",
+    "priceAbout": "{price}, about {converted}",
+    "noLimit": "No limit"
   },
   "item": {
     "condition": {
@@ -74,27 +86,24 @@
       "delivered": "Delivered"
     },
     "quantity": "Quantity",
-    "area": "Area / Neighborhood",
     "category": "Category",
     "tags": "Tags",
     "relatedItems": "Related Items",
     "relatedEyebrow": "You might also love",
-    "about": "About this piece",
+    "about": "About this item",
     "gallery": {
       "next": "Next image",
       "prev": "Previous image",
       "close": "Close gallery",
       "imageOf": "Image {current} of {total}",
-      "enlarge": "Enlarge photo"
+      "enlarge": "Enlarge photo",
+      "enlargeShort": "Enlarge"
     },
-    "noDescription": "No description available.",
     "notFound": "Item not found",
     "notFoundHint": "This item may have been removed or the link is incorrect.",
     "comparison": {
-      "title": "Compare with new",
-      "cta": "View new on {host}",
+      "title": "Compare new",
       "save": "Save {percent}%",
-      "ourPrice": "Our price",
       "newPrice": "New price"
     },
     "state": {
@@ -109,31 +118,34 @@
       "cancelled": "cancelled {date}",
       "refunded": "refunded {date}"
     },
-    "notPublic": "Buyers can't see this item. Add it to a public collection so they can ask for it."
+    "notPublic": "Buyers can't see this item. Add it to a public collection so they can ask for it.",
+    "conditionLabel": "Condition:",
+    "backToCollection": "Back to {name}",
+    "filtersKept": "{count, plural, one {# filter kept} other {# filters kept}}",
+    "listedIn": "Listed in collections:",
+    "pickupArea": "General pickup area",
+    "viewOnMaps": "View area on Maps",
+    "exactAddressNote": "Approximate neighborhood only — exact pickup details are shared when confirming.",
+    "askDirectly": "Ask directly about this item only:"
   },
   "cart": {
     "title": "Your Cart",
-    "empty": "Your cart is empty.",
+    "empty": "Your cart is empty",
     "total": "Total",
-    "checkout": "Send WhatsApp Request",
-    "itemUnavailableWarning": "Some items in your cart are no longer available.",
+    "itemUnavailableWarning": "One or more items in your cart are no longer available and are excluded from the total.",
     "continueShopping": "Continue shopping",
     "clearCart": "Clear cart",
     "confirmDifferentList": "This item is from a different collection. Clear your current cart and add this item?",
     "confirmDifferentListTitle": "Different collection",
     "clearAndAdd": "Clear and add",
-    "itemsUnavailable": "Some items in your cart are no longer available and will be removed:",
-    "removeUnavailableAndContinue": "Remove and continue",
-    "sending": "Sending...",
-    "requestSent": "WhatsApp opened — complete your request there.",
+    "requestSent": "{app} opened — complete your request there.",
     "noAvailableItems": "All items in your cart are unavailable. Please remove them and try again.",
     "added": "Added to cart.",
     "removed": "Removed from cart.",
     "remove": "Remove",
     "open": "Cart{count, plural, =0 {} one {, # item} other {, # items}}",
     "add": "Add to Cart",
-    "ask": "Ask about this item on WhatsApp",
-    "sendFailed": "Couldn't open WhatsApp. Please try again.",
+    "sendFailed": "Couldn't open {app}. Please try again.",
     "tooManyRequests": "Too many requests from your connection. Please try again in an hour.",
     "loadFailed": "Couldn't load your cart.",
     "tryAgain": "Try again",
@@ -144,25 +156,59 @@
       "available": "available",
       "requested": "requested",
       "sold": "sold"
-    }
+    },
+    "button": "Cart",
+    "askOn": "Ask on {app}",
+    "askShort": "Ask",
+    "inCart": "In Cart · Remove",
+    "unavailable": "Currently unavailable",
+    "emptyHint": "Add available items from a collection to request them together.",
+    "preview": "Message draft preview",
+    "sendOn": "Open {app} Draft",
+    "review": {
+      "title": "Some items became unavailable",
+      "description": "Remove unavailable items and continue with the available ones?",
+      "confirm": "Remove & open draft",
+      "goBack": "Go back"
+    },
+    "clear": {
+      "title": "Clear your cart?",
+      "description": "This removes all items from your cart. You can add them again anytime.",
+      "confirm": "Yes, clear cart",
+      "cancel": "Cancel"
+    },
+    "draftNote": "Opens a chat draft — no online payment or automatic reservation."
   },
   "admin": {
     "title": "Admin",
     "dashboard": {
-      "inventory": "Inventory",
-      "financial": "Financial Summary",
-      "followUp": "Needs Follow-up",
-      "followUpEmpty": "All caught up!",
-      "paidAwaitingDelivery": "Paid, awaiting delivery",
-      "paidAwaitingDeliveryDesc": "Payment confirmed — these items still need to be handed over.",
-      "requestedNoAction": "Requested, pending action",
-      "requestedNoActionDesc": "New requests without payment or delivery yet. Don't let these sit too long.",
-      "listRevenue": "Revenue by List",
+      "title": "Seller Follow-up",
+      "description": "Longest waiting first · Mark paid or delivered in one tap",
+      "tabs": {
+        "all": "All",
+        "payment": "Unpaid",
+        "delivery": "To deliver",
+        "answer": "New"
+      },
+      "steps": {
+        "payment": "Awaiting payment",
+        "delivery": "Paid · Deliver",
+        "answer": "New request"
+      },
+      "waitingDays": "Waiting {count, plural, one {# day} other {# days}}",
+      "waitingHours": "Waiting {count, plural, =0 {less than an hour} one {# hour} other {# hours}}",
+      "since": {
+        "requested": "Requested {date}",
+        "sold": "Sold {date}",
+        "paid": "Paid {date}",
+        "delivered": "Delivered {date}"
+      },
+      "allCaughtUp": "All caught up! Every open request and sale is complete.",
+      "noneInTab": "Nothing is waiting here.",
+      "financial": "Financial totals (separate)",
+      "status": "Status",
+      "listRevenue": "Revenue by collection",
       "listRevenueEmpty": "No paid sales recorded yet.",
-      "viewAll": "View all",
-      "awaitingPayment": "Awaiting payment",
-      "awaitingPaymentDesc": "Sold or delivered, but not paid yet.",
-      "allClear": "All clear",
       "markedPaid": "Marked as paid",
       "markedDelivered": "Marked as delivered",
       "markedSold": "Marked as sold"
@@ -176,28 +222,21 @@
       "unreachable": "Couldn't reach the server. Please try again.",
       "submitting": "Signing in…"
     },
-    "signOut": "Sign Out",
+    "signOut": "Sign out",
     "signedOut": "Signed out.",
     "stats": {
-      "totalItems": "Total Items",
       "available": "Available",
       "requested": "Requested",
       "sold": "Sold",
-      "totalCustomers": "Customers",
-      "needsFollowUp": "Needs Follow-up",
-      "paidRevenue": "Collected",
-      "toCollect": "To Collect",
-      "toDeliver": "To Deliver",
-      "byCurrencyCount": "{usd} USD · {crc} CRC",
-      "itemSummary": "{count, plural, one {# item} other {# items}}",
-      "paidRevenueHint": "Sold items with payment confirmed",
-      "toCollectHint": "Sold or delivered, but not paid yet",
-      "toDeliverHint": "Paid but not yet handed over"
+      "collected": "Collected",
+      "toCollect": "To collect",
+      "toDeliver": "To deliver",
+      "summary": "{items, plural, one {# item} other {# items}} ({usd} USD · {crc} CRC) · {customers, plural, one {# customer} other {# customers}}"
     },
     "nav": {
       "dashboard": "Dashboard",
       "items": "Items",
-      "lists": "Lists",
+      "lists": "Collections",
       "categories": "Categories",
       "tags": "Tags",
       "customers": "Customers",
@@ -259,6 +298,7 @@
         "lists": "Collections",
         "listsHint": "Assign this item to one or more collections.",
         "namePlaceholder": "Item name",
+        "locationArea": "Area / Neighborhood",
         "locationAreaPlaceholder": "e.g. Guachipelín, Escazú",
         "comparisonPrice": "Comparison Price (optional)",
         "comparisonPricePlaceholder": "Price new",
@@ -553,7 +593,7 @@
       },
       "count": "{count, plural, one {# record} other {# records}}"
     },
-    "viewPublicSite": "View Public Site",
+    "viewPublicSite": "View public shop",
     "saleErrors": {
       "alreadyRequested": "Item already has an active request.",
       "alreadySold": "This item is already sold. Return it to stock first.",

@@ -9,7 +9,6 @@ interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 /**
  * Pill-shaped toggle button used in filter bars, tag rows, and category rails.
- * Active state shows a filled terracotta-tinted pill.
  */
 export function Chip({ active, className, children, ...props }: ChipProps) {
   return (
@@ -17,12 +16,11 @@ export function Chip({ active, className, children, ...props }: ChipProps) {
       type="button"
       aria-pressed={active}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-150 shrink-0 cursor-pointer",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1",
+        "inline-flex items-center gap-1.5 rounded-full border h-8 px-3 text-xs font-semibold transition-colors duration-150 shrink-0 cursor-pointer",
         "disabled:pointer-events-none disabled:opacity-50",
         active
-          ? "bg-primary text-primary-foreground border-primary shadow-soft"
-          : "border-border bg-card text-foreground hover:bg-muted hover:border-border/80",
+          ? "bg-primary text-primary-foreground border-primary"
+          : "border-border bg-card text-foreground hover:border-border-strong hover:bg-muted",
         className,
       )}
       {...props}

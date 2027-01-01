@@ -1,32 +1,30 @@
 import type { Locale } from "next-intl"
+import { pickLocalized } from "@/i18n/localized"
 import type { Item } from "@/lib/domain"
 import { formatPrice } from "@/lib/format-price"
-import { whatsappUrl } from "@/lib/whatsapp"
 
-interface ChatMessage {
-  phone: string
-  locale: Locale
-  items: Pick<Item, "name" | "price" | "currency">[]
-}
+type DraftItem = Pick<Item, "name" | "name_en" | "price" | "currency"> & { collection_name: string }
 
-/** A WhatsApp link that opens a chat with the seller and a draft for the buyer to send. */
-export function buildChatUrl({ phone, locale, items }: ChatMessage): string {
-  const { greeting, total, footer } = TEXT[locale]
+/**
+ * What the buyer sends to the seller, whichever app they use. The cart previews it with this same
+ * function, so that what it shows is what the chat opens with. Needs at least one item.
+ */
+export function draftText(items: DraftItem[], locale: Locale): string {
+  const text = TEXT[locale][items.length === 1 ? "one" : "many"]
   const lines = items.map(
-    ({ name, price, currency }) => `• ${name} — ${formatPrice(price, currency)}`,
+    (item) => `• ${pickLocalized(item, locale)} — ${formatPrice(item.price, item.currency)}`,
   )
   const totals = totalByCurrency(items).map(
-    ([currency, amount]) => `${total}: ${formatPrice(amount, currency)}`,
+    ([currency, amount]) => `Total: ${formatPrice(amount, currency)}`,
   )
-  const text = [
-    greeting,
+  return [
+    text.greeting(items[0].collection_name),
     "",
     ...lines,
     ...(items.length > 1 ? ["", ...totals] : []),
     "",
-    footer,
+    text.question,
   ].join("\n")
-  return whatsappUrl(phone, text)
 }
 
 /** Prices are never converted, so each currency has its own total. */
@@ -40,13 +38,23 @@ export function totalByCurrency(items: Pick<Item, "price" | "currency">[]) {
 
 const TEXT = {
   en: {
-    greeting: "Hi! I'm interested in the following items from your garage sale:",
-    total: "Total",
-    footer: "Please let me know if they are still available. Thank you!",
+    one: {
+      greeting: (collection: string) => `Hi! I'm interested in this item from ${collection}:`,
+      question: "Is it still available?",
+    },
+    many: {
+      greeting: (collection: string) => `Hi! I'm interested in these items from ${collection}:`,
+      question: "Are these still available?",
+    },
   },
   es: {
-    greeting: "¡Hola! Me interesan los siguientes artículos de tu venta de garaje:",
-    total: "Total",
-    footer: "Por favor avísame si todavía están disponibles. ¡Gracias!",
+    one: {
+      greeting: (collection: string) => `¡Hola! Me interesa este artículo de ${collection}:`,
+      question: "¿Todavía está disponible?",
+    },
+    many: {
+      greeting: (collection: string) => `¡Hola! Me interesan estos artículos de ${collection}:`,
+      question: "¿Cuáles siguen disponibles?",
+    },
   },
 }

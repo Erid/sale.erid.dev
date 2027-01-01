@@ -84,7 +84,7 @@ function RequestForm({ itemId, onClose }: Pick<RequestDialogProps, "itemId" | "o
     <>
       <div className="space-y-4 py-1">
         {isNew ? (
-          <div className="space-y-3 rounded-xl border border-border/60 bg-muted/30 p-3">
+          <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-3">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t("newCustomer")}

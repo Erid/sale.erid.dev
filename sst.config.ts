@@ -52,6 +52,8 @@ export default $config({
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey.value,
           SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey.value,
           NEXT_PUBLIC_SITE_URL: `https://${DOMAIN}`,
+          // Colones for a dollar, only for comparing prices in the filter. Update it now and then.
+          CRC_PER_USD: "450",
         },
       },
       { dependsOn: [authority] },

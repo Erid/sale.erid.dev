@@ -52,7 +52,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
                 aria-expanded={open}
                 aria-label={`${t("selectCountry")} +${country.dialCode}`}
                 className={cn(
-                  "flex h-8 shrink-0 items-center gap-1.5 rounded-l-lg rounded-r-none border border-r-0 border-input bg-transparent px-2.5 transition-colors outline-none",
+                  "flex h-10 shrink-0 items-center gap-1.5 rounded-l-lg rounded-r-none border border-r-0 border-input bg-card px-2.5 transition-colors outline-none",
                   "hover:bg-muted",
                   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:z-10",
                   "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
@@ -113,7 +113,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           onChange={handlePhoneValueChange}
           disabled={disabled}
           className={cn(
-            "h-8 w-full min-w-0 rounded-r-lg rounded-l-none border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none",
+            "h-10 w-full min-w-0 rounded-r-lg rounded-l-none border border-input bg-card px-2.5 py-1 text-base transition-colors outline-none",
             "placeholder:text-muted-foreground",
             "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
             "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50",

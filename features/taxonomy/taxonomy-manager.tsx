@@ -65,10 +65,8 @@ export function TaxonomyManager({ kind, terms }: TaxonomyManagerProps) {
               setEditTarget(null)
               setDialogOpen(true)
             }}
-            size="sm"
-            className="gap-1.5"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             {t("new")}
           </Button>
         }
@@ -77,58 +75,60 @@ export function TaxonomyManager({ kind, terms }: TaxonomyManagerProps) {
       {terms.length === 0 ? (
         <p className="text-muted-foreground text-sm py-8 text-center">{t("empty")}</p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("table.name")}</TableHead>
-              <TableHead>{t("table.nameEn")}</TableHead>
-              <TableHead>{t("table.slug")}</TableHead>
-              <TableHead>{t("table.items")}</TableHead>
-              <TableHead className="w-16">
-                <span className="sr-only">{tCommon("actions")}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {terms.map((term) => (
-              <TableRow key={term.id}>
-                <TableCell className="font-medium">{term.name}</TableCell>
-                <TableCell className="text-muted-foreground">{term.name_en}</TableCell>
-                <TableCell>
-                  <Badge variant="secondary" className="font-mono text-xs">
-                    {term.slug}
-                  </Badge>
-                </TableCell>
-                <TableCell>{term.item_count}</TableCell>
-                <TableCell>
-                  <div className="flex gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8"
-                      aria-label={tCommon("edit")}
-                      onClick={() => {
-                        setEditTarget(term)
-                        setDialogOpen(true)
-                      }}
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive hover:text-destructive"
-                      aria-label={tCommon("delete")}
-                      onClick={() => setDeleteTarget(term)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </TableCell>
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("table.name")}</TableHead>
+                <TableHead>{t("table.nameEn")}</TableHead>
+                <TableHead>{t("table.slug")}</TableHead>
+                <TableHead>{t("table.items")}</TableHead>
+                <TableHead className="w-16">
+                  <span className="sr-only">{tCommon("actions")}</span>
+                </TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {terms.map((term) => (
+                <TableRow key={term.id}>
+                  <TableCell className="font-medium">{term.name}</TableCell>
+                  <TableCell className="text-muted-foreground">{term.name_en}</TableCell>
+                  <TableCell>
+                    <Badge variant="secondary" className="font-mono text-xs">
+                      {term.slug}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{term.item_count}</TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        aria-label={tCommon("edit")}
+                        onClick={() => {
+                          setEditTarget(term)
+                          setDialogOpen(true)
+                        }}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:text-destructive"
+                        aria-label={tCommon("delete")}
+                        onClick={() => setDeleteTarget(term)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
 
       {/* Create / Edit dialog */}

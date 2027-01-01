@@ -11,7 +11,7 @@ interface SectionHeaderProps {
 }
 
 /**
- * Eyebrow + serif title + optional description + optional action.
+ * Eyebrow + title + optional description + optional action.
  * Replaces ad-hoc h1/h2 + p combos throughout the app.
  */
 export function SectionHeader({
@@ -25,25 +25,14 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <div className={cn("space-y-1.5", align === "center" && "text-center", className)}>
-      {eyebrow && (
-        <p
-          className={cn(
-            "text-xs font-semibold uppercase tracking-widest text-primary",
-            align === "center" && "mx-auto",
-          )}
-        >
-          {eyebrow}
-        </p>
-      )}
+      {eyebrow && <p className={cn("label-mono", align === "center" && "mx-auto")}>{eyebrow}</p>}
       <div
         className={cn(
           "flex items-start justify-between gap-4",
           align === "center" && "justify-center",
         )}
       >
-        <Tag className="font-serif text-2xl font-semibold leading-tight tracking-tight text-foreground">
-          {title}
-        </Tag>
+        <Tag className="text-xl font-bold leading-tight text-foreground">{title}</Tag>
         {action && <div className="shrink-0">{action}</div>}
       </div>
       {description && (

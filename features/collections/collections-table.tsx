@@ -64,7 +64,7 @@ export function CollectionsTable({ collections, revenue, locale }: CollectionsTa
       {collections.length === 0 ? (
         <p className="text-sm text-muted-foreground py-8 text-center">{t("listsPage.empty")}</p>
       ) : (
-        <div className="rounded-lg border overflow-hidden">
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
           <Table>
             <TableHeader>
               <TableRow>
@@ -85,7 +85,7 @@ export function CollectionsTable({ collections, revenue, locale }: CollectionsTa
             <TableBody>
               {collections.map((list) => (
                 <TableRow key={list.id}>
-                  <TableCell>
+                  <TableCell className="w-full max-w-0">
                     <Link
                       href={`/admin/lists/${list.id}`}
                       className="font-medium text-sm hover:underline"
@@ -93,7 +93,7 @@ export function CollectionsTable({ collections, revenue, locale }: CollectionsTa
                       {list.name}
                     </Link>
                     {list.description && (
-                      <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {list.description}
                       </p>
                     )}
@@ -103,13 +103,13 @@ export function CollectionsTable({ collections, revenue, locale }: CollectionsTa
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
                     {list.is_public ? (
-                      <Badge variant="default" className="gap-1 text-xs">
-                        <Globe className="h-3 w-3" />
+                      <Badge variant="sage">
+                        <Globe />
                         {t("listsPage.public")}
                       </Badge>
                     ) : (
-                      <Badge variant="secondary" className="gap-1 text-xs">
-                        <Lock className="h-3 w-3" />
+                      <Badge variant="secondary">
+                        <Lock />
                         {t("listsPage.private")}
                       </Badge>
                     )}

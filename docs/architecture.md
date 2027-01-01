@@ -149,7 +149,7 @@ Links are shared in chats, and should open in the language they were shared in. 
 
 ### ADR-002: Dollars and colones, never converted
 
-Sellers quote in either, and an exchange rate would make a price nobody agreed to. Filters, totals and statistics keep the two apart. A third currency means changing a check constraint and every place that lists the two.
+Sellers quote in either, and an exchange rate would make a price nobody agreed to. Prices, totals and statistics keep the two apart. The one exception is the price filter in the shop: most buyers have one budget, so it compares both currencies at an approximate [reference rate](deploy.md#exchange-rate) that it shows, and never displays a converted price as an item's own. A third currency means changing a check constraint and every place that lists the two.
 
 ### ADR-003: Every signed-in account is a seller
 

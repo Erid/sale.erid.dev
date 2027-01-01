@@ -19,12 +19,13 @@ type Story = StoryObj<typeof meta>
 export const Available: Story = {
   // Also proves that stories find the sample photos.
   play: async ({ canvas }) => {
+    await expect(canvas.getByText("Excellent")).toBeVisible()
     const photo = canvas.getByRole<HTMLImageElement>("img")
     await waitFor(() => expect(photo.naturalWidth).toBeGreaterThan(0))
   },
 }
 
-/** The card says so when an item is requested or sold (CATALOG-4). */
+/** Every card says whether the item can still be bought, and its condition (CATALOG-4). */
 export const Requested: Story = {
   args: { item: table },
   play: ({ canvas }) => expect(canvas.getByText("Requested")).toBeVisible(),
@@ -32,10 +33,14 @@ export const Requested: Story = {
 
 export const Sold: Story = {
   args: { item: plant },
-  play: ({ canvas }) => expect(canvas.getAllByText("Sold")[0]).toBeVisible(),
+  play: ({ canvas }) => expect(canvas.getByText("Sold")).toBeVisible(),
 }
 
-export const WithoutPhoto: Story = { args: { item: { ...lamp, images: [] } } }
+/** Part of the description takes the place of the photo (CATALOG-4). */
+export const WithoutPhoto: Story = {
+  args: { item: { ...lamp, images: [], condition: "needs_repair" } },
+  play: ({ canvas }) => expect(canvas.getByText(/Brass, with a linen shade/)).toBeVisible(),
+}
 
 export const InSpanish: Story = {
   globals: { locale: "es" },

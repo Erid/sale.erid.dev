@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { ShoppingBag } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { CartContents } from "./cart-contents"
@@ -20,31 +19,28 @@ export function CartButton() {
   return (
     <>
       <Button
-        variant="ghost"
-        size="icon"
         onClick={() => setOpen(true)}
-        className="relative h-8 w-8 rounded-full"
+        className="ml-1 h-9.5 min-w-11 px-3.5"
         aria-label={t("open", { count })}
       >
-        <ShoppingBag className="size-4" />
+        <ShoppingBag />
+        <span className="hidden md:inline">{t("button")}</span>
         {count > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground leading-none shadow-soft">
-            {count > 9 ? "9+" : count}
+          <span className="rounded-full bg-black/18 px-1.5 font-mono text-[11px] leading-normal tabular-nums">
+            {count}
           </span>
         )}
       </Button>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" className="w-full data-[side=right]:w-full sm:max-w-md bg-card">
-          <SheetHeader className="border-b border-border/40">
-            <SheetTitle className="flex items-center gap-2 font-serif text-lg">
-              <ShoppingBag className="size-5 text-primary" />
+        <SheetContent
+          side="right"
+          className="gap-0 bg-card data-[side=right]:w-[92%] data-[side=right]:sm:max-w-[420px]"
+        >
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="font-extrabold">
               {t("title")}
-              {count > 0 && (
-                <Badge variant="terracotta" className="h-auto px-2 py-0.5 text-xs font-semibold">
-                  {count}
-                </Badge>
-              )}
+              {count > 0 && ` (${count})`}
             </SheetTitle>
           </SheetHeader>
           <CartContents onDone={() => setOpen(false)} />

@@ -2,75 +2,76 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { ImageIcon, ZoomIn } from "lucide-react"
+import { ZoomIn } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Dialog, DialogTrigger } from "@/components/ui/dialog"
 import type { ItemImage } from "@/lib/domain"
 import { getImagePublicUrl } from "@/lib/photos"
 import { cn } from "@/lib/utils"
-import { PhotoArrows } from "./photo-arrows"
 import { PhotoViewer } from "./photo-viewer"
 import { useSwipe } from "./use-swipe"
 
 interface ItemGalleryProps {
+  /** At least one. */
   images: ItemImage[]
   itemName: string
+  isSold: boolean
 }
 
-export function ItemGallery({ images, itemName }: ItemGalleryProps) {
+export function ItemGallery({ images, itemName, isSold }: ItemGalleryProps) {
   const t = useTranslations("item.gallery")
   const [index, setIndex] = useState(0)
   const step = (by: 1 | -1) => setIndex((i) => (i + by + images.length) % images.length)
   const swipeRef = useSwipe({ onSwipeLeft: () => step(1), onSwipeRight: () => step(-1) })
   const photo = images[index]
 
-  if (!photo) {
-    return (
-      <div className="aspect-square w-full rounded-3xl bg-muted flex items-center justify-center ring-1 ring-border/50">
-        <ImageIcon className="h-12 w-12 text-muted-foreground/30" aria-hidden />
-      </div>
-    )
-  }
-
   return (
     <Dialog>
-      <div className="space-y-3">
+      <div className="min-w-0 space-y-2">
         <div
           ref={swipeRef}
-          className="group relative overflow-hidden rounded-3xl bg-muted touch-pan-y ring-1 ring-border/40 shadow-soft"
+          className="relative touch-pan-y overflow-hidden rounded-2xl border border-border bg-muted"
         >
           <DialogTrigger
             aria-label={t("enlarge")}
-            className="block w-full cursor-zoom-in rounded-3xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring"
+            className="block w-full cursor-zoom-in rounded-2xl focus-visible:-outline-offset-2"
           >
             <Image
               src={getImagePublicUrl(photo.storage_path)}
               alt={photo.alt_text ?? itemName}
               width={photo.width}
               height={photo.height}
-              className="w-full h-auto object-contain max-h-[65vh] transition-transform duration-500 group-hover:scale-[1.01]"
-              sizes="(max-width: 1024px) 100vw, 50vw"
+              className={cn(
+                "h-75 w-full object-cover lg:h-135",
+                isSold && "opacity-65 grayscale-[85%]",
+              )}
+              sizes="(max-width: 1023px) 100vw, 640px"
               preload
+              fetchPriority="high"
             />
-            <span className="absolute top-3 right-3 rounded-full bg-background/80 backdrop-blur-sm p-2 text-foreground/80 opacity-0 group-hover:opacity-100 transition-opacity">
-              <ZoomIn className="h-4 w-4" aria-hidden />
+            <span className="absolute top-2.5 right-2.5 inline-flex h-8.5 items-center gap-1.5 rounded-full border border-border-strong bg-card px-2.75 text-[11.5px] font-bold">
+              <ZoomIn className="size-4" />
+              {t("enlargeShort")}
             </span>
           </DialogTrigger>
           {images.length > 1 && (
-            <>
-              <PhotoArrows
-                onStep={step}
-                className="bg-background/80 text-foreground shadow-soft hover:bg-background opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-              />
-              <div className="absolute bottom-3 right-3 rounded-full bg-black/40 backdrop-blur-sm px-2.5 py-1 text-xs text-white font-medium pointer-events-none">
+            <p
+              aria-live="polite"
+              className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-black/80 px-2.25 py-0.75 font-mono text-[11px] text-white"
+            >
+              <span aria-hidden>
+                {index + 1} / {images.length}
+              </span>
+              <span className="sr-only">
                 {t("imageOf", { current: index + 1, total: images.length })}
-              </div>
-            </>
+              </span>
+            </p>
           )}
         </div>
 
         {images.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto p-1 -m-1 no-scrollbar">
+          // The padding leaves room for the focus ring, which the scrolling would cut off.
+          <div className="-m-1 no-scrollbar flex gap-2 overflow-x-auto p-1">
             {images.map((image, i) => (
               <button
                 key={image.id}
@@ -79,18 +80,18 @@ export function ItemGallery({ images, itemName }: ItemGalleryProps) {
                 aria-label={t("imageOf", { current: i + 1, total: images.length })}
                 aria-current={i === index}
                 className={cn(
-                  "shrink-0 h-16 w-16 overflow-hidden rounded-xl ring-2 transition-all duration-200",
+                  "size-14 shrink-0 cursor-pointer overflow-hidden rounded-md border-2 transition-opacity",
                   i === index
-                    ? "ring-primary scale-105 shadow-soft"
-                    : "ring-transparent opacity-55 hover:opacity-90 hover:scale-105 focus-visible:opacity-100 focus-visible:ring-ring",
+                    ? "border-primary"
+                    : "border-border opacity-65 hover:opacity-100 focus-visible:opacity-100",
                 )}
               >
                 <Image
                   src={getImagePublicUrl(image.storage_path)}
                   alt=""
-                  width={64}
-                  height={64}
-                  className="h-full w-full object-cover"
+                  width={56}
+                  height={56}
+                  className="size-full object-cover"
                 />
               </button>
             ))}

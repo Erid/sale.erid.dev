@@ -2,6 +2,7 @@ import { PackageOpen } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { buttonVariants } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
+import { cn } from "@/lib/utils"
 
 export default function NotFound() {
   const t = useTranslations("common")
@@ -15,7 +16,7 @@ export default function NotFound() {
         <h2 className="text-xl font-semibold">{t("notFound")}</h2>
         <p className="text-muted-foreground text-sm max-w-xs">{t("notFoundHint")}</p>
       </div>
-      <Link href="/" className={buttonVariants({ variant: "outline" })}>
+      <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
         {t("backToCollections")}
       </Link>
     </div>

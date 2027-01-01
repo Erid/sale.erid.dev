@@ -10,11 +10,9 @@ interface PageHeaderProps {
 export function PageHeader({ title, description, action }: PageHeaderProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
-          {title}
-        </h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      <div className="min-w-0 flex-1 basis-40">
+        <h1 className="text-xl leading-tight font-extrabold tracking-tight lg:text-2xl">{title}</h1>
+        {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}
       </div>
       {action}
     </div>

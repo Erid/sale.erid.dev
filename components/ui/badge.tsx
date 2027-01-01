@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-semibold whitespace-nowrap transition-colors has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
@@ -16,14 +16,12 @@ const badgeVariants = cva(
         outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
-        /* ── Brand tone variants ─────────────────────────────────────── */
-        terracotta:
-          "bg-terracotta/12 text-terracotta border-terracotta/20 dark:bg-terracotta/20 dark:text-terracotta dark:border-terracotta/30",
-        sage: "bg-sage text-sage-fg border-sage/40 dark:bg-sage dark:text-sage-fg",
-        amber:
-          "bg-amber-warm text-amber-warm-fg border-amber-warm/40 dark:bg-amber-warm dark:text-amber-warm-fg",
-        stone: "bg-stone text-stone-fg border-stone/40 dark:bg-stone dark:text-stone-fg",
-        ink: "bg-ink/8 text-ink border-ink/15 dark:bg-white/8 dark:text-foreground dark:border-white/15",
+        /* ── Meanings, see docs/DESIGN.md ────────────────────────────── */
+        primary: "bg-primary-tint text-primary-tint-fg",
+        sage: "bg-sage text-sage-fg",
+        amber: "bg-amber-warm text-amber-warm-fg",
+        stone: "bg-stone text-stone-fg",
+        urgent: "bg-urgent text-urgent-fg",
       },
     },
     defaultVariants: {

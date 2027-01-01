@@ -40,11 +40,13 @@ test(
     await expect(visitor.getByRole("heading", { name: `English ${tag}` })).toBeVisible()
     await visitor.getByRole("button", { name: "Add to Cart" }).click()
     await visitor.getByRole("button", { name: /^Cart/ }).click()
-    await expect(visitor.getByRole("dialog").getByText(`English ${tag}`)).toBeVisible()
+    await expect(
+      visitor.getByRole("dialog").getByText(`English ${tag}`, { exact: true }),
+    ).toBeVisible()
 
     await guest.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }))
     const chat = guest.waitForEvent("page")
-    await visitor.getByRole("button", { name: "Send WhatsApp Request" }).click()
+    await visitor.getByRole("button", { name: "Open WhatsApp Draft" }).click()
     await (await chat).waitForURL(/wa\.me\/12025550100/)
     const message = new URL((await chat).url()).searchParams.get("text")
     expect(message).toContain(`English ${tag} — ₡18`)
@@ -52,10 +54,12 @@ test(
     // The cart keeps its items, because the buyer may not have sent the message.
     await (await chat).close()
     await visitor.getByRole("button", { name: /^Cart/ }).click()
-    await expect(visitor.getByRole("dialog").getByText(`English ${tag}`)).toBeVisible()
+    await expect(
+      visitor.getByRole("dialog").getByText(`English ${tag}`, { exact: true }),
+    ).toBeVisible()
     const customer = await workspace.customer()
     await workspace.sale({ item_id: id, customer_id: customer.id, state: "sold" })
-    await visitor.getByRole("button", { name: "Send WhatsApp Request" }).click()
+    await visitor.getByRole("button", { name: "Open WhatsApp Draft" }).click()
     await expect(visitor.getByText(/All items in your cart are unavailable/)).toBeVisible()
     await guest.close()
   },

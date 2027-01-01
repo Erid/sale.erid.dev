@@ -147,7 +147,7 @@ test("a shared collection link has a preview image (COLLECTIONS-9)", async ({
 }) => {
   const list = await workspace.list()
   const html = await (await request.get(`/en/l/${list.slug}`)).text()
-  expect(html).toMatch(/property="og:image" content="https?:\/\/[^"]+\/opengraph-image/)
+  expect(html).toMatch(/property="og:image" content="https?:\/\/[^"]+\/share-image\.png/)
 })
 
 async function pickItem(page: Page, name: string) {
